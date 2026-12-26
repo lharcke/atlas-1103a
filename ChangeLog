@@ -1,5 +1,11 @@
 2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/uasm/sqroot.uasm, Makefile: Add 1957 Lockheed MSD 1103AF
+	  floating-point square root subroutine (1103AF-SUBR-00003S) and
+	  verify sqrt(2.0) and sqrt(9.0) execution in make test.
+
+2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* u1103asm.c, Makefile: Add Lockheed SLAP F/F- (decimal to 1103AF
 	  packed floating-point), S[k]/S[k]- (decimal to stated-point binary),
 	  and CALL (subroutine RJ sub+2 sub linkage) pseudo-operations, and

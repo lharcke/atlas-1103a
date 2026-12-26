@@ -1,0 +1,77 @@
+      SETL  40000B      40000B
+START TP    TWO         Q
+      CALL  SQROOT
+      TP    Q           RES2
+      TP    NINE        Q
+      CALL  SQROOT
+      TP    Q           RES9
+      PS
+TWO   F     2.0
+NINE  F     9.0
+RES2  B     0
+RES9  B     0
+#
+# FLOATING POINT SQUARE ROOT (LOCKHEED 1103AF-SUBR-00003S, 61 WORDS)
+#
+SQROOTMJ0               L+3
+      MS0               L+1
+      MJ0               FILL
+      TP    Q           A
+      LT0   9           L+34
+      ZJ    L+1         L-3
+      SJ    L+1         L+4
+      RS    Q           Q
+      SP    L+52
+      MJ0               L-8
+      LQ    A           34
+      TP    Q           L+28
+      LT0   7           A
+      SP    A           15
+      AT    L+27        L+1
+      MP    FILL        FILL
+      LT0               A
+      LQ    Q           17
+      AT    Q           L-3
+      SP    L+20        33
+      DV    L-5         A
+      AT    L-6         L-6
+      LA    L+16        35
+      TP    A           Q
+      LT0               A
+      AT    L+15        L+13
+      QJ    L+7         L+1
+      MP    L-12        L+31
+      LT    1           L-13
+      LT    1           Q
+      QJ    L+3         L+1
+      LT0               L-16
+      RS    L+6         L+27
+      TP    L-18        A
+      LT0   28          A
+      LQ    L+3         27
+      AT    Q           Q
+      MJ0               L-35
+      MJ0               FILL
+      MJ0               FILL
+      B     101
+      MP    L-15        L-2
+      B     374076100764
+      B     364636102726
+      B     356062104635
+      B     347722106511
+      B     342134110335
+      B     334666112133
+      B     327710113705
+      B     323176115434
+      B     316710117140
+      B     312626120623
+      B     306734122267
+      B     303216123714
+      B     277644125322
+      B     274426126713
+      B     271332130267
+      B     266352131626
+      B     265011714640
+      B     1
+      B     655354515166
+      END         START

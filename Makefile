@@ -131,6 +131,10 @@ test: all test-slap test-odump test-psl
 	grep -q "40003  77 77777 77760" slap_const_test.lst
 	grep -q "40007  37 40006 40004" slap_const_test.lst
 	rm -f slap_const_test.uasm slap_const_test.lst
+	cp examples/uasm/sqroot.uasm sqroot_test.uasm
+	./u1103asm sqroot_test.uasm -d md
+	printf "pak 40000\nstart\nshow 40011\nquit\n" | ./atlas | grep -q "40011   20 15520 23631"
+	rm -f sqroot_test.uasm sqroot_test.lst md tw
 	./u1103asm fpu_diag.uasm -d md
 	printf "pak 40000\nstart\nstate\nquit\n" | ./atlas | grep -q "Characteristic overflow fault"
 	rm -f fpu_diag.lst md tw
