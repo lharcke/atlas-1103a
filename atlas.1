@@ -1,4 +1,4 @@
-.TH atlas 1
+.TH ATLAS 1 "December 2026" "Atlas 0.6" "User Commands"
 
 .SH NAME
 atlas \- an 1103A emulator for UNIX systems
@@ -522,7 +522,7 @@ hold operations and 6 to hold data.
 
 .SH INSTALLATION
 
-See the example Makefiles in the source distribution.  The emulator
+Build the emulator and companion utilities using the top-level Makefile (`make`).  The emulator
 uses the GNU Readline Library for command input, so the object file
 should be linked with
 .I -lreadline.
@@ -648,5 +648,7 @@ License GPLv3+: GNU GPL version 3 or later
 .RI < https://gnu.org >.
 
 .SH AUTHOR
-
 Leif Harcke <lharcke@stanford.edu>
+.PP
+Uniservo magnetic tape subsystem and CLI extensions backported for Atlas 0.6
+from the 2023 Windows v0.5 release by Stephen W. Boyd.
