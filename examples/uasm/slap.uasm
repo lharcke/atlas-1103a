@@ -1,0 +1,1117 @@
+      SETL  50000B)     50000B)
+START RPB   2000        PASS1       BOOTSTRAP SLAP
+      TP    PASS1/      PASS1        TO CORE
+      SETL              2500B)
+W     RSRV              21          W STORAGES
+TEMP  RSRV              15          TEMPORARY BUFFER
+CPT   RSRV              300         CONSTANT POOL
+DTT   RSRV              25          DUPLICATE TAG TABLE
+UT    RSRV              75          UNDEFINED TAG TABLE
+BT    RSRV              340         OCTAL TAPE BUFFER
+WT    RSRV              720         INPUT-OUTPUT BUFFER
+BUF1  RSRV              1025        SORT BUFFER
+BUF2  RSRV              1025        SORT BUFFER
+TT    RSRV              1025        TAG TABLE BUFFER
+TL    RSRV              1025        TAG LOCATION BUFFER
+#
+# The original assembler would overwrite its own image on drum
+# with a copy of the source code during pass 1. This made debugging
+# tedious. So I changed the drum buffer address to prevent this
+# from happening.
+#
+DSTOREEQLS  53000B)                 DRUM BUFFER
+# DSTOREEQLS  50000B)                 DRUM BUFFER
+      SETL              10B
+PASS1 RPV   1024        L+2         FILL TAG TABLE WITH
+      TP    L-1         TT           LARGE ENTRIES
+      LA    A           12          STORE OCTAL TAPE UNI-
+      TP    A           T174         SERVO NUMBER IN T174
+      ZJ    L+3         L+1         IF A IS ZERO NO OCTAL
+      TP    T113-2      T113-1       TAPE WILL BE WRITTEN
+      TP    T124+3      T124+4       SO GIMMICK OCTAL SETUP
+      QJ    L+1         L+2         IF HIGH BIT IN Q IS ONE
+      RA    T171+3      L(200000B)   KILL FINAL TAPE REWINDS
+      LQ    Q           11          SUBSTITUE LOW ORDER
+      TP    Q           TEMP         4 BITS IN Q INTO THE
+      TP    L(170000B)  Q            EF CODES THAT WRITE
+      QS    TEMP        RWND5        AND REWIND THE SYMBOLIC
+      QS    TEMP        WTP5         OUTPUT TAPE
+      LQ    TEMP        21          SUBSTITUTE THE LOW ORDER
+      TP    L(170000B)  Q            4 BITS IN U OF Q INTO
+      QS    TEMP        RDTP4        THE EF CODES THAT READ,
+      QS    TEMP        MBACK        MOVE BACK 1 BLOCK, MOVE
+      QS    TEMP        RWND4        BACK N BLOCKS AND REW-
+      QS    TEMP        MBCK1        IND THE INPUT TAPE
+      EF                RDTP4       START INPUT TAPE
+T1    RJ    T15         RDTAPE      READ ONE BLOCKETTE
+      SP    W+13        36          MOVE SEQUENCE NUMBERS
+      SA    W+14                     FROM POSITIONS 75-80
+      LTL   12          W+11         TO 61-66 FOR OUTPUT
+      RPB   11          L+2         STORE ONE INSTRUCTION
+T2    TP    W+1         WT           IN 1980 WORD BUFFER
+      TP    W+2         A           TEST OPERATION FIELD FOR
+      EJ    END         T8           PSUEDO END INSTRUCTION
+      RA    T2          L(11)       BUMP STORE INSTRUCTION
+      RA    T136A       L(1)        BUMP INSTRUCTION TALLY
+      RA    T136        L(1)        BUMP INSTRUCTION TALLY
+T3    TJ    L(180)      T5          TEST FOR 180 INSTRUCTION
+      TP    L(0)        T136        RESET INSTRUCTION TALLY
+      TV    T149        T2          RESET STORE INSTRUCTION
+      EF                STAPE       STORE INPUT TAPE
+T4    RPB   1980        L+2         STORE 180 INSTRUCTIONS
+      TP    WT          DSTORE       IN DRUM BUFFER (DSTORE)
+      RA    L-1         L(1980)     BUMP DRUM STORE INSTR
+      RA    T137        L(1)        BUMP DRUM STORE TALLY
+      TJ    L(6)        L+3         TEST IF DRUM IS FULL
+      TP    T148        T3          SET EXIT WHEN DRUM FULL
+      TU    T5+2        T2+3         AND CHANGE BUMP INSTRCT
+      EF                RDTP4       START INPUT TAPE
+T5    RJ    T56         T50         IF LOCATION FIELD HAS A
+      ZJ    L+1         T6           TAG LEAVE IN ACCUMULATOR
+      TP    A           TT          STORE TAG IN TT TABLE
+      RA    L-1         L(1)        BUMP TAG STORE
+      SP    T121        15          COMBINE STORAGE AND
+T5A   AT    T120        TL           EXEC L CTRS INTO TL
+      RA    L-1         L(1)        BUMP L COUNTER STORE
+      RA    T128        L(100000B)  BUMP TAG TALLY
+      TJ    T129        T6          TEST FOR TOO MANY TAGS
+      TV    T5+1        T5          GIMMICK EXIT
+T6    RJ    T75         T74         TEST FOR RSRV OR SETL
+      EJ    EQLS        T7          TEST FOR EQLS
+      EJ    XS3         T6A         TEST FOR XS3 PSUEDO OP
+      EJ    W+2         L+2         IF NEITHER CONTINUE TEST
+      MJ                T1          GO BACK TO TAPE READ
+      RJ    T56         T51         TEST U FIELD FOR CONSTS
+      RJ    T56         T52         TEST V FIELD FOR CONSTS
+T6A   RPU   2           T1          BUMP LOCATION COUNTERS
+      RA    T120        L(1)         GO BACK TO TAPE READ
+T7    RPB   2           L+2         STORE U ADDRESS OF EQLS
+      TP    W+3         BT+100       INSTR INTO BT BUFFER
+      TV    T5A         L+2          FOR TRANSLATION BETWEEN
+      RS    L+1         L(1)         PASSES STORE ADDRESS
+      TN    T7+1                     OF THIS STORE IN TL
+      RA    T7+1        L(2)         TABLE NEGATIVELY
+      RA    T130        L(1)        BUMP EQLS TALLY
+      MJ                T1          READ NEXT BLOCKETTE
+T8    EF                STAPE       STOP INPUT TAPE
+      RS    T136A       L(1079)     TEST IF PROGRAM HAS
+      SJ    L+1         L+3          MORE THAN 1080 WORDS
+      RJ    T4          T4          STORE LAST BLOCK ON DRUM
+      MJ                PASS2       GO TO PASS2
+      AT    MBACK       MBACK       COMPUTE NUMBER OF BLOCKS
+      EF                MBACK        TO MOVE BACK  MOVE BACK
+PASS2 TP    T120        T134        STORE LAST EXECUTING ADDR
+      TP    T121        T135        STORE LAST STORAGE ADDR
+      TP    L(10B)      T120        RESTORE EXECUTION COUNTER
+      TP    L(10B)      T121        RESTORE STORAGE COUNTER
+      TP    L(0)        SIND        CLEAR (SIND) INDICATOR
+      TU    T67+1       T68+1       CHANGE EXIT FOR PASS 2
+      TV    T69+1       T62-1       CHANGE EXIT FOR PASS 2
+      TV    T155        T57-1       CHANGE EXIT FOR PASS 2
+      RA    T127        T134        COMPUTE 1ST UDT ADDRESS
+      RJ    T210A+1     SORT        SORT TAG TABLE
+      RJ    T37         EQUALS      TRANSLATE EQLS COMMANDS
+      RJ    T38+1       T38         TEST FOR DUPLICATE TAGS
+      RPV   100         L+2         CLEAR BT-BT+99 FOR OCTAL
+      TP    L(0)        BT           TAPE CONTROL INFORMATION
+T10   RJ    T27         T26         FETCH SIX INSTRUCTIONS
+      TP    BLNKS       W+11        SET W+11 TO BLANKS
+      RPV   3           L+2         SET STORAGES W+17 TO
+      TP    BLNKS       W+17         W+19 TO BLANKS
+      RPB   11          L+2         BRING ONE INSTRUCTION
+T10A  TP    WT+1200     W+1          TO W STORAGES
+      RA    L-1         L(1300000B) BUMP STORE COMMANDS
+      TP    BLNKS       T138        CLEAR ERROR INDICATOR
+      SP    T120                    STORE EXECUTION ADDRESS
+      TP    A           W+13         IN W+13 TEST IF EQUAL
+      TP    BLNKS       W+12         TO STORAGE ADDRESS  IF
+      EJ    T121        L+2          SO SET W+12 BLANK  IF
+      TP    T121        W+12         NOT STORE STORGE- W+12
+      SP    W+2         18          TEST FOURTH POSITION
+      SP    A                        OF OP IF NOT ZERO
+      ZJ    T11         T11A         TEST FOR PSUEDO OPERS
+T11   RJ    T75         T74         TEST FOR RSVR OR SETL
+      EJ    EQLS        L+2         TEST FOR EQLS
+      EJ    W+2         L+3         TEST FOR NONE OF ABOVE
+      RPV   6           T12         SET STORAGES W+14 - W+19
+      TP    BLNKS       W+14         TO BLANKS
+T11A  RA    T120        L(1)        BUMP LOCATION COUNTER
+      RA    T121        L(1)        BUMP LOCATION COUNTER
+      MJ                OFETCH      GO TO OPERATION LOOKUP
+T12   RJ    T25         T21         STORE INSTRUCTION IN BUF
+      SJ    T10         T10+2       TRANSLATE NEXT INSTRTION
+RDTAPETV    T153        T13         PRESET TAPE LOAD
+      ER0               A           READ IOA INTO A
+      EJ    L(1)        T14         TEST FOR PARITY ERROR
+      EJ    L(2)        T15-1       TEST FOR END OF BLOCK
+T12A  EJ    L(3)        T15+1       TEST FOR MOD3 ERROR
+      EJ    L(4)        T16         TEST FOR END OF TAPE
+T13   ER1               W+1         READ ONE WORD INTO W+1
+      RA    L-1         L(1)        BUMP TABLE LOAD COMMAND
+      MJ                RDTAPE+1    GO TO READ NEXT WORD
+T14   TV    T12A        T15-1       SET SWITCH FOR PARITY
+      MJ                T13         READ REST OF BLOCK
+      RJ    L           L+1         ON SHOT SWITCH
+T15   MJ                            SUCCESS EXIT
+      EF                STAPE       STOP INPUT TAPE
+      EF                MBCK1       MOVE BACK 1 BLOCK
+T16   EF                RDTP4       START INPUT TAPE
+      MJ                RDTAPE      READ LAST BLOCK AGAIN
+T18   EF                RDTP4       START INPUT TAPE
+      TP    L(119)      TEMP+7      SET BLOCKETTE INDEX
+      TV    T154        T19A        PRESET STORE COMMAND
+T19   RJ    T15         RDTAPE      READ ONE BLOCKETTE
+      SP    W+13        36          MOVE SEQUENCE NUMBERS
+      SA    W+14                     FROM POSITIONS 75-80
+      LTL   12          W+11         TO 61-66
+      RPB   11          L+2         STORE ONE INSTRUCTION
+T19A  TP    W+1         WT+1200      INTO CORE BUFFER
+      TP    W+2         A           TEST OPERATION FOR
+      EJ    END         T20-1        END INSTRUCTION
+      RA    T19A        L(11)       BUMP STORE COMMAND
+      IJ    TEMP+7      T19         TEST FOR 120 BLOCKETTES
+      EF                STAPE       STOP INPUT TAPE
+T20   MJ                            EXIT
+T21   RPB   20          L+2         BLOCK TRANSFER ONE INSTR
+      TP    W           WT           UCTION TO WT BUFFER
+      RA    L-1         L(20)       BUMP STORE COMMAND
+      RA    T139        L(1)        BUMP BLOCKETTE TALLY
+      TJ    L(6)        T25         TEST FOR FULL BLOCK
+T22   TP    L(0)        T139        RESET BLOCKETTE INDEX
+      RA    T140        L(1)        BUMP BLOCK COUNT
+      TJ    L(20)       T25         TEST FOR 20 BLOCKS
+      TV    T149        T21+1       RESET STORE COMMAND
+      TU    T149        T10A        RESET STORE COMMAND
+      RS    T140        L(1)        BLOCK TALLY MINUS ONE
+      EF                WTP5        START OUTPUT TAPE
+      TP    L(5)        TEMP+10     SET BLOCKETTE INDEX
+T23   RPB   20          L+2         MOVE 20 WORDS TO W STOR
+      TP    WT          W            AGES FOR WRITING
+      RA    L-1         L(2400000B) BUMP STORE COMMAND
+      RJ    T113        XS3CON      CONVERT COMMAND TO XS3
+      RPV   20          L+2         WRITE ONE BLOCK OF
+      EW1               W            SYMBOLIC OUTPUT TO TAPE
+T24   IJ    TEMP+10     T23         TEST FOR FULL BLOCK
+      IJ    T140        T23-1       TEST BLOCK COUNT
+      EF                STAPE       STOP OUTPUT TAPE
+      TU    T25         T23+1       RESET LOAD COMMAND
+      RJ    T102A       T102        STORE XS3 WORDS ON DRUM
+      SN    L                       SET ACCUMULATOR MINUS
+T25   MJ    WT                      EXIT
+T26   RPB   1320        L+2         BRING 120 INSTRUCTIONS
+      TP    DSTORE      WT+1200      FROM DRUM TO WT BUFFER
+      RA    L-1         L1320       BUMP FETCH INSTRUCTION
+      RA    T141        L(1)        BUMP FETCH TALLY
+      TJ    L(91)       L+2         TEST IF DRUM EMPTY
+      TP    T151        T10         CHANGE FETCH INSTRUCTION
+T27   MJ                            EXIT TO PASS 2
+EQUALSRS    T130        L(1)        TEST IF EQUALS INSTRUCT
+      SJ    T37         L+1          IONS ARE PRESENT
+T28   RA    T30         L(1)        IF SO TEST TL TABLE FOR
+      RA    T29         L(100000B)   NEGATIVE NUMBERS  IF
+T29   TP    TL-1        A            SO THE V ADDRESS OF
+      SJ    L+1         T28          THIS NEGATIVE NUMBER
+      SN    A           15           WILL CONTAIN TH ADD-
+      TU    A           L+2          RESS IN THE BT BUFFER
+      RPB   2           L+2          CONTAINING THE CONTENTS
+      TP                W+3          OF THE U FIELD OF AN
+      RJ    T69         T67          EQUALS COMMAND
+T30   TP    A           TL-1         TRANSLATE THIS U FIELD
+      IJ    T130        T28          AND STORE IN TL TABLE
+T37   MJ                            EXIT
+T38   TP    TT          A           TEST TAG TABLE FOR
+      EJ    PASS1                    DUPLICATE ENTRIES
+      EJ    TT+1        T39          STORE ALL DUPLICATES
+T38A  TU    L-1         T38          IN DTT TABLE  BUMP
+      RA    L-2         L(100000B)   DUPLICATE TAG LOOKUP
+      MJ                T38          BY ONE FOR EACH ENTRY
+T39   TP    A           DTT          IN DTT TABLE  THIS
+      RA    L-1         L(1)         TEST ENDS WHEN A DUMMY
+      RA    T62A        L(100000B)   FILL ENTRY IS FOUND IN
+      MJ                T38A         THE TT TABLE
+OFETCHLQ    W+2         Q+33        MASK OFF OPERATION INTO
+      QT    OMASK       TEMP         TEMP AND ACCUMULATOR
+      TJ    OTABLE+49   T39A        TEST IF GTR THAN RA
+      TU    L-1         T39B        YES  SET TJ COMMAND
+      TJ    OTABLE+63   T39B-1      TEST IF GTR THAN TH
+      TU    L-1         T39B        YES  SET TJ COMMAND
+      MJ    OTABLE      T39B-1      EXIT TO TABLE LOOKUP
+T39A  TU    L-1         T39B        SET TJ COMMAND
+      TJ    OTABLE+14   T39B-1      TEST IF GTR THAN EW
+      TU    L-1         T39B        YES SET TJ COMMAND
+      TJ    OTABLE+27   T39B-1      TEST IF GTR THAN LA
+      TU    L-1         T39B        YES SET TJ COMMAND
+      RPU   77          L+2         LOOK UP MNEMONIC OPERAT
+T39B  TJ    OTABLE      L+1          ION IN OTABLE AND STORE
+      SN    Q           15           ITS OCTAL EQUIVALENT
+      SA    T142                     IN W+14 IF EXACT ENTRY
+      TU    T39B        T152         IS NOT IN TABLE STORE
+      AT    T152        L+1          NEAREST OCTAL EQUIV-
+      TP    OTABLE      Q            ALENT AND STORE NOP
+      QT    OMASK       A            WARNING IN W+17  THEN
+      SS    TEMP                     EXIT AS SPECIFIED BY
+      ZJ    L+1         L+2          V ADDRESS OF CORRESP-
+      TP    NOP         W+17         ONDING ENTRY IN OTABLE
+      TV    Q           OTABLE-1     THIS ADDRESS SPECIFIES
+      SP    Q           21           WHICH TRANSLATION ROU-
+      LT                W+14         INE IS TO BE USED
+      MJ                FILL        EXIT AS DESCRIBED ABOVE
+OTABLE                  T41         BLANK OPERATION
+            30300B)     T41         ZERO OPERATION
+      01    21300B)     T40         OCTAL OPERATION
+      02    46635B)     T41         AT
+      02    50000B)     T47         B- OCTAL CONSTANT
+      02    51400B)     T47         B9 OCTAL CONST
+      02    62437B)     T46         CALL SUBROUTINE
+      02    62627B)     T41         CC
+      02    76737B)     T175        DUMP (BOSS)
+      02    77073B)     T41         DV
+      03    03117B)     T41         EF
+      03    04443B)     T41         EJ
+      03    05000B)     T160        END
+      03    05476B)     T41         ER
+      03    07177B)     T41         EW
+      03    10000B)     T91+1       F- FLOATING DECIMAL
+      03    12646B)     T41         FA
+      03    12767B)     T41         FD
+      03    13402B)     T41         FI
+      03    14766B)     T41         FM
+      03    15201B)     T41         FP
+      03    15405B)     T41         FR
+      03    16565B)     T41         FS
+      03    44441B)     T41         IJ
+      03    45037B)     T178+2      IN (BOSS)
+      03    45214B)     T41         IP
+      04    40044B)     T41         J (BOSS)
+      04    60046B)     T41         L (BOSS)
+      04    62454B)     T41         LA
+      04    65355B)     T41         LQ
+      04    66622B)     T41         LT
+      04    70047B)     T41         M (BOSS)
+      04    72472B)     T41         MA
+      04    74445B)     T41         MJ
+      04    75137B)     T175        MOVE (BOSS)
+      04    75271B)     T41         MP
+      04    76556B)     T41         MS
+      05    05204B)     T41         NP
+      05    13137B)     T180+2      OFF (BOSS)
+      05    15237B)     T179+1      OPER (BOSS)
+      05    16737B)     T175        OUT (BOSS)
+      05    20052B)     T41         P (BOSS)
+      05    25461B)     T41         PR
+      05    26557B)     T41         PS
+      05    26763B)     T41         PU
+      05    32452B)     T41         QA
+      05    34444B)     T41         QJ
+      05    36553B)     T41         QS
+      05    36651B)     T41         QT
+      05    40054B)     T41         B (BOSS) (R?-SWB)
+      05    42421B)     T41         RA
+      05    44437B)     T41         RJ
+      05    45275B)     T41         RP
+      05    46523B)     T41         RS
+      05    47137B)     T175        REWIND (BOSS)
+      06    50000B)     T99-1       STATED POINT
+      06    51400B)     T99-1       STATED POINT
+      06    52432B)     T41         SA
+      06    53174B)     T41         SF
+      06    54446B)     T41         SJ
+      06    55033B)     T41         SN
+      06    55231B)     T41         SP
+      06    56534B)     T41         SS
+      06    56636B)     T41         ST
+      06    64442B)     T41         TJ
+      06    64712B)     T41         TM
+      06    65013B)     T41         TN
+      06    65211B)     T41         TP
+      06    66715B)     T41         TU
+      06    67016B)     T41         TV
+      06    75203B)     T41         UP
+      07    10071B)     T41         W (BOSS)
+      07    20072B)     T41         X (BOSS)
+      07    26500B)     T49A        XS3
+      07    30073B)     T41         Y (BOSS)
+      07    40074B)     T41         Z (BOSS)
+      07    44447B)     T41         ZJ
+      07    77747B)     T41         ILLEGAL OP
+T40   TP    W+2         Q           CONVERT OCTAL OPERATION
+      RJ    T81         T80+1        TO BINARY AND STORE IN
+      TP    BLNKS       T138         W+14  CLEAR ERROR
+      TP    A           W+14         INDICATOR
+T41   RJ    T69         T67         TRANSLATE U FIELD TO
+      TP    T138        W+18         BINARY AND STORE IN W
+      TP    BLNKS       T138         +15 STORE ERROR INDIC-
+      TP    A           W+15         ATOR IN W+18 AND  CLEAR
+T42   RJ    L           L+1         ONE SHOT SWITCH
+      RJ    T69         T68         TRANSLATE V FIELD AND
+      TP    T138        W+19         STORE IN W+16  STORE
+      TP    A           W+16         ERROR INDICATOR IN W+19
+T43   RJ    L           L+1          ONE SHOT SWITCH
+      LQ    W+2         Q+18        TEST THIRD POSITION OF
+      QT    L(77B)      A            OPERATION FIELD FOR ONE
+      ZJ    L+1         T12          OF THE FOLLOWING CHAR-
+      TJ    L(12B)      T45          ACTERS  IF BLANK EXIT
+      EJ    L(54B)      T44+1        R
+      EJ    L(67B)      T44          U
+      EJ    L(70B)      T44+1        V
+      EJ    L(25B)      T44-1        B
+      MJ                T12         JUMP TO STORE
+      RA    W+15        L(10000B)   BUMP U BY 10000
+T44   RA    W+15        L(10000B)   BUMP U BU 10000
+      RA    W+15        L(10000B)   BUMP U BY 10000
+      MJ                T12         JUMP TO STORE
+T45   SS    L(3)        12          IF OCTAL SUBTRACT 3
+      SJ    T12         L+1         IF MINUS JUMP TO STORE
+      AT    W+15        W+15        ADD DIGIT TO HIGH U
+      MJ                T12         JUMP TO STORE
+T46   RJ    T69         T67         FOR CALL  LOOK UP U
+      TP    A           TEMP+9      FIELD IN TAG TABLE  AND
+      SA    L(2)                     GENERATE RJ SUBR+2
+      RJ    T42         T41+1        SUBR  IN BINARY STORE
+      SP    TEMP+9                   IN W+14 W+15 W+16 FOR
+      RJ    T43         T42+2        OUTPUT
+      MJ                T12         JUMP TO STORE
+T47   TP    W+3         Q           FOR BINARY CONSTANTS
+      RJ    T81         T80+1        CONVERT FIRST HALF OF U
+      TP    W+4         Q            CONVERT 2ND HALF OF U
+      RJ    T81         T80+2        AND COMBINE WITH FIRST
+      TP    A           TEMP+6       STORE IN TEMP+6
+      TP    W+2         Q           CONVERT THE SECOND AND
+T48   LQ    Q           6            THIRD DIGITS OF THE
+      RJ    T83         T82          OPERATION TO BINARY
+      TV    A           L+1          AND STORE IN SHIFT INST
+      SP    TEMP+6                  SCALE BINARY CONSTANT
+      RJ    T87         T86          AND STORE IN W+14 - W+16
+      TP    L(0)        W+17        CLEAR WARNING
+      TP    T138        W+18        STORE ERROR INDICATOR
+T49   MJ                T12         JUMP TO STORE
+T49A  SP    W+3                     FOR PSUEDO XS-3 OPERATON
+      RJ    T87         T86          BREAK FIRST HALF OF U
+      MJ                T12          INTO W+14 W+15 AND W+16
+T50   TU    T150        T53         SET UP T53 AND T54
+      TU    L+1         T54          TO TEST IF A TAG IS
+      MJ    L(0)        T53          IN THE TAG FIELD
+T51   TU    T153        T53         SET UP T53 AND T54
+      TU    L+1         T54          TO DETERMINE THE CONT-
+      MJ    W+4         T53          ENTS OF U
+T52   TU    T154        T53         SET UP T53 AND T54
+      TU    T155        T54          TO TEST V FIELD
+T53   TP                Q           TEST IF FIELD CONTAINS
+      QT    PSTOP       A            NON-NUMERIC CHARACTERS
+      ZJ    L+1         T56          IF NOT EXIT IF SO PLACE
+      SP    Q           36           ENTIRE FIELD IN A LEFT
+T54   SA                             AND A RIGHT
+      TP    LPCT        TEMP+9      STORE LOOP COUNTER
+      LTL   6           Q           STORE 6 DIGITS IN Q
+      QJ    L+1         L+6         BEGIN TESTING FIELD FROM
+      QJ    L+1         T56+1        THE LEFT UNTIL ONE OF
+      QJ    T55         L+1          THE FOLLOWING SPECIAL
+      QJ    T55A        L+1          CHARACTERS IS FOUND
+      QJ    L+1         T55          + - ( ) OR BLANK THEN
+      QJ    T56         T55          EXIT AT THIS POINT
+      QJ    T55         L+1          THE ACCUMULATOR WILL
+      QJ    L+4         L+1          APPEAR AS FOLLOWS (XS3)
+      QJ    T55         L+1          +123 ABCDEF
+      QJ    L+1         T56          -123 ABCDEF
+      QJ    T55         T56          (1234B)       L
+      QJ    L+1         T55          (123)         L
+      QJ    L+1         T55          )         1234B
+      QJ    T57         T55          )      12345671
+T55   LQ    TEMP+9      1           TEST IF 12 CHARACTERS
+      QJ    T54+2       T56          HAVE BEEN TESTED
+T55A  QJ    T55         L+1         IF A / 64 CHARACTER IS
+      QJ    T55         L+1          SET INDICATOR (SIND)
+      TP    L(1)        SIND         TO ONE
+T56   MJ                            TEST EXIT
+      QJ    T55         L+1         IF ) IS THE 1ST SPECIAL CHARACTER
+      QJ    T55         L+1          CHARACTER FOUND THE
+      QJ    L+1         T55          DIGITS TO THE LEFT ARE
+      QJ    L+1         T55          ASSUMED TO BE A DECIMAL
+      TU    T53         L+1          NUMBER UNLESS THE ) IS
+      SP    TEMP+10                  PRECEDED BY B  THIS
+      RJ    T81         T80          NUMBER IS CONVERTED TO
+      MJ                T56          BINARY AND LEFT IN A
+T57   LTL   6           TEMP+5      A LEFT PARENTHESIS WAS
+      LTR               TEMP+6       THE FIRST SPECIAL
+      TP    BTST        Q            CHARACTER FOUND  THE
+      QT    TEMP+5      A            INFORMATION TO THE
+      ZJ    T58         L+1          RIGHT OF THIS CHARACTER
+      QT    TEMP+6      A            IS ASSUMED TO BE EITHER
+      ZJ    T58         L+1          A DECIMAL OR OCTAL
+      TP    TEMP+5      Q            CONSTANT AND IS TO BE
+      RJ    T83         T82          PLACED IN THE CONSTANT
+      TP    TEMP+6      Q            POOL  IF A B IS PRESENT
+      RJ    T83         T82+1        CONVERT AS A OCTAL
+      MJ                CPOOL        INTEGER IF NOT CONVERT
+T58   TP    TEMP+5      Q            AS A DECIMAL INTEGER
+      RJ    T81         T80+1        IN EITHER CASE LEAVE
+      TP    TEMP+6      Q            RESULT IN THE ACCUM
+      QJ    CPOOL       L+1          ULATOR AND GO TO CPOOL
+      TP    TEMP+6      Q            CPOOL TO FIND THE LOC-
+      RJ    T81         T80+2        ATION FOR THIS CONSTANT
+CPOOL SP    TEMP                    STORE TEMP IN ACCUM
+      TU    T122        L+1         TEST IF CONSTANT HAS
+      RP                L+2          ALREADY BEEN ENTERED
+      EJ    CPT         T59          INTO THE CONSTANT POOL
+T58B  TP    A           CPT          IF NOT STOR IN POOL
+      TU    T53         L+2         SET UP STORE
+      RPB   2           L+2          AND STORE SYMBOLIC
+      TP    TEMP+10     CPT+100      CONSTANT FOR LATER
+      RA    T58B        L(1)         PRINTOUT  BUMP STORE
+      RA    L-2         L(2)         INSTRUCTIONS AND CONS-
+      RA    T127        L(1)         TANT TALLY  IF CONSTANT
+      RA    T122        L(100000B)   POOL IS FILLED ALTER
+      TJ    T123        L+2          REPEAT EXIT SO THAT ALL
+      TV    CPOOL+3     CPOOL+2      NEW CONSTANTS WILL BE
+T59   SP    T122                     IGNORED  COMPUTE
+      LTL   21          A            EXECUTION LOCATION OF
+      SS    Q                        CONSTANT IN QUESTION
+      SS    L(1)                     AND LEAVE THIS LOCATION
+      SA    T134                     IN THE ACCUMULATOR
+      MJ                T56          EXIT  CHANGED FOR PASS 2
+T62   LT                TEMP        SAVE INCREMENT IN TEMP
+      LQ    A                       STORE ENTRY IN Q AND A
+T62A  RPU               L+4         TEST IF THIS TAG IS IN
+      EJ    DTT         L+1          DUPLICATE TAG TABLE
+      TP    A           Q           RELOAD Q WITH TAG
+      TP    DUP         T138        STORE DUP IN ERROR IND
+      EJ    L(46B)      T63B-3      TEST FOR L
+      EJ    L(24B)      T63A1       TEST FOR A
+      EJ    L(53B)      T63A1+2     TEST FOR Q
+      EJ    L(31344646B)T63A1-2     TEST FOR FILL
+      TP    T63B+1      T63+2       THIS ROUTINE WILL LOOK
+      TV    K           T63+2        UP THE TAG IN Q IN THE
+      TU    T63B+2      T63A-2       TAG TABLE IF AN EQUAL-
+      TU    T63A-2      T63B         ITY OCCURS THE LOCATION
+T63   IJ    T63+2       L+1          ASSOCIATED WITH THAT
+      TJ    T63B+1      T63A         TAG WILL BE LEFT IN THE
+      SP    L(100000B)               ACCUMULATOR  IF NO
+      AT    T63B        L+2          EQUALITY OCCURS A DEF
+      SP    Q                        WARNING WILL BE STORED
+      SS    TT                       IN THE ERROR INDICATOR
+      SJ    T63         T63-1        AND CONTROL SENT TO UND
+T63A  TU    T63B        L+2          TAG TO STORE THIS TAG
+      TP    Q           A            IN THE UNDEFINED TAG
+      EJ    FILL        L+3          TABLE IF NOT ALREADY
+      TP    DEF         T138         THERE AND ASSIGN IT AN
+      MJ                UNDTAG       ADDRESS INCREMENTS AND
+      RA    T63B        T63B+3       DECREMENTS ARE INGORED
+      TU    A           L+1          FOR ALL UNDEFINED TAGS
+      TP    FILL        Q           STORE LOCATION IN Q
+      SP    SIND                    TEST STORAGE INDICATOR
+      ZJ    L+1         L+3          FOR ZERO
+      TP    L(0)        SIND        CLEAR INDICATOR
+      LQ    Q           21          SHIFT Q 21 FOR STORAGE
+      QT    L(77777B)   TEMP+3      STORE LOCATION IN TEMP+3
+      MJ                T64         EXIT TO INCREMENT TEST
+      TP    L(30000B)   TEMP+3      STORE 30000 FOR FILL
+      MJ                T64         EXIT TO INCREMENT TEST
+T63A1 TP    L(32000B)   TEMP+3      STORE 32000 FOR A
+      MJ                T64         EXIT TO INCREMENT TEST
+      TP    L(31000B)   TEMP+3      STORE 31000 FOR Q
+      MJ                T64         EXIT TO INCREMENT TEST
+      SP    T120                    STORE L COUNTER MINUS
+      ST    L(1)        TEMP+3       ONE INTO TEMP +3
+      MJ                T64         EXIT TO INCREMENT TEST
+T63B  SS    FILL                    DUMMY TEST COMMAND
+      SP    L(100000B)              END OF LOOKUP LOOP TEST
+            TT                      ADDRESS OF FIRST TAG
+            1025                    CELLS BETWEEN TT AND TL
+K     B                             TABLE LOOKUP COUNT
+T64   TP    TEMP        Q           STORE INCREMENT IN Q
+      LQ    Q           A+6          AND A  IF ZERO EXIT
+      ZJ    L+1         T66+1        IF NOT MASK OFF LEAD-
+      QT    L(77B)      A            ING CHARACTER AND TEST
+T65   EJ    L(64B)      T64+1        FOR MINUS SIGN OR /
+      EJ    L(2)        T66-2        IF NOT - ASSUME +
+      RJ    T83         T82         CONVERT POSITIVE INCRE-
+      MJ                T66          MENT LEAVE IN A
+      RJ    T83         T82         CONVERT NEGATIVE INCRE-
+      TN    A           A            MENT LEAVE IN A
+T66   AT    TEMP+3      TEMP+3      ADD EXECUTION LOCATION
+      SP    TEMP+3                   TO INCREMENT AND LEAVE
+      MJ                             IN ACCUMULATOR
+T67   RJ    T56         T51         CONVERT CONTENTS OF U
+      MJ    L+3         L+2          THE JUMP TO ZERO TEST
+T68   RJ    T56         T52         CONVERT CONTENTS OF V
+      ZJ    T69         T69+1        IF TAG IS PRESENT
+      RJ    T67-1       T62         LOOKUP EXECUTION LOC-
+      SP    A                        ATION OF TAG AND LEAVE
+T69   MJ                             IN ACCULMULATOR AND EXIT
+      EJ    Q           T69         TEST FOR BLANK FIELD
+      RJ    T83         T82         CONVERT DECIMAL INTEGER
+      MJ                T69          TO BINARY  LEAVE IN A
+UNDTAGTU    T125        L+1         SET UP REPEAT COMMAND
+      RP                L+2         TEST IF UNDEFINED TAG
+T70   EJ    UT          T72          HAS BEEN STORED BEFORE
+      TP    A           UT          STORE UNDEFINED TAG
+      RA    L-1         L(1)        BUMP UNDEFINED TAG STORE
+      RA    T125        L(100000B)  BUMP UNDEFINED TAG TALLY
+      TJ    T126        L+2         TEST FOR TOO MANY TAGS
+      TV    T70         T70-1       CHANGE REPEAT EXIT
+      SS    RPD                     COMPUTE EXECUTION
+T71   LTL   21          A            ADDRESS OF UNDEFINED
+      SA    T127                     TAG AND LEAVE IN ACCUM
+      TP    DEF         T138        STORE DEF WARNING IN
+      MJ                T67-1        ERROR INDICATOR  EXIT
+T72   SN    Q           15          IF UNDEFINED TAG IS
+      SA    T125                     ALREADY STORED COMPUTE
+      SS    L(100000B)               IT EXECUTION ADDRESS
+      MJ                T71          AND LEAVE IN ACCUM
+T74   TP    W+2         A           TEST OPERATION FIELD FOR
+      EJ    RSRV        T77          RSRV OR SETL PSUEDO
+      EJ    SETL        L+2          INSTRUCTIONS
+T75   MJ                             TO USE RJ T75 T74
+      TP    W+3         A           IF SETL TEST IF U FIELD
+      EJ    E           L+3          HAS SPECIAL TAG E
+      RJ    T69         T67         NO TRANSLATE U FIELD
+      ZJ    L+2         L+3          IF ZERO IGNORE  IF NOT
+      TP    T120        A            REPLACE STORAGE LOCATN
+      TP    A           T121         COUNTER WITH U IF SO
+      TP    W+5         A            REPLACE WITH EXEC LCTR
+T76   EJ    S           L+3         TEST IF V FIELD IS S
+      RJ    T69         T68          NO TRANSLATE V AND REP
+      ZJ    L+2         L+3          LACE EXECUTION L COUNTR
+      TP    T121        A            YES REPLACE WITH STOR-
+      TP    A           T120         AGE LOCATION COUNTER
+      MJ                T75          AND EXIT BACK TO T75
+T77   RJ    T69         T67         IF RSRV ADD THE CONTENTS
+      AT    T121        T121         OF U AND V TO THE
+      RJ    T69         T68          STORAGE AND EXECUTION
+      AT    T120        T120         LOCATION COUNTERS RESP
+      MJ                T75          ECTIVELY EXT OT T75
+T80   TP    A           Q           THIS IS A CLOSED SUB-
+      TP    L(0)        TEMP         ROUTINE THAT WILL CON-
+      TP    L(5)        TEMP+1       VERT THE FIVE HI ORDER
+      LQ    Q           6            OCTAL XS3 CHARACTERS
+      QT    L(77B)      A            IN THE RIGHT HALF OF
+      EJ    L(2)        T81-2        THE ACCUM TO BINARY
+      ST    L(3)        TEMP+2       AND LEAVE THE RESULT
+      SJ    T81-1       L+1          IN THE ACCUMULATOR
+      TJ    L(8)        L+4          THE CONVERSION WILL
+      EJ    L(22B)      T81-1        END AFTER 5 CHARACTERS
+      TP    OCT         T138         HAVE BEEN CONVERTED OR
+      MJ                T81-1        A NON OCTAL CHARACTER
+      SP    TEMP        3            HAS BEEN FOUND  IF THIS
+      AT    TEMP+2      TEMP         CHARACTER IS NOT B OR
+      IJ    TEMP+1      T80+3        BLANK AC OCT WILL BE
+      SP    TEMP                     STORED IN ERR INDICATOR
+T81   MJ                             TO US RJ T81 T80
+T82   TP    L(0)        TEMP        THIS IS A CLOSED SUB-
+      TP    L(5)        TEMP+2       ROUTINE THAT WILL CON
+      LQ    Q           6            VERT THE FIVE HI ORDER
+      QT    L(77B)      A            DECIMAL XS3 CHARACTERS
+      ST    L(3)        TEMP+1       IN Q TO BINARY AND
+      SJ    T83-1       L+1          LEAVE THE RESULT IN THE
+      TJ    L(10)       T82A         ACCUMULATOR THE CON
+      EJ    L(40B)      T83-1        VERSION WILL END AFTER
+      TP    DEC         T138         5 CHARACTRERS HAVE BEEN
+      MJ                T83-1        CONVERTED OR A NON DEC
+T82A  SP    TEMP        2            IMAL CHARACTER HAS BEEN
+      SA    TEMP        1            FOUND  IF THIS CHARACT
+      AT    TEMP+1      TEMP         ER IS NOT ) OR BLANK
+      IJ    TEMP+2      T82+2        A DEC WARNING WILL BE
+      SP    TEMP                     STORED IN ERR INDICATOR
+T83   MJ                             TO USE RJ T83 T82
+T84   TP    L(4)        TEMP+1      THIS IS A CLOSED SUB-
+      LTR   21          Q            ROUTINE THAT WILL CON-
+      TP    L(0)        TEMP         VERT THE FIVE LOW
+      LQ    Q           3            ORDER DIGITS OF A
+      SP    TEMP        6            RIGHT TO XS-3 OCTAL
+      QA    L(7)        TEMP         AND LEAVE THE RESULT
+      IJ    TEMP+1      L-3          IN THE ACCUMULATOR
+      RA    TEMP        XS3Z         TO USE RJ T85 T84
+T85   MJ                            EXIT
+T86   TP    A           W+16        STORE LOW 5 OCTAL DIGITS
+      LTL   6           W+14         OF A INTO W+16 NEXT 5
+      LTL   15          W+15         IN W+15 AND HIGH ORDER
+T87   MJ                             2 INTO W+14 AND EXIT
+FLDEC RPV   4           L+2         CLEAR FOUR TEMPORARY
+      TP    L(0)        TEMP         CELLS IN TEMP TO TEMP+3
+      TP    L(5)        TEMP+5      SET INDEX TO 5
+      LQ    TEMP+4      6           MASK OFF LEADING CHAR-
+      QT    L(77B)      A            ACTER TO ACCUMULATOR
+      EJ    L(31B)      T91         TEST FOR F
+      EJ    L(0)        T91          TEST FOR BLANK COLUMN
+      EJ    L(22B)      T91-2        TEST FOR DECIMAL POINT
+      EJ    L(2)        T91          TEST FOR MINUS SIGN
+      ST    L(3)        TEMP+12      SUBTRACT 3 AND STORE
+      TJ    L(10)       L+4          TEST FOR NON DECIMAL
+T90   TP    L(0)        TEMP         CLEAR RESULT CELL
+      TP    DEC         W+18         SET ERROR INDICATOR
+      MJ                T98+1        JUMP TO ERROR EXIT
+      SP    TEMP        2           MULTIPLY INTEGER TO DATE
+      SA    TEMP        1            BY 12 AND ADD IN THIS
+      AT    TEMP+12     TEMP         DIGIT  STORE IN TEMP
+      RA    TEMP+1      TEMP+2      BUMP DECIMAL PLACE COUNT
+      MJ                L+2         JUMP TO DIGIT INDEX TEST
+      RA    TEMP+2      L(1)        SET DECIMAL PLACE ADDER
+      IJ    TEMP+5      FLDEC+3     TEST FOR 6 DIGITS
+T91   MJ                            EXIT
+      TP    W+3         TEMP+4      STORE 1ST 6 DIGITS OF U
+      RJ    T91         FLDEC        IN TEMP+4 TO BE CONV-
+      EJ    L(2)        T91-1        ERTED TO BINARY
+      SP    W+4         24          STORE NEXT 4 DIGITS OF
+      LTL               A            U INTO TEMP+4 TO BE
+      LTR   12          TEMP+4       CONVERTED TO BINARY AND
+      RJ    T91         FLDEC+2      AND ADDED TO FIRST SIX
+      EJ    L(2)        T90         TEST FOR MINUS SIGN
+      TP    TEMP        TEMP+7      STORE MANTISSA IN TEMP+7
+      TP    TEMP+1      TEMP+8      SAVE DECIMAL PLACE COUNT
+      TP    W+5         TEMP+4      STORE EXPONENT IN TEMP+4
+T92   RJ    T91         FLDEC       TO BE CONVERTED TO BIN-
+      EJ    L(2)        T91-2        ARY AND STORE IN TEMP
+      SP    TEMP+1                   AND ITS SIGN IN TEMP+1
+      ZJ    L+1         L+2         TEST IF SIGN IS NEGATIVE
+      TN    TEMP        TEMP        IF SO NEGATE EXPONENT
+      RS    TEMP        TEMP+8      EXPONENT-DECIMAL PLACES
+      TM    TEMP        TEMP+2      STORE ABSOLUTE VALUE OF
+T93   TP    S134        TEMP+4       EXPONENT IN TEMP2
+      SP    TEMP+2                  TEST IF EXPONENT IS TOO
+      TJ    L(54B)      L+6          LARGE OR TOO SMALL IF
+      MJ                T98          SO EXIT TO ERR ROUTINE
+      SP    TEMP+4      2           COMPUTE 10 TO THE NTH
+      SA    TEMP+4      1            POWER WHERE N IS THE
+T94   SF    A           TEMP+3       ABSOLUTE VALUE OF THE
+      TP    A           TEMP+4       EXPONENT-DECIMAL PL-
+      IJ    TEMP+2      L-4          ACES  STORE IN TEMP+4
+      MP    TEMP        L10B2       MULT EXPONENT X LOG10B2
+      LT    3           TEMP+6       SAVE INTEGER PART
+      SJ    L+1         L+4         TEST FOR NEGATIVE EXPON
+      RS    TEMP+6      L(1)        IF SO SUBTRACT ONE FROM
+T95   SP    S134        35           INTEGER PART AND RECIP
+      DV    TEMP+4      TEMP+4       ROCATE EXPONENT (TEMP+4)
+      MP    TEMP+4      TEMP+7      MULT 10 TO NTH X MANTISSA
+      ZJ    L+1         T98+1       TEST FOR ZERO
+      SF    A           TEMP+3      NORMALIZE ABOVE PRODUCT
+      TP    A           TEMP+7       AND SAVE SF COUNT
+      RA    TEMP+6      TEMP+3      ADD COUNT TO INTEGER PART
+      AT    L(1)        TEMP+6      ADD 1 TO THIS SUM
+T96   LQ    W+2         Q+6         BREAK OPERATION FIELD IN
+      TP    Q           TEMP+4       TWO PARTS STORE BINARY
+      LQ    Q           18           SCALE FACTOR IN TEMP+4
+      QT    L(77B)      TEMP+9       AND SIGN IN TEMP+9
+T97   RJ    L           L+1         ONE SHOT SWITCH
+      RA    TEMP+6      L(200B)     ADD 200 TO CHARACTERISTIC
+      RA    TEMP+7      L(200B)     ADD 200 TO MANITISSA
+      EJ    A           L+3         TEST FOR ROUND CARRY
+      RA    TEMP+6      L(1)        ADD 1 TO CHARACTERISTIC
+      SP    S134                    SET MANTISSA TO 1 S 34
+      LT    28          Q           COMBINE CHARACTERISTIC
+      SP    TEMP+6      27           AND MANTISSA AND PUT
+      AT    Q           Q            IN A AND Q
+      EJ    A           T99A        TEST IF CHARACTERISTIC
+T98   TP    EXP         W+18         IS TOO LARGE IF SO SET
+      TP    L(0)        Q            TO ZERO AND GO TO ERROR
+      MJ                T99B-1      EXIT
+      TP    BLNKS       W+17        CLEAR ERROR INDICATOR
+T99   RJ    T97         T91+1       ENTRANCE FOR STATED POINT
+      RJ    T91         FLDEC       CONVERT MANTISSA
+      RA    TEMP+6      TEMP        CONVERT SCALING
+      SA    L(1)                    ADD ONE
+      SJ    T98         L+1         TEST FOR MINUS
+      TV    A           L+1         SET UP SHIFT
+      SP    TEMP+7                  ROUND MANTISSA
+      SA    S135                    AND SHIFT
+      LT                Q           STORE IN Q
+T99A  RS    TEMP+9      L(2)        TEST SIGN OF NUMBER
+      ZJ    L+2         L+1         IF NEGATIVE COMPLEMENT
+      TN    Q           Q            PACKED NUMBER IN Q
+      SP    Q                       SPLIT OFF RESULT INTO
+T99B  RJ    L           L+1         ONE SHOT SWITCH
+      RJ    T87         T86         W+14 W+15 W+16
+T100  RJ    T97         T97         RESTORE SWITCH
+      MJ                T12         EXIT TO STORE FOR WRITE
+WBTAPESP    TEMP+6                  TEST IF STORAGE ADDRESS
+      EJ    BLNKS       L+2          IS BLANK IF SO USE
+      TP    TEMP+6      TEMP+7       EXECUTION ADRESS AS
+      TP    TEMP+7      Q            NEXT STORAGE ADDRESS
+      SP    Q                       TEST IF THIS ADDRESS IS
+      SS    BT                       ONE CTR THAN PREIVOUS
+      TP    Q           BT           ADDRESS AND SAVE IN
+      EJ    L(1)        L+4          BT  IF NOT GTR STORE
+      TP    Q           BT+1         ALSO IN BT+N WHERE N
+      RA    L-1         L(2)         IS ODD INTEGER STORE
+      RA    L+1         L(200000B)   INDEX IN BT+K WHERE K
+      RA    BT          L(1)         IS AN EVEN INTEGER
+      SP    W+14        30          COMBINE XS3 INSTRUCTION
+      SA    W+15        30           INTO 2 COMPUTER WORDS
+      SA    W+16                     AND STORE STARTING IN
+      RPV   2           L+2          BT+100  BUMP WORD
+T100A LTR   36          BT+100       COUNTER BY 2 TO DETER-
+      RA    L-1         L(2)         MINE DRUM STORAGE ADD-
+      RA    T102+3      L(2)         RESS OF NEXT BLOCK
+T101  MJ                             TRANSFER AND EXIT
+T102  TV    T157        T100A       RESET CORE BUFFER STORE
+      RPB   240         L+3         BLOCK TRANSFER XS3 INST
+      TP    BT+100      DSTORE       RUNCTIONS TO DRUM
+      B                             XS-3 WORD COUNT
+      RA    L-2         L-1         BUMP BLOCK STORE ADDRESS
+      TP    L(0)        L-2         CLEAR WORD COUNTER
+T102A MJ                            EXIT
+      RPB   1728        L+2         TO WRITE OCTAL BLOCK
+T103  TP    DSTORE      TT           TRANSFER XS3 WORDS FROM
+      EF                WTP6         DRUM-CORE START TAPE
+T104  RPV   20          L+2         SET W STORAGES TO XS3
+      TP    Z3S         W            ZEROS
+      SP    BT+1                    TEST STORAGE ADDRESS
+      ZJ    L+1         T108A        IF ZERO EXIT  IF NOT
+      RJ    T85         T84          CONVERT TO XS-3 AND
+      TP    A           W            STORE IN W
+T105  IJ    BT+2        T106-1      TEST INDEX FOR THIS STO
+      RA    L-5         L(200000B)   RAGE ADDRESS IF ZERO
+      RA    L-2         L(200000B)   FETCH NEXT STORAGE ADD
+      MJ                T107         RESS IF NOT STORE XS0
+      RPB   2           L+2          INSTRUCTION IN WT+1-2
+T106  TP    TT          W+1         TEST IF INDEX IS ZERO
+      ZJ    L+2         L+1          IF SO SET BLOCKETTE
+      TP    L(1)        T144         INDEX TO ONE
+      RA    L-3         L(200002B)  BUMP STORE BY 2
+      RA    W+13        WDA         BUMP DRUM TO CORE TRAN-
+      RA    T103        L(200000B)   SFER BY 2
+      IJ    T144        T105        TEST FOR FULL BLOCKETTE
+      TU    T104+2      T107A       SET UP COMMAND TO BUMP
+T107  TP    L(5)        T144         STORAGE ADDRESS BY SIX
+      RPV   20          L+2         WRITE ONE BLOCKETTE
+      EW1               W            FROM W STORAGES
+      TV    T153        T106        RESET STORE COMMAND
+T107A RA                L(6)        BUMP STORAGE ADDRESS
+      IJ    T145        T104        TEST FOR FULL BLOCK
+      TP    L(5)        T145        RESET BLOCKETTE INDEX
+T108  IJ    T146        T104        TEST IF 21 BLOCKS HAVE
+      TP    L(24B)      T146         BEEN WRITTEN RESET
+      EF    TT          STAPE        INDEX AND STOP TAPE
+      TU    L-1         T106        RESET STORE COMMAND
+      MJ                T103-1      GO BACK TO DRUM-CORE TR
+T108A TP    L(1)        T146        SET FREE RUN BLOCK COUNT
+      TP    PSTOP       W           STORE PRINTER STOP IN W
+      RJ    T108        T107+1      WRITE LAST BLOCKETTE
+      EF                STAPE       STOP OCTAL TAPE
+      EF                RWND6       REWIND OCTAL TAPE
+T109  MJ                            EXIT
+XS3CONSP    W+1                     SHIFT TAG LEFT THREE
+      LTL   18          W            XS-3 POSITIONS STORE IN
+      TP    A           W+1          W AND W+1
+      SP    W+12                    SAVE STORAGE ADDRESS IN
+      TP    A           TEMP+6       TEMP+6 AND TEST IF
+      EJ    BLNKS       L+3          BLANK DO NOT CONVERT
+T110  RJ    T85         T84         CONVERT TO XS-3 AND
+      TP    A           W+12         STORE IN W+12
+      SP    W+13                    SAVE EXECUTION ADDRESS
+      TP    A           TEMP+7       IN TEMP+7 AND TEST IF
+      EJ    BLNKS       T113         BLANK DO NO CONVERT
+      RJ    T85         T84         CONVERT TO XS-3 AND
+      TP    A           W+13         STORE IN W+13
+T111  SP    W+14                    TEST IF OP IS BLANK IF
+      EJ    BLNKS       T114         SO JUMP TO RSRV TEST
+      RJ    T85         T84         CONVERT TO XS-3 SPLIT
+      LQ    A           A+24         OFF TWO LOW ORDER CHAR
+      LTL   12          W+14         ACTERS STORE IN W+14
+      SP    W+15                    STORE U FIELD IN ACCUM
+      RJ    T85         T84          CONVERT TO XS-3
+T112  TP    A           W+15         STORE IN W+15
+      SP    W+16                    STORE V FIELD IN ACCUM
+      RJ    T85         T84          CONVERT TO XS-3
+      TP    A           W+16         STORE IN W+16
+      RJ    T101        WBTAPE      SET UP OCTAL TAPE BUFFER
+T113  MJ                            EXIT
+T114  TP    W+2         A           TEST LOCATION FIELD FOR
+      EJ    RSRV        T115         IF SO JUMP TO T115
+      RPV   2           T113        SET STORAGE AND EXECUTION
+      TP    BLNKS       W+12         TO ZERO FOR EQLS + SETL
+T115  SP    W+3                     TEST IF U FIELD OF RSRV
+      ZJ    L+2         L+1          IS ZERO IF SO CLEAR
+      TP    BLNKS       W+12         STORAGE ADDRESS
+      SP    W+5                     TEST IF V FIELD OF RSRV
+      ZJ    T113        L+1          IS ZERO IF SO CLEAR
+      TP    BLNKS       W+13         EXECUTION ADDRESS
+      MJ                T113        JUMP TO CONVERSION EXIT
+T120                    10B)        EXECUTION LOCATION COUNTER
+T121                    10B)        STORAGE LOCATION COUNTER
+T122        20000B)                 L( TYPE CONSTANT TALLY
+T123        20144B)                 L( TYPE CONSTANT MAXIMUM
+T124                                ADDRESS OF 1ST CONSTANT
+T125        20000B)                 UNDEFINED TAG TALLY
+T126        20113B)                 UNDEFINED TAG MAXIMUM
+T129        21750B)                 TAG MAXIMUM
+T127                                ADDRESS OF 1ST UNDEF TAG
+T128        20000B)                 TAG TALLY
+T130                                EQLS TALLY
+T131                                EQLS MAXIMUM
+T132                                DUPLICATE TAG TALLY
+T133                                DUPLICATE TAG MAXIMUM
+T134                                LAST EXECUTION ADDRESS
+T135                                LAST STORAGE ADDRESS
+T136                                INPUT BLOCKETTE COUNT
+T136A                               INPUT BLOCKETTE TALLY
+T137                                DRUM STORE TALLY
+T138                                ERROR INDICATOR
+T139  B                             BLOCKETTE TALLY
+T140                                OUTPUT BLOCK TALLY
+T141                                DRUM TO CORE TALLY
+T142        20114B                  OPERATION TABLE TALLY
+T144  B     5                       OCTAL TAPE BLOCKET TEST
+T145  B     5                       OCTAL TAPE BLOCKET TALLY
+T146  B     24                      OCTAL TAPE BLOCK TALLY
+T148  MJ                T5          DUMMY COMMAND
+T149        WT+1200     WT          RESETTING CONSTANT
+T150        W+1         WT+1200     RESETTING CONSTANT
+T151  RJ    T20         T18         TO READ INPUT TAPE
+T152  TP    OTABLE      Q           FOR OPERATION LOOKUP
+T153        W+3         W+1         RESETTING CONSTANT
+T154        W+5         WT+1200     RESETTING CONSTANT
+T155        W+6         T69-1       RESETTING CONSTANT
+T157                    BT+100      RESETTING CONSTANT
+T160  RPB   20          L+2         SAVE END INSTRUCTION
+      TP    W+1         BUF2+900     IN BUF2+900
+      RS    T122        RPD         TEST IF L( TYPE CONSTANT
+      SJ    T165        L+1          HAVE BEEN USED
+      RPV   20          L+2         SET STORAGES W - W+19
+      TP    BLNKS       W            TO BLANKS
+      RPB   3           L+2         STORE THE WORDS CONSTANT
+T161  TP    CPRINT      W+5          POOL IN W+5 - W+7
+      LTL   21          TEMP+5      STEUP CONSTANT INDEX
+      TP    T134        W+13        STORE EXECUTION ADDRESS
+      RA    T134        L(1)        BUMP EXECUTION ADDRESS
+      SS    T135                    TEST IF STORAGE ADDRESS
+T162  EJ    L(1)        L+2          EQUAL EXECUTION ADDR-
+      TP    T135        W+12         IF NOT STORE IN W+12
+      RA    T135        L(1)        BUMP STORAGE ADDRESS
+      RJ    L           L+1         ONE SHOT SWITCH
+T163  SP    CPT                     SPLIT BINARY CONSTANT
+      RJ    T87         T86          AND STORE IN W+14 - W+16
+      RA    L-2         L(100000B)  BUMP CONSTANT POOL FETCH
+      RPB   2           L+2         STORE SYMBOLIC CONSTANT
+      TP    CPT+100     W+9          INTO W+9 AND W+10
+T164  RA    L-1         L(200000B)  BUMP FETCH
+      RJ    T25         T21         STORE IN OUTPUT BUFFER
+      RPV   3           L+2         CLEAR STORAGES
+      TP    L(0)        W+5          W+5 - W+7
+      IJ    TEMP+5      T161+2      TEST FOR ALL CONSTANTS
+T165  RS    T125        RPD         TEST FOR UNDEFINED TAGS
+      SJ    T170-1      L+1          IF NOT EXIT  IF SO
+      RPV   20          L+2         CLEAR STORAGES
+      TP    BLNKS       W            W TO W+19
+      RPB   3           L+2         STORE THE WORDS UNDEFIN
+T166  TP    UTPRNT      W+5          ED TAGS IN W+5 TO W+7
+      LTL   21          TEMP+5      SET UP UNDEF TAG INDEX
+      SP    L(0)                    SET OCTAL TRANSLATION TO
+      RJ    T87         T86          ZERO FOR UNDEFINED TAGS
+      RJ    T163-1      T161+2      STORE IN W+14 W+15 W+16
+      TP    UT          W+9         STORE UNDFD TAG IN W+9
+T167  RA    L-1         L(100000B)  BUMP FETCH
+      RJ    T25         T21         STORE IN OUTPUT BUFFER
+      RPV   3           L+2         CLEAR STORAGES W+5 W+6
+      TP    L(0)        W+5          AND W+7
+      IJ    TEMP+5      T166+2      TEST FOR ALL UNDEFND TAG
+      RPB   20          L+2         BRING END INSTRUCTION
+T170  TP    BUF2+900    W+1          IN W STORAGES
+      RJ    T69         T67         TRANSLATE U ADD OF END
+      RJ    T85         T84         CONVERT TO XS-3
+      RPV   8           L+2         CLEAR STORAGES
+      TP    BLNKS       W+12         W+12 TO W+19
+      TP    A           W+15        STORE STARTING ADDRESS
+      RJ    T25         T21         STORE IN OUTPUT BUFFER
+      TP    PSTOP       W+2         STORE PRTR STOP IN W+2
+      RJ    T25         T21         STORE IN OUTPUT BUFFER
+T171  SJ    L+4         L+1         IF TAPE DID NOT WRITE
+      TP    T22+3       T22+2        GIMMICK TEST
+      RJ    T25         T21         WRITE LAST BLOCK OF
+      SJ    L+1         L-1          SYMBOLIC TAPE
+      EF                RWND4       REWIND INPUT TAPE
+T172  EF                RWND5       REWIND OUTPUT TAPE
+      SP    T174                    TEST IF OCTAL TAPE
+      ZJ    L+1         T173         IS TO BE WRITTEN
+      TP    L(170000B)  Q           STORE MASK IN Q
+      QS    T174        WTP6        SET OCTAL TAPE WRITE
+      QS    T174        RWND6       SET OCTAL TAPE REWIND
+      RJ    T109        T102A+1     WRITE OCTAL TAPE
+T173  TV    L(40011B)   40035B)     SET FINAL STOP EXIT
+      RS    Q           Q           CLEAR A + Q
+      MJ                40034B)     FINAL STOP
+T174  B                             OCTAL TAPE INDICATOR
+T175  RJ    T177        T177        SET NONSHIFT SWITCH
+      TP    T182        W+15        STORE BOSS EXIT IN W+15
+      TP    W+5         A           LOOK UP V ADDRESS IN
+      RPU   30          L+2          TABLE BEGINNING IN T182
+      EJ    T182+1      L+4          +1  IF NOT THERE STORE
+T176  SP    L(0)                     DEF WARNING IN ERROR
+      TP    ILL         T138        INDICATOR AND SET
+      MJ                T178         ACCUMLATOR TO ZERO
+      SN    Q           15          COMPUTE LOCATION+1
+      SA    T181                     OF ENTRY IN TABLE THAT
+      AT    T181+1      L+1         MATCHES AND STORE IT
+      TP    T182+1      Q            IN Q
+T177  RJ    L           L+1         ONE SHOT SWITCH
+      QT    T181+2      A           MASK OFF LOW ORDER 6
+      ZJ    L+1         T176+1       DIGITS IF ZERO -
+T178  RJ    T43         T43-2        AND STORE IN W+16
+      MJ                T12         EXIT
+      RJ    T177        T175+1      ENTER FOR IN BOSS
+      LQ    Q           21          SHIFT Q 15 PLACES TO RT
+T179  MJ                T177+1      EXIT
+      RJ    T69         T68         TRANSLATE V ADDRESS
+      TP    T138        W+19        STORE ERROR INDICATOR
+      SA    T181+3                  ADD DUMMY COMMAND
+T180  RJ    T87         T86         STORE IN W+14 W+15 W+16
+      MJ                T12         EXIT TO STORE ROUTINE
+      SP    T182-1                  STORE DUMMY IN A
+      MJ                T180        EXIT
+T181        20036B)                 BOSS TABLE TALLY
+      TP    T182+1      Q           DUMMY COMMAND
+      B     777777                  V MASK
+      RJ    X2X         OPTABL      DUMMY COMMAND
+      RJ    X2X         BOSS        DUMMY COMMAND
+T182                    X2X         BOSS EXIT
+      XS3   FLDEC                   FLDEC
+            PSUEDO+2    PSUEDO+6    IN OUT
+      XS3   OCTAL                   OCTAL
+            PSUEDO      PSUEDO+4    IN OUT
+      XS3   FIXBIN                  BIXBIN
+            PSUEDO+8    PSUEDO+12   IN OUT
+      XS3   VARBIN                  VARBIN
+            PSUEDO+10   PSUEDO+14   IN OUT
+      XS3   VARCAR                  VARCAR
+            PSUEDO+18               IN
+      XS3   ALPHAN                  ALPHAN
+                        PSUEDO+16      OUT
+      XS3   FWD                     FWD
+                        PSUEDO+37      OUT
+      XS3   BACK                    BACK
+                        PSUEDO+39      OUT
+      XS3   BINARY                  BINARY
+                        PSUEDO+26      OUT
+      XS3   XS3                     XS3
+                        PSUEDO+28      OUT
+      XS3   W                       W
+                        PSUEDO+29      OUT
+      XS3   X                       X
+                        PSUEDO+31      OUT
+      XS3   Y                       Y
+                        PSUEDO+33      OUT
+      XS3   Z                       Z
+                        PSUEDO+35      OUT
+      XS3   TABLE                   TABLE
+            PSUEDO+41               IN
+OPTABLEQLS  17634B)                 DEFINTION FOR BOSS
+X2X   EQLS  17633B)                 DEFINTION FOR BOSS
+PSUEDOEQLS  17725B)                 DEFINTION FOR BOSS
+BOSS  EQLS  17634B)                 DEFINTION FOR BOSS
+SORT  SP    T128                    SUBTRACT HIGH ORDER 2
+      SS    RPD                      FROM TAG TALLY
+      AT    L(100000B)  Q            LEAVE IN U PART OF Q
+      RA    T210+1      Q           THIS IS A CLOSE SUB-
+T200  RA    T210A       Q            ROUTINE THAT WILL SORT
+      RA    T203        Q            THE TAG TABLE BEGINNING
+      RA    T208+2      Q            AT THE SYMBOLIC LOCATON
+      RA    T209        Q            TT INTO AN ASCENDING
+      RA    T209+2      Q            SEQUENCE WHERE EACH
+T201  RA    T210+2      Q            ENTRY IS TREATED AS A
+      RA    T210A-2     Q            36 BIT NUMBER WITHOUT
+      RA    T210A+1     Q            SIGN  THE LOCATIONS
+      LQ    Q           21           ASSOCIATED WITH THE
+      RA    T212        Q            ENTRIES IN THE TT TABLE
+T202  RA    T210        Q            BEGIN IN THE SYMBOLIC
+      TP    L(1)        TEMP         LOCATION TL THE TL
+      RA    K           L(1)         TABLE IS 1024 WORDS
+      LA    TEMP        1            LONG AND CONTAINS BOTH
+      TJ    Q           L-2          STORAGE AND EXECUTION
+      TV    Q           T211+1       LOCATIONS IN U AND V
+      IJ    T211+1      L+1          AND IS LOCATED 1025
+      TP    L(1)        Q            CELLS AWAY FROM THE
+      SP    T211                     TAGS THEY ARE ASSOCIATD
+T203  RPV               L+2          WITH  THIS ROUTINES
+      AT    L(100000B)  BUF1         REQUIRES 2 BUFFERS EACH
+      TV    T211+1      T212+1       EQUAL IN LENGTH TO THE
+      TU    T210A-1     T204+3       SIZE OF THE TAG TABLE
+      TU    T211+1      T205+1       THIS BUFFERS ARE NAMED
+T204  TU    T211+1      T206+1       BUF1 AND BUF2  THE
+      TV    T211        T205+1       SORTED TABLES ARE LEFT
+      TV    T203+1      T206+1       IN THEIR ORIGINAL
+      TU                T205-1       BUFFERS AT THE TERMI-
+      RA    L-1         L(100000B)   NATION OF THE SORT
+      QT    FILL        A            THE TL TABLE IS TESTED
+T205  ZJ    L+1         T206+1       BIT BY BIT BEGINNING
+      TP    FILL        FILL         IN THE LOW ORDER POSTON
+      RA    L-1         L(100001B)   WHEN A ZERO IS FOUND
+      TU    A           T206+1       THE CORRESPONDING DUMMY
+      IJ    T212+1      T204+3       TP COMMAND IS PLACED
+T206  MJ                T207         IN BUF1  WHEN A ONE
+      TP    FILL        FILL         IS FOUND THE CORRESP-
+      RA    L-1         L(100001B)   ONDING TP DUMMY IS
+      TU    A           T205+1       PLACED IN THE BUF2
+      IJ    T212+1      T204+3       WHEN ONE BIT OF EACH
+T207  TV    T206+1      T208         ENTRY IN THE TL TABLE
+      SP    T212                     HAS BEEN TESTED THE
+      SS    T208        15           TP DUMMIES REPRESENTING
+      AT    T213        L+1          ONES ARE MOVED TO THE
+      RP                L+2          BUF1 BUFFER IMMEDIATELY
+T208  TP    BUF2        FILL         FOLLOWING THE ZERO TP
+      QJ    L+1         T203+2       DUMMIES  WHEN ALL 36
+      RPB               L+2          BITS OF EACH ENTRY HAVE
+      TU    BUF1        BUF2         BEEN TESTED A MJ COMM-
+      SP    T211                     AND IS STORED AFTER THE
+T209  RPV               L+2          LAST DUMMY TP COMMAND
+      AT    L(1)        BUF1         THE DUMMY TP COMMANDS
+      RPB               L+2          ARE THE OBEYED THESE
+      TU    BUF2        BUF1         WILL SHUFFLE THE TABLES
+T210  TP    T213+1      BUF1         INTO THEIR PROPER SEQ-
+      RJ    BUF1        BUF1         UENCE  THE APPROXIMATE
+      RPB               L+2          SORTING SPEED IS 1.3
+      TP    BUF2+1      TT           SECONDS PER 100 ENTRIES
+      RPU               L+2          A MAXIMUM OF 1024
+      RA    BUF1        T212+2       ENTRIES MAY BE SORTED
+T210A RJ    BUF1        BUF1         THE ENTRY POINT FOR THIS
+      RPB               FILL         SORT ROUTINE IS AT THE
+      TP    BUF2+1      TL           SYMBOLIC LOCATION SORT
+T211  TP    TT-1        BUF2         THE EXIT POINT IS
+            BUF1                     AT THE SYMBOLIC LOCA-
+T212  TP    BUF2        BUF1         T210A + 1
+      B                              WORKING STORAGE
+            1025                     TAG LOCATION - TAG TABLE
+T213  RPB               T208+1
+      MJ                FILL
+RDTP4 B     020006240000             READ INPUT TAPE
+RWND4 B     020020040000             REWIND INPUT TAPE
+MBACK B     020007440000             MOVE INPUT TAPE BACK
+MBCK1 B     020007440001             MOVE INPUT TAPE BACK 1
+WTP5  B     020004650000             WRITE OUTPUT TAPE
+RWND5 B     020020050000             REWIND OUTPUT TAPE
+WTP6  B     020014660000             WRITE OCTAL TAPE
+RWND6 B     020020060000             REWIND OCTAL TAPE
+STAPE B     020060000000             STOP TAPE
+NOP   XS3      NOP                   ---NOP WARNING
+DEC   XS3      DEC                   ---DEC WARNING
+OCT   XS3      OCT                   ---OCT WARNING
+DEF   XS3      DEF                   ---DEF WARNING
+ILL   XS3      ILL                   ---ILL WARNING (BOSS)
+DUP   XS3      DUP                   ---DUP WARNING
+EXP   XS3      EXP                   ---EXP WARNING
+L1320       1320                     DRUM FETCH CONSTANT
+E     XS3   E                        E (TEST CONSTANT)
+S     XS3   S                        S (TEST CONSTANT)
+EQLS  XS3   EQLS                     EQLS (TEST CONSTANT)
+RSRV  XS3   RSRV                     RSRV (TEST CONSTANT)
+SETL  XS3   SETL                     SETL (TEST CONSTANT)
+END   XS3   END                      END (TEST CONSTANT)
+SIND                                 STORAGE INDICATOR
+S134  B34   1                        ONE SCALED 34
+L10B2 B     324464741135             LOG 10 BASE 2 SCALED 33
+S135  B     400000000000             1 SCALED 35
+OMASK B     077770000000             OPERATION MASK
+XS3   B     726500000000             XS3
+LPCT  B     377737773777             LOOP COUNTER
+BTST  B     202020202020             TEST FOR LETTERS A B C D
+WDA   B     000100000000             OCTAL TAPE WORD ADDER
+RPD         20001B)                  REPEAT DUMMY
+Z3S   B     030303030303             SIX XS3 ZEROES
+XS3Z  B     000303030303             FIVE XS3 ZEROES
+BLNKS B     010101010101             BLANKS
+PSTOP B     606060606060             PRINTER STOP
+CPRINTXS3    CONST                   (CONSTANT POOL) HEADING
+      XS3   ANT  P                    FOR SYMBOLIC OUTPUT
+      XS3   OOL                       LISTING
+UTPRNTXS3    UNDEF                   (UNDEFINED TAG) HEADING
+      XS3   INED                      FOR SYMBOLIC OUTPUT
+      XS3   TAGS                      LISTING
+      END

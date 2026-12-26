@@ -1,0 +1,169 @@
+      SETL  1           1           THIS ROUTINE LOADS A
+T     RSRV  5           5            PROGRAM INTO MEMORY
+TT    RSRV  6           6            FROM A SLAP SYMBOLIC
+B     RSRV  20          20           OUTPUT TAPE. SINCE SLAP
+BB    RSRV  470         470          WRITES THE SYMBOLIC
+      SETL  43220B)     43220B)      TAPE IN THE FIXED BLOCK
+RDSYMBRJ    SAVE+5      SAVE         MODE, THIS ROUTINE
+      RPB   159         CORE         READS IT IN THE FIXED
+      TP    L+1         CORE         BLOCK MODE BECAUSE OF
+      SETL              766B)        THE BAD SPOT DETECTION
+CORE  SP    Q           12           INCOMPATIBILITIES BE-
+      RPB   3           L+2          TWEEN FIXED BLOCK AND
+      AT    E           E            VARIABLE BLOCK MODES.
+JMPSETTP    DRUMST+1    BACKEN+2
+      EF                NORMAL      THE CONSOLE REGISTERS
+SETUPSTP    L(2)        IB           AND CORE ARE PRESERVED
+      TV    CONVRT      LAST         BY USING THE SAVE ROU-
+      TV    SEQ         BREAKS       TINE AND DRUM-CORE
+      EF                E            IMAGE. WHILE OPERATING
+      TV    JMPSET      STORE        FROM CORE, THE ROUTINE
+      TP    J3NO        TR1          AND ITS BUFFER OCCUPY
+      TP    L(455)      SIZE         CELLS 0 TO 1024. ANY
+      TV    BBV         TP           DRUM ADDRESS TO BE
+TRASH TP    LAST        TT           LOADED IS STORED IN THE
+      TP    TP          TT+1         CORE BUFFER UNTIL THAT
+      TP    SIZE        TT+2         BUFFER IS FILLED. WHEN
+      TP    STORE       TT+3         THE BUFFER IS FULL, THE
+      TP    TR1         TT+4         INPUT TAPE IS STOPPED
+      TP    TR1+1       TT+5         AND THE CORE BUFFER IS
+SET4  TP    L(4)        FOUR         UNLOADED. ALL CORE
+READ  RPV   20          L+2          ADDRESSES ARE LOADED
+      ER1               B            DIRECTLY UNLESS THEY
+      SP    B+2                      ARE BETWEEN 0 AND 1224.
+      EJ    ENDOP       END          IN THAT CASE, THEY ARE
+CONVRTTP    B+12        A            TREATED AS DRUM ADD-
+      EJ    C01         EXEC         RESSES AND STORED IN
+BOX   RJ    X+9         X            THE CORE BUFFER. WHEN
+      TJ    L(20000B)   CORADD       THE CORE BUFFER IS UN-
+      TJ    L(40000B)   TEST         LOADED, THE CONTENTS OF
+INSERTTP    A           LAST+1       THE ADDRESSES 0 TO 1024
+      SS    L(1)                     ARE STORED IN DCI.
+      EJ    LAST        L+2          WHEN DCI GOES TO CORE
+      MJ                BREAKS       AT THE COMPLETION OF
+      TP    LAST+1      LAST         THE LOADING, THE CONT-
+      RJ    X+25        X+10         ENTS OF CELLS 0-1024
+TP    TP    A           BB           ARE THEN IN PLACE.
+      RA    TP          L(1)
+      RA    TR1         L(100000B)  LOADING OF THE TAPE IS
+      RS    SIZE        L(1)         TERMINATED BY THE END
+TEST  RJ    L           L+1          INSTRUCTION ON THE TAPE.
+      IJ    FOUR        READ         THE IS KEPT MOVING AS
+      RPV   20          L+2          LONG AS THE BUFFER IS
+      ER1               B            NOT FULL OR END NOT
+      ER                A            FOUND. HENCE, PROGRAMS
+      ZJ    PARITY      L+1          WITH CORE STORAGE ADD-
+      SP    B+2                      RESSES WILL LOAD FREE
+      EJ    ENDOP       END+5        RUN. THE PROGRAM LOADED
+      TP    SIZE        A            IS A TRANSLATION TO
+      SJ    L+1         LLINE        BINARY OF THE OCTAL
+      EF                STOPTP       TRANSLATION ON THE SLAP
+      RJ    TEST        CONVRT       TAPE. THE STORAGE ADD-
+      MJ                DUMP         RESS IS USED UNLESS THE
+LLINE RJ    TEST        CONVRT       STORAGE AND EXECUTION
+      MJ                TRASH        ARE THE SAME. BLANK
+CORADDTJ    LAP         ADJUST       LINES AND ILLEGAL STOR-
+      TV    A           CORADD+3     AGE ADDRESSES ARE SKIP-
+      RJ    X+25        X+10         PED. THE U-ADDRESS OF
+      TP    A           FILL         THE END INSTRUCTION IS
+      MJ                TEST         ASSUMED TO BE THE START
+ADJUSTSA    LAPCON                   ADDRESS OF THE PROGRAM
+      MJ                INSERT       BEING LOADED AND WILL
+EXEC  TP    B+13        A            APPEAR IN PAK UPON
+      EJ    C01         TEST         COMPLETION OF LOADING.
+      MJ                BOX          THE TAPE REWINDS AT
+TR1   RPB               L+2          THIS TIME.
+      TP    FILL        FILL
+      MJ                FILL        EACH LINE (BLOCKETTE) OF
+BREAKSRJ    L           SEQUIN       SYMBOLIC TAPE IS PROC-
+      TV    STORE       TR1          ESSED AND STORED AS IT
+      RS    STORE       L(2)         IS READ. HENCE, SINCE
+      RPB   2           L+2          A PARITY ERROR IS NOT
+STORE TP    TR1         BACKEN+2     DETECTED UNTIL THE END
+      RS    SIZE        L(2)         OF A BLOCK, ENOUGH
+SEQUINTV    LAST+1      TR1+1        INFORMATION MUST BE
+      LQ    TP          A+15         SAVE SO THAT A RECOV-
+      TU    Q           TR1+1        ERY MAY BE MADE IF A
+      TP    J3NO        TR1          PARITY ERROR OCCURS.
+      MJ                INSERT+4     THIS INFORMATION IS
+END   RP0   20          L+2          SAVED IN THE TT BUFFER
+      ER1               A            AT THE BEGINNING OF
+      IJ    FOUR        L-2          EVERY BLOCK. A PARITY
+      ER                A            ERROR WILL CAUSE THE
+      ZJ    PARITY      L+1          TAPE TO ROCK ON ALL
+      EF                STOPTP       BIASES INDEFINITELY.
+      EF                E+2
+      SP    B+15                    IN ORDER TO SPEED UP THE
+      RJ    X+9         X            UNLOADING OF THE CORE
+      TV    A           EXIT+1       BUFFER TO DRUM, THE
+      RJ    DUMP+2      DUMP         BUFFER IS SET UP IN THE
+      MJ                RESTOR       FOLLOWING MANNER=
+PARITYIJ    IB          L+2           AS LONG AS THE CELLS
+      TP    L(2)        IB            TO BE LOADED ARE IN
+      LA    A           12            SEQUENCE, THEY ARE
+      AT    LOWBIS      T             STORED SEQUENTIALLY
+      EF                T             FROM THE BEGINNING OF
+      EF                E+1           THE BUFFER. ONE SET OF
+      TP    TT          LAST          TRANSFER COMMANDS IS
+      TP    TT+1        TP            GENERATED FOR EACH
+      TP    TT+2        SIZE          SEQUENCE. THE 2 TRANS-
+      TP    TT+3        STORE         FER COMMANDS ARE STOR-
+      TP    TT+4        TR1           ED AT THE BACKEND OF
+      TP    TT+5        TR1+1         THE BUFFER. EACH BREAK
+      EF                E             IN SEQUENCE CREATES A
+      MJ                SET4          NEW PAIR OF TRANSFER
+DUMP  TV    STORE       TR1+2         COMMANDS. WHEN THE
+      RJ    BACKEN+2    TR1           INFORMATION TO BE
+      MJ                SETUPS        LOADED AND THE TRANS-
+X     TP    L(4)        T+1           FER COMMANDS MEET, THE
+      ST    C03         Q             TAPE IS STOPPED AND
+      RS    T           T             CONTROL IS TRANSFERRED
+      LQ    Q           6             TO THE STRING OF TRAN-
+      LQ    Q           6             SFER COMMANDS. THIS
+      SP    T           3             EMPTIES THE BUFFER AND
+      QA    L(7)        T             LOADING IS RESUMED.
+      IJ    T+1         X+4           TREATING THE BUFFER
+      SP    T                         THIS WAY MAKES IT
+      MJ                              POSSIBLE TO TAKE MAX-
+      TP    B+14        A             IMUM ADVANTAGE OF THE
+      ST    L(303B)     Q             SIZE OF THE BUFFER AND
+      LQ    Q           18            ALSO UNLOAD IT WITH
+      TP    L(1)        T+1           THE FEWEST NUMBER OF
+      RJ    X+9         X+2           DRUM REFERENCES.
+      TP    A           T+2
+      TP    B+15        A            THE CONVERSION ROUTINE
+      RJ    X+9         X             USED TO CONVERT FROM
+      TP    A           T+3           XS3 OCTAL TO BINARY
+      TP    B+16        A             STARTS AT TAG X. THE
+      RJ    X+9         X             ROUTINE FROM X TO X+9
+      TP    A           T+4           CONVERTS THE XS3 OCTAL
+      SP    T+2         15            NUMBER IN A-RIGHT TO
+      SA    T+3         15            BINARY AND LEAVES IT IN
+      SA    T+4                       A-RIGHT. IF THE ROUT-
+      MJ                              INE IS USED FROM X+10
+E     B     020000200000              TO X+25 THE OP-U-V OF
+      B     000001200001              THE WORD TO BE LOADED
+      B     000016377777              IS TRANSLATED FROM
+STOPTPB     020060000000              XS3 OCTAL TO BINARY AND
+NORMALB     020000150000              PACKED INTO ONE WORD.
+LOWBISB     020000160000              THE ASSEMBLED BINARY
+J3NO  RPB               TR1+2         WORD IS LEFT IN A-RT.
+ENDOP B18   305027
+C01   B     010101010101             THE SLAP SYMBOLIC TAPE
+LAP                     1225B)        MAY BE READ FROM ANY
+LAST                    FILL          UNISERVO BY SETTING THE
+                        FILL          DESIRED NUMBER IN THE
+LAPCON                  DCI+3         LOW-ORDER OF THE Q
+BBV                     BB            REGISTER. A LEGAL
+C03   B     000303030303              UNISERVO NUMBER MUST
+SEQ                     SEQUIN        BE SPECIFIED.
+SIZE  EQLS  CORE+1
+FOUR  EQLS  CORE                     WHEN REUSING OR RESTART-
+DRUMSTEQLS  40000B)                   ING THIS ROUTINE, THE
+DCI   EQLS  41770B)                   DRUMSTART SHOULD BE
+BACKENEQLS  CORE-3                    USED SO THAT THE ROUT-
+SAVE  EQLS  40037B)                   INE WILL BE BROUGHT
+RESTOREQLS  40046B)                   FROM DRUM TO CORE BE-
+EXIT  EQLS  40034B)                   FORE EACH USE. THIS IS
+IB    EQLS  CORE+2                    NECESSSARY BECAUSE PARTS
+      END

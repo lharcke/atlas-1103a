@@ -1,0 +1,37 @@
+.TH T2P 1 "December 2026" "Atlas 0.6" "User Commands"
+.SH NAME
+t2p \- convert Excess-3 virtual magnetic tape to ASCII print file
+.SH SYNOPSIS
+.B t2p
+.I virtual_tape_file
+.SH DESCRIPTION
+.B t2p
+reads an AWS/SIMH-format virtual magnetic tape image
+.RI ( .aws
+or
+.IR .tap )
+containing 6-bit Excess-3 character data written by
+.BR c2t (1)
+or a UNIVAC 1103A Uniservo tape unit, decodes each 120-byte card/line record into 120 ASCII characters, and writes the resulting text to
+.IR <stem>.prn .
+.PP
+Reading stops when a tape mark
+.RB ( 0x40 ),
+a zero-length block, or physical end-of-file is encountered.
+SLAP printer stop codes
+.RB ( 060
+octal) are rendered as spaces.
+.SH FILES
+.TP
+.I <stem>.prn
+Output ASCII print listing created in the same directory as
+.IR virtual_tape_file .
+.SH EXIT STATUS
+.B t2p
+exits 0 on success, and >0 if an error occurs.
+.SH SEE ALSO
+.BR atlas (1),
+.BR c2t (1),
+.BR u1103asm (1)
+.SH AUTHORS
+Original Windows utility by Stephen W. Boyd (2009); native POSIX port for Atlas 0.6 by Leif Harcke (2026).

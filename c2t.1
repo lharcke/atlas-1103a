@@ -1,0 +1,38 @@
+.TH C2T 1 "December 2026" "Atlas 0.6" "User Commands"
+.SH NAME
+c2t \- convert ASCII card text file to Excess-3 AWS virtual magnetic tape
+.SH SYNOPSIS
+.B c2t
+.I text_file
+.RB [ \-b
+.IR cards_per_block ]
+.SH DESCRIPTION
+.B c2t
+reads an ASCII source or data file line by line, encodes each line as an 80-column punched-card image padded to 120 bytes (twenty 36-bit UNIVAC 1103A words) using 6-bit Excess-3 character codes, and writes the resulting records to an AWS/SIMH-compatible virtual magnetic tape image named
+.IR <stem>.aws .
+.PP
+Each data block on the virtual tape is preceded by a 6-byte AWS block header containing the current block byte length, the previous block byte length, and block flags
+.RB ( 0xA0 ).
+After all cards have been written,
+.B c2t
+appends a 6-byte end-of-file tape mark
+.RB ( 0x40 ).
+.SH OPTIONS
+.TP
+.BI \-b " cards_per_block"
+Pack between 1 and 6 card images (120 to 720 bytes) into each virtual tape block.
+The default is 1 card per block (120 bytes).
+.SH FILES
+.TP
+.I <stem>.aws
+Output virtual magnetic tape file created in the same directory as
+.IR text_file .
+.SH EXIT STATUS
+.B c2t
+exits 0 on success, and >0 if an error occurs.
+.SH SEE ALSO
+.BR atlas (1),
+.BR t2p (1),
+.BR u1103asm (1)
+.SH AUTHORS
+Original Windows utility by Stephen W. Boyd (2009); native POSIX port for Atlas 0.6 by Leif Harcke (2026).

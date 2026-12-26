@@ -1,0 +1,245 @@
+      SETL  40000B)     40000B)     OPERATIONS PACKAGE
+DRUMSTMJ                LOAD        LOAD LIBRARY FROM TAPE
+      MJ                            DRUM F1
+      MS                DRUMST      UNIVERSAL STOP
+      MJ                BOSS1       BOSS COLD START
+      MJ                BOSS2       BOSS ERROR RESTART
+      MJ                BOSS3       BOSS GO TO NEXT JOB
+      MJ                BOSS4       BOSS RECOVERY RESTART
+      MJ                SLAP        SYMBOLIC ASSEMBLY
+      MJ                DUMP        FREE RUN OCTAL DUMP
+      MJ                SLAPSY      READ SLAP SYMBOLIC TAPE
+      MJ                SLAP8       READ SLAP OCTAL TAPE
+      MJ                BINARY      TWO-CORE BINARY DUMP
+      MJ                DUPE        TAPE DUPE AND/OR COMPARE
+      MJ                PRINT       PRINT BINARY TAPE
+      MJ                PAPER       PAPER TAPE PACKAGE
+      MJ                SL          PREPARE SERVICE LIBRARY
+      MJ                LOADER      4-FIELD OCTAL LOADER
+      MJ                RELATE      SLAP RELATIVIZER
+      MJ                TAG         TAG OR CLEAR DRUM/CORE
+      MJ                LOADCL      LOAD A CELL FROM Q
+      MJ                WORD2Q      DISPLAY A CELL IN Q
+      MJ                FILEND      REWIND TAPES-EOF OPTION
+      MJ                CTTSIM      CARD TO TAPE SIMULATOR
+      MJ                TTC         TAPE TO CARD SIMULATOR
+      MJ                TRACE       MACHINE LANGUAGE TRACE
+      MJ                OPEN        OPEN
+      MJ                OPEN+4      OPEN
+      MJ                OPEN+8      OPEN
+EXIT  RJ    L           L+1         COMMON EXIT FOR ALL
+      MS                40000B)      SERVICE ROUTINES
+MFF                                 BOSS MASTER FLIP-FLOP
+SAVE  TP    CELL0       DCI+3       THIS ROUTINE SAVES A, Q,
+      TP    Q           DCI          F1 AND THE FIRST 660
+      LTL               DCI+1        CELLS OF CORE.
+      TP    A           DCI+2        A MANUAL JUMP IS SET IN
+      TP    DRUMST+1    CELL0        IN F1 TO INSURE PROPER
+      RPB   NDCI        DRUMST+2     EXECUTION OF ALL THE
+      TP    CELL1       DCI+4        SERVICE ROUTINES.
+RESTORTP    DCI         Q           THIS ROUTINE RESTORES
+      SP    DCI+1       36           A, Q, AND THE FIRST 660
+      SA    DCI+2                    CELLS OF CORE, ASSUMING
+      RPB   NDCI        L+2          THAT THESE HAVE BEEN
+      TP    DCI+4       CELL1        STORED IN DCI BY SAVE,
+      TV    DCI+3       CELL0        ONLY THE V-ADDRESS OF
+      RJ    L           L+1          F1 IS RESTORED. THE
+      MJ                EXIT         COMMON EXIT IS USED
+LOAD  RJ    PARAM       CALL        THE FOLLOWING SETS OF
+      02    READDR      READDR       WORDS (4 WORDS PER SET)
+            19                       ARE THE PARAMETER SETS
+                                     WHICH CONTROL THE
+BOSS1 RJ    PARAM       DCI          SELECTION OF THE PROPER
+      03    DCI         DCI          SERVICE ROUTINE. THESE
+            1024B)                   PARAMETERS ALSO ARE
+                                     USED BY THE PREPARE
+BOSS2 RJ    PARAM       17635B)      SERVICE LIBRARY ROUTINE
+      04    40002B)     40002B)      WHEN PREPARING A NEW
+            20                       LIBRARY
+                                     THE FORMAT OF EACH FOUR
+BOSS3 RJ    PARAM       CALL         WORD SET IS AS FOLLOWS*
+      05    40002B)     40002B)      *WORD1
+            20
+                                     IN NEARLY ALL CASES
+BOSS4 RJ    PARAM       CALL         THIS WORD HAS THE FORM
+      06    40002B)     40002B)
+            20                         RJ PARAM CALL
+
+SLAP  RJ    PARAM       CALL         THIS CALLING SEQUENCE
+      07    50000B)     50000B)      LOCATES THE PROPER
+            2200B)                   SERVICE ROUTINE ON
+                                     DRUM AND COMPUTES ITS
+DUMP  RJ    PARAM       CALL         CHECKSUM. IF THE SUM
+      10    40374B)     40374B)      IS CORRECT, CONTROL IS
+            702B)                    TRANSFERRED TO THE
+                                     SERVICE ROUTINE. IF
+SLAPSYRJ    PARAM       CALL         THE SUM IS INCORRECT,
+      11    43220B)     43220B)      THE BOSS MASTER FLIP-
+            241B)                    FLOP IS CHECKED. IF
+                                     THE MFF IS ZERO, THE
+SLAP8 RJ    PARAM       CALL         MACHINE STOPS ON AN
+      12    43461B)     43461B)      MSO WITH PAK=00002.
+            301B)                    IF THE MFF IS NON-ZERO
+                                     IT IS ASSUMED THAT THE
+BINARYRJ    PARAM       CALL         UNISERVO NUMBER OF THE
+      13    41276B)     41276B)      MAIN LIBRARY IS IN
+            232B)                    THE MFF (B0-B3) AND
+                                     THE ROUTINE IN QUES-
+DUPE  RJ    PARAM       CALL         TION IS SELECTIVELY
+      14    53373B)     53373B)      RESTORED FROM THE MAIN
+            304B)                    LIBRARY. THE SERVICE
+                                     REQUESTED IS THEN
+PRINT RJ    PARAM       CALL         PERFORMED.
+      15    53677B)     53677B)      IN CERTAIN CASES WHEN
+            440B)                    BOSS ROUTINES ARE
+                                     INVOLVED, CHECKSUMS
+PAPER RJ    PARAM       CALL         ARE NOT COMPUTED BY
+      16    54337B)     54337B)      THE CALL ROUTINE.
+            321B)                    WORD 1 MERELY TRANSFERS
+                                     CONTROL TO BOSS DIR-
+SL    RJ    PARAM       CALL         ECTLY.
+      17    52200B)     52200B)
+            352B)
+                                    *WORD 2
+LOADERRJ    PARAM       CALL
+      20    41530B)     41530B)      THE FORMAT OF THIS
+            162B)                    WORD IS
+
+RELATERJ    PARAM       CALL          OP    U     V
+      21    53011B)     53011B)      CODE STORE START
+            362B)
+                                     WHERE CODE=DRUMSTART
+TAG   RJ    PARAM       CALL         MINUS 40000. CODE IS
+      22    41712B)     41712B)      USED TO SELECTIVELY
+            12B)                     RESTORE THE ROUTINE
+                                     FROM TAPE. STORE IS
+LOADCLRJ    PARAM       CALL         THE INITIAL DRIM
+      23    41724B)     41724B)      STORAGE ADDRESS OF THE
+            7B)                      ROUTINE. START IS THE
+                                     ADDRESS TO WHICH CON-
+WORD2QRJ    PARAM       CALL         TROL IS TRANSFERRED
+      24    41733B)     41733B)      AFTER THE CHECKSUM IS
+            7B)                      FOUND TO BE CORRECT.
+
+FILENDRJ    PARAM       CALL
+      25    41742B)     41742B)     *WORD 3
+            26B)
+                                     THE U-ADDRESS OF THIS
+CTTSIMRJ    PARAM       CALL         WORD CONTAINS THE
+      26    52552B)     52552B)      NUMBER OF WORDS TO
+            237B)                    BE CHECKSUMMED.
+
+TTC   RJ    PARAM       CALL
+      27    40002B)     40002B)     *WORD 4
+            20
+                                     THE COMPUTED CHECK-
+TRACE RJ    PARAM       CALL         SUM IS STORED IN THIS
+                                     CELL BY THE PREPARE
+                                     LIBRARY ROUTINE.
+
+OPEN  RJ    PARAM       CALL
+                                     IN CERTAIN CASES CHECK-
+                                     SUMMING IS NOT DESIRED
+                                     BECAUSE BOSS OCCUPIES
+      RJ    PARAM       CALL         THE DRUM-CORE IMAGE.
+                                     IN THESE CASES, WORDS
+                                     TWO, THREE AND FOUR
+                                     ARE USED BY THE PREPARE
+      RJ    PARAM       CALL         LIBRARY ROUTINE BUT NOT
+                                     BY THE EXECUTIVE
+                                     ROUTINE ON DRUMSTARTS.
+
+P1                                  DRUM
+P2                                  PARAMETER
+PARAM                               STORAGES
+CALL  RJ    SAVE+5      SAVE        THIS ROUTINE IS THE
+      RPB   36          CELL1        BASIC PART OF THE EXEC
+      TP    L+1         CELL1        UTIVE ROUTINE. A,Q,F1,
+      SETL              1            AND PART OF CORE ARE
+INCORESP    PARAM       15           SAVE IN DCI AND THEN
+      TP    DRUMST+2    EXIT+1       THE ROUTINE TAKES IT-
+      TU    A           L+2          SELF TO CORE. THEN
+      RPB   3           L+2          3 PARAMETER WORDS
+      TP                LOCATE       (WORDS TWO, THREE AND
+      TP    LOCATE+1    Q            FOUR ABOVE) ARE BROUGHT
+      QT    UMSK        A            DOWN FROM DRUM. THESE
+      AT    JOF2        CKSUMR       WORDS ARE THEN USED TO
+      TU    LOCATE      CKSUMR+1     LOCATE AND CHECKSUM THE
+      RS    A           A            PROPER ROUTINE ON DRUM.
+CKSUMRRP2               L+2          THE COMPUTED CHECKSUM
+      SA                             IS COMPARED WITH THE
+      TP    A           A            CONTENT OF WORD FOUR
+      EJ    LOCATE+2    OK           (THE PREVIOUSLY COMPU
+      SP    LOCATE      6            ED CHECKSUM). IF THE
+      LTL               LOCATE       TWO COMPARE, CONTROL
+      SP    MFF                      IS TRANSFERRED TO THE
+      ZJ    BOSSIN      NOBOSS       ADDRESS SPECIFIED IN
+NOBOSSSP    LOCATE                   THE V-ADDRESS OF WORD 2
+      MS                2            ABOVE (AFTER RESTORING
+BOSSINTP    DCI         COZY+1       A, Q, F1 AND CORE).
+      TP    DCI+2       COZY+2       IF THE TWO DO NOT COMP
+      TP    TPTABL+11   DCI          ARE, THE BOSS MASTER
+      TP    LOCATE      DCI+2        FLIP-FLOP IS CHECKED.
+      TP    PARAM       COZY         IF IT IS ZERO, THE CODE
+      MJ                OUTCOR       WORD IS PUT IN A AND
+OK    TV    LOCATE      CKSOUT+1     THE ROUTINE STOPS WITH
+      TP    DCI         Q            PAK=2. IF IT IS NON-
+      SP    DCI+1       36           ZERO, IT IS ASSUMED
+      SA    DCI+2                    THAT BOSS IS IN CONTROL
+      RPB   NDCI        SETF1        AND THE SELECTIVE
+      TP    DCI+4       CELL1        RESTORE IS USED. AFTER
+JOF2  RP2               CKSUMR+2     THE SELECTIVE RESTORE
+UMSK  B15   77777                    IS ACCOMPLISHED, THE
+CR                      LOAD+1       SERVICE REQUESTED IS
+LOCATERSRV              3            DONE WITHOUT STOPPING.
+      SETL              S
+#
+# The following seems to be incorrect as it replaces the MJ
+# instruction in CELL0 with whatever happened to be in core
+# when the system was started. This causes all utilities
+# to fail unless F1 is manually set to 40001. To make this
+# consistent with the SAVE subroutine, I have changed the
+# original TP instruction to TV.
+#
+# SWB 2023/03/17
+#
+SETF1 TV    DCI+3       CELL0
+CKSOUTRJ    L           L+1          CORE IS PRESERVED DUR-
+      MJ                EXIT         ING ANY SELECTIVE RES-
+OUTCORTP    CR          PARAM        TORE, BUT NOT DURING
+      RJ    RESTOR+6    CALL+1       A NORMAL RESTORE. ON A
+      TP    COZY        PARAM        NORMAL RESTORE SECOND
+      TP    COZY+1      Q            CORE IS USED AS A TRAN
+      SS    A                        SFER BUFFER. NO ATTEMPT
+      SA    COZY+2                   IS MADE TO PRESERVE THE
+      MJ                CALL         INITIAL CONTENT OF THIS
+COZY                                 SPACE.
+
+
+READDRRJ    SAVE+5      SAVE        THIS ROUTINE READ ONE
+      RPB   16          170B)        BLOCK OF TAPE IN THE
+      TP    L+1         170B)        FIXED BLOCK MODE FROM
+      SETL              170B)        THE UNISERVO SPECIFIED
+      SP    Q           11           IN LOW Q. THE BLOCK IS
+      TV    A           UNS          READ INTO CELL ZERO
+      LA    UNS         1            THRU 167 AND CONTROL
+      EF                UNS          IS TRANSFERRED TO CELL
+R     ER1               CELL0        ZERO. IF A PARITY
+      RA    R           LOC1         ERROR OCURS WHILE
+      IJ    L167        R            READING THIS BLOCK, THE
+      ER0               A            MACHINE STOPS WITH
+      ZJ    L+1         L+2          PAK=0001.
+      MS                1
+      SP    DCI+1       36
+      SA    DCI+2                   AFTER THE FIRST BLOCK
+      MJ                CELL0        HAS CONTROL, A PARITY
+UNS   B     010030104000             ERROR WILL CAUSE THE
+LOC1                    1            TAPE TO ROCK WITHOUT
+L167                    167B)        STOPPING.
+TPTABLEQLS  MFF-11
+RDSYMBEQLS  46276B)
+NDCI  EQLS  660                    THE LIBRARY TAPE, EXCEPT
+CELL0 EQLS                          FOR THE FIRST BLOCK, IS
+CELL1 EQLS  1                       READ IN VARIABLE
+DCI   EQLS  41770B)                 BLOCK MODE.
+      END

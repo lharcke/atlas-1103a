@@ -1,0 +1,15 @@
+*.o
+/atlas
+/as2md
+/c2t
+/t2p
+/u1103asm
+/md
+/tw
+/ptr
+/ptp
+/*.tap
+/*.aws
+/*.prn
+/*.lst
+.DS_Store

@@ -1,0 +1,456 @@
+      SETL  40374B)     40374B)     OCTAL DUMP
+DMPENTLT                DCI         SAVE
+      LT1               DCI+1        ACCUMULATOR
+      TP    Q           DCI+2        Q-REGISTER
+      TP    F1          DCI+3        AND F1
+      RS    Q           Q           CLEAR A AND Q
+      RPB   640         L+2         PRESERVE CORE IN
+      TP    BUF         DCI+24       DRUM CORE IMAGE
+      RPB   503         CORE-4      BRING PROGRAM FROM
+      TP    L+1         CORE-4       DRUM INTO CORE
+      SETL              17011B)
+      TP    MFF         A           TEST PROGRAM CONTROLLED
+      ZJ    OCTDMP      CORE         DUMP OR NOT
+OCTDMPRJ    CORE+3      CORE        RJ FOR NO-STOP DUMP
+      MJ                LIMTAB-3    GO DUMP
+CORE  MJ1               L+5         TEST IF ANY
+      MJ2               L+6          MJ SWITCHES
+      MJ3               L+7          ARE ON
+      RJ    L           L+1         DUMMY FOR NO STOP DUMP
+      MS                L+7         STOP FOR LIMIT AND SERVO
+      TP    ON          ONOFF        MJ1 ON
+      MJ                CORE+1
+      TP    ON          ONOFF+1      MJ2 ON
+      MJ                CORE+2
+      TP    ON          ONOFF+2      MJ3 ON
+      MJ                CORE+3
+      TP    A           PARAM       SAVE
+      TP    Q           PARAM+1      LIMITS AND UNISERVO
+      TP    PARAM       A           TEST UNISERVO
+      ZJ    L+2         L+1          SELECTION IN A
+      TP    L(5)        A           SET UNISERVO 5
+LIMTABLA    A           12           IF ACCUMULATOR = 0
+      AT    EF          EF          FORM EF WRITE FREE RUN
+      TP    PARAM+1     LIM         SAVE DUMP LIMITS
+      RPV   34          L+2         CLEAR CHARACTER,
+SKIN  TP    L(0)        CHAR         LIMIT AND FLAG TABLES
+      TP    L(0)        LCT         FORM
+      TU    LIM         LCT          BXXXX-00000
+      RJ    FIND        B7777       FIND B7777
+STRLIMTP    A           LIMTAB      STORE 1ST LIMIT
+      TJ    LIM         BMPBND      IS IT TOO BIG, NO-BUMP
+      TV    L-2         L+8         YES, TOO LARGE SO
+      TP    L(7777B)    Q            ASSUME LAST LIMIT
+      RA    Q           MASKS7+7    FORM V MASK IN Q
+      QT    LIM         A           TEST V OF LIMIT
+      ZJ    L+4         L+1          EQUAL TO ZERO
+      RA    LIM         L(7777B)    YES, ADD 07777
+      TP    MASKS7+7    Q           INSERT BAND NUMBER, LIMIT
+      QS    LIMTAB      LIM          NOW EQUALS BXXXX-B7777
+      TP    LIM         FILL        STORE LAST LIMIT
+DOLIM TP    LIMTAB      A           PROCESS LIMITES IN TABLE
+      ZJ    L+1         OFF+2       TEST LAST LIMIT = 0
+      RJ    L           L+4         1-SHOT BYPASS SWITCH
+      TJ    CORE2+1     L+2         DONT RESWAP 1ST CORE
+      RJ    EXSWAP      SWAP        RESWAP DRUM
+      TP    SKIPHD      HEADER      SET SKIP HEADER NEXT LIM
+      TP    LIMTAB      LIM         SET LIMIT FOR THIS PASS
+      RPB   4           STWD1        AND MOVE NEXT LIMIT
+      TP    LIMTAB+1    LIMTAB       INTO POSITION
+B7777 LQ    LCT         A+21        SUBROUTINE TO FORM
+      TP    MASKS7+7    Q            BXXXX-B7777 FROM
+      QS    A           LCT          INPUT BXXXX-00000
+      RA    LCT         L(7777B)     RESULT LEFT IN A
+FIND  MJ                FILL         AND CELL LCT
+BMPBNDSA    ONEV        15          ADVANCE LIMIT
+      TU    A           LIM          TO NEXT BAND
+      RA    STRLIM      ONEV         AS IN 47777
+      MJ                STRLIM-3     TO 50000
+STWD1 TP    MASKS7+2    Q           SAVE THE FIRST
+      QS    LIM         L+1          WORD OF THE BAND
+      TP    FILL        STWOR1       FOR HEADER OUTPUT
+      QT    LIM         A           TEST IF SWAP
+      EJ    CORE2       SWAP2        IS NECESSARY TO DUMP
+      ZJ    L+1         FORM         DESIRED MEMORY
+      TP    LIM         SWAPLM      SET SWAP LIMITS
+      SP    A           27          FORM
+      LT0               A            DUMMIED XS3 OF
+      AT    SWPXS3      PRLOCX       PRLOC TO PRINT NUMBER
+      TP    LIM         Q            OF DRUM OR 2ND CORE
+      QT    UVM         LIM         SET CORE LIMITS
+      RJ    L           L+1          FOR DUMP AFTER SWAP
+      RJ    EXSWAP      SWAP        SWAP DRUM TO CORE
+      TV    OFF         OFF+2       SET RESWAP SWITCH
+      MJ                FORM        GO SETUP AND DUMP
+SWAP2 RJ    STWD1+12    STWD1+6     SWAP SETUP FOR 2ND CORE
+      TP    L(26)       CHAR        SWAP PART OF 2ND CORE
+      RJ    EXSWAP      SWAP+1       WITH FIRST CORE
+      TU    OFF+4       MOVE+3      PRESET
+      TV    DMPENT+6    MOVE+5       DRUM CORE IMAGE
+      TP    L(4)        CHAR         SWAP
+      RJ    EXSWAP      MOVE        SWAP DRUM CORE IMAGE
+      RJ    L           L+2         1-SHOT BYPASS FOR SWAP
+      MJ                OFF+3       EXIT OF RESWAP
+      TV    L+2         OFF+2       SET SWAP 2 FOR RESWAP
+      MJ                FORM        GO FORM FLAGS WHICH WILL
+                        SWAP2+1      SPECIFY ZERO SUPPRESS
+SKIPHDMJ                EXHED       SKIP HEADER PRESETTER
+FORM  TP    RST+4       RSTWF       THIS PORTION FORMS
+      RPV   17          L+2          A TABLE OF FLAGS WHICH
+      TP    L(0)        FLAG         SPECIFIES THE LINE
+      TV    RST+3       PICFLG+5     SUPPRESSION OF COMPLETE
+      TP    ONEV        SKIN         LINES OF ZERO OUTPUT
+      TP    L(5)        LINECT      THE FLAG FORMAT IS
+      RJ    EXCH        CONHED       4 BITS- ADDRESS IDENT
+      SP    LIM                      32 BITS,1 PER LINE OF
+      SA    ONEV        15           OUTPUT, IF ANY LINE IS
+      TU    A           LASTCK       ALL ZERO THE BIT IS
+      TP    LIM         Q            ZERO, IF NOT THE BIT
+      QT    MASK1       A            IS ONE.
+      LT1   9           LOC         THE FLAG WORDS ARE EXAM
+      QT    MASK2       A            INED AFTER THE TAPE STARTS
+      TU    A           CKZER+2     SET 1ST ADDRESS MOD 8
+      LA    A           9           SETUP LEADING
+      SS    LOC                      ZERO BITS IN FLAG
+      SN    A           45           WORD AS SPECIFIED
+      AT    L(31)       CHAR         BY LIMIT. FLAG WORDS
+      TP    L(0)        Q            START AT 00000 AND
+      TV    PICFLG+1    CKZER+9      INCREMENT BY 256 DEC
+      MJ                CKZER        WORDS = 400 OCTAL
+BMPBY8RA    CKZER+2     U8          UP ADDRESS BY 8
+      TJ    LASTCK      CKZER       IS IT ABOVE LIMITS
+      TP    CHAR        A           PLACE INDEX IN A
+      EF                EF          START TAPE
+      TP    Q           CHAR+1      SAVE UNFINISHED FLAG
+      EJ    L(31)       L+3         TEST INDEX FOR TOTAL FLG
+      TP    CHAR+1      A           TEST LAST FLAG
+      ZJ    FIN         L+1          EQUAL TO ZERO
+      TP    FLAG        A           TEST IF ALL FLAGS
+      ZJ    HEADER      ALZERO       EQUAL ZERO
+ALZERORJ    EXHED       HEADER      WRITE HEADER
+      EW1               ALL         WRITE-ALL- ZERO-
+      EW1               ZERO         IF DESIRED DUMP
+      RP    118         DUMWRT+2     DOES CONMTAIN ONLY
+      EW1               L(0)         ZERO. THEN EXIT
+FIN   RJ    EXHED       HEADER      WRITE HEADER
+      SP    CHAR+1                  FILL
+      TV    CHAR        L+1          LAST FLAG WITH
+      LA    A           FILL         ZERO TO COMPLETE IT
+      TP    CKZER+9     L+2         SET STORE LAST FLAG
+      SA    LOC                     ADD ADDRESS IDENT BITS
+ERASE       FILL        FILL        STORE LAST FLAG
+      TU    PICFLG-3    PICFLG      PRESET START AT FLAG 1
+      MJ                PICFLG      MAKE PASS SETTING UP
+CKZER SP    L(0)                     1ST LINE OF OUTPUT
+      RPU   8           L+2         CHECK
+      SA    FILL                     8 CELLS ZERO
+      ZJ    L+1         L+2          IF THEY ARE
+      RA    Q           ONEV         NOT ZERO ADD A BIT
+      IJ    CHAR        SHFTQ       32 BITS PER FLAG
+      SP    Q                       NEW FORMED FLAG TO A
+      ZJ    L+1         L+4         TEST FLAG ZERO
+      SA    LOC                     IF NOT ZERO ADD IDENT
+      LT1               FILL        STORE FLAG AND BUMP
+      RA    L-1         ONEV         STORE FOR NEXT FLAG
+      RA    LOC         LOCUP       BUMP ADDRESS INDENTIFICT
+      TP    L(0)        Q            TO START OF NEXT FLAG
+      TP    L(31)       CHAR         E.G. 0400 TO 01000
+      MJ                BMPBY8      DO NEXT FLAG
+SHFTQ QJ    BMPBY8      BMPBY8      SHIFT FLAG ONE PLACE
+LASTCKSA                            CHECKER FOR COMPLETION
+DUMWRTRP    FILL        L+2         DUMMY
+      EW1               L(0)         WRITES TO FILL LAST BLK
+      EF                STOPTP      STOP TAPE
+      MJ                DOLIM       GO TO EXAMINE NEXT LIMIT
+      SP    LOC         18          SETUP
+      TU    A           PICKUP       THE LOCATION OF THE
+      TV    DOMOR+8     STORE        NEXT LINE BY EXAMINING
+      TV    DOMOR+14    STORE+1      THE LOCATION BITS
+PICKUPTP    FILL        Q           E.G. LOCATION BITS FOR
+      RPB   12          L+2          01400 ARE 001100000.
+      QT    MASKS7      CHAR        FORM THE XS3
+      SP    XS31                     TRANSLATION OF
+      RPU   11          L+2          8 WORDS EQUALS
+      SA    CHAR        3            ONE LINE OF OUTPUT
+      SA    CHAR+11                 THE LOCATION OF THE
+STORE LT                FILL         FIRST WORD IS SPECIFIED
+      AT    XS32        FILL         BY THE LOCATION BITS
+      RA    PICKUP      ONEU        THE LOCATION BITS ARE
+      RA    STORE       L(2)         FORMED FROM THE INDENT
+      AT    DUMMY       STORE+1      BITS AND THE POSITION
+      TJ    DUMTST      PICKUP       OF ONES AND ZEROS IN
+      LQ    PRLOC       6            THE FLAG WORDS
+      EW1               Q           WRITE LOCATION OF OUTPUT
+      TP    L(3)        I1          SET INDEX TO THREE
+DOMOR LQ    BUF         24          BUILD UP FORMAT
+      QT    MA          A            OF OUTPUT BETWEEN
+      LQ    BUF+1       24           SUCCESSIVE EXTERNAL
+      LQ    BUF+2       12           WRITES. IN SOME
+      LQ    BUF+3       12           CASES MAX TIMES ARE USE
+      EW1               A           416-MICROSECONDS
+      QT    MB          ERASE       THE CONVERSION OF
+      TP    MA          Q            ALL EIGHT WORDS
+      QS    BUF+1       BUF          FROM BINARY TO XS3
+      TP    MB          Q            IS ACCOMPLISHED
+      QS    BUF+2       BUF+3        BETWEEN BLOCKETTES
+      TP    MC          Q           THE CONVERSION LOOP
+      QT    BUF+1       A            IS APPROXIMATELY
+      TP    MD          Q            NINE AND A HALF
+      QA    BUF+2       BUF+1        MILLISECONDS
+      EW1               BUF         422-MICROSECONDS
+      IJ    I1          RSTWF+3     INDEX TO LOOP FORMAT
+      SP    FLAG                    TEST IF REST OF
+      ZJ    PICFLG+9    L+1          FLAG IS ZERO, IF SO
+      RA    L+1         ONEU         ADVANCE TO NEXT FLAG
+PICFLGTP    FILL        Q           MASK OUT NEW ZERO
+      QT    ME          FLAG         AND ONE BITS
+      ZJ    L+1         LST3        TEST FOR LAST FLAG
+      LQ    Q           9            THAT IS, ALL BITS
+      QT    MG          LOC          ARE ZERO
+      RJ    L           L+1         SKIP 1ST WRITE FOR SETUP
+      EW1               BUF+1       410-MICROSECONDS
+      RS    LOC         L(3)        FORM NEW LOCATION
+      MJ                L+2         SKIP WRITE OF
+      EW1               BUF+1        OTHER PATH
+      TP    MF          Q           BIT MASK TO Q
+      SF    FLAG        CNT         POSITION AND
+      QT    A           FLAG         REMOVE PRESENT BIT
+      IJ    SKIN        L+2         SKIP 1ST WRITE FOR SETUP
+      EW1               BUF+3       406-MICROSECONDS
+      RA    LOC         L(72)       LOCATION BITS PLUS 72
+      ST    CNT         LOC          MINUS SF COUNT EQUALS
+      TP    A           Q            THE NEW LOCATION
+      QT    MASKS7+10   CHAR         BITS, FOR EXAMPLE
+      QT    MASKS7+11   CHAR+1       IF PRESENT LOC BITS =
+      QT    MASKS7+9    A            140 AND THERE IS A LEAD
+      SP    A           3            ZERO ON ZERO-ONE BITS
+      SA    CHAR        3            THE NEW LOC BITS = 142
+      SA    CHAR+1                   THE WORD IDENTIFIED BY
+      AT    PRLOCX      PRLOC        LOCATION BITS = 01420
+RSTWF MJ                BANDWD      FIRST WORD OF BAND FLOW
+      EW1               ERASE       NORMAL FLOW AFTER 1ST
+      MJ                DUMWRT+4     WORD OF BAND OUTPUT
+      EW1               BUF+1       WORD 3 WRITE
+      EW1               BUF+3       WORD 4 WRITE
+      IJ    I1          L+8         8 WORD FORMAT LOOP
+      IJ    LINECT      L+2         COUNT LINES MOD6
+      TP    L(5)        LINECT      RESTORE LINE COUNT TO 5
+      EW1               ERASE       WORD 5 WRITE
+      EW1               BUF+4       WORD 6 WRITE
+      EW1               BUF+5       WORD 7 WRITE
+      RPB   4           DOMOR       LAST 2 WORDS OF OUTPUT
+      TP    BUF+12      BUF          TO WORKING POSITION
+      EW1               ERASE       WORD 5 WRITE
+      EW1               BUF+4       WORD 6 WRITE
+      EW1               BUF+5       WORD 7 WRITE
+      RPB   6           DOMOR       FETCH 2ND THREE WORDS
+      TP    BUF+6       BUF          OF OUTPUT TO WORK ON
+LST3  EW1               BUF+1       LAST THREE WRITES
+      EW1               BUF+3        BEFORE GOING TO
+      EW1               ERASE        FILLING LAST BLOCK
+      MP    LINECT      U20         LINE COUNT X 20
+      TU    A           DUMWRT      SET RP-EW TO
+      MJ                DUMWRT       FILLUP LAST BLOCK
+RST   TV    L+2         RSTWF       RESTORE NORMAL FLOW
+      MJ                DUMWRT+4     AFTER 1ST WORD OF BAND
+                        RSTWF+1     RESET
+                        PICFLG+7     CONSTANTS
+      MJ                BANDWD       NORMAL FLOW
+CONHEDTP    DCI         Q           CONVERT THE
+      RPB   12          L+2          ACCUMULATOR, F1 AND
+      QT    MASKS7      CHAR         Q-REGISTER TO XS3
+      SP    XS31                     THE CELLS WHICH
+      RPU   11          L+2          CONTAIN THE A,Q,F1
+      SA    CHAR        3            IN BINARY MUST BE
+      SA    CHAR+11                  DCI, DCI+1, DCI+2 AND
+      LT0               BUF          DCI3
+      AT    XS32        BUF+1       THE CALLING
+      RA    CONHED      ONEU         SEQUENCE IS
+      RA    L-3         L(2)         RJ EXCH CONHED
+      RA    L-3         L(2)        THE XS3 TRANSLATION
+      IJ    INHED       CONHED       IS STORED IN THE
+EXCH  MJ                FILL         FIRST 8 CELLS OF BUF
+HEADEREW1               FF1          THE CONTENTS OF THE
+      EW1               L(0)          ACCUMULATOR, Q-REGISTER
+      EW1               L(0)          AND F1 AND THE STATUS
+      EW1               ACCUMU        OF THE MJ SWITCHES ARE
+      EW1               LATOR         WRITTEN IN THE HEADER
+      EW1               L(0)         THE HEADER OCCUPIES
+      EW1               L(0)          6 LINES (ONE BLOCK)
+      EW1               QREG         THE CALLING
+      EW1               ISTER         SEQUENCE IS
+      RP    8           L+2           RJ EXHED HEADER
+      EW1               L(0)         THE HEADER IS
+      RPV   3           L+2           WRITTEN ONLY
+      EW1               MJS           ONCE FOR EACH
+      EW1               L(0)          DUMP NO MATTER
+      SP    BUF         6             HOW MANY BANDS
+      LT                Q             THE DUMP MAY
+      EW1               Q             COVER
+      SP    A           30           THE FIRST WORD OF
+      SA    BUF+1       6             BAND LINE IS
+      LT                Q             WRITTEN FOR EACH
+      EW1               Q             BAND OR PORTION
+      EW1               A             OF A BAND THAT IS
+      EW1               BUF+2         REQUESTED
+      EW1               BUF+3        THE TRUE CONTENT
+      EW1               L(0)          OF F1, CELL 00000,
+      EW1               BUF+4         APPEARS ONLY
+      EW1               BUF+5         IN THE HEADER
+      RP    8           L+2          THE FIRST WORD
+      EW1               L(0)          OF BAND FOR
+      RPV   3           L+2           1ST CORE IS CELL
+      EW1               ONOFF         ZERO BUT APPEARS
+      RP    29          L+2           ALWAYS THE SAME
+      EW1               L(0)          AND NOT F1
+      EW1               FONE         THE FIRST WORD ON
+      EW1               COREX         THE LINE OF OUTPUT
+      EW1               BUF+6         WITH ADDRESS 00000
+      EW1               BUF+7         IS AGAIN NOT THE
+      RP    47          L+2           TRUE VALUE
+      EW1               L(0)          OF F1
+EXHED RJ    L           L+1          DUMMY EXIT
+      MJ                CKZER-2      NORMAL FLOW EXIT
+FF1   B30   37                       XS3 CONSTANTS
+ACCUMUB     242626674767              FOR HEADER
+LATOR B     462466515401              AND FIST WORD
+QREG  B     015302543032              OF BAND LINES
+ISTER B     346566305401             ISTER
+MJS   B     014744040101             MJ1
+      B     014744050101             MJ2
+      B     014744060101             MJ3
+ONOFF B     010151313101             OFF
+      B     010151313101             OFF
+      B     010151313101             OFF
+ON    B     010151500101             ON
+FONE  B     310402265154             F1-COR
+COREX B     300101010101             E-----
+BANDWDTP    STWOR1      Q            CONVERT THE FIRST WORD
+      RPB   12          L+2           OF A BAND AND WRITE IT
+      QT    MASKS7      CHAR          OUT ON ONE LINE
+      SP    XS31                     THE REASON THAT THE 1ST
+      RPU   11          L+2           WORD OF THE BAND IS
+      SA    CHAR        3             SAVED IS DUE TO THE
+      SA    CHAR+11                   FACT THAT THE PROGRAM
+      LT                CHAR          ALWAYS DUMPS OUT OF
+      AT    XS32        CHAR+1        FIRST CORE. SINCE F1
+      RPV   3           L+2           IS THE FIRST WORD OF
+      EW1               FIRST         CORE, THE FIRST WORD
+      EW1               L(0)          OF EACH BAND IS ALWAYS
+      RPV   2           L+2           WRONG AS IT APPEARS
+      EW1               CHAR          ON THE FIRST LINE OF
+      RP    14          RST           OUTPUT. THE CONTENT
+      EW1               L(0)          OF F1 APPEARS INSTEAD
+SWAP  TP    L(31)       CHAR         SWAP ANY COMPLETE DRUM
+      TV    EXSWAP+6    EXSWAP-2      OR 2ND CORE WITH THE
+      TP    EF-2        MOVE+3        FIRST CORE. 128 WORD
+      TV    ONEB        MOVE+3        BATCHES ARE MOVED IN
+      TU    ONEB        MOVE+1        THE SWAP THROUGH A
+      TP    SWAPLM      Q             BUFFER TO CORE OR DRUM
+      QT    HI7S        A            FOR A SECOND CORE SWAP,
+      SA    ONEB                      CELLS 10001 THRU 15777
+      TU    A           MOVE+3        ARE SWAPPED BETWEEN
+      TV    A           MOVE+5        CORES AND 16000 THRU
+      TU    DOMOR       MOVE+5        17777 ARE SWAPPED FROM
+      RPB   3           L+2           THE DRUM CORE IMAGE
+      RS    S128        ONEU         127 WORD SWAP 1ST BATCH
+      RS    MOVE        ONEU          IS TO PRESERVE F1
+      RS    MOVE+2      ONEU         THE SAME ROUTINE
+      RS    MOVE+4      ONEU          IS USED TO RESWAP
+MOVE  RPB   128         L+2           2ND CORE OR A DRUM
+      TP    F1          BUF           AFTER DUMPING
+      RPB   128         L+2          SWAP THIRTY-TWO
+      TP    FILL        F1            ONE HUNDRED AND
+      RPB   128         L+2           TWENTY-EIGHT
+      TP    BUF         FILL          WORD BATCHES
+      RA    MOVE+1      S128          REQUIRED TO
+      RA    MOVE+3      S128+1        COMPLETELY SWAP
+      RA    MOVE+5      S128+2        ONE DRUM
+      RJ    L           EXSWAP+1     SWITCH TO RESET 128
+      IJ    CHAR        MOVE         32 BATCHES EQUAL ONE BND
+EXSWAPMJ                FILL         EXIT
+      RA    MOVE        ONEU         RESET BUMPS
+      RA    MOVE+2      ONEU          TO 128 BUMPS
+      RA    MOVE+4      ONEU          AFTER FIRST BATCH
+      RPB   3           L-5          FORM
+      RA    S128        ONEU          128 BUMPS
+                        EXSWAP+1     RESET CONSTANT
+OFF                     L+1          EXIT FLOW RESETTER
+      RJ    EXSWAP      SWAP         RESWAP, THEN GO EXIT
+      RJ    L           L+1          RESWAP SWITCH
+      RPB   640         DMPENT+380   RESTORE
+      TP    DCI+24      BUF           THE
+      SP    DCI         36            MACHINE
+      SA    DCI+1                     ACCUMULATOR
+      TP    DCI+2       Q             Q-REGISTER
+      TP    DCI+3       F1            AND F1
+      MJ                40034B)      GO TO EXIT ON DRUM
+EF    B     020004600000             EF WRITE FREE RUN
+MASKS7B33   7                        CONVERSION MASKS
+      B30   7
+      B27   7
+      B24   7
+      B21   7
+      B18   7
+      B15   7
+      B12   7
+      B9    7
+      B6    7
+      B3    7
+      B     7
+ONEU  B15   1                       U ADVANCER
+ONEB  B     000000100001            U AND ADVANCER
+ONEV  B     1                       V ADVANCE
+UVM   B     000777707777            LOW 4 U AND V MASK
+SWPXS3B     035703030303            PRLOC XS3 FOR SWAPS
+HI7S  B     007000070000            HIGH U-V SEVENS
+S128  B15   200                     U ADVANCE 128
+      B     000020000200            U-V ADVANCE 128
+      B     200                     V ADVANCE 128
+CORE2 B     001000000000            2ND CORE TESTER
+      B     002000000000            MAX CORE LIM TESTER
+XS31  B     303030303030            XS3 FOR XS3
+XS32  B     030303030303             TRANSLATION
+INHED B     3                       INDEX TO CONVERT HEADER
+MASK1 B     000740000000            PICKUP
+MASK2 B     000777700000             MASKS
+ALL   B     012446460101            XS3 FOR -ALL-ZERO
+#
+# The following line was incorrect. It used to print ALL ZERK
+#
+#ZERO  B     017430544501             DUMP OF MEMORY
+ZERO  B     017430545101             DUMP OF MEMORY
+LOCUP B30   4                       ADDRESS IDENT ADVANCER
+U8    B15   10                      U ADVANCE 8
+FIRST B     313454656602            FIRST
+      B     715154270251             WORD
+      B     310225245027             OF BAND IN XS3
+STOPTPB     020060000000            STOP TAPE EF
+DUMMY TN    XS32        1B)         DUMMY MODIFIER
+DUMTSTAT    XS32        BUF+16      DUMMY TESTER
+MA    B     000077777777            MASK A
+MB    B     777777770000                 B
+MC    B     777700000000                 C
+MD    B     7777                         D
+ME    B     037777777777                 E
+MF    B     177777777777                 F
+MG    B     740                          G
+U20   B15   24                      U ADVANCE 20
+LIM   B                             DUMP LIMITS
+LINECTB     5                       LINE CT PRESET TO 5
+SWAPLMB                             SWAP LIMIT STORE
+CNT                                 SCALE FACTOR COUNT
+STWOR1B                             STORE FOR 1ST BAND WORD
+PRLOCXB     035701030303            XS3 FOR LOCATION
+LOC   B                             LOCATION BITS
+PRLOC B                             XS3 OF LOCATION
+I1    B                             INDEX
+FLAG  EQLS  CORE-1                  FLAG CELLS FOR DUMP
+CHAR  EQLS  CORE-13                 CHARACTERS FOR XS3 CONV
+F1    EQLS  00000B)                 FIRST CELL OF CORE
+BUF   EQLS  16600B)                 SWAP BUFFER DEFINED
+DCI   EQLS  41770B)                 DRUM CORE IMAGE
+LCT   EQLS  I1                      LCT IS A TEMP
+PARAM EQLS  40226B)                 PARAMETER LOCATIONS
+MFF   EQLS  40036B)                 PROGRAM CONTROLLED INDIC
+      END

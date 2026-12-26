@@ -1,0 +1,253 @@
+      SETL  52200B)     52200B)     THE PREPARE SERVICE
+MAKE  RPB   300         CELL1        LIBRARY ROUTINE WILL
+      TP    L+1         CELL1        PREPARE A LIBRARY ON
+      SETL              1            ANY UNISERVO SPECIFIED
+      SP    Q           12           IN THE LOW ORDER POSI-
+      AT    WRITE       WRITE        TION OF THE Q-REGISTER.
+      AT    REWIND      REWIND
+TP    TP    UMASK       Q           THIS SECTION COMPUTERS
+QT    QT    LOAD+2      NN1          THE CHECKSUM OF EACH
+      ZJ    NONZED      BUMP         ROUTINE TO BE WRITTEN
+BUMP  RA    QT          FOURU        ON THE LIBRARY. TO DO
+      IJ    INDEX1      TP           THIS IT USES THE PARA-
+      MJ                DRIVER       METER WORDS DESCRIBED
+NONZEDAT    DUMMY       SUM          IN THE OPERATIONS PACK
+      SP    NN1                      AGE. AFTER EACH CHECK-
+      DV    MOST        Q            SUM IS COMPUTED, IT IS
+      ZJ    L+1         L+2          STORED BACK IN WORD 4
+      SP    LL1                      OF THE PARAMETER SET.
+      AT    Q           NN2          TO MAKE THE SELECTIVE
+      SP    A           30           RESTORE FUNCTION, THIS
+      AT    NN1         NN1          ROUTINE COMPUTES A MOVE
+      TV    MV          NN1          COUNT WHICH IS STORED
+      RA    MV          NN2          IN PARAMETER WORD 3 OF
+      LQ    QT          A+21         EACH PARAMETER SET.
+      TV    A           L+1          THIS MOVE COUNT (IN OP
+      TP    NN1                      OF WORD 3) TELLS THE
+      SA    LL1                      EXECUTIVE ROUTINE HOW
+      TV    A           SUM+2        MANY BLOCKS TO MOVE THE
+      SS    LL2         15           LIBRARY TO POSITION THE
+      TU    A           L+1          DESIRED ROUTINE FOR
+      TU                SUM+1        READING.
+      RS    A           A            THIS ROUTINE SKIPS ALL
+SUM   RPU               SUM+2        DRUMSTARTS WHICH HAS
+      SA                             A WORD 3 OF ZERO. THIS
+      TP    A                        INDICATES THAT THERE
+      MJ                BUMP         ARE ZERO WORDS TO BE
+DRIVEREF                WRITE        CHECKSUMMED.
+      RPV   320         L+2            THIS ROUTINE WRITES
+      EW1               BUFFER       THE DRIVER BLOCK ON THE
+      EF                STOP         NEW LIBRARY.
+ENTIRERPB   4095        L+2            THIS ROUTINE WRITES
+      TP    DRUMST      CORE2        THE ENTIRE CONTENTS OF
+      TP    47777B)     17777B)      DRUMS FOUR (4) AND FIVE
+      RS    A           A            (5) ON THE LIBRARY
+      RPU   2048        L+2          TAPE. THIS IS ACCOMPL
+SA    SA    CORE2                    ISHED BY BRINGING DRUM
+      EF                WRITE        FOUR INTO SECOND CORE
+      EW1               OPS          AND THEN RECORDING TWO
+      EW1               OPS+1        VARIABLE BLOCKS OF 2048
+      EW1               A            WORDS EACH. THIS PROCESS
+      LQ    SA          A+21         IS THE REPEATED FOR
+      TV    A           L+2          DRUM FIVE. EACH BLOCK
+      RPV   2048        L+2          IS PRECEDED BY THREE
+      EW1               FILL         CONTROL WORDS. THESE
+      EF                STOP         ARE*
+      RA    SA          OPS+1            1 INSERT ADDRESS.
+      RA    OPS         OPS+1
+      IJ    I2          SA-2             2 NUMBER OF WORDS.
+DRJ   RJ    L           L+1
+      RA    ENTIRE+1    JOF1             3 CHECKSUM OF THE
+      RA    ENTIRE+2    JOF1               BLOCK.
+      TU    ADD+1       SA
+      TP    LL1         I2
+      RJ    DRJ         ENTIRE
+NEXT  RPB   3           L+2         THIS ROUTINE OPERATES ON
+P     TP    LOAD+1      2            EACH SERVICE TOUTINE IN
+      TU    C2500       BUMP4-3      TURN. EACH ONE IS
+      TP    Z           A            WRITTEN ON THE LIBRARY
+      ZJ    L+1         BUMP4        TAPE IN SEQUENCE OF
+      TU    A           FETCH+1      500 WORD BLOCKS (VAR-
+      TP    Z+1         Q            IABLE BLOCK MODE. THIS
+      QT    UMASK       NN1          PERMITS CORE TO BE PRE
+      AT    D1          FETCH        SERVED DURING A SELEC-
+FETCH RPB               L+2          TIVE RESTORE, SINCE
+      TP    FILL        CORE2        THERE IS A 500 WORD
+SP    SP    NN1                      BUFFER AVAILABLE IN THE
+      TJ    U501        TST          DRUM-CORE IMAGE ON
+      ST    U500        NN1          DRUM.
+      RA    Z+1         H             AS MENTIONED ABOVE,
+      SP    U500                     EACH BLOCK IS PRECEDED
+      TU    A           Z+1          BY THREE CONTROL WORDS
+      RJ    EX          BLOCK1       WHICH INSTRUCT THE EXE
+      RS    Z+1         H            CUTIVE ROUTINE HOW TO
+      RA    Z           U500         LOAD THE SERVICE ROUT-
+      TU    NN1         Z+1          INE. IF THE SECOND
+      RPB   500         L+2          CONTROL WORD IS NEGA-
+      TP    CORE2+500   CORE2        TIVE, THIS INDICATES
+      RA    L-1         U500         THERE IS AT LEAST ONE
+      MJ                SP           MORE BLOCK TO BE LOADED
+BUMP4 RA    P           FOURU        BEFORE THE ROUTINE IN
+      IJ    INDEX2      NEXT         QUESTION IS COMPLETELY
+      EF                WRITE        LOADED. TO AVOID POSS
+      RP    120         L+2          IBLE TAPE TROUBLE, NO
+      EW1               EOF          BLOCKS SMALLER THAN 20
+      EF                STOP         WORDS ARE WRITTEN.
+      EF                REWIND       ALTHOUGH ALL 20 WORDS
+      MJ                40034B)      ARE CHECKSUMMED FOR THE
+TST   TJ    U20         L+2          READ TEST, ONLY THE
+      MJ                BLOCK1       EXACT NUMBVER OF WORDS
+      SP    U20                      THAT BELONG TO THE
+BLOCK1AT    D2          OUT          SERVICE ROUTINE ARE
+      SA    JOF1                     TRANSFERRED TO DRUM.
+      TU    A           ADD           WHEN ALL SERVICE
+      RS    A           A            ROUTINES HAVE BEEN
+ADD   RPU               ADD+2        WRITTEN ON TAPE,
+      SA    CORE2                    A BLOCK (120 WORDS) OF
+      EF                WRITE        PRINTER STOPS (60 IN
+      EW1               Z            XS3) IS WRITTEN ON THE
+      EW1               Z+1          TAPE. IT IS THEN RE-
+      EW1               A            WOUND AND THE SUCCESS
+OUT   RPV               OUT+2        STOP IS AN MS0 WITH
+      EW1               CORE2        PAK EQUAL TO 40000.
+      EF                STOP
+EX    RJ    L           L+1          SINCE SPACE LIMITATIONS
+      MJ                BUMP4        REQUIRE THAT THE AUTO-
+WRITE B     020006600000             MONITOR (BOSS) OCCUPY
+REWINDB     000011200000             DCI (DRUM-CORE IMAGE),
+STOP  B     020060000000             THE PREPARE LIBRARY
+C2500       CORE2+500                ROUTINE IS NOT CHECK-
+LL1                     1            SUMMED BY THE EXECUTIVE
+LL2                     2            ROUTINE, THEREFORE, TO
+INDEX1                  25           PREPARE A NEW LIBRARY,
+INDEX2                  25           THE CURRENT LIBRARY
+MOST        500                      SHOULD BE READ INTO
+MV                      4            MEMORY, ANY CHANGES
+DUMMY RPU               SUM+2        KEYED IN, THEN THE
+OPS         DRUMST      DRUMST       40017 DRUMSTART USED.
+            2048                     IF CHANGED ARE READ IN
+I2                      1            BY USING OCTAL CARDS
+UMASK B15   77777                    (40020) OR SLAP TAPES
+D1    RPB               FETCH+2      (4011), BOSS MUST BE
+D2    RPV               OUT+2        RESTORED BEFORE USING
+U500        500                      THE 40017 DRUMSTART. IF
+U501        501                      BOSS IS NOT DESIRED,
+U20         20                       THIS PRECATION NEED
+JOF1  B     001000000000             NOT BE TAKEN.
+H     B33   4
+FOURU       4
+EOF   B     606060606060            THE REST OF THE CODING
+ZERO  MJ                CELL1        THAT FOLLOWS IS THE
+      SETL              1            DRIVER BLOCK THAT IS
+      TP    Q           TEMP         WRITTEN AT THE BEGIN-
+      ZJ    L+1         ALL          NING OF EACH NEW LIB-
+      SS    L2                       RARY. IT IS COMPLETELY
+      MP    A           L4           SELF-CONTAINED AND
+      SA    K2          15           MAKE ALL TESTS TO DE-
+      TU    A           L+1          CIDE WHETHER A NORMAL
+      TP                Q            OR SELECTIVE RESTORE
+      QT    VMASK       A            IS REQUIRED. THE SEL-
+      AT    EFMOVE      EFMOVE       ECTIVE RESTORE, HOW-
+XX    SP    TEMP        12           EVER, ASSUMES THAT THE
+      ZJ    L+2         L+1          OPERATIONS PACKAGE IS
+      SP    L1          12           INTACT ON 4 DRUM.
+      TP    MASKMT      Q            THIS IS NECESSARY, OF
+      RPV   4           L+2          COURSE, BECAUSE THE
+      QS    A           EFMOVE       MOVE COUNT IS STORED IN
+      EF                EFMOVE       THE PARAMETER SETS
+SET   TP    L2          TWO          STORED THERE. THE NOR
+      EF                NORMAL       MAL RESTORE MAKES NO
+      TV    1           ER1          SUCH ASSUMPTION. IT
+      EF                READ         MERELY RESTORES THE
+IOA   ER0               A            ENTIRE FOUR AND FIVE
+      EJ    L1          PARITY       DRUMS, MAKING NO ATT-
+      EJ    L2          ENDBLK       EMPT TO PRESERVE CORE.
+      EJ    L3          MOD6
+      EJ    L4          ENDBLK+1     ALL READING IS DONE IN
+ER1   ER1               TEMP         THE VARIABLE BLOCK
+      RA    L-1         L1           MODE. IN CASE OF A PAR
+      MJ                IOA          ITY ERROR, THE BLOCK IN
+ENDBLKEF                HALT         WHICH THE ERROR OCCUR-
+SJ    RJ    L           L+1          ED IS COMPLETELY READ
+      LQ    TEMP        A+21         BEFORE THE TAPE IS
+      TV    Q           TODRUM+1     BACKSPACED FOR REREAD-
+      TP    TEMP+1      Q            ING. THIS IS A NECESS-
+      QT    MASKU       TEMP         ARY PRECAUTION SINCE
+      AT    RPT         TODRUM       THE COMBINATION OF AN
+      SP    TEMP                     END OF BLOCK GAP AND
+      TJ    C2OU        L+2          A LINE COUNT OF THREE
+      MJ                ATA          GIVE A FALSE BAD SPOT
+      SP    C2OU                     INDICATION. ONCE THE
+ATA   AT    ADDER       TOTAL        TAPE IS BACKSPACED, IT
+      RS    A           A            IS REREAD WITH HIGH
+TOTAL RPU               L+2          BIAS. IF THE PARITY
+      SA    TEMP+3                   CONTINUES TO FAIL, BIAS
+      TP    A           A            IS CHANGED TO LOW, THEN
+      EJ    TEMP+2      L+2          NORMAL, THEN HIGH AGAIN
+      MS                2            AND SO ON INDEFINITELY.
+TODRUMRPB               L+2          A MOD6 ERROR IS HANDLED
+      TP    TEMP+3      FILL         EXACTLY THE SAME AS A
+SS    RJ    L           L+1          PARITY ERROR, EXCEPT
+      QJ    SET         L+1          THAT READING THE REST
+      EF                REWND        OF THE BLOCK IS UNNEC-
+      MJ                RESTOR       ESSARY SINCE A MOD6
+ALL   TV    K3          CELL1        ERROR CAN ONLY OCCUR AT
+      TU    K3          TODRUM+1     THE END OF A BLOCK. AN
+      TU    K3          TOTAL+1      END OF TAPE SIGNAL IS
+      TP    L2          ONE          TREATED THE SAME AS AN
+      RJ    SJ          XX           END OF BLOCK SIGNAL,
+V     RPB   3           L+2          EXCEPT THAT THE STOP
+      TP    CORE2       TEMP         TAPE EF IS SKIPPED
+DU    RJ    L           L+1
+      RJ    SS          SJ+1         AS MENTIONED BEFORE,
+      RJ    SJ          SET          EACH BLOCK ON THE TAPE
+      RJ    DU          V            HAS ITS OWN CHECKSUM.
+      RJ    SS          SJ+1         AFTER EACH BLOCK IS
+      IJ    ONE         L-3          READ INTO CORE, ITS SUM
+      MJ                SS+2         IS RECOMPUTED AND COM-
+PARITYER1               A            PARED TO THE SUM ON
+      EF                HALT         TAPE. IF THE COMPARE,
+      IJ    TWO         L+2          THE CORE TO DRUM TRANS
+      TP    L2          TWO          FER TAKES PLACE. IF THE
+      LA    A           12           TWO SUMS DO NOT COMPARE
+      AT    EFL         TEMP         THE ROUTINE COMES TO AN
+      EF                TEMP         MS0 STOP WITH PAK EQUAL
+      EF                BACK         TO 00002. THE ONLY
+      MJ                IOA-2        RECOVERY IS TO REWIND
+MOD6  EF                HALT         THE TAPE AND ATTEMPT A
+      MJ                PARITY+2     REREADING.
+L1                      1
+L2                      2           THE NORMAL EXIT OF THIS
+L3                      3           ROUTINE IS THROUGH THE
+L4                      4           RESTORE ROUTINE IN THE
+VMASK B     77777                   OPERATIONS PACKAGE.
+MASKU B15   77777                   THIS ACCOMPLISHES NOTH
+MASKMTB12   17                      ING IF AN ABNORMAL DRUM
+EFMOVEB     020006400000            COLD START IS USED.
+READ  B     020006200000            HOWEVER, IF THE NORMAL
+BACK  B     020007400001            DRUM 40000 START IS
+REWND B     020020000000            USED, A,Q,F1 AND THE
+HALT  B     020060000000            FIRST 660 CELLS OF CORE
+NORMALB     020000150000            ARE SAVE IN THE DRUM-
+EFL   B     020000160000            CORE IMAGE. THEREFORE,
+K2                      LOAD+2      EXITING THRU THE
+RPT   RPB               TODRUM+2    RESTORE ROUTINE IN EFF
+ADDER RPU               TOTAL+2     ECT RESTORES CORE. THIS
+C2OU        20                      IS HOW THE SELECTIVE
+K3          CORE2+3     CORE2       RESTORE ACCOMPLISHES
+ONE   RSRV              1           PRESERVING CORE.
+TWO   RSRV              1
+TEMP  RSRV              400         IN ORDER FOR THIS
+      SETL  06000B)     06000B)     ROUTINE TO TAKE CONTROL
+NN1   RSRV              1           IT IS ONLY NECESSARY
+NN2   RSRV              1           TO READ 120 WORDS INTO
+Z     RSRV              3           CONSECUTIVE CELLS
+CORE2 EQLS  10000B)                 STARTING AT CELL ZERO-
+DCI   EQLS  41770B)                 THE TRANSFER CONTROL
+BUFFEREQLS  EOF+1                   TO CELL ZERO. THE Q-
+CELL1 EQLS  1                       REGISTER SHOULD CONTAIN
+CELL0 EQLS                          THE NUMBER OF THE DES-
+LOAD  EQLS  40056B)                 IRED UNISERVO BEFORE
+DRUMSTEQLS  40000B)                 CONTROL IS TRANSFERRED
+RESTOREQLS  40046B)                 TO CELL ZERO.
+      END

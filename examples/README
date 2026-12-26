@@ -1,0 +1,30 @@
+UNIVAC Scientific 1103A System Software & Assembly Sources
+==========================================================
+
+The files in this directory originate from Stephen Boyd's 2009 Windows
+release of the UNIVAC 1103A Emulator (v0.5), preserved from 1950s
+Remington Rand / ERA 1103A system software listings:
+
+  examples/uasm/ops.uasm        Operations Package & multi-unit bootstrap
+  examples/uasm/psl.uasm        Prepare System Library (PSL) tape builder
+  examples/uasm/slap.uasm       SLAP two-pass symbolic assembler
+  examples/uasm/read_slap.uasm  SLAP octal-to-binary tape loader
+  examples/uasm/odump.uasm      Octal drum/core dump utility
+  examples/uasm/twtest.uasm     Flexowriter typewriter test
+  examples/sys/md               Drum 4 multi-unit Uniservo bootstrap image
+  examples/sys/lib.aws          Pre-built system library tape (BOSS / SLAP)
+
+Booting lib.aws on Atlas 0.6
+----------------------------
+From a clean working directory containing a copy of examples/sys/md:
+
+  $ cp /path/to/atlas-0.6/examples/sys/md .
+  $ /path/to/atlas-0.6/atlas
+  1103A> mt 1 /path/to/atlas-0.6/examples/sys/lib.aws
+  1103A> pak 40000
+  1103A> start
+  MSjv: manually selective stop j = 0
+  1103A> quit
+
+This loads the system library blocks onto Drum 4 and Drum 5 (40000-57777)
+and sets the monitor entry jump at 40001 to 00047.

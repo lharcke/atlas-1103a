@@ -1,0 +1,178 @@
+2026-12-25  Leif Harcke  <lharcke@stanfordalumni.org>
+
+	* Version 0.6 released (backported from Stephen Boyd's Windows build).
+	* COPYING, atlas.c, atlas.h, tape.c, tape.h, io.h, as2md.c, atlas.1:
+	  Switched project license from GPLv2 to GNU General Public License
+	  version 3 (GPLv3+).
+	* atlas.c: Added support for the 1103A hardware null/sink address
+	  range (030000-030777) used by system bootstrap loaders to discard
+	  tape header words.
+	* tape.c, tape.h, atlas.c: Added 10-unit Uniservo magnetic tape
+	  subsystem (units 1-10) using 6-byte block-framed .tap/.aws host
+	  container files (64 KB variable block buffer), supporting Mode 0/3
+	  (720-byte / 120-word blocks), Mode 1/2 (six 120-byte blocks per
+	  720-byte flush), variable-length records (such as lib.aws), forward
+	  block spacing and rewind to BOT (cmd = 2), write forward (cmd = 3
+	  or 7), read forward (cmd = 1), stop tape (cmd = 0, sub = 3),
+	  advance to EOT/tape mark 0x40 (cmd = 0, sub = 1 or 2), and ER0v
+	  IOA status reporting.
+	* tape.c: Fixed Ferranti paper tape reader EF-v operation mask
+	  ((iob >> 15) & 0x7fff) and preserved DEV_PTR selection across
+	  Stop Ferranti (op = 1) so final leader frames can be read.
+	* atlas.c, atlas.h, io.h: Added CLI commands "mt <unit> <file>"
+	  (appending .tap only when no extension is specified) and
+	  "ut <unit>" to mount/unmount Uniservo tapes, updated "state" to
+	  display mounted tape units and block positions, updated "bp"
+	  (without arguments) to list active breakpoints, expanded bp[] to
+	  cover 00000-077777, fixed RPjnw exit jump to readaddr(f1) & V_MASK,
+	  and guarded io.h globals with extern declarations.
+	* Makefile, uniservo_test.txt, multiblock_test.txt, tapemark_test.txt,
+	  papertape_diag.txt: Added automated "make test" regression suite
+	  covering CPU diagnostics (cpu_diag.txt), paper tape punch/reader
+	  diagnostics (papertape_diag.txt), and Uniservo single-block,
+	  multi-block/Mode 1, and tape-mark tests.
+	* c2t.c, t2p.c, u1103asm.c, c2t.1, t2p.1, u1103asm.1: Implemented
+	  native POSIX C ports of Stephen Boyd's companion command-line
+	  utilities (Excess-3 card-to-tape converter c2t with -b 1..6 block
+	  packing, tape-to-printer decoder t2p, and two-pass SLAP/USE symbolic
+	  assembler u1103asm with listing .lst and binary drum -d output),
+	  verified byte-for-byte against the original Windows executables.
+	* Makefile, docs/*.pdf: Added "make docs" PDF generation for all
+	  man pages and extended "make test" to verify c2t, t2p, u1103asm,
+	  and live execution across examples/uasm/*.uasm.
+
+2004-08-11  Leif Harcke  <lharcke@stanford.edu>
+
+	* atlas.h: Version 0.3 released
+	
+	* emulator runs full CPU diagnostic (PX 144) without errors
+	
+	* atlas.c (decode): modify Threshold Jump (TJuv) and Equality Jump
+	(EJuv) to terminate repeat sequence.
+
+	* atlas.h: have F1 select switch start at 00000 (core)
+	rather than 40001 (drum) at power on
+	
+	* atlas.c (decode): fix bug in Scale Factor SFuv (074)
+	instruction.  Number of shifts not properly computed.
+
+2004-08-08  Leif Harcke  <lharcke@stanford.edu>
+
+	* atlas.c (decode): fix bug in Transmit Magnitude TMuv (012)
+	instruction.  Negative values of U weren't complemented.
+ 	
+	* atlas.c (decode): fix bug in Left Shift in Q LQuk (055)
+	instruction.
+
+2004-08-06  Leif Harcke  <lharcke@stanford.edu>
+
+	* as2md.c: add START keyword to allow setting the starting
+	destination address in drum memory of sections
+
+2004-08-04  Leif Harcke  <lharcke@stanford.edu>
+
+	* atlas.h: Version 0.2 released
+
+	* emulator runs paper tape diagnostic (PX 143) without errors
+
+2004-08-03  Leif Harcke  <lharcke@stanford.edu>
+
+	* atlas.c (nextop): add emulator breakpoint feature
+
+	* atlas.c (decode): have PUjv (063) punch bit 7 on j=1, not
+	bit 8!
+
+	* atlas.c (decode): fix logic bug in Index Jump IJuv (041)
+	instruction
+
+	* as2md.c: utility routine to convert octal machine code to
+	magnetic drum image.
+
+2004-08-02  Leif Harcke  <lharcke@stanford.edu>
+
+	* atlas.h: Version 0.1 released
+
+	* atlas.1 (DESCRIPTION): finish up instruction section.
+
+2004-07-30  Leif Harcke  <lharcke@stanford.edu>
+
+	* atlas.c (main): reset state of all _flag variables to zero when
+	issuing a "pak" interpreter command to set the program counter
+
+	* atlas.1 (DESCRIPTION): start section on instruction formats.
+
+2004-07-29  Leif Harcke  <lharcke@stanford.edu>
+
+	* atlas.1 (EXAMPLE): add EXAMPLE section, minor edits
+
+	* atlas.c (main): have "pak" user command reset all _flag values
+	to zero.
+
+2004-07-28  Leif Harcke  <lharcke@stanford.edu>
+
+	* atlas.c (repeat_cycle): fix bug in micro-operation of RPjnk n=0
+	(no repeat) case.  Also, use inc_pak() to update PAK on each
+	iteration
+
+	* io.h, atlas.c (decode): change typewriter data structure and
+	shift state so that "shift up" changes to upper case rather than
+	lower case
+
+	* atlas.c (main): change program interrupt to use SIGUSR1
+	
+	* atlas.1: add Input/Output Facilities and HISTORY 
+
+2004-07-27  Leif Harcke  <lharcke@stanford.edu>
+
+	* atlas.c (run): don't print machine state on stop
+	
+	* atlas.1: start user manual page
+
+2004-07-25  Leif Harcke  <lharcke@stanford.edu>
+
+	* atlas.c (prog_int): add program interrupt (SIGQUIT for now)
+
+	* atlas.c (help): add help feature
+
+	* atlas.c (diss, paddr, inc_pak, dec_pak): disassemble and print
+	addresses, taking into account proper program counter modulo
+	arithmetic
+
+	* atlas.h: split header stuff out of atlas.c
+
+	* atlas.c (io_open/close): read/write drum to disk instead of
+	core, machine starts with program counter (PAK) at first drum
+	address 040000
+	
+	* io.h: basic I/O devices -- typewriter, paper tape reader, and
+	paper tape punch
+
+	* ChangeLog: created with back-entries to 2004-07-11
+
+
+2004-07-24  Leif Harcke  <lharcke@stanford.edu>
+
+	* atlas.c (decode): repeat RPjnw (075) implemented
+
+2004-07-20  Leif Harcke  <lharcke@stanford.edu>	
+
+	* atlas.c (decode): integer divide DVuv (073) implemented
+
+2004-07-16  Leif Harcke  <lharcke@stanford.edu>	
+
+	* atlas.c (decode): integer multiply MPuv (071) implemented
+
+2004-07-??  Leif Harcke  <lharcke@stanford.edu>	
+
+	* atlas.c (decode): most instructions implemented except major
+	sequenced instructions such as MPuv, DVuv and RPjnw
+	
+2004-07-11  Leif Harcke  <lharcke@stanford.edu>	
+
+	* atlas.c: basic machine registers, interpreter/debugger, and
+	instructions 011-016, and 035 implemented
+
+2004-07-??  Leif Harcke  <lharcke@stanford.edu>	
+
+	* atlas.c: project start
+	

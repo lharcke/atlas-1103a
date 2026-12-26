@@ -1,0 +1,25 @@
+      SETL  60000B)     60000B)
+TWTESTRPB   100         TWSTRT      COPY PROGRAM TO CORE
+      TP    L+1         TWSTRT
+      SETL              10B)
+TWSTRTTP    L(5)        LCNT        INIT LOOP COUNTER
+      TU    MTEXTU      L+1         INIT TEXT ADDR
+LOOP  SP    FILL        6           GET 1ST CHAR TO AL
+      ZJ    L+1         NEXTW       A=0? GO TO NEXT WORD
+      LT0               Q           GET CHAR TO Q
+      PR                Q           & PRINT IT
+      SP    A           6           GET NEXT CHAR
+      MJ                LOOP+1      & LOOP
+NEXTW RA    LOOP        U1          BUMP TEXT ADDRESS
+      IJ    LCNT        LOOP        & LOOP
+      MS                TWSTRT      ALL DONE!
+LCNT  B     0                       LOOP COUNTER
+MTEXT B     473157201116            <UP>W<DN>ELC
+      B     030720040103            OME TO
+      B     040105200447             THE <UP>
+      B     340614173016            UNIVAC
+      B     570452523770            <DN> 1103
+      B     473057424500            <UP>A<DN>.<CR>
+MTEXTU      MTEXT
+U1          1
+      END   TWTEST

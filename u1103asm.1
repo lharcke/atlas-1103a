@@ -1,0 +1,128 @@
+.TH U1103ASM 1 "December 2026" "Atlas 0.6" "User Commands"
+.SH NAME
+u1103asm \- two-pass SLAP/USE symbolic assembler for the UNIVAC Scientific 1103A
+.SH SYNOPSIS
+.B u1103asm
+.I src_file
+.RB [ \-d
+.IR drum_file ]
+.SH DESCRIPTION
+.B u1103asm
+assembles fixed-column SLAP/USE symbolic source code
+.RI ( .uasm )
+for the UNIVAC Scientific 1103A computer in two passes, producing an assembly listing file
+.RI ( <stem>.lst )
+and optionally writing the assembled 36-bit words into a 16,384-word magnetic drum image
+.RI ( 040000 \(en 077777
+octal) compatible with
+.BR atlas (1).
+.SH OPTIONS
+.TP
+.BI \-d " drum_file"
+Write the assembled 16,384-word magnetic drum image to
+.IR drum_file
+(typically
+.IR md ).
+.SH SOURCE FORMAT
+Statements use standard 80-column SLAP fixed fields (lines beginning with
+.B #
+are treated as comments):
+.TP
+.B Columns 1\(en6
+Symbolic location tag (up to 6 characters).
+.TP
+.B Columns 7\(en12
+Instruction mnemonic, 2-digit octal opcode, or assembler pseudo-operation.
+.TP
+.B Columns 13\(en24
+.I U
+operand expression.
+.TP
+.B Columns 25\(en36
+.I V
+operand expression.
+.TP
+.B Columns 37\(en80
+Inline comment text.
+.SH PSEUDO-OPERATIONS AND EXPRESSIONS
+.TP
+.BI SETL " [stor] [exec]"
+Set the Storage location counter
+.RI ( S )
+and/or Execution location counter
+.RI ( E ).
+Special operands
+.B E
+and
+.B S
+copy the other counter.
+.TP
+.BI RSRV " [stor_words] [exec_words]"
+Advance the Storage and Execution location counters by the specified word counts.
+.TP
+.BI EQLS " expr"
+Assign a constant or symbol value to the tag in columns 1\(en6 without advancing location counters.
+.TP
+.BI B [n] " octal_val"
+Assemble an octal constant shifted left by
+.I n
+bits
+.RB ( B ,
+.BR B9 ,
+.BR B12 ,
+.BR B15 ,
+.BR B18 ,
+.BR B21 ,
+.BR B24 ,
+.BR B27 ,
+.BR B30 ,
+.BR B33 ).
+.TP
+.BI XS3 " text"
+Pack up to 6 Excess-3 characters from columns 13\(en18 into a 36-bit word.
+.TP
+.BI L( const )
+Allocate a deduplicated constant in the literal pool emitted immediately after
+.BR END .
+Constants ending in
+.B B
+are parsed as octal; otherwise decimal.
+.TP
+.B Built-in Symbols and Modifiers
+.B L
+evaluates to the current Execution counter (or Storage counter if suffixed with
+.BR / ),
+.B A
+to
+.BR 032000 ,
+.B Q
+to
+.BR 031000 ,
+and
+.B FILL
+to
+.BR 030000 .
+Octal literals may carry a trailing
+.B B)
+delimiter.
+Three-character mnemonics support
+.I j -field
+modifiers
+.BR 0 / B ,
+.BR 1 / U ,
+.BR 2 / V / L ,
+and
+.BR 3 / R .
+.SH FILES
+.TP
+.I <stem>.lst
+Two-pass assembly listing containing source cards, octal Storage/Execution addresses, assembled words, and constant pool entries.
+.SH EXIT STATUS
+.B u1103asm
+exits 0 on success, and >0 if a file or table error occurs.
+.SH SEE ALSO
+.BR atlas (1),
+.BR c2t (1),
+.BR t2p (1)
+.SH AUTHORS
+Original Windows assembler by Stephen W. Boyd (2009); native POSIX port for Atlas 0.6 by Leif Harcke (2026).

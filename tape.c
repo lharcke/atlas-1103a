@@ -1,0 +1,544 @@
+/*
+ * Atlas - UNIVAC Scientific 1103A Emulator
+ * Copyright (C) 2004-2026 Leif Harcke
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "atlas.h"
+
+#include "io.h"
+#include "tape.h"
+
+Uniservo tape_units[MAX_TAPES];
+int ef_device = DEV_NONE;
+
+static int tape_unit_idx = 0;       /* 0x4795ea (0..9) */
+static uint8_t tape_cmd = 0;        /* 0x4795ec */
+static uint8_t tape_sub = 0;        /* 0x4795ed */
+static uint8_t tape_mode = 0;       /* 0x4795ee */
+static uint16_t tape_count = 0;     /* 0x4795e8 */
+
+static uint8_t tape_buf[TAPE_BUF_SIZE]; /* 0x4795ef */
+static int tape_buf_pos = 0;        /* 0x41cd9c */
+static int tape_buf_len = 0;        /* 0x41cda0 */
+static int tape_need_block = 0;     /* 0x41cda4 */
+static int tape_active = 0;         /* 0x41cda8 */
+static int tape_write_pending = 0;  /* 0x41cdac */
+
+/* 0x405da4: check if stream is at byte offset 0 */
+int tape_check_bot(Uniservo *u) {
+  u->bot = (ftell(u->fp) == 0) ? 1 : 0;
+  u->eot = u->bot;
+  return u->bot;
+}
+
+/* 0x405dd3: check if stream is at physical EOF */
+int tape_check_eof(Uniservo *u) {
+  long pos = ftell(u->fp);
+  fseek(u->fp, 0, SEEK_END);
+  long end = ftell(u->fp);
+  u->eof = (end <= pos) ? 1 : 0;
+  u->eot = u->eof;
+  fseek(u->fp, pos, SEEK_SET);
+  return u->eof;
+}
+
+/* 0x405e3c: open host tape image and allocate Uniservo descriptor */
+Uniservo *tape_mount(const char *path, const char *mode) {
+  char fullpath[256];
+  strncpy(fullpath, path, sizeof(fullpath) - 5);
+  fullpath[sizeof(fullpath) - 5] = '\0';
+  if (!strchr(fullpath, '.')) {
+    strcat(fullpath, ".tap");
+  }
+
+  Uniservo *u = (Uniservo *)calloc(1, sizeof(Uniservo));
+  if (!u) return NULL;
+
+  u->fp = fopen(fullpath, mode);
+  if (!u->fp) {
+    free(u);
+    return NULL;
+  }
+  u->block_num = 1;
+  u->bot = 1;
+  fseek(u->fp, 0, SEEK_END);
+  u->eof = (ftell(u->fp) == 0) ? 1 : 0;
+  fseek(u->fp, 0, SEEK_SET);
+  return u;
+}
+
+/* 0x405eff: close tape image and free descriptor */
+void tape_unmount(Uniservo *u) {
+  if (u) {
+    if (u->fp) fclose(u->fp);
+    free(u);
+  }
+}
+
+/* 0x405f1f: read 6-byte block header forward */
+void tape_read_hdr(void *dst, Uniservo *u) {
+  if (tape_check_eof(u)) return;
+  u->bot = 0;
+  size_t n = fread(dst, 1, 6, u->fp);
+  if (n != 6) {
+    u->eof = 1;
+    u->eot = 1;
+    return;
+  }
+  if (u->flags & 0x40) {
+    u->eot = 1;
+    u->block_num++;
+  } else {
+    u->eot = 0;
+  }
+}
+
+/* 0x405f99: read 6-byte block header backward */
+void tape_backspace_hdr(void *dst, Uniservo *u) {
+  if (tape_check_bot(u)) return;
+  fseek(u->fp, -6, SEEK_CUR);
+  size_t n = fread(dst, 1, 6, u->fp);
+  if (n != 6) {
+    u->eof = 1;
+    u->eot = 1;
+    return;
+  }
+  fseek(u->fp, -6, SEEK_CUR);
+  if (u->flags & 0x40) {
+    u->eot = 1;
+    u->block_num--;
+  } else {
+    u->eot = 0;
+  }
+}
+
+/* 0x40615d: read one block forward into buf */
+uint16_t tape_read_block(void *buf, uint16_t max_len, Uniservo *u) {
+  tape_read_hdr(&u->cur_len, u);
+  if (u->eot) return 0;
+  uint8_t *tmp = (uint8_t *)malloc(u->cur_len);
+  uint16_t got = (uint16_t)fread(tmp, 1, u->cur_len, u->fp);
+  uint16_t copy_len = (max_len < got) ? max_len : got;
+  memcpy(buf, tmp, copy_len);
+  free(tmp);
+  return copy_len;
+}
+
+/* 0x406035: read one block backward into buf */
+uint16_t tape_read_block_back(void *buf, uint16_t max_len, Uniservo *u) {
+  uint16_t len;
+  uint16_t copy_len = 0;
+  if (!tape_check_bot(u)) {
+    tape_backspace_hdr(&u->cur_len, u);
+    len = u->prev_len;
+    fseek(u->fp, -6, SEEK_CUR);
+  } else {
+    len = u->cur_len;
+  }
+  if (len != 0) {
+    uint8_t *tmp = (uint8_t *)malloc(len);
+    fseek(u->fp, -(long)len, SEEK_CUR);
+    uint16_t got = (uint16_t)fread(tmp, 1, len, u->fp);
+    copy_len = (max_len < got) ? max_len : got;
+    memcpy(buf, tmp, copy_len);
+    free(tmp);
+    fseek(u->fp, -(long)len, SEEK_CUR);
+  }
+  tape_backspace_hdr(&u->cur_len, u);
+  return copy_len;
+}
+
+/* 0x406213: write 6-byte header + len bytes to tape */
+uint16_t tape_write_block(void *buf, uint16_t len, Uniservo *u) {
+  u->prev_len = u->cur_len;
+  u->cur_len = len;
+  u->flags = 0xa0; /* data block + written bit */
+  fwrite(&u->cur_len, 1, 6, u->fp);
+  uint16_t written = (uint16_t)fwrite(buf, 1, len, u->fp);
+  fflush(u->fp);
+  u->bot = 0;
+  u->eof = 1;
+  return written;
+}
+
+/* 0x40628b: skip one block forward */
+void tape_skip_forward(Uniservo *u) {
+  tape_read_hdr(&u->cur_len, u);
+  if (!u->eot) {
+    fseek(u->fp, u->cur_len, SEEK_CUR);
+  } else {
+    tape_check_eof(u);
+  }
+}
+
+/* 0x4062ce: skip one block backward */
+void tape_skip_backward(Uniservo *u) {
+  if (ftell(u->fp) > 0) {
+    uint16_t back_len = u->prev_len ? u->prev_len : u->cur_len;
+    fseek(u->fp, -(long)back_len, SEEK_CUR);
+    tape_backspace_hdr(&u->cur_len, u);
+  } else {
+    tape_check_bot(u);
+  }
+}
+
+/* 0x40631a: rewind tape to BOT */
+void tape_rewind(Uniservo *u) {
+  fseek(u->fp, 0, SEEK_SET);
+  u->bot = 1;
+  u->eot = 0;
+  u->eof = 0;
+  u->block_num = 1;
+  u->cur_len = 0;
+  u->prev_len = 0;
+}
+
+/* 0x406331: advance tape to EOT */
+void tape_to_eot(Uniservo *u) {
+  do {
+    tape_skip_forward(u);
+  } while (!u->eot);
+}
+
+/* 0x405290: unpack 6 x 6-bit bytes (MSB first) into 36-bit word */
+unsigned long long tape_unpack_word(void) {
+  if (tape_buf_pos < tape_buf_len && (tape_buf_len - tape_buf_pos) < 6) {
+    return 0ULL;
+  }
+  unsigned long long w = 0ULL;
+  w |= ((unsigned long long)(tape_buf[tape_buf_pos + 0] & 0x3f)) << 30;
+  w |= ((unsigned long long)(tape_buf[tape_buf_pos + 1] & 0x3f)) << 24;
+  w |= ((unsigned long long)(tape_buf[tape_buf_pos + 2] & 0x3f)) << 18;
+  w |= ((unsigned long long)(tape_buf[tape_buf_pos + 3] & 0x3f)) << 12;
+  w |= ((unsigned long long)(tape_buf[tape_buf_pos + 4] & 0x3f)) << 6;
+  w |= ((unsigned long long)(tape_buf[tape_buf_pos + 5] & 0x3f));
+  tape_buf_pos += 6;
+  return w;
+}
+
+/* 0x40539d: pack 36-bit word into 6 x 6-bit bytes (MSB first) */
+void tape_pack_word(unsigned long long word) {
+  tape_buf[tape_buf_pos++] = (uint8_t)((word >> 30) & 0x3f);
+  tape_buf[tape_buf_pos++] = (uint8_t)((word >> 24) & 0x3f);
+  tape_buf[tape_buf_pos++] = (uint8_t)((word >> 18) & 0x3f);
+  tape_buf[tape_buf_pos++] = (uint8_t)((word >> 12) & 0x3f);
+  tape_buf[tape_buf_pos++] = (uint8_t)((word >> 6) & 0x3f);
+  tape_buf[tape_buf_pos++] = (uint8_t)(word & 0x3f);
+  tape_buf_len += 6;
+}
+
+/* 0x405465: flush 720-byte buffer to tape */
+static void tape_flush_write(void) {
+  Uniservo *u = &tape_units[tape_unit_idx];
+  if (tape_mode == 1 || tape_mode == 2) {
+    for (int i = 0; i < 6; i++) {
+      tape_write_block(&tape_buf[i * 120], 120, u);
+    }
+  } else {
+    tape_write_block(tape_buf, TAPE_BLOCK_BYTES, u);
+  }
+  tape_buf_len = 0;
+  tape_buf_pos = 0;
+}
+
+/* 0x404e2a: validate Uniservo unit 0..9 */
+static int tape_unit_valid(void) {
+  if (tape_unit_idx < 0 || tape_unit_idx >= MAX_TAPES) {
+    printf("\aUniservo unit %d out of range\n", tape_unit_idx + 1);
+    return 0;
+  }
+  if (!tape_units[tape_unit_idx].fp) {
+    printf("\aUniservo unit %d not mounted\n", tape_unit_idx + 1);
+    return 0;
+  }
+  return 1;
+}
+
+/* 0x404e8d: Uniservo EF-v command decoder */
+static int tape_ef(void) {
+  uint8_t prev_cmd = tape_cmd;
+  uint8_t prev_mode = tape_mode;
+  uint16_t unit_field = (uint16_t)((iob >> 12) & 0xfff);
+
+  tape_cmd = (uint8_t)((iob >> 16) & 0x7);
+  tape_sub = (uint8_t)((iob >> 22) & 0x3);
+  tape_mode = (uint8_t)((iob >> 19) & 0x3);
+  tape_count = (uint16_t)(iob & 0xfff);
+
+  int low = unit_field & 0xf;
+  if (low == 0xd || low == 0xe || low == 0xf) {
+    return 1;
+  }
+  if (low != 0) {
+    tape_unit_idx = low - 1;
+  }
+
+  if (tape_cmd == 0 && tape_sub == 0) {
+    printf("\aUniservo unit %d: invalid EF %012llo\n", tape_unit_idx + 1, iob);
+    return 0;
+  }
+
+  if (tape_cmd != 0) {
+    switch (tape_cmd) {
+    case 1: /* Read forward (02 00062 10000) */
+      if (!tape_unit_valid()) return 0;
+      tape_buf_pos = 0;
+      tape_buf_len = tape_read_block(tape_buf, 0xffff, &tape_units[tape_unit_idx]);
+      tape_need_block = 0;
+      tape_active = 1;
+      break;
+    case 2: /* Space / Rewind / Position (02 00064 10001 = rewind, 02 00004 10001 = space) */
+      if (!tape_unit_valid()) return 0;
+      while (tape_count > 0 && !tape_units[tape_unit_idx].eot) {
+        if (tape_mode == 3) {
+          tape_rewind(&tape_units[tape_unit_idx]);
+        } else {
+          int skipped = 0;
+          while (skipped < TAPE_BLOCK_BYTES) {
+            uint16_t n = tape_read_block(tape_buf, 0xffff, &tape_units[tape_unit_idx]);
+            if (n == 0) break;
+            skipped += n;
+          }
+          if (skipped != TAPE_BLOCK_BYTES) {
+            printf("\aUniservo unit %d: block length mismatch\n", tape_unit_idx + 1);
+            return 0;
+          }
+        }
+        tape_count--;
+      }
+      break;
+    case 3:
+    case 7: /* Write / prepare buffer (02 00066 10000 = mode 3, 02 00026 10000 = mode 1) */
+      if (!tape_unit_valid()) return 0;
+      tape_buf_len = 0;
+      tape_buf_pos = 0;
+      tape_write_pending = 0;
+      tape_active = 1;
+      break;
+    default:
+      printf("\aUniservo unit %d: unknown cmd %d\n", tape_unit_idx + 1, tape_cmd);
+      return 0;
+    }
+  } else {
+    /* tape_cmd == 0, subcommand in tape_sub (0x405147) */
+    if (tape_sub == 1 || tape_sub == 2) {
+      if (!tape_unit_valid()) return 0;
+      tape_to_eot(&tape_units[tape_unit_idx]);
+      return 1;
+    } else if (tape_sub == 3) {
+      if ((prev_cmd == 3 || prev_cmd == 7) && prev_mode == 3 && tape_buf_len > 0) {
+        if (!tape_unit_valid()) return 0;
+        tape_write_block(tape_buf, (uint16_t)tape_buf_len, &tape_units[tape_unit_idx]);
+        tape_buf_len = 0;
+        tape_buf_pos = 0;
+      }
+      tape_active = 0;
+    }
+  }
+  ef_device = DEV_TAPE;
+  return 1;
+}
+
+/* 0x404d64: Paper Tape Reader EF-v */
+static int ptr_ef(void) {
+  ef_device = DEV_NONE;
+  int op = (int)((iob >> 15) & 0x7fff);
+  switch (op) {
+  case 1: /* stop */
+    if (!ptr) {
+      printf("\aEF-v: paper tape reader not connected\n");
+      return 0;
+    }
+    ef_device = DEV_PTR;
+    return 1;
+  case 2: /* start */
+  case 3: /* step */
+    if (!ptr) {
+      printf("\aEF-v: paper tape reader not connected\n");
+      return 0;
+    }
+    ef_device = DEV_PTR;
+    return 1;
+  default:
+    printf("\aEF-v: unknown PTR operation %012llo\n", iob);
+    return 0;
+  }
+}
+/* 0x405a27: Top-level EF-v dispatcher */
+int ef_select(void) {
+  int dev = (int)((iob >> 30) & 0x3f);
+  switch (dev) {
+  case DEV_TAPE:
+    return tape_ef();
+  case DEV_PTR:
+    return ptr_ef();
+  case DEV_PTP:
+    printf("\aEF-v: PTP external function %012llo\n", iob);
+    return 0;
+  default:
+    printf("\aEF-v: unknown device %012llo\n", iob);
+    return 0;
+  }
+}
+
+static int tape_status_read(void);
+
+/* 0x4055c2: Uniservo ERjv */
+static int tape_ext_read(unsigned int j_flag) {
+  if (!j_flag) return tape_status_read();
+  Uniservo *u = &tape_units[tape_unit_idx];
+  if (tape_cmd == 1) {
+    if (tape_need_block && tape_active) {
+      tape_buf_len = tape_read_block(tape_buf, 0xffff, u);
+      if (tape_buf_len == 0 || (tape_buf_len % 6) != 0) {
+        printf("\aUniservo unit %d: invalid block size %d\n", tape_unit_idx + 1, tape_buf_len);
+        return 0;
+      }
+      tape_buf_pos = 0;
+      tape_need_block = 0;
+    }
+    iob = tape_unpack_word();
+    if (tape_buf_pos >= tape_buf_len) {
+      if (tape_sub == 3) {
+        ef_device = DEV_NONE;
+      } else {
+        tape_need_block = 1;
+      }
+    }
+    return 1;
+  } else if (tape_cmd == 3 || tape_cmd == 7) {
+    if (!tape_active) {
+      printf("\aUniservo unit %d: not active for read\n", tape_unit_idx + 1);
+      return 0;
+    }
+    tape_pack_word(iob);
+    if (tape_buf_pos >= TAPE_BLOCK_BYTES) {
+      tape_flush_write();
+      if (tape_write_pending) {
+        tape_write_pending = 0;
+        tape_active = 0;
+      }
+    }
+    return 1;
+  }
+  printf("\aUniservo unit %d: bad cmd %d in ERjv\n", tape_unit_idx + 1, tape_cmd);
+  return 0;
+}
+
+/* 0x405241: PTR ERjv */
+static int ptr_ext_read(unsigned int j_flag) {
+  if (!ptr) {
+    printf("\aERjv: paper tape reader not connected\n");
+    return 0;
+  }
+  if (j_flag) {
+    iob = 0ULL;
+  } else {
+    ioa = (unsigned char)fgetc(ptr);
+  }
+  return 1;
+}
+
+/* 0x405aa4: Top-level ext_read(j) called from atlas.c */
+int ext_read(unsigned int j_flag) {
+  switch (ef_device) {
+  case DEV_TAPE:
+    return tape_ext_read(j_flag);
+  case DEV_PTR:
+    return ptr_ext_read(j_flag);
+  default:
+    printf("\aERjv: no external device selected\n");
+    return 0;
+  }
+}
+
+/* 0x405744: Uniservo IOA status read (EWjv j=0) */
+static int tape_status_read(void) {
+  if (tape_cmd != 1) {
+    printf("\aUniservo: invalid status read\n");
+    return 0;
+  }
+  Uniservo *u = &tape_units[tape_unit_idx];
+  if (tape_need_block && tape_active) {
+    tape_buf_len = tape_read_block(tape_buf, 0xffff, u);
+    tape_buf_pos = 0;
+    tape_need_block = 0;
+  }
+  ioa = 0;
+  if (u->eot || u->eof) {
+    ioa = 4;
+  } else if (tape_buf_pos >= tape_buf_len) {
+    ioa = 2;
+    if (tape_sub == 3) ef_device = DEV_NONE;
+    else tape_need_block = 1;
+  } else if ((tape_buf_len - tape_buf_pos) < 6) {
+    ioa = 3;
+    if (tape_sub == 3) ef_device = DEV_NONE;
+    else tape_need_block = 1;
+  }
+  return 1;
+}
+
+/* 0x40587b: Uniservo EWjv */
+static int tape_ext_write(unsigned int j_flag) {
+  (void)j_flag;
+  Uniservo *u = &tape_units[tape_unit_idx];
+  if (tape_cmd == 1) {
+    if (tape_need_block && tape_active) {
+      tape_buf_len = tape_read_block(tape_buf, 0xffff, u);
+      tape_buf_pos = 0;
+      tape_need_block = 0;
+    }
+    if (u->eot || u->eof || tape_buf_pos >= tape_buf_len) return 0;
+    iob = tape_unpack_word();
+    return 1;
+  } else if (tape_cmd == 3 || tape_cmd == 7) {
+    if (!tape_active) {
+      printf("\aUniservo unit %d: not active for write\n", tape_unit_idx + 1);
+      return 0;
+    }
+    tape_pack_word(iob);
+    if (tape_buf_len == 0) {
+      printf("\aUniservo unit %d: empty write buffer\n", tape_unit_idx + 1);
+      return 0;
+    }
+    if (tape_buf_len >= TAPE_BLOCK_BYTES) {
+      tape_flush_write();
+    }
+    return 1;
+  }
+  printf("\aUniservo unit %d: bad cmd %d in EWjv\n", tape_unit_idx + 1, tape_cmd);
+  return 0;
+}
+
+/* 0x405aff: Top-level ext_write(j) called from atlas.c */
+int ext_write(unsigned int j_flag) {
+  switch (ef_device) {
+  case DEV_TAPE:
+    if (!j_flag) return tape_status_read();
+    return tape_ext_write(j_flag);
+  case DEV_PTR:
+    printf("\aEWjv: cannot write to paper tape reader\n");
+    return 0;
+  default:
+    printf("\aEWjv: no external device selected\n");
+    return 0;
+  }
+}
