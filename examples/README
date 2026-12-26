@@ -11,6 +11,7 @@ Remington Rand / ERA 1103A system software listings:
   examples/uasm/read_slap.uasm  SLAP octal-to-binary tape loader
   examples/uasm/odump.uasm      Octal drum/core dump utility
   examples/uasm/twtest.uasm     Flexowriter typewriter test
+  examples/uasm/sqroot.uasm     Floating-point square root (Lockheed 1103AF-SUBR-00003S)
   examples/sys/md               Drum 4 multi-unit Uniservo bootstrap image
   examples/sys/lib.aws          Pre-built system library tape (BOSS / SLAP)
 
@@ -28,3 +29,9 @@ From a clean working directory containing a copy of examples/sys/md:
 
 This loads the system library blocks onto Drum 4 and Drum 5 (40000-57777)
 and sets the monitor entry jump at 40001 to 00047.
+
+Lockheed 1103AF Floating-Point Square Root (sqroot.uasm)
+------------------------------------------------------
+Transcribed from the 1957 Lockheed Missile Systems Division 1103AF
+Operational System Listing (1103AF-SUBR-00003S). Evaluates sqrt(2.0)
+(201552023631 octal at 40011) and sqrt(9.0) (202600000000 octal at 40012).
