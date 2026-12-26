@@ -70,6 +70,7 @@ static void make_out_path(char *dst, size_t dst_sz, const char *src, const char 
 
 static void usage(void) {
     fprintf(stderr, "Usage: c2t <text_file> [ -b <cards_per_block> ]\n");
+    fprintf(stderr, "       <cards_per_block> must be >= 1 and <= 6\n");
     exit(1);
 }
 
