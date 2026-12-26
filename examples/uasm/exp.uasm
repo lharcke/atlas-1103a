@@ -1,0 +1,85 @@
+      SETL  40000B      40000B
+START TP    ZERO        Q
+      CALL  EXP
+      TP    Q           REXP0
+      TP    ONE         Q
+      CALL  EXP
+      TP    Q           REXP1
+      PS
+ZERO  F     0.0
+ONE   F     1.0
+REXP0 B     0
+REXP1 B     0
+#
+# FLOATING POINT EXPONENTIAL (LOCKHEED 1103AF-SUBR-00004S, 69 WORDS)
+#
+EXP   MJ0               L+3
+      MS0               L+1
+      MJ0               FILL
+      TP    Q           L+43
+      RS    Q           Q
+      TP    L+41        A
+      TJ    L+41        L-4
+      TJ    L+41        L+4
+      SP    L+41
+      LQ    L+41        Q+3
+      MJ0               L-9
+      TM    A           A
+      TP    L+39        Q
+      TJ    L+39        L-11
+      LT0   9           A
+      ST    L+38        Q
+      SA    L+38        15
+      TU    A           L+9
+      TN    Q           A
+      AT    L+36        L+5
+      LA    L+26        9
+      LQ    A           35
+      MP    Q           L+35
+      LT0   1           Q
+      SP    FILL
+      AT    Q           A
+      LT0               A
+      LT0   9           L+19
+      LQ    A           35
+      LT0   4           A
+      AT    L+28        L+11
+      QT    L+19        Q
+      MP    Q           L+35
+      LT0               A
+      AT    L+34        L-10
+      MP    Q           L-11
+      LT0               A
+      AT    L+20        L-13
+      SP    Q           33
+      DV    L-15        A
+      AT    L+19        Q
+      MP    FILL        FILL
+      SS    A           30
+      LQ    L+3         27
+      AT    Q           Q
+      MJ0               L-43
+      B
+      B     570232254037
+      B     207540074635
+      B     307252010101
+      B     037777777777
+      B     201400000000
+      B     145400000000
+      B     200
+      B     35
+      SP    L+1         7
+      B     201000000000
+      B     270524354513
+      MP    Q           L+1
+      B     200000000000
+      B     213453407440
+      B     230157701214
+      B     245775532516
+      B     265011714640
+      B     305316250212
+      B     327211763126
+      B     352601433477
+      B     035440262675
+      B     600000171150
+      END         START

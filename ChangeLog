@@ -1,5 +1,13 @@
 2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/uasm/sincos.uasm, exp.uasm, lnx.uasm, arctan.uasm,
+	  examples/README, Makefile: Add 1957 Lockheed MSD 1103AF floating-point
+	  sine/cosine, exponential, natural logarithm, and arctangent
+	  subroutines (1103AF-SUBR-00002S, 00004S, 00005S, 00006S) and wire
+	  execution checks into make test.
+
+2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/uasm/sqroot.uasm, Makefile: Add 1957 Lockheed MSD 1103AF
 	  floating-point square root subroutine (1103AF-SUBR-00003S) and
 	  verify sqrt(2.0) and sqrt(9.0) execution in make test.

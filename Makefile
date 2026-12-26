@@ -135,6 +135,12 @@ test: all test-slap test-odump test-psl
 	./u1103asm sqroot_test.uasm -d md
 	printf "pak 40000\nstart\nshow 40011\nquit\n" | ./atlas | grep -q "40011   20 15520 23631"
 	rm -f sqroot_test.uasm sqroot_test.lst md tw
+	for r in sincos exp lnx arctan; do \
+		cp examples/uasm/$$r.uasm $${r}_test.uasm; \
+		./u1103asm $${r}_test.uasm -d md || exit 1; \
+		printf "pak 40000\nstart\nshow 40011\nquit\n" | ./atlas | grep -q "PS--: program stop" || exit 1; \
+		rm -f $${r}_test.uasm $${r}_test.lst md tw; \
+	done
 	./u1103asm fpu_diag.uasm -d md
 	printf "pak 40000\nstart\nstate\nquit\n" | ./atlas | grep -q "Characteristic overflow fault"
 	rm -f fpu_diag.lst md tw

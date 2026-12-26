@@ -1,0 +1,94 @@
+      SETL  40000B      40000B
+START TP    PI6         Q
+      CALL  SINE
+      TP    Q           RSIN
+      TP    PI3         Q
+      CALL  COSINE
+      TP    Q           RCOS
+      PS
+PI6   F     0.52359878
+PI3   F     1.04719755
+RSIN  B     0
+RCOS  B     0
+#
+# FLOATING POINT SINE-COSINE (LOCKHEED 1103AF-SUBR-00002S, 78 WORDS)
+#
+COSINERJ    L+14        L+3
+      TP    L+61        Q
+      MJ0               FILL
+      TV    L-1         L+6
+      TP    L+60        L+22
+      TM    Q           Q
+      MJ0               L+6
+SINE  MJ0               L+3
+      MS0               L+1
+      MJ0               FILL
+      TP    L+40        L+16
+      TV    L-3         L+3
+      TP    Q           L+48
+      TM    Q           A
+      TJ    L+51        FILL
+      TJ    L+51        L+4
+      RS    Q           Q
+      SP    L+50
+      MJ0               L-10
+      LT1   9           Q
+      LT0               A
+      SS    L+47
+      AT    L+47        L+3
+      LQ    Q           35
+      MP    Q           L+46
+      SS    FILL
+      AT    FILL        FILL
+      QT    L+44        L-2
+      QJ    L+1         L+2
+      TN    L+31        L+31
+      QJ    L+1         L+3
+      SP    L+32
+      ST    L-7         L-7
+      MP    L-8         L-8
+      LT0   2           Q
+      MP    Q           L+37
+      LT0   1           A
+      AT    L+36        L-11
+      MP    Q           L-12
+      LT0   1           A
+      AT    L+34        L-14
+      MP    Q           L-15
+      LT0   2           A
+      AT    L+32        L-17
+      MP    Q           L-18
+      LT0   1           A
+      AT    L+30        L-20
+      MP    L-22        L-21
+      ZJ    L+1         L+11
+      SF    A           L+12
+      TP    A           Q
+      LA    Q           28
+      LT0               Q
+      TP    L+8         A
+      SA    L+23        27
+      AT    Q           Q
+      TP    L+4         A
+      SJ    L+1         L+2
+      TN    Q           Q
+      MJ0               L-50
+      B
+      B
+      B     201400000000
+      B     200000000000
+      AT    L-1         Q
+      B     160400000000
+      B     233400000000
+      B     653450300101
+      B     201
+      SS    A           37
+      B     242763015562
+      B     177777777777
+      B     000117327564
+      B     775466631633
+      B     024315053663
+      B     532504175124
+      B     311037552202
+      B     137
+      END         START

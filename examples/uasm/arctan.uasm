@@ -1,0 +1,103 @@
+      SETL  40000B      40000B
+START TP    ONE         Q
+      CALL  ARCTAN
+      TP    Q           RAT1
+      TP    MONE        Q
+      CALL  ARCTAN
+      TP    Q           RATM1
+      PS
+ONE   F     1.0
+MONE  F-    1.0
+RAT1  B     0
+RATM1 B     0
+#
+# FLOATING POINT ARCTANGENT (LOCKHEED 1103AF-SUBR-00006S, 87 WORDS)
+#
+ARCTANMJ0               L+3
+      TN    Q           Q
+      MJ0               FILL
+      TP    Q           L+57
+      TM    Q           A
+      TJ    L+61        L-3
+      TJ    L+61        L+4
+      TP    L+61        Q
+      TP    L+52        A
+      SJ    L-8         L-7
+      LT    9           L+52
+      LQ    A           35
+      RS    L+50        L+57
+      TN    L+57        L+48
+      TJ    L+47        L+8
+      TP    L+55        L+46
+      TJ    L+45        L+2
+      MJ0               L+5
+      TP    A           L+43
+      TP    Q           A
+      TJ    L+45        L+2
+      RA    L+40        L+43
+      LA    L+39        A+15
+      AT    L+48        L+28
+      TP    L+37        A
+      ST    L+37        A
+      AT    L+53        L+11
+      RA    L+35        L+34
+      SJ    L+2         L+1
+      TN    L+35        A
+      AT    L+50        L+5
+      ST    L+30        L+7
+      TN    L+30        A
+      AT    L+48        L+1
+      SP    FILL
+      SA    FILL
+      LT0   2           L+25
+      SN    FILL
+      SA    FILL
+      DV    L+22        L+22
+      MP    Q           Q
+      LT0   4           Q
+      MP    Q           L+40
+      LT0               A
+      AT    L+39        L+18
+      MP    Q           L+17
+      LT0               A
+      AT    L+37        L+15
+      MP    Q           L+14
+      LT0               A
+      AT    L+35        Q
+      SP    FILL        34
+      MA    Q           L+9
+      SF    A           L+10
+      SP    A           28
+      LT0               Q
+      TP    L+7         A
+      SA    L+29        27
+      AT    Q           Q
+      MJ0               L-51
+      B
+      B
+      B
+      B
+      B     1
+      B     261463146315
+      B     160400000000
+      B     236400000000
+      B     201622077325
+      B     201
+      B     3
+      SP    L+4         34
+      B     017725565152
+      B     037266727711
+      B     073261470126
+      B     144417665211
+      B     215556062273
+      B     251550622510
+      B     271111765246
+      SN    L-15        34
+      SA    Q           34
+      SP    L-17        34
+      B     756516101356
+      B     031450345451
+      B     725252603356
+      B     177777777773
+      B     137
+      END         START

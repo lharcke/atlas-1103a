@@ -1,0 +1,93 @@
+      SETL  40000B      40000B
+START TP    ONE         Q
+      CALL  LNX
+      TP    Q           RLN1
+      TP    EULER       Q
+      CALL  LNX
+      TP    Q           RLNE
+      PS
+ONE   F     1.0
+EULER F     2.71828183
+RLN1  B     0
+RLNE  B     0
+#
+# FLOATING POINT NATURAL LOGARITHM (LOCKHEED 1103AF-SUBR-00005S, 77 WORDS)
+#
+LNX   MJ0               L+3
+      MS0               L+1
+      MJ0               FILL
+      TP    Q           A
+      SJ    L+2         L+1
+      ZJ    L+4         L+1
+      RS    Q           Q
+      SP    L+50
+      MJ0               L-7
+      LT0   9           L+45
+      LQ    A           35
+      TP    Q           L+44
+      RP2   7           L+2
+      TJ    L+46        L+2
+      TP    L+52        Q
+      SP    L+52
+      ST    Q           Q
+      SA    L+51        15
+      TU    A           L+4
+      TP    L+35        A
+      SS    L+49        3
+      AT    Q           L+33
+      TP    FILL        Q
+      SP    Q
+      SA    L+31        35
+      LT0               L+31
+      SP    L+29
+      SS    Q           37
+      DV    L+28        L+28
+      MP    Q           Q
+      SS    A           31
+      MP    A           L+40
+      LT    1           A
+      AT    L+39        L+22
+      MP    Q           L+21
+      LT0               A
+      AT    L+22        Q
+      MP    Q           L+19
+      LT0   3           A
+      MA    L+15        L+34
+      TP    A           Q
+      ZJ    L+1         L-39
+      SF    A           L+28
+      LT0   28          Q
+      TP    L+26        A
+      TJ    L+29        L+2
+      SS    L+29
+      AT    L+29        L+7
+      TP    Q           A
+      SJ    L+1         L+2
+      TN    L+4         L+4
+      LQ    L+3         27
+      AT    Q           Q
+      MJ0               L-51
+      B
+      TM    FILL        FILL
+      TM    FILL        FILL
+      B     465072010101
+      B     200000000000
+      B     213453407440
+      B     230157701214
+      B     245775532516
+      B     265011714640
+      B     305316250212
+      B     327211763126
+      B     352601433477
+      B     17777
+      B     20006
+      B                 L-10
+      B     201
+      B
+      B     063146314632
+      B     125252525253
+      B     261344137700
+      B     44
+      B     110
+      B     175
+      END         START
