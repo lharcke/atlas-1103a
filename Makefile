@@ -2,7 +2,7 @@ CC ?= cc
 CFLAGS = -Wall -O2
 LDFLAGS = -lreadline
 
-OBJS = atlas.o tape.o
+OBJS = atlas.o tape.o fpu.o
 TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
@@ -16,6 +16,7 @@ atlas: $(OBJS)
 
 atlas.o: atlas.c atlas.h io.h tape.h
 tape.o: tape.c tape.h atlas.h io.h
+fpu.o: fpu.c fpu.h atlas.h
 
 as2md: as2md.c
 	$(CC) $(CFLAGS) as2md.c -o as2md
@@ -122,7 +123,10 @@ test: all test-slap test-odump test-psl
 	done
 	printf "pak 60000\nstart\nquit\n" | ./atlas >/dev/null && grep -q "Welcome to the UNIVAC 1103A." tw
 	rm -f md tw
-	@echo "All CPU, Paper Tape, Uniservo, and Toolchain regression tests passed!"
+	./u1103asm fpu_diag.uasm -d md
+	printf "pak 40000\nstart\nstate\nquit\n" | ./atlas | grep -q "Characteristic overflow fault"
+	rm -f fpu_diag.lst md tw
+	@echo "All CPU, FPU, Paper Tape, Uniservo, and Toolchain regression tests passed!"
 
 clean:
 	rm -f $(OBJS) atlas $(TOOLS) md tw ptr ptp uniservo_test.tap multiblock.tap tapemark.tap

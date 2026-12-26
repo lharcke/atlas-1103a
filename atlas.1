@@ -1,4 +1,4 @@
-.TH ATLAS 1 "December 2026" "Atlas 0.6" "User Commands"
+.TH ATLAS 1 "December 2026" "Atlas 0.7" "User Commands"
 
 .SH NAME
 atlas \- an 1103A emulator for UNIX systems
@@ -8,7 +8,8 @@ atlas \- an 1103A emulator for UNIX systems
 
 .SH DESCRIPTION
 Atlas is an emulator for the Univac Scientific 1103A.  In addition to
-implementing all 41 basic instructions of the CPU, including repeat
+implementing all 41 basic CPU instructions plus the 9 optional 1103AF
+hardware floating-point instructions, including repeat
 (RPjnw), Atlas also simulates the program interrupt feature.  The
 emulator runs as an interactive, command line program and interprets
 binary 1103A machine code stored in simulated core/drum memory.
@@ -166,6 +167,19 @@ data type, while shorter registers are represented by
 .I unsigned int.
 The emulator keeps all arithmetic and control registers
 in global memory.
+
+.SS Floating Point Unit (1103AF)
+Atlas emulates the optional 1103AF hardware floating-point unit,
+using a 36-bit packed format: sign bit 35, 8-bit biased characteristic
+(y + 128) in bits 34-27, and 27-bit normalized mantissa in bits 26-0
+(with negative values stored in full 1's complement).  Hardware state
+includes the 10-bit
+.B S
+characteristic register and the
+.B NEFF
+normalize-exit flip-flop toggled by FRj-/NEJj- (005).  Results with
+y + 128 < 0 underflow to zero, while y + 128 > 255 halts execution
+with a Characteristic Overflow Fault.
 
 .SS Machine Cycle
 
@@ -360,6 +374,13 @@ set accumulator right half to octal value
 set q register to octal value
 .I <val>
 .TP
+.BI sreg " <val>"
+set 10-bit S characteristic register to octal value
+.I <val>
+.TP
+.B neff
+toggle normalize exit flip-flop (NEFF)
+.TP
 .BI mj " <val>" 
 toggle manual jump switch,
 .IR <val> "= 1|2|3"
@@ -413,6 +434,10 @@ store drum image and leave program (also Ctrl-D)
 .SS Operation Codes
 Supported 6-bit octal instruction codes:
 .TP
+.B 001-005
+Floating-point polynomial, inner product, unpack, pack, and mode:
+FPuv (001), FIuv (002), UPuv (003), NPuv (004), FRj-/NEJj- (005).
+.TP
 .B 011-017
 Data transmission and external control: TPuv (011), TMuv (012), TNuv
 (013), IP-- (014), TUuv (015), TVuv (016), EF-v (017).
@@ -434,7 +459,8 @@ Q-controlled logic, shifts, and stops: QTuv (051), QAuv (052),
 QSuv (053), LAuk (054), LQuk (055), MSjv (056), PS-- (057).
 .TP
 .B 061-063
-Character output: PR-v (061), PUjv (063).
+Character output and floating-point arithmetic: PR-v (061),
+PUjv (063), FAuv (064), FSuv (065), FMuv (066), FDuv (067).
 .TP
 .B 071-077
 Multiply, divide, scale, repeat, and external I/O: MPuv (071),
@@ -485,7 +511,7 @@ hold operations and 6 to hold data.
 .SS Emulator Console Output
 
  $ ./atlas
- Atlas 1103A emulator version 0.6
+ Atlas 1103A emulator version 0.7
  loading drum... done
  connecting typewriter... done
  connecting paper tape punch... done
@@ -531,6 +557,10 @@ should be linked with
 The distribution includes five assembly diagnostic and regression
 suites (executed automatically via
 .BR "make test" ):
+.TP
+.B fpu_diag.uasm
+1103AF hardware floating-point regression test (FA, FS, FM, FD, FP,
+FI, UP, NP, FR0/FR1, underflow, and Characteristic Overflow Fault).
 .TP
 .B cpu_diag.txt
 1950s Univac 1103A CPU, 72-bit accumulator, shift, scale factor, and
@@ -650,5 +680,5 @@ License GPLv3+: GNU GPL version 3 or later
 .SH AUTHOR
 Leif Harcke <lharcke@stanford.edu>
 .PP
-Uniservo magnetic tape subsystem and CLI extensions backported for Atlas 0.6
+Uniservo magnetic tape subsystem and CLI extensions backported for Atlas 0.7
 from the 2023 Windows v0.5 release by Stephen W. Boyd.

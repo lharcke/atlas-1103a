@@ -1,4 +1,4 @@
-.TH U1103ASM 1 "December 2026" "Atlas 0.6" "User Commands"
+.TH U1103ASM 1 "December 2026" "Atlas 0.7" "User Commands"
 .SH NAME
 u1103asm \- two-pass SLAP/USE symbolic assembler for the UNIVAC Scientific 1103A
 .SH SYNOPSIS
@@ -116,6 +116,33 @@ modifiers
 .BR 2 / V / L ,
 and
 .BR 3 / R .
+.SS Floating Point Mnemonics
+.B u1103asm
+supports all nine 1103AF hardware floating-point mnemonics:
+.B FP
+(001),
+.B FI
+(002),
+.B UP
+(003),
+.B NP
+(004),
+.B FR
+/
+.B NE
+(005, accepting
+.B 0
+or
+.B 1
+.IR j -modifiers),
+.B FA
+(064),
+.B FS
+(065),
+.B FM
+(066), and
+.B FD
+(067).
 .SH FILES
 .TP
 .I <stem>.lst
@@ -128,4 +155,4 @@ exits 0 on success, and >0 if a file or table error occurs.
 .BR c2t (1),
 .BR t2p (1)
 .SH AUTHORS
-Original Windows assembler by Stephen W. Boyd (2023); native POSIX port for Atlas 0.6 by Leif Harcke (2026).
+Original Windows assembler by Stephen W. Boyd (2023); native POSIX port for Atlas 0.7 by Leif Harcke (2026).

@@ -1,5 +1,21 @@
 2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* Version 0.7 released (1103AF hardware floating-point unit).
+	* atlas.h: Bump VERSION to 0.7.
+	* fpu.h, fpu.c, atlas.c, Makefile: Implement the 1103AF hardware
+	  floating-point unit (FPuv 01, FIuv 02, UPuv 03, NPuv 04,
+	  FRj-/NEJj- 05, FAuv 64, FSuv 65, FMuv 66, FDuv 67), the 10-bit S
+	  characteristic register, NEFF normalize-exit flip-flop, underflow
+	  to zero, and Characteristic Overflow Fault halting; add sreg and
+	  neff CLI commands and display s and neff in state.
+	* u1103asm.c: Add FP, FI, UP, NP, FR, NE, FA, FS, FM, and FD
+	  mnemonics to op_table.
+	* fpu_diag.uasm, Makefile, atlas.1, u1103asm.1, README.md: Add
+	  automated FPU regression test to make test and update manpages
+	  and documentation for v0.7.
+
+2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* atlas.c: Fix zero-count RPjnw repeat exit to jump directly to w
 	  instead of f1, and extend the hardware null/sink address range to
 	  030000-037777.

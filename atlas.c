@@ -32,6 +32,7 @@
 #include "atlas.h"
 #include "io.h"
 #include "tape.h"
+#include "fpu.h"
 
 /* Global CPU registers, memory, switches, and breakpoints */
 static char *line_read = (char *)NULL;
@@ -74,13 +75,13 @@ int prog_int_flag = 0;
 int pak_flag = 0;
 
 char opc[64][6] = {
-  "??", "??",   "??",   "??",   "??",   "??",   "??",   "??",
+  "??", "FPuv", "FIuv", "UPuv", "NPuv", "FRj-", "??",   "??",
   "??", "TPuv", "TMuv", "TNuv", "IPxx", "TUuv", "TVuv", "EF-v",
   "??", "RAuv", "LTjkv", "RSuv", "??", "??", "??", "CCuv",
   "??", "SPuk", "SAuk", "SNuk", "SSuk", "ATuv", "STuv", "RJuv",
   "??", "IJuv", "TJuv", "EJuv", "QJuv", "MJjv", "SJuv", "ZJuv",
   "??", "QTuv", "QAuv", "QSuv", "LAuk", "LQuk", "MSjv", "PS--",
-  "??", "PR-v", "??",   "PUjv", "??",   "??",   "??",   "??",
+  "??", "PR-v", "??",   "PUjv", "FAuv", "FSuv", "FMuv", "FDuv",
   "??", "MPuv", "MAuv", "DVuv", "SFuv", "RPjnw", "ERjv", "EWjv" };
 
 unsigned char ioa = 0;
@@ -238,6 +239,8 @@ int main() {
 	  repeat_flag = 0;
 	  prog_int_flag = 0;
 	  pak_flag = 0;
+	  s = 0;
+	  neff = 0;
 	  nextop();
 	  pstate();
 	} else if (strcmp("al",command) == 0) {
@@ -248,6 +251,15 @@ int main() {
 	  pstate();
 	} else if (strcmp("q",command) == 0) {
 	  sscanf(myline,"%79s %llo",command,&q);
+	  pstate();
+	} else if (strcmp("sreg",command) == 0) {
+	  unsigned int tmp_s = 0;
+	  if (sscanf(myline,"%79s %o",command,&tmp_s) == 2) {
+	    s = tmp_s & S_MASK;
+	    pstate();
+	  }
+	} else if (strcmp("neff",command) == 0) {
+	  neff = !neff;
 	  pstate();
 	} else if (strcmp("help",command) == 0) {
 	  help();
@@ -331,6 +343,8 @@ void help(void) {
   printf("al  <val>    -- set accumulator left half to octal value <val>\n");
   printf("ar  <val>    -- set accumulator right half to octal value <val>\n");
   printf("q   <val>    -- set q register to octal value <val>\n");
+  printf("sreg <val>   -- set 10-bit S characteristic register to octal <val>\n");
+  printf("neff         -- toggle normalize exit flip-flop (NEFF)\n");
   printf("mj  <val>    -- toggle manual jump switch, <val> = 1|2|3\n");
   printf("ms  <val>    -- toggle manual stop switch, <val> = 1|2|3\n");
   printf("<addr> <val> -- set octal address <addr> to octal value <val>\n");
@@ -371,9 +385,9 @@ void pstate(void) {
   printf(" al: %012llo  ar: %012llo\n",al,ar);
   printf("%17s   x: %012llo\n","",x);
   printf("%5s mcr: %02o uak: %05o vak: %05o\n","",mcr,uak,vak);
-  printf("%13s pak: %05o sar: %05o\n","",pak,sar);
-  printf("%3s f1: %05o  ms: %1d %1d %1d  mj: %1d %1d %1d\n",
-	 "",f1,ms[1],ms[2],ms[3],mj[1],mj[2],mj[3]);
+  printf("%13s pak: %05o sar: %05o   s: %04o\n","",pak,sar,s & S_MASK);
+  printf("%3s f1: %05o  ms: %1d %1d %1d  mj: %1d %1d %1d  neff: %1d\n",
+	 "",f1,ms[1],ms[2],ms[3],mj[1],mj[2],mj[3],neff);
 
   // mounted Uniservo tape units
   printf(" tapes:");
@@ -1091,6 +1105,11 @@ void decode(void) {
     if (!ext_write(j)) {
       run_flag = 0;
     }
+    break;
+
+  case 001: case 002: case 003: case 004: case 005:
+  case 064: case 065: case 066: case 067:
+    fpu_exec(mcr);
     break;
 
   default:

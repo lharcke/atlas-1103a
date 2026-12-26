@@ -1,0 +1,35 @@
+      SETL  40000B      40000B
+START FR0
+      FA    ONE         HALF
+      FS    Q           HALF
+      EJ    ONE         FAIL
+      FM    ONE         MONE
+      EJ    MONE        FAIL
+      FD    MONE        HALF
+      EJ    MTWO        FAIL
+      TP    ONE         Q
+      FP    TWO         HALF
+      EJ    TFIVE       FAIL
+      TP    ONE         Q
+      FI    TWO         HALF
+      EJ    TWO         FAIL
+      UP    ONE         EXPW
+      NP    ONE         EXPW
+      EJ    ONE         FAIL
+      FM    TINY        TINY
+      ZJ    FAIL        UFLOW
+UFLOW FR1
+      FA    ONE         HALF
+      FR0
+      FA    BIG         BIG
+FAIL  PS
+ONE   B     201400000000
+MONE  B     576377777777
+HALF  B     200400000000
+TWO   B     202400000000
+MTWO  B     575377777777
+TFIVE B     202500000000
+TINY  B     000400000000
+BIG   B     377600000000
+EXPW  B     000000000000
+      END         START
