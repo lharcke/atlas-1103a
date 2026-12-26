@@ -28,7 +28,7 @@ t2p: t2p.c
 	$(CC) $(CFLAGS) t2p.c -o t2p
 
 u1103asm: u1103asm.c
-	$(CC) $(CFLAGS) u1103asm.c -o u1103asm
+	$(CC) $(CFLAGS) u1103asm.c -lm -o u1103asm
 
 docs: $(DOCS)
 
@@ -123,6 +123,14 @@ test: all test-slap test-odump test-psl
 	done
 	printf "pak 60000\nstart\nquit\n" | ./atlas >/dev/null && grep -q "Welcome to the UNIVAC 1103A." tw
 	rm -f md tw
+	printf "      SETL  40000B      40000B\n      F     1.50        2\n      F     15000       -2\n      S15   1           3\n      S-    150         -1\nSUB   RSRV  3           3\n      CALL  SUB\n      END\n" > slap_const_test.uasm
+	./u1103asm slap_const_test.uasm
+	grep -q "40000  21 04540 00000" slap_const_test.lst
+	grep -q "40001  21 04540 00000" slap_const_test.lst
+	grep -q "40002  00 01750 00000" slap_const_test.lst
+	grep -q "40003  77 77777 77760" slap_const_test.lst
+	grep -q "40007  37 40006 40004" slap_const_test.lst
+	rm -f slap_const_test.uasm slap_const_test.lst
 	./u1103asm fpu_diag.uasm -d md
 	printf "pak 40000\nstart\nstate\nquit\n" | ./atlas | grep -q "Characteristic overflow fault"
 	rm -f fpu_diag.lst md tw

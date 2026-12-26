@@ -1,5 +1,14 @@
 2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* u1103asm.c, Makefile: Add Lockheed SLAP F/F- (decimal to 1103AF
+	  packed floating-point), S[k]/S[k]- (decimal to stated-point binary),
+	  and CALL (subroutine RJ sub+2 sub linkage) pseudo-operations, and
+	  verify Fig. 3 octal test vectors in make test.
+	* u1103asm.1, docs/u1103asm.pdf: Document F/F-, S/S-, and CALL
+	  pseudo-operations.
+
+2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* Version 0.7 released (1103AF hardware floating-point unit).
 	* atlas.h: Bump VERSION to 0.7.
 	* fpu.h, fpu.c, atlas.c, Makefile: Implement the 1103AF hardware

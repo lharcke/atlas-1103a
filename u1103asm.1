@@ -84,6 +84,31 @@ bits
 .BI XS3 " text"
 Pack up to 6 Excess-3 characters from columns 13\(en18 into a 36-bit word.
 .TP
+.BR F " / " F\- " " \fIdec_val\fP " [" \fIexp10\fP ]
+Convert decimal number
+.I dec_val
+scaled by
+.RI 10^ exp10
+into a 36-bit 1103AF packed floating-point binary word (with
+.B F\-
+producing the 1's complement negative).
+.TP
+.BR S [ \fIk\fP ][ \- ] " " \fIdec_val\fP " [" \fIexp10\fP ]
+Convert decimal number
+.I dec_val
+scaled by
+.RI 10^ exp10
+into a 36-bit stated-point binary word with binary point at bit
+.I k
+(default 0; trailing
+.B \-
+produces the 1's complement negative).
+.TP
+.BI CALL " sub"
+Generate standard subroutine return-jump linkage
+.BI RJ " sub+2 sub"
+(opcode 037).
+.TP
 .BI L( const )
 Allocate a deduplicated constant in the literal pool emitted immediately after
 .BR END .

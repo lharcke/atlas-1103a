@@ -23,6 +23,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <ctype.h>
+#include <math.h>
 
 #define MAX_LINES      16384
 #define MAX_SYMS       4096
@@ -451,6 +452,117 @@ static int parse_b_const(const char *raw_op, const char *raw_u, uint64_t *val_ou
     return 1;
 }
 
+/* Parse Lockheed SLAP F / F- floating-point constant: U = decimal, V = power-of-10 scale */
+static int parse_f_const(const char *raw_op, const char *raw_u, const char *raw_v, uint64_t *val_out) {
+    char op[16];
+    strncpy(op, raw_op, sizeof(op) - 1);
+    op[sizeof(op) - 1] = '\0';
+    str_upper(op);
+
+    int neg = 0;
+    if (strcmp(op, "F") == 0) {
+        neg = 0;
+    } else if (strcmp(op, "F-") == 0) {
+        neg = 1;
+    } else {
+        return 0;
+    }
+
+    char u[64], v[64];
+    const char *pu = raw_u;
+    while (*pu == ' ') pu++;
+    strncpy(u, pu, sizeof(u) - 1);
+    u[sizeof(u) - 1] = '\0';
+    trim_right(u);
+    if (u[0] == '-') { neg = !neg; memmove(u, u + 1, strlen(u)); }
+    else if (u[0] == '+') { memmove(u, u + 1, strlen(u)); }
+
+    const char *pv = raw_v;
+    while (*pv == ' ') pv++;
+    strncpy(v, pv, sizeof(v) - 1);
+    v[sizeof(v) - 1] = '\0';
+    trim_right(v);
+
+    double mant_dec = (u[0] != '\0') ? strtod(u, NULL) : 0.0;
+    int exp10 = (v[0] != '\0') ? atoi(v) : 0;
+    double val = mant_dec * pow(10.0, (double)exp10);
+
+    if (val == 0.0) {
+        *val_out = 0ULL;
+        return 1;
+    }
+
+    int bin_exp = 0;
+    double norm = frexp(val, &bin_exp); /* 0.5 <= norm < 1.0, val = norm * 2^bin_exp */
+    uint64_t mant27 = (uint64_t)llround(norm * (double)(1ULL << 27));
+    if (mant27 >= (1ULL << 27)) {
+        mant27 >>= 1;
+        bin_exp++;
+    }
+    int biased = bin_exp + 128;
+    if (biased < 0 || biased > 255) {
+        *val_out = 0ULL;
+        return 1;
+    }
+    uint64_t word = (((uint64_t)(biased & 0377)) << 27) | (mant27 & 0777777777ULL);
+    if (neg) {
+        word ^= WORD_MASK;
+    }
+    *val_out = word & WORD_MASK;
+    return 1;
+}
+
+/* Parse Lockheed SLAP S[k] / S[k]- stated-point decimal constant:
+ * U = decimal, V = power-of-10 scale, k = bit position of binary point from LSB (default 0) */
+static int parse_s_const(const char *raw_op, const char *raw_u, const char *raw_v, uint64_t *val_out) {
+    char op[16];
+    strncpy(op, raw_op, sizeof(op) - 1);
+    op[sizeof(op) - 1] = '\0';
+    str_upper(op);
+
+    if (op[0] != 'S') return 0;
+    size_t olen = strlen(op);
+    int neg = 0;
+    if (olen > 1 && op[olen - 1] == '-') {
+        neg = 1;
+        op[--olen] = '\0';
+    }
+    int scale_bits = 0;
+    if (olen > 1) {
+        for (size_t i = 1; i < olen; i++) {
+            if (!isdigit((unsigned char)op[i])) return 0;
+        }
+        scale_bits = atoi(op + 1);
+    }
+
+    char u[64], v[64];
+    const char *pu = raw_u;
+    while (*pu == ' ') pu++;
+    strncpy(u, pu, sizeof(u) - 1);
+    u[sizeof(u) - 1] = '\0';
+    trim_right(u);
+    if (u[0] == '-') { neg = !neg; memmove(u, u + 1, strlen(u)); }
+    else if (u[0] == '+') { memmove(u, u + 1, strlen(u)); }
+
+    const char *pv = raw_v;
+    while (*pv == ' ') pv++;
+    strncpy(v, pv, sizeof(v) - 1);
+    v[sizeof(v) - 1] = '\0';
+    trim_right(v);
+
+    double mant_dec = (u[0] != '\0') ? strtod(u, NULL) : 0.0;
+    int exp10 = (v[0] != '\0') ? atoi(v) : 0;
+    double val = mant_dec * pow(10.0, (double)exp10);
+    double scaled = ldexp(val, scale_bits);
+
+    uint64_t mag = (uint64_t)llround(fabs(scaled)) & WORD_MASK;
+    if (neg && mag != 0) {
+        mag ^= WORD_MASK;
+    }
+    *val_out = mag & WORD_MASK;
+    return 1;
+}
+
 /* Pack up to 6 XS-3 characters from raw line columns 12..17 */
 static uint64_t encode_xs3_word(const char *raw_line) {
     size_t slen = strlen(raw_line);
@@ -588,7 +700,11 @@ int main(int argc, char *argv[]) {
         }
 
         /* Collect literals in U or V for normal instructions */
-        if (strncmp(sl->op, "B", 1) != 0 || strlen(sl->op) > 3) {
+        uint64_t dummy_const = 0;
+        if (!parse_b_const(sl->op, sl->u, &dummy_const) &&
+            !parse_f_const(sl->op, sl->u, sl->v, &dummy_const) &&
+            !parse_s_const(sl->op, sl->u, sl->v, &dummy_const) &&
+            strcmp(sl->op, "CALL") != 0) {
             if (strcmp(sl->op, "XS3") != 0) {
                 char u_up[64], v_up[64];
                 strncpy(u_up, sl->u, sizeof(u_up) - 1); u_up[63] = '\0'; str_upper(u_up);
@@ -686,6 +802,16 @@ int main(int argc, char *argv[]) {
             word = encode_xs3_word(sl->raw);
         } else if (parse_b_const(sl->op, sl->u, &word)) {
             /* B / B9..B33 handled */
+        } else if (parse_f_const(sl->op, sl->u, sl->v, &word)) {
+            /* F / F- floating-point decimal constant handled */
+        } else if (parse_s_const(sl->op, sl->u, sl->v, &word)) {
+            /* S[k] / S[k]- stated-point decimal constant handled */
+        } else if (strcmp(sl->op, "CALL") == 0) {
+            uint32_t sub_addr = eval_expr(sl->u, exec_lc, stor_lc, 2, sl->line_no);
+            uint32_t ret_addr = (sub_addr + 2U) & ADDR_MASK;
+            word = (((uint64_t)037) << 30)
+                 | (((uint64_t)ret_addr) << 15)
+                 | ((uint64_t)sub_addr);
         } else {
             uint8_t op_code = 0;
             uint32_t j_val = 0;
