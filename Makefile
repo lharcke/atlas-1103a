@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump docs
+.PHONY: all clean test test-slap test-odump test-psl docs
 
 all: atlas $(TOOLS)
 
@@ -71,7 +71,20 @@ test-odump: all
 	@rm -f md tw odump_out.tap odump_out.prn
 	@echo "1957 ODUMP octal dump regression test passed!"
 
-test: all test-slap test-odump
+test-psl: all
+	@rm -f md tw lib_boot.tap psl_out.tap md_fresh ops_fresh.uasm ops_fresh.lst
+	cp examples/sys/md .
+	cp examples/sys/lib.aws lib_boot.tap
+	printf "mt 1 lib_boot\nq 000000000001\npak 40000\nstart\nq 000000000002\nmt 2 psl_out\npak 40017\nstart\nquit\n" | ./atlas | grep -q "MSjv: manually selective stop"
+	test -s psl_out.tap
+	cp examples/uasm/ops.uasm ops_fresh.uasm
+	./u1103asm ops_fresh.uasm -d md_fresh >/dev/null
+	cp md_fresh md
+	printf "mt 1 psl_out\nq 000000000001\npak 40000\nstart\nquit\n" | ./atlas | grep -q "MSjv: manually selective stop"
+	@rm -f md tw lib_boot.tap psl_out.tap md_fresh ops_fresh.uasm ops_fresh.lst
+	@echo "1957 PSL system library boot -> build -> round-trip boot test passed!"
+
+test: all test-slap test-odump test-psl
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap

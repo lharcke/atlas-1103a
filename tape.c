@@ -540,7 +540,8 @@ static int tape_ext_write(unsigned int j_flag) {
       printf("\aUniservo unit %d: empty write buffer\n", tape_unit_idx + 1);
       return 0;
     }
-    if (tape_buf_len >= TAPE_BLOCK_BYTES) {
+    if ((tape_mode == 0 && tape_buf_len >= TAPE_BLOCK_BYTES) ||
+        tape_buf_len + 6 > TAPE_BUF_SIZE) {
       tape_flush_write();
     }
     return 1;

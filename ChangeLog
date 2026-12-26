@@ -8,9 +8,15 @@
 	  mode = 3, bit 15 = 1) and read-bias margin commands (cmd = 5 or 6),
 	  and return IOA = 0 at end-of-block in Mode 0 so both 1957 SLAP and
 	  read_slap execute end-to-end.
-	* Makefile: Add "make test-slap" and "make test-odump" regression
-	  targets (wired into "make test") verifying 1957 SLAP assembly,
-	  read_slap symbolic tape loading, and ODUMP octal core dumping.
+	* tape.c: Restrict the 720-byte automatic write flush in
+	  tape_ext_write() to Mode 0 fixed-block writes so variable-length
+	  Mode 3 writes (such as PSL's 020006600000 command) buffer arbitrary
+	  block lengths up to TAPE_BUF_SIZE and flush as a single block on
+	  EF STOP.
+	* Makefile: Add "make test-slap", "make test-odump", and "make test-psl"
+	  regression targets (wired into "make test") verifying 1957 SLAP
+	  assembly, read_slap symbolic tape loading, ODUMP octal core dumping,
+	  and PSL system library boot/build round-tripping.
 
 2026-12-25  Leif Harcke  <lharcke@stanfordalumni.org>
 
