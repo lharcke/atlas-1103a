@@ -1,3 +1,17 @@
+2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
+
+	* atlas.c: Fix zero-count RPjnw repeat exit to jump directly to w
+	  instead of f1, and extend the hardware null/sink address range to
+	  030000-037777.
+	* tape.c: Flush pending Mode 1/2 write buffers before rewind/stop
+	  commands (tape_flush_pending), support Uniservo backspace (cmd = 2,
+	  mode = 3, bit 15 = 1) and read-bias margin commands (cmd = 5 or 6),
+	  and return IOA = 0 at end-of-block in Mode 0 so both 1957 SLAP and
+	  read_slap execute end-to-end.
+	* Makefile: Add "make test-slap" regression target (wired into
+	  "make test") verifying 1957 SLAP assembly followed by read_slap
+	  symbolic tape loading.
+
 2026-12-25  Leif Harcke  <lharcke@stanfordalumni.org>
 
 	* Version 0.6 released (backported from Stephen Boyd's Windows build).
