@@ -120,6 +120,7 @@ static Literal lits[MAX_LITS];
 static int num_lits = 0;
 
 static uint64_t drum[DRUM_WORDS];
+static uint8_t drum_written[DRUM_WORDS];
 static int drum_used = 0;
 
 static const uint8_t ascii_xs3_map[64] = {
@@ -454,7 +455,9 @@ static uint64_t encode_xs3_word(const char *raw_line) {
 
 static void store_drum(uint32_t stor_addr, uint64_t word) {
     if (stor_addr >= DRUM_BASE && stor_addr < DRUM_BASE + DRUM_WORDS) {
-        drum[stor_addr - DRUM_BASE] = word & WORD_MASK;
+        uint32_t idx = stor_addr - DRUM_BASE;
+        drum[idx] = word & WORD_MASK;
+        drum_written[idx] = 1;
         drum_used = 1;
     }
 }
@@ -739,12 +742,24 @@ int main(int argc, char *argv[]) {
     fclose(lst);
 
     if (drum_path) {
+        uint64_t out_drum[DRUM_WORDS];
+        memset(out_drum, 0, sizeof(out_drum));
+        FILE *rf = fopen(drum_path, "rb");
+        if (rf) {
+            size_t n = fread(out_drum, sizeof(out_drum[0]), DRUM_WORDS, rf);
+            (void)n;
+            fclose(rf);
+        }
+        for (uint32_t i = 0; i < DRUM_WORDS; i++) {
+            if (drum_written[i])
+                out_drum[i] = drum[i];
+        }
         FILE *df = fopen(drum_path, "wb");
         if (!df) {
             perror(drum_path);
             return 1;
         }
-        fwrite(drum, sizeof(drum[0]), DRUM_WORDS, df);
+        fwrite(out_drum, sizeof(out_drum[0]), DRUM_WORDS, df);
         fclose(df);
     }
 

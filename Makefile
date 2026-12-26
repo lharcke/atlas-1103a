@@ -74,12 +74,15 @@ test: all
 	./u1103asm twtest_test.uasm -d md
 	printf "pak 60000\nstart\nquit\n" | ./atlas >/dev/null && grep -q "Welcome to the UNIVAC 1103A." tw
 	rm -f twtest_test.uasm twtest_test.aws twtest_test.prn twtest_test.lst md tw
+	rm -f md
 	for f in examples/uasm/*.uasm; do \
 		base=$$(basename "$$f" .uasm); \
 		cp "$$f" "$$base.uasm"; \
 		./u1103asm "$$base.uasm" -d md || exit 1; \
-		rm -f "$$base.uasm" "$$base.lst" md; \
+		rm -f "$$base.uasm" "$$base.lst"; \
 	done
+	printf "pak 60000\nstart\nquit\n" | ./atlas >/dev/null && grep -q "Welcome to the UNIVAC 1103A." tw
+	rm -f md tw
 	@echo "All CPU, Paper Tape, Uniservo, and Toolchain regression tests passed!"
 
 clean:

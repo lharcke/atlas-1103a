@@ -23,6 +23,9 @@ Write the assembled 16,384-word magnetic drum image to
 .IR drum_file
 (typically
 .IR md ).
+If
+.I drum_file
+already exists, existing words outside the newly assembled range are preserved.
 .SH SOURCE FORMAT
 Statements use standard 80-column SLAP fixed fields (lines beginning with
 .B #
