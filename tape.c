@@ -273,6 +273,27 @@ static int tape_unit_valid(void) {
   return 1;
 }
 
+static int tape_flush_pending(uint8_t prev_cmd, uint8_t prev_mode) {
+  if ((prev_cmd == 3 || prev_cmd == 7) && tape_buf_len > 0) {
+    if (!tape_unit_valid()) return 0;
+    if (prev_mode == 1 || prev_mode == 2) {
+      int nblk = tape_buf_len / 120;
+      for (int i = 0; i < nblk; i++) {
+        tape_write_block(&tape_buf[i * 120], 120, &tape_units[tape_unit_idx]);
+      }
+      int rem = tape_buf_len % 120;
+      if (rem > 0) {
+        tape_write_block(&tape_buf[nblk * 120], (uint16_t)rem, &tape_units[tape_unit_idx]);
+      }
+    } else {
+      tape_write_block(tape_buf, (uint16_t)tape_buf_len, &tape_units[tape_unit_idx]);
+    }
+    tape_buf_len = 0;
+    tape_buf_pos = 0;
+  }
+  return 1;
+}
+
 /* 0x404e8d: Uniservo EF-v command decoder */
 static int tape_ef(void) {
   uint8_t prev_cmd = tape_cmd;
@@ -306,24 +327,29 @@ static int tape_ef(void) {
       tape_need_block = 0;
       tape_active = 1;
       break;
-    case 2: /* Space / Rewind / Position (02 00064 10001 = rewind, 02 00004 10001 = space) */
+    case 2: /* Space / Rewind / Backspace */
       if (!tape_unit_valid()) return 0;
-      while (tape_count > 0 && !tape_units[tape_unit_idx].eot) {
-        if (tape_mode == 3) {
-          tape_rewind(&tape_units[tape_unit_idx]);
-        } else {
+      if ((tape_mode == 0 && tape_count == 0) || (tape_mode == 3 && ((iob >> 15) & 1) == 0)) {
+        tape_rewind(&tape_units[tape_unit_idx]);
+      } else if (tape_mode == 3) {
+        while (tape_count > 0 && !tape_units[tape_unit_idx].bot) {
+          tape_skip_backward(&tape_units[tape_unit_idx]);
+          tape_count--;
+        }
+      } else {
+        while (tape_count > 0 && !tape_units[tape_unit_idx].eot) {
           int skipped = 0;
           while (skipped < TAPE_BLOCK_BYTES) {
             uint16_t n = tape_read_block(tape_buf, 0xffff, &tape_units[tape_unit_idx]);
             if (n == 0) break;
             skipped += n;
           }
-          if (skipped != TAPE_BLOCK_BYTES) {
+          if (skipped > 0 && skipped != TAPE_BLOCK_BYTES) {
             printf("\aUniservo unit %d: block length mismatch\n", tape_unit_idx + 1);
             return 0;
           }
+          tape_count--;
         }
-        tape_count--;
       }
       break;
     case 3:
@@ -334,6 +360,10 @@ static int tape_ef(void) {
       tape_write_pending = 0;
       tape_active = 1;
       break;
+    case 5:
+    case 6:
+      if (!tape_unit_valid()) return 0;
+      break;
     default:
       printf("\aUniservo unit %d: unknown cmd %d\n", tape_unit_idx + 1, tape_cmd);
       return 0;
@@ -342,15 +372,11 @@ static int tape_ef(void) {
     /* tape_cmd == 0, subcommand in tape_sub (0x405147) */
     if (tape_sub == 1 || tape_sub == 2) {
       if (!tape_unit_valid()) return 0;
-      tape_to_eot(&tape_units[tape_unit_idx]);
+      if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
+      tape_rewind(&tape_units[tape_unit_idx]);
       return 1;
     } else if (tape_sub == 3) {
-      if ((prev_cmd == 3 || prev_cmd == 7) && prev_mode == 3 && tape_buf_len > 0) {
-        if (!tape_unit_valid()) return 0;
-        tape_write_block(tape_buf, (uint16_t)tape_buf_len, &tape_units[tape_unit_idx]);
-        tape_buf_len = 0;
-        tape_buf_pos = 0;
-      }
+      if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
       tape_active = 0;
     }
   }
@@ -417,13 +443,6 @@ static int tape_ext_read(unsigned int j_flag) {
       tape_need_block = 0;
     }
     iob = tape_unpack_word();
-    if (tape_buf_pos >= tape_buf_len) {
-      if (tape_sub == 3) {
-        ef_device = DEV_NONE;
-      } else {
-        tape_need_block = 1;
-      }
-    }
     return 1;
   } else if (tape_cmd == 3 || tape_cmd == 7) {
     if (!tape_active) {
@@ -484,12 +503,12 @@ static int tape_status_read(void) {
     tape_need_block = 0;
   }
   ioa = 0;
-  if (u->eot || u->eof) {
-    ioa = 4;
-  } else if (tape_buf_pos >= tape_buf_len) {
-    ioa = 2;
+  if (tape_buf_pos >= tape_buf_len && tape_buf_len > 0) {
+    ioa = (tape_mode == 0) ? 0 : 2;
     if (tape_sub == 3) ef_device = DEV_NONE;
     else tape_need_block = 1;
+  } else if (u->eot || u->eof) {
+    ioa = 4;
   } else if ((tape_buf_len - tape_buf_pos) < 6) {
     ioa = 3;
     if (tape_sub == 3) ef_device = DEV_NONE;

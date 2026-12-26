@@ -1046,7 +1046,7 @@ void decode(void) {
     if (rpt_count == 0) {
       repeat_flag = 0;
       jump_flag = 0;
-      pak = f1;
+      pak = w;
       nextop();
     } else {
       sar = pak;
@@ -1290,7 +1290,7 @@ unsigned long long readaddr(unsigned int addr) {
     return q;
   } else if (is_a(addr)) {	// A accumulator
     return ar;
-  } else if ((addr >= 030000) && (addr <= 030777)) {	// dummy/null address
+  } else if ((addr >= 030000) && (addr <= 037777)) {	// dummy/null address
     return 0ULL;
   } else if ((addr >= 040000) && (addr <= 077777)) { // drum
     return md[addr-040000];
@@ -1312,7 +1312,7 @@ void writeaddr(unsigned int addr, unsigned long long val,
     q = (q & flaginv) | (val & bitflag);
   } else if (is_a(addr)) {	// A accumulator
     ar = (ar & flaginv) | (val & bitflag);
-  } else if ((addr >= 030000) && (addr <= 030777)) {	// dummy/null sink address
+  } else if ((addr >= 030000) && (addr <= 037777)) {	// dummy/null sink address
     return;
   } else if ((addr >= 040000) && (addr <= 077777)) { // drum
     md[addr-040000] = (md[addr-040000] & flaginv) | (val & bitflag);
