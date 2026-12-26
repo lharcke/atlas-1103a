@@ -33,6 +33,31 @@
 #include "io.h"
 #include "tape.h"
 
+/* Global CPU registers, memory, switches, and breakpoints */
+static char *line_read = (char *)NULL;
+unsigned int pak;
+unsigned long long pcr;
+unsigned int mcr;
+unsigned int uak;
+unsigned int vak;
+unsigned int sar;
+unsigned int sk;
+unsigned long long al;
+unsigned long long ar;
+unsigned long long x;
+unsigned long long q;
+unsigned long long atl;
+unsigned long long atr;
+unsigned long long mcs[MAX_CORE];
+unsigned long long md[MAX_DRUM];
+unsigned int j;
+unsigned int k;
+unsigned int n;
+unsigned int w;
+unsigned int ms[4];
+unsigned int mj[4];
+int bp[0100000];
+
 unsigned int pak_repeat = 0;
 unsigned int j_rpt = 0;
 unsigned int f1 = 000000;
@@ -1338,7 +1363,7 @@ void io_open(void) {
   printf("loading drum... ");
   fid = fopen("md","r");
   if (fid != NULL) {
-    fread(md,sizeof(md[0]),MAX_DRUM,fid);
+    if (fread(md,sizeof(md[0]),MAX_DRUM,fid) != MAX_DRUM) { /* partial read */ }
     fclose(fid);
     printf("done\n");
   } else {

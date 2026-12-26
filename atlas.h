@@ -19,8 +19,6 @@
 #define VERSION "0.6" // see ChangeLog
 
 // This prototype is straight out of the GNU Readline Library manual
-/* A static variable for holding the line. */
-static char *line_read = (char *)NULL;
 char * rl_gets (char * p);
 
 // bitmasks for manipulating parts of words (unsigned int int)
@@ -77,14 +75,14 @@ void cli_mount(int unit, const char *filename);
 void cli_unmount(int unit);
 
 // control registers
-unsigned int pak;        // program address counter (15 bits)
+extern unsigned int pak;        // program address counter (15 bits)
 #define PAK_START 040000 // starting address at power on
-unsigned long long pcr;  // program control register (36 bits, curr. instr.)
-unsigned int mcr;        // main control register (6 most sig. bits of pcr)
-unsigned int uak;        // "u" operand, (15 next most sig. bits of pcr)
-unsigned int vak;        // "v" operand, (15 least sig. bits of pcr)
-unsigned int sar;        // storage address register (15 bits)
-unsigned int sk;         // shift counter (7 bits)
+extern unsigned long long pcr;  // program control register (36 bits, curr. instr.)
+extern unsigned int mcr;        // main control register (6 most sig. bits of pcr)
+extern unsigned int uak;        // "u" operand, (15 next most sig. bits of pcr)
+extern unsigned int vak;        // "v" operand, (15 least sig. bits of pcr)
+extern unsigned int sar;        // storage address register (15 bits)
+extern unsigned int sk;         // shift counter (7 bits)
 
 // This is not part of architecture, but is used by emulator 
 // stepwise debugger during RPjnw repeated instructions.
@@ -96,38 +94,38 @@ extern unsigned int pak_repeat;
 extern unsigned int j_rpt;
 
 // arithmetic registers
-unsigned long long al; // accumulator left half (most sig. 36 bits)
-unsigned long long ar; // accumulator right half (least sig. 36 bits)
-unsigned long long x;  // 36 bit exchange register
-unsigned long long q;  // quotient register
+extern unsigned long long al; // accumulator left half (most sig. 36 bits)
+extern unsigned long long ar; // accumulator right half (least sig. 36 bits)
+extern unsigned long long x;  // 36 bit exchange register
+extern unsigned long long q;  // quotient register
 
 // 72 bit register to hold double length extensions of X register this
 // is temp storage for emulator, not part of architecture mnemonic:
 // atl/r -- accumulator temporary left/right.  We need this temp
 // register to ease the adding of 72 bit quantities, since C99 does
 // not support unsigned int > 64 bits.
-unsigned long long atl;	
-unsigned long long atr;
+extern unsigned long long atl;	
+extern unsigned long long atr;
 
 // storage registers
 #define MAX_CORE 3*4096 // 3 banks of 4096 words
 #define MAX_DRUM 4*4096 // 4 banks of 4096 words
-unsigned long long mcs[MAX_CORE]; // core
-unsigned long long md[MAX_DRUM]; // drum
+extern unsigned long long mcs[MAX_CORE]; // core
+extern unsigned long long md[MAX_DRUM]; // drum
 
 // parts of words.  Again, these aren't part of the architecture, but
 // it is easier to split up the PCR into parts when the instruction is
 // fetched via nextop() rather than form them as needed in each case:
 // case statement in decode()
-unsigned int j;
-unsigned int k;
-unsigned int n;
-unsigned int w;
+extern unsigned int j;
+extern unsigned int k;
+extern unsigned int n;
+extern unsigned int w;
 
 // manually selectable switches, 1 = on, 0 = off
 // ms[0] and mj[0] are unused
-unsigned int ms[4]; // stops
-unsigned int mj[4]; // jumps
+extern unsigned int ms[4]; // stops
+extern unsigned int mj[4]; // jumps
 
 // special addresses for jumps, subroutine calls,
 // and program interrupt
@@ -147,7 +145,7 @@ extern int pak_flag;
 
 // emulator breakpoint array:  bp[i] = 1 if an emulator breakpoint
 // is set at octal address i
-int bp[0100000];
+extern int bp[0100000];
 
 // instruction encoding table used in disassembly
 extern char opc[64][6];
