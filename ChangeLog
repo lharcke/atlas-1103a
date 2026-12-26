@@ -8,9 +8,9 @@
 	  mode = 3, bit 15 = 1) and read-bias margin commands (cmd = 5 or 6),
 	  and return IOA = 0 at end-of-block in Mode 0 so both 1957 SLAP and
 	  read_slap execute end-to-end.
-	* Makefile: Add "make test-slap" regression target (wired into
-	  "make test") verifying 1957 SLAP assembly followed by read_slap
-	  symbolic tape loading.
+	* Makefile: Add "make test-slap" and "make test-odump" regression
+	  targets (wired into "make test") verifying 1957 SLAP assembly,
+	  read_slap symbolic tape loading, and ODUMP octal core dumping.
 
 2026-12-25  Leif Harcke  <lharcke@stanfordalumni.org>
 

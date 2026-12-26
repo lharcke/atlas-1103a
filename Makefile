@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap docs
+.PHONY: all clean test test-slap test-odump docs
 
 all: atlas $(TOOLS)
 
@@ -61,7 +61,17 @@ test-slap: all
 	@rm -f md tw slap_roundtrip_test.uasm slap_roundtrip_test.aws slap_roundtrip_test.out slap_in.tap slap_lst.tap slap_lst.prn slap_oct.tap
 	@echo "1957 SLAP assembly -> read_slap loader round-trip test passed!"
 
-test: all test-slap
+test-odump: all
+	@rm -f md tw odump_out.tap odump_out.prn
+	cp examples/sys/md .
+	printf "mt 2 odump_out\nbp 40034\npak 40010\nstart\nar 000000000002\nq 000000000057\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 40034"
+	./t2p odump_out.tap
+	grep -q "ACCUMULATOR" odump_out.prn
+	grep -q "0000  450000017373" odump_out.prn
+	@rm -f md tw odump_out.tap odump_out.prn
+	@echo "1957 ODUMP octal dump regression test passed!"
+
+test: all test-slap test-odump
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap
