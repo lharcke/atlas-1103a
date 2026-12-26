@@ -91,7 +91,7 @@ static void fp_finish(int exp, uint64_t mag62, int neg, int allow_neff) {
     }
 
     s = exp & S_MASK;
-    uint64_t mant27 = (mag62 >> 35) & MANT_MASK;
+    uint64_t mant27 = (mag62 >> 36) & MANT_MASK;
     uint64_t packed = fp_pack(exp, mant27, neg);
     al = fp_signed_72_to_al(mag62, neg);
     ar = 0ULL;
@@ -239,14 +239,11 @@ void fpu_exec(unsigned int op) {
     case 002: /* FIuv: (Q_i) + (u)*(v) */
         {
             uint64_t qi = q;
-            if (op == 002) {
-                writeaddr(00003, qi, WORD_MASK); /* save Q_i in F4 */
-            }
             uw = readaddr(uak);
             vw = readaddr(vak);
             uint64_t mul_a = (op == 001) ? qi : uw;
             uint64_t mul_b = (op == 001) ? uw : vw;
-            uint64_t add_w = (op == 001) ? vw : readaddr(00003);
+            uint64_t add_w = (op == 001) ? vw : qi;
 
             fp_unpack(mul_a, &ec1, &m1, &n1);
             fp_unpack(mul_b, &ec2, &m2, &n2);
@@ -272,7 +269,7 @@ void fpu_exec(unsigned int op) {
                     break;
                 }
                 if (pmant_exp >= 0) {
-                    pmant27 = (prod62 >> 35) & MANT_MASK;
+                    pmant27 = (prod62 >> 36) & MANT_MASK;
                 } else {
                     pmant_exp = 0;
                     pmant27 = 0;

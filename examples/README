@@ -16,6 +16,8 @@ Remington Rand / ERA 1103A system software listings:
   examples/uasm/exp.uasm        Floating-point exponential (Lockheed 1103AF-SUBR-00004S)
   examples/uasm/lnx.uasm        Floating-point natural log (Lockheed 1103AF-SUBR-00005S)
   examples/uasm/arctan.uasm     Floating-point arctangent (Lockheed 1103AF-SUBR-00006S)
+  examples/uasm/arcsin_arcos.uasm Floating-point arcsin/arccos + SSQRT (Lockheed 00007S/00008S/00011S)
+  examples/uasm/cmplx.uasm      Interpretive complex FPU package (Lockheed 1103AF-SUBR-00024P)
   examples/sys/md               Drum 4 multi-unit Uniservo bootstrap image
   examples/sys/lib.aws          Pre-built system library tape (BOSS / SLAP)
 

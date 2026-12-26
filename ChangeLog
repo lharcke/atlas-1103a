@@ -1,5 +1,14 @@
 2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* fpu.c: Fix 27-bit mantissa bit extraction (mag62 >> 36 with half-ULP
+	  rounding at bit 35) and preserve full 36-bit Q_i in FIuv (002).
+	* examples/uasm/arcsin_arcos.uasm, examples/uasm/cmplx.uasm,
+	  examples/README, Makefile: Add 1957 Lockheed MSD 1103AF ARCSIN,
+	  ARCOS, SSQRT, and interpretive CMPLX subroutines and verify both
+	  in make test.
+
+2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/uasm/sincos.uasm, exp.uasm, lnx.uasm, arctan.uasm,
 	  examples/README, Makefile: Add 1957 Lockheed MSD 1103AF floating-point
 	  sine/cosine, exponential, natural logarithm, and arctangent

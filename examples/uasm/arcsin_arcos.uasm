@@ -1,0 +1,199 @@
+      SETL  40000B      40000B
+START TP    HALF        Q
+      CALL  ARCSIN
+      TP    Q           RASIN
+      TP    HALF        Q
+      CALL  ARCOS
+      TP    Q           RACOS
+      PS
+HALF  F     0.5
+RASIN B     0
+RACOS B     0
+#
+# FLOATING POINT ARCSINE (LOCKHEED 1103AF-SUBR-00007S, 68 WORDS, NEEDS SSQRT)
+#
+ARCSINMJ                L+3
+      MS
+      MJ
+      TP    Q           L+59
+      TM    Q           A
+      TP    L+52        L+58
+      ST    L+48        Q
+      TJ    L+52        L+29
+      TJ    L+52        L+2
+      MJ                L-8
+      QT    L+46        L+53
+      SP    Q           45
+      TV    A           L+1
+      LA    L+50
+      SP    L+39
+      ST    L+48        A
+      ZJ    L+1         L+13
+      SJ    L-16        L+1
+      CALL  SSQRT
+      LT                L+45
+      LT1               L+45
+      TU    L+40        L+4
+      TP    L+22        Q
+      MP    Q           L+40
+      LT    1           A
+      AT    L+20        Q
+      RA    L-1         L+32
+      TJ    L+14        L-4
+      MP    Q           L+37
+      LT    5           L+34
+      TP    L+32        Q
+      QJ    L+1         L+3
+      SP    L+23        1
+      ST    L+30        L+30
+      SP    L+21
+      ST    L+28        L+28
+      SF    L+27        L+25
+      ZJ    L+1         L+29
+      LA    A           64
+      TP    A           L+24
+      SP    L+21        27
+      AT    L+11        Q
+      CC    Q           L+21
+      MJ                L-41
+      S43-  1.2624911   -3
+      S41   6.6700901   -3
+      S39-  1.70881256  -2
+      S37   3.0891881   -2
+      S35-  5.01743046  -2
+      S33   8.89789874  -2
+      S31-  2.145988016 -1
+      S29   1.570796305
+      B     74000000000
+      B     100000000000
+      B     62000000000
+      S31   1.5707963268
+      B     400777777777
+      B
+      B     100000
+      B     44000000000
+      B     117400000001
+      MS    L-16
+      B
+      B
+      B
+      B
+      TP    L-9         Q
+      MJ                L-24
+#
+# FLOATING POINT ARCCOSINE (LOCKHEED 1103AF-SUBR-00008S, 69 WORDS, NEEDS SSQRT)
+#
+ARCOS MJ                L+3
+      MS
+      MJ
+      TP    Q           L+64
+      TM    Q           A
+      TP    L+53        L+59
+      ST    L+49        Q
+      TJ    L+54        L+6
+      TJ    L+54        L+2
+      MJ                L-8
+      QT    L+47        L+54
+      SP    Q           45
+      TV    A           L+1
+      LA    L+51
+      SP    L+40
+      ST    L+49        A
+      ZJ    L+1         L+16
+      SJ    L-16        L+1
+      CALL  SSQRT
+      LT                L+46
+      LT1               L+46
+      TU    L+42        L+4
+      TP    L+23        Q
+      MP    Q           L+41
+      LA    A           37
+      AT    L+21        Q
+      RA    L-1         L+33
+      TJ    L+15        L-4
+      TP    Q           L+40
+      SP    L+36        36
+      SA    L+36
+      MP    A           L+37
+      LT    5           L+32
+      TP    L+34        Q
+      QJ    L+1         L+3
+      SP    L+21        1
+      ST    L+28        L+28
+      SF    L+27        L+26
+      ZJ    L+1         L+6
+      LA    A           64
+      TP    A           L+24
+      SP    L+22        27
+      AT    L+11        Q
+      CC    Q           L+21
+      MJ                L-42
+      S43-  1.2624911   -3
+      S41   6.6700901   -3
+      S39-  1.70881256  -2
+      S37   3.0891881   -2
+      S35-  5.01743046  -2
+      S33   8.89789874  -2
+      S31-  2.145988016 -1
+      S29   1.570796505
+      B     74000000000
+      B     100000000000
+      B     62000000000
+      S31   1.5707963268
+      B     400777777777
+      B
+      B     100000
+      B     1
+      B     44000000000
+      B     117400000001
+      MS    L-17
+      RSRV  5           5
+#
+# STATED POINT SQUARE ROOT (LOCKHEED 1103AF-SUBR-00011S, 48 WORDS)
+#
+SSQRT MJ                L+3
+      MS
+      MJ
+      SJ    L-2         L+1
+      ZJ    L+1         L-2
+      SF    A           L+39
+      TP    A           A
+      TP    A           L+38
+      SA    L+26        54
+      TP    A           L+37
+      MP    L+25        L+36
+      AT    L+25        L+36
+      SN    L+25        15
+      DV    L+33        A
+      AT    L+33        L+32
+      SP    L+30        32
+      SS    L+30
+      DV    L+29        A
+      AT    L+28        L+28
+      LQ    L+25        35
+      QT    L+23        A
+      TV    A           L+8
+      TP    L+10        L+8
+      TJ    L+15        L+2
+      TP    L+9         L+6
+      QJ    L+4         L+1
+      MP    L+13        L+20
+      SA    L+13        37
+      TP    A           L+18
+      SP    L+17
+      MS
+      TP    A           A
+      MJ                L-30
+      SA    L+9         36
+      B     264767031361
+      B     65324
+      B     114534644516
+      B     330657140273
+      B     23
+      B     265011714640
+      B     200000000000
+      B     243512563704
+      B     377777777777
+      B     77
+      RSRV  4           4
+      END         START

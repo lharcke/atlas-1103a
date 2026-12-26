@@ -135,7 +135,11 @@ test: all test-slap test-odump test-psl
 	./u1103asm sqroot_test.uasm -d md
 	printf "pak 40000\nstart\nshow 40011\nquit\n" | ./atlas | grep -q "40011   20 15520 23631"
 	rm -f sqroot_test.uasm sqroot_test.lst md tw
-	for r in sincos exp lnx arctan; do \
+	cp examples/uasm/cmplx.uasm cmplx_test.uasm
+	./u1103asm cmplx_test.uasm -d md
+	printf "f1\npak 40000\nstart\nshow 40020\nquit\n" | ./atlas | grep -q "40020   20 45000"
+	rm -f cmplx_test.uasm cmplx_test.lst md tw
+	for r in sincos exp lnx arctan arcsin_arcos; do \
 		cp examples/uasm/$$r.uasm $${r}_test.uasm; \
 		./u1103asm $${r}_test.uasm -d md || exit 1; \
 		printf "pak 40000\nstart\nshow 40011\nquit\n" | ./atlas | grep -q "PS--: program stop" || exit 1; \
