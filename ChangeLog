@@ -2,8 +2,13 @@
 
 	* Version 0.6 released (backported from Stephen Boyd's Windows build).
 	* COPYING, atlas.c, atlas.h, tape.c, tape.h, io.h, as2md.c, atlas.1:
-	  Switched project license from GPLv2 to GNU General Public License
-	  version 3 (GPLv3+).
+	  Licensed the Atlas 0.6 C source code, native POSIX utility
+	  implementations, documentation, and build scripts under the GNU
+	  General Public License version 3 or later (GPLv3+) by copyright
+	  holder Leif Harcke. Clarified that Stephen Boyd's 2023 Windows
+	  v0.5 binaries were not released under GPLv3 and that historical
+	  1950s system listings and binary images in examples/ are archival
+	  artifacts preserved from that package.
 	* atlas.c: Added support for the 1103A hardware null/sink address
 	  range (030000-030777) used by system bootstrap loaders to discard
 	  tape header words.

@@ -21,3 +21,8 @@ cp examples/sys/md .
 ./atlas
 ```
 See `man ./atlas.1` (or `docs/atlas.pdf`) and `examples/README` for full documentation.
+
+## License & Provenance
+The **GNU General Public License v3 or later (GPLv3+)** (see `COPYING`) applies to the Atlas 0.6 C source code, native POSIX implementations of `c2t`, `t2p`, and `u1103asm`, test suite, documentation, and build scripts, copyright (C) 2004–2026 Leif Harcke.
+
+Uniservo magnetic tape features and companion utility behavior were reverse-engineered from and verified against the 2023 Windows v0.5 release by Stephen W. Boyd (which was not distributed under GPLv3). The `examples/` directory—including the historical 1950s Remington Rand / ERA 1103A assembly listings (`examples/uasm/*.uasm`) and pre-built system images (`examples/sys/md` and `examples/sys/lib.aws`)—contains archival 1950s system software preserved from Stephen W. Boyd's 2023 package and is not covered by the GPLv3+ copyright notice above.
