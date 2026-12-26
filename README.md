@@ -11,7 +11,7 @@ A portable POSIX/macOS C emulator and toolchain for the 1950s **UNIVAC Scientifi
 ## Build & Test
 ```sh
 make          # build atlas, as2md, c2t, t2p, u1103asm
-make test     # run CPU, paper tape, Uniservo, and FPU (`fpu_diag.uasm`), and assembler regression tests
+make test     # run CPU, paper tape, Uniservo, FPU (`fpu_diag.uasm`), and assembler regression tests
 make docs     # render PDF manuals into docs/ (requires mandoc or groff)
 ```
 
