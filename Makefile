@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test docs
+.PHONY: all clean test test-slap docs
 
 all: atlas $(TOOLS)
 
@@ -45,7 +45,23 @@ docs/%.pdf: %.1
 		exit 1; \
 	fi
 
-test: all
+test-slap: all
+	@rm -f md tw slap_roundtrip_test.uasm slap_roundtrip_test.aws slap_roundtrip_test.out slap_in.tap slap_lst.tap slap_lst.prn slap_oct.tap
+	cp examples/sys/md .
+	printf "      SETL  2000B)      2000B)\nSTART TP    DATA        DATB\n      RA    DATB        DATD\n      MJ                DONE\nDATA  B     000000000012\nDATB  B     000000000000\nDATD  B     000000000005\nDONE  EQLS  40034B)\n      END         START\n" > slap_roundtrip_test.uasm
+	./c2t slap_roundtrip_test.uasm
+	cp slap_roundtrip_test.aws slap_in.tap
+	printf "mt 1 slap_in\nmt 2 slap_lst\nmt 3 slap_oct\nar 000000000003\nq 000000010002\npak 50000\nstart\nquit\n" | ./atlas | grep -q "MSjv: manually selective stop"
+	./t2p slap_lst.tap
+	! grep -q "   DEF" slap_lst.prn || { cat slap_lst.prn; exit 1; }
+	grep -q "02001    21 02004 02005" slap_lst.prn
+	test -s slap_oct.tap
+	printf "mt 1 slap_lst\nq 000000000001\nbp 40034\nbp 01120\npak 43220\nstart\nshow 02000\nquit\n" | ./atlas | tee slap_roundtrip_test.out | grep -q "breakpoint at addr: 40034"
+	grep -q "02000   11 02003 02004" slap_roundtrip_test.out
+	@rm -f md tw slap_roundtrip_test.uasm slap_roundtrip_test.aws slap_roundtrip_test.out slap_in.tap slap_lst.tap slap_lst.prn slap_oct.tap
+	@echo "1957 SLAP assembly -> read_slap loader round-trip test passed!"
+
+test: all test-slap
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap

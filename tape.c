@@ -373,7 +373,7 @@ static int tape_ef(void) {
     if (tape_sub == 1 || tape_sub == 2) {
       if (!tape_unit_valid()) return 0;
       if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
-      tape_rewind(&tape_units[tape_unit_idx]);
+      tape_to_eot(&tape_units[tape_unit_idx]);
       return 1;
     } else if (tape_sub == 3) {
       if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
