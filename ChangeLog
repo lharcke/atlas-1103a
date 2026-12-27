@@ -1,5 +1,11 @@
 2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* atlas.1, docs/atlas.pdf, README.md: Cite Guenther F. Paprotny
+	  (1958), 1103A and 1105 Programming: Special Discussion of
+	  Commands and Input-Output Equipment.
+
+2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* atlas.c (nextop, repeat_cycle): Defer program interrupts
 	  (prog_int_flag) until after the F1 exit command of an active RPjnw
 	  repeat sequence completes per Paprotny 1958, Section VII.B.1, and
