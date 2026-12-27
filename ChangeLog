@@ -1,5 +1,14 @@
 2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* fpu.c (fpu_exec): Decode FRj- (005) j-parity with (j & 1), save
+	  (Q)_i in temporary cell F4 = 00003 during FIuv (002) per Paprotny
+	  1958, Section VIII.B (p. 95), and read/write AR via readaddr/writeaddr
+	  when UPuv (003) or NPuv (004) specifies u = A while preserving AL.
+	* fpu_diag.uasm: Fix 5-character constant labels (CKMON, CKMTW, CKTFV,
+	  UNNRM) so B opcode sits in column 7 and add TP A A before EJ TEN.
+
+2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* Version 0.7.2 released (Paprotny 1958 CPU, interrupt, and paper
 	  tape hardware compliance).
 	* atlas.h, atlas.1, docs/atlas.pdf, README.md: Bump version to 0.7.2.

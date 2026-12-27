@@ -180,7 +180,7 @@ void fpu_exec(unsigned int op) {
 
     switch (op) {
     case 005: /* FRj- / NEJj- */
-        neff = (j == 1) ? 1 : 0;
+        neff = (j & 1) ? 1 : 0;
         break;
 
     case 064: /* FAuv */
@@ -239,6 +239,9 @@ void fpu_exec(unsigned int op) {
     case 002: /* FIuv: (Q_i) + (u)*(v) */
         {
             uint64_t qi = q;
+            if (op == 002) {
+                writeaddr(00003, qi, WORD_MASK);
+            }
             uw = readaddr(uak);
             vw = readaddr(vak);
             uint64_t mul_a = (op == 001) ? qi : uw;
@@ -289,30 +292,19 @@ void fpu_exec(unsigned int op) {
         break;
 
     case 003: /* UPuv */
-        uw = is_a(uak) ? al : readaddr(uak);
+        uw = readaddr(uak);
         {
             int neg = (uw & BIT35) ? 1 : 0;
             uint64_t comp = neg ? (uw ^ WORD_MASK) : uw;
             uint64_t uc_word = ((comp >> 27) & 0377ULL);
-            uint64_t um_word = (uw & MANT_MASK) | (neg ? ~MANT_MASK & WORD_MASK : 0ULL);
+            uint64_t um_word = (uw & MANT_MASK) | (neg ? (~MANT_MASK & WORD_MASK) : 0ULL);
 
-            if (!is_a(uak) && !is_q(uak)) {
-                writeaddr(uak, um_word, WORD_MASK);
-            }
+            writeaddr(uak, um_word, WORD_MASK);
             if (is_a(vak)) {
-                al = uc_word;
-                ar = 0ULL;
-            } else if (is_q(vak)) {
-                q = uc_word;
+                cleara();
+                ar = uc_word;
             } else {
                 writeaddr(vak, uc_word, WORD_MASK);
-            }
-            if (is_a(uak)) {
-                if (is_q(vak)) q = al;
-                al = um_word;
-            } else if (is_q(uak)) {
-                if (is_a(vak)) al = q;
-                q = um_word;
             }
         }
         break;
@@ -330,10 +322,6 @@ void fpu_exec(unsigned int op) {
                 uint64_t packed = q;
                 if (is_q(uak)) {
                     q = packed;
-                } else if (is_a(uak)) {
-                    al = 0ULL;
-                    ar = packed;
-                    q = saved_q;
                 } else {
                     writeaddr(uak, packed, WORD_MASK);
                     q = saved_q;
