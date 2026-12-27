@@ -167,6 +167,57 @@ uint16_t tape_read_block_back(void *buf, uint16_t max_len, Uniservo *u) {
   return copy_len;
 }
 
+/* Step backward across one 720-byte logical block group (1x720 or 6x120) */
+static void tape_skip_group_back(Uniservo *u) {
+  int skipped = 0;
+  while (skipped < TAPE_BLOCK_BYTES && !tape_check_bot(u)) {
+    tape_backspace_hdr(&u->cur_len, u);
+    uint16_t len = u->cur_len;
+    if (len == 0) {
+      tape_rewind(u);
+      break;
+    }
+    fseek(u->fp, -(long)(6 + len), SEEK_CUR);
+    skipped += len;
+    if (ftell(u->fp) == 0) {
+      tape_rewind(u);
+      break;
+    }
+  }
+}
+
+/* Read backward one 720-byte logical block group into buf (ordered 0..719) */
+static uint16_t tape_read_group_back(uint8_t *buf, Uniservo *u) {
+  int collected = 0;
+  uint8_t tmp[TAPE_BLOCK_BYTES];
+  while (collected < TAPE_BLOCK_BYTES && !tape_check_bot(u)) {
+    tape_backspace_hdr(&u->cur_len, u);
+    uint16_t len = u->cur_len;
+    if (len == 0 || collected + len > TAPE_BLOCK_BYTES) {
+      tape_rewind(u);
+      break;
+    }
+    fseek(u->fp, -(long)(6 + len), SEEK_CUR);
+    long rec_start = ftell(u->fp);
+    fseek(u->fp, 6, SEEK_CUR);
+    size_t got = fread(tmp + (TAPE_BLOCK_BYTES - collected - len), 1, len, u->fp);
+    (void)got;
+    fseek(u->fp, rec_start, SEEK_SET);
+    collected += len;
+    if (rec_start == 0) {
+      tape_rewind(u);
+      break;
+    }
+  }
+  if (collected == TAPE_BLOCK_BYTES && tmp[0] == 0o60 && tmp[1] == 0o60 && tmp[719] == 0o60 && !tape_check_bot(u)) {
+    return tape_read_group_back(buf, u);
+  }
+  if (collected > 0) {
+    memcpy(buf, tmp + (TAPE_BLOCK_BYTES - collected), (size_t)collected);
+  }
+  return (uint16_t)collected;
+}
+
 /* 0x406213: write 6-byte header + len bytes to tape */
 uint16_t tape_write_block(void *buf, uint16_t len, Uniservo *u) {
   u->prev_len = u->cur_len;
@@ -360,9 +411,23 @@ static int tape_ef(void) {
       tape_write_pending = 0;
       tape_active = 1;
       break;
-    case 5:
-    case 6:
+    case 5: /* Read backward (02 00012 u0000) */
       if (!tape_unit_valid()) return 0;
+      if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
+      tape_buf_pos = 0;
+      tape_buf_len = tape_read_group_back(tape_buf, &tape_units[tape_unit_idx]);
+      tape_need_block = 0;
+      tape_active = 1;
+      break;
+    case 6: /* Backspace block (02 00014 u0001) */
+      if (!tape_unit_valid()) return 0;
+      if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
+      if (tape_count == 0) tape_count = 1;
+      while (tape_count > 0 && !tape_units[tape_unit_idx].bot) {
+        tape_skip_group_back(&tape_units[tape_unit_idx]);
+        tape_count--;
+      }
+      tape_active = 0;
       break;
     default:
       printf("\aUniservo unit %d: unknown cmd %d\n", tape_unit_idx + 1, tape_cmd);
@@ -370,7 +435,12 @@ static int tape_ef(void) {
     }
   } else {
     /* tape_cmd == 0, subcommand in tape_sub (0x405147) */
-    if (tape_sub == 1 || tape_sub == 2) {
+    if (tape_sub == 2) {
+      if (!tape_unit_valid()) return 0;
+      if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
+      tape_rewind(&tape_units[tape_unit_idx]);
+      tape_active = 0;
+    } else if (tape_sub == 1) {
       if (!tape_unit_valid()) return 0;
       if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
       tape_to_eot(&tape_units[tape_unit_idx]);
@@ -432,9 +502,11 @@ static int tape_status_read(void);
 static int tape_ext_read(unsigned int j_flag) {
   if (!j_flag) return tape_status_read();
   Uniservo *u = &tape_units[tape_unit_idx];
-  if (tape_cmd == 1) {
+  if (tape_cmd == 1 || tape_cmd == 5) {
     if (tape_need_block && tape_active) {
-      tape_buf_len = tape_read_block(tape_buf, 0xffff, u);
+      tape_buf_len = (tape_cmd == 5)
+        ? tape_read_group_back(tape_buf, u)
+        : tape_read_block(tape_buf, 0xffff, u);
       if (tape_buf_len == 0 || (tape_buf_len % 6) != 0) {
         printf("\aUniservo unit %d: invalid block size %d\n", tape_unit_idx + 1, tape_buf_len);
         return 0;
@@ -492,13 +564,15 @@ int ext_read(unsigned int j_flag) {
 
 /* 0x405744: Uniservo IOA status read (EWjv j=0) */
 static int tape_status_read(void) {
-  if (tape_cmd != 1) {
+  if (tape_cmd != 1 && tape_cmd != 5) {
     printf("\aUniservo: invalid status read\n");
     return 0;
   }
   Uniservo *u = &tape_units[tape_unit_idx];
   if (tape_need_block && tape_active) {
-    tape_buf_len = tape_read_block(tape_buf, 0xffff, u);
+    tape_buf_len = (tape_cmd == 5)
+      ? tape_read_group_back(tape_buf, u)
+      : tape_read_block(tape_buf, 0xffff, u);
     tape_buf_pos = 0;
     tape_need_block = 0;
   }

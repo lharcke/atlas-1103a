@@ -1,0 +1,196 @@
+      SETL  53373B)     53373B)     TAPE DUPLICATE/COMPARE
+TPDUPLRJ    SAVE+5      SAVE        SAVE REGS AND 1ST 1224
+      RPB   200         CORE        LOAD PROGRAM
+      TP    TPDUPL      CORE-3      INTO CORE
+      SETL              4           PROGRAM STARTS AT LOC. 4
+CORE  TJ    UADV        BLKMOD      TEST-BLOCK OR FILE MODE
+FILMODSS    L(1)                    NO. OF FILES IN SEQ.-1
+      TV    A           SEQ         STORE NO. OF FILES
+      LTL   21          A           FILE NO TO AR
+      ST    L(1)        FILECT      SET FILE NUMBER INDEX
+      TP    UADV        BLKCT       OVERLOAD BLK COUNT INDEX
+      TP    Q           A           SAVE Q
+CODTSTQJ    NOEOF       L+1         TEST-NO EOF AT ALL
+      QJ    ONEEOF      L+1         TEST-EOF AT END ONLY
+SETEFSLQ    A           Q+12        MORE THAN ONE EOF
+      QT    L(170000B)  GULP        ACTUAL NUMBER OF FILES
+      RPU   5           L+2         FORM WRITE EFS
+      RA    WRTONV      GULP        FOR SERVO IN U OF Q
+      LQ    Q           21          REPEAT FOR
+      QT    L(170000B)  GULP        READ FILES
+      RPU   5           STDUP       FORM READ EFS
+      RA    RDFFRU      GULP        FOR SERVO IN U OF Q
+BLKMODST    L(1)        BLKCT       SET BLOCK COUNT INDEX
+      TV    BLKSTP      TOCKFL      SET FOR STOP ON EOF
+      MJ                CODTST-1    RETURN TO EOF STOP
+ONEEOFTV    VWREOF      SKPCMP-1    SET-ADD EOF AT END
+NOEOF TV    TSTPAR+3    CHKFIL+1    SET-NO EOF BETWEEN FILES
+      TV    8V          COMPAR+4    SET COMPARE TO IGNORE EOF
+      MJ                SETEFS      RETURN TO SET EOFS
+STDUP EF                RDFFRU      START READ TAPE FROM U
+      TP    L(0)        BLOCKS      CLEAR BLOCK COUNTER
+SETRD TV    VBUFR       READ+1      PRESET READ ADDRESS
+      TP    L(29)       GULP        SET GULP INDEX-30 BLOCKS
+READ  RPV   120         L+2         READ
+      ER1               FILL        120 WORDS
+      ER0               A           READ IOA
+TSTPARZJ    BIASCK      L+1         TEST PARITY
+      SP    READ+1      15          FORM
+      TU    A           L+2         EOF TEST QUANTITY
+      RA    BLOCKS      L(1)        BUMP BLOCK COUNTER
+PRELIMTP    FILL        A           INITIAL TEST
+EOFCHKEJ    PRSTOP      CHKEOF      TEST FOR
+      RA    READ+1      L(120)      END OF FILE
+      IJ    BLKCT       L+2         TEST-ALREADY READ IN
+      MJ                CHKFIL+2    RIGHT NUMBER OF BLOCKS
+      IJ    GULP        READ        TEST-READ IN 30 BLOCKS
+CE    TP    FILECT      A           TEST-IF IN
+      ZJ    SETRD-1     L+1         REQUESTED FILE
+      TV    IJSSEQ      DUMJMP      YES-SET FOR READ AFT DUP
+      MJ                CHKFIL+2    STOP READ AND GO TO WRIT
+      RS    BLOCKS      L(1)        DONT COUNT BLK OF EOF
+      MJ                READ        READ NEXT BLOCK
+CHKFILIJ    FILECT      SETRD-1     INTO SAME ADDRESS
+      RS    BLOCKS      L(0)        STOP TAPE
+      EF                STOPTP      TOTAL NUMBER OF BLOCKS
+      RA    TOTAL       BLOCKS      GO TO DUPL ROUTINE
+      RJ    WRTXIT      DUPL        DUMMY JUMP L L+1
+DUMJMPRJ    L           L+1         TEST-DONE 5 FILES IN SEQ
+IJSSEQIJ    SEQ         STDUP       SET V FOR FINAL EOF
+      MJ                L+1         LEAVE IN OR DELETE EOF
+SKPCMPMJ1               STPDUP      SKIP COMPARE IF MJ1 ON
+COMPARTP    RDBFRU      RDFFRU      SET READ BACKWRDS FROM U
+      TP    CP          CE          SET TO BYPASS FILE TEST
+      TP    MOVFDU      MOVBKU      SET BIASCK FR READ BKWDS
+      TV    LOADA+2     TOCKFL      SET BYPASS CHKFIL
+      RA    TOCKFL      L(0)        SET TO BYPASS EOFS ON U
+      TP    UADV        BLKCT       OVERLOAD BLK COUNT INDEX
+      MJ                TAPCHK      CHECK TAPE
+CP    MJ                CP+1        DUMMY JUMP
+      EF                STOPTP      STOP AND RD BKWDS FROM U
+      TP    L(29)       GULP        RESET BLOCK COUNTER
+      EF                RDBFRV      SET READ BKWDS FROM U
+      TU    VBUFR       1TO1        SET COMPARE TEST
+BK    TP    L(119)      3           SET INDEX
+      ER1               A           ER TO READ EACH WORD
+1TO1  EJ    FILL        L+2         COMPARISON TEST
+      TV    SNAFU+3     PARTST      DOES NOT COMP SET ALTER
+      RA    1TO1        UADV        INCREASE COMPARISON WORD
+      IJ    3           BK+1        TEST 4 WDS AT A TIME
+      ER                A           READ IOA
+PARTSTZJ    BKBCHK      L+1         BIAS TEST
+      IJ    GULP        BK          NO ERROR. RETURN
+      EF                STOPTP      STOP READ BKWD FROM U
+TAPCHKRS    TOTAL       L(30)       TAPE CHECK ROUTINE
+      SJ    L+1         STDUP
+      RA    TOTAL       L(29)
+      TP    TOTAL       L(29)
+      TU    L+1         L-3
+      MJ    L+1         STDUP
+      MJ                STPDUP
+SNAFU EF                STOPTP      TAPE COMPARE ERROR
+      EF                REWNDU      ROUTINE
+      EF                REWNDV
+      MS                SNAFU
+CHKEOFRA    PRELIM      L(3100000B)
+      TP    A           L+1
+LOADA
+TOCKFLEJ    PRSTOP      CHKFIL
+      MJ                EOFCHK+1
+STPBLKRJ    DUMJMP      CHKFIL+1    STOP READ, START WRITE
+      TP    TOTAL       A           (A) EQUALS TOTAL BLOCKS
+      MS                SKPCMP      STOP-SET FR CMP OR RWND
+STPDUPEF                REWNDU
+      EF                REWNDV
+      MJ                RESTOR      RESTORE CORE AND STOP
+DUPL  MJ2               SETMOV
+      TV    VBUFR       WRITE
+      EF                WRTONV
+      IJ    BLOCKS      L+3         TEST-REQUIRED NUMBER OF
+      EF                STOPTP      BLOCKS WRITTEN
+WRTXITMJ                FILL
+      RPV   120         L+2         WRITE 120 WORDS
+WRITE EW1               FILL
+      RA    WRITE       L(120)      BUMP WRITE LOCATION
+      MJ                DUPL+3
+WRTEOFEF                WRTONV      WRITE END OF FILE
+      RP    120         L+2         AND MOVE BACK
+      EW1               PRSTOP      ONE BLOCK SO
+      EF                STOPTP      THAT TAPE IS
+      EF                MOVBKV      READY FOR COMPARE
+      MJ                SKPCMP      ROUTINE.
+BKBCHKEF                MOVFDV      MOVE V TAPE FWD ONE BLK
+      IJ    BIASIN      BKBCHG      CHECK BIAS
+      EF                BIASNO      SET BIAS NORMAL
+      MS                FAIL
+BKBCHGSP    A           12          DETERMINE
+      AT    BIASLO      BIASHL      HIGH BIAS
+      EF                BIASHL      AND RESET
+      TV    BKBRST+6    PARTST
+      MJ                BK-1
+BKBRSTTV    BKBRST+5    PARTST
+      EF                STOPTP      STOP TAPE
+      EF                BIASNO      SET NORMAL BIAS
+      EF                RDBFRV      SET BACKWARD READ
+      TP    TWO         BIASIN
+      MJ                PARTST+1
+                        BKBRST
+BIASCKEF                MOVBKU      MOVE TAPE BACK 1 BLOCK
+      IJ    BIASIN      CHGBIS      TEST-NUMBER OF BIAS CHGS
+      EF                BIASNO      SET BIAS NORMAL
+      MS                FAIL        BIAS FAILURE STOP
+CHGBISSP    A           12          SHIFT A TO SET CHNG BIAS
+      AT    BIASLO      BIASHL      CHANGE BIAS EF
+      EF                BIASHL      SET TO LOW OR HIGH BIAS
+      TV    BRESET+6    TSTPAR
+      EF                RDFFRU      START READ FORWARD FR U
+      MJ                READ        GO TO READ IN SAME BLOCK
+BRESETTV    BRESET+5    TSTPAR
+      EF                STOPTP
+      EF                BIASNO      CHANGE BACK TO NORM BIAS
+      EF                RDFFRU      START READ FWD FROM U
+      TP    TWO         BIASIN
+      MJ                TSTPAR+1
+                        BRESET
+SETMOVTP    WRTEOF+5    WRTEOF      BYPASS ADD EOF AT END
+      SP    MOVFDV
+      AT    BLOCKS      2
+      IJ    2           L+1
+      EF                2           MOVE FORWARD BY THIS
+      MJ2               WRTXIT      NUMBER OF BLOCKS
+FILECT
+SEQ
+BLKCT
+BLOCKS
+TOTAL
+GULP
+PRSTOPB     606060606060
+TWO   B     2
+VBUFR       BUFFER      BUFFER
+BLKSTP                  STPBLK
+BIASINB     2
+WRTONVB     020004600000            WRITE FORWARD ON V
+RDBFRVB     020001200000            READ BACKWARD FROM V
+MOVFDVB     020000400001            MOVE TAPE ON V FWD 1 BLK
+REWNDVB     020020000000            TAPE REWIND
+MOVBKVB     020001400001            MOVE BACK A BLOCK
+RDFFRUB     020000200000            READ FORWARD FROM U
+RDBFRUB     020001200000            READ BACKWARD FROM U
+MOVBKUB     020001400001            MOVE TAPE ON U BKD 1 BLK
+MOVFDUB     020000400001            MOVE TAPE ON U FWD 1 BLK
+REWNDUB     020020000000            REWIND
+STOPTPB     020060000000            STOP
+BIASNOB     020000150000            NORMAL BIAS
+BIASHLB                             HIGH BIAS
+BIASLOB     020000160000            LOW BIAS
+VWREOF                  WRTEOF
+8V                      L(8)
+120IND
+UADV                    1
+BUFFEREQLS  310B)
+FAIL  EQLS  1
+DCI   EQLS  41770B)
+RESTOREQLS  40046B)
+SAVE  EQLS  40037B)
+      SETL              274B)
+      END

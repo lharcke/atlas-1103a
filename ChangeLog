@@ -1,5 +1,15 @@
 2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* tape.c: Implement Uniservo backward read (cmd = 5) and backspace
+	  block group (cmd = 6) via tape_read_group_back() and
+	  tape_skip_group_back(), and route tape_sub = 2 (020020000000) to
+	  tape_rewind().
+	* examples/uasm/dupe.uasm, Makefile: Transcribe 1950s Lockheed
+	  1103AF-OPS-00001S Magnetic Tape Duplicate/Compare utility (DUPE,
+	  053373-053676) and wire test-dupe into make test.
+
+2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* fpu.c: Fix FDuv (067) quotient scaling (((__uint128_t)m1 << 61) / m2
 	  with ec1 - ec2 + 129) and preserve Q unchanged in NPuv (04) when u
 	  is memory or A_R (32000) per the Oct 1956 1103A FP specification.

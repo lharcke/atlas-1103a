@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl docs
+.PHONY: all clean test test-slap test-odump test-psl test-dupe docs
 
 all: atlas $(TOOLS)
 
@@ -85,7 +85,20 @@ test-psl: all
 	@rm -f md tw lib_boot.tap psl_out.tap md_fresh ops_fresh.uasm ops_fresh.lst
 	@echo "1957 PSL system library boot -> build -> round-trip boot test passed!"
 
-test: all test-slap test-odump test-psl
+test-dupe: all
+	@rm -f md tw dupe_ops.uasm dupe_ops.lst dupe_prog.uasm dupe_prog.lst dupe_src.tap dupe_dst.tap
+	cp examples/uasm/ops.uasm dupe_ops.uasm
+	cp examples/uasm/dupe.uasm dupe_prog.uasm
+	./u1103asm dupe_ops.uasm -d md >/dev/null
+	./u1103asm dupe_prog.uasm -d md >/dev/null
+	python3 -c 'import struct; d=list(struct.unpack("<16384Q", open("md","rb").read())); b=0o53373-0o40000; d[0o40131-0o40000]=sum(d[b:b+0o304])&0o777777777777; open("md","wb").write(struct.pack("<16384Q",*d))'
+	python3 -c 'import struct; f=open("dupe_src.tap","wb"); p=0; [f.write(struct.pack("<HHBB",720,p,0x20,0)+bytes((((b+1)<<30|(w<<15)|(0o12345+b+w))>>s)&0o77 for w in range(120) for s in (30,24,18,12,6,0))) or (p:=720) for b in range(2)]; f.close()'
+	printf "mt 1 dupe_src\nmt 2 dupe_dst\nq 000000100002\nar 000000000001\nmj 1\npak 40014\nstart\nquit\n" | ./atlas | grep -q "MSjv: manually selective stop"
+	python3 -c 'import struct; rd=lambda p:[sum(((b&0x3f)<<(30-6*k)) for k,b in enumerate(rec[i:i+6])) for rec in iter(lambda f=open(p,"rb"):(lambda h:f.read(struct.unpack("<HHBB",h)[0]) if len(h)==6 else b"")(f.read(6)),b"") for i in range(0,len(rec),6)]; s,t=rd("dupe_src.tap"),rd("dupe_dst.tap"); assert len(s)==240 and s==t, (len(s),len(t))'
+	@rm -f md tw dupe_ops.uasm dupe_ops.lst dupe_prog.uasm dupe_prog.lst dupe_src.tap dupe_dst.tap
+	@echo "1950s Lockheed DUPE magnetic tape duplicate regression test passed!"
+
+test: all test-slap test-odump test-psl test-dupe
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap
