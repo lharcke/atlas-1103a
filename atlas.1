@@ -305,10 +305,13 @@ or
 splits the buffer into six 120-byte blocks).
 .TP
 .B cmd = 5
-Read backward one 720-byte block group (transfers 36-bit words into
+Read backward one logical block (transfers 36-bit words in reverse word
+order into
 .B IOB
 via
-.BR ER1v ).
+.BR ER1v ,
+assembling each word with five 6-bit right shifts per Paprotny 1958,
+Section V.f.I.E.2 so word bit ordering remains intact).
 .TP
 .B cmd = 6
 Backspace by
@@ -333,6 +336,7 @@ in bits 15\(en12, where unit 10 is
 	02 00600 00000	Stop (after Read or Write operation)
 	02 00200 00000	Rewind (02 00400 rewind with interlock)
 	02 00060 00000	Select Variable Block Length mode
+	02 00010 00000	Change Mode (Variable Block / Continuous Data Input)
 	02 00001 50000	Set Read Bias Normal (60000 Low, 70000 High)
 .fi
 .TP
@@ -355,13 +359,15 @@ while a Uniservo unit is selected reads the tape status byte into
 and stores it at
 .IR v :
 .B 0
-(ready/data available),
+(end of good fixed block or word ready),
 .B 2
-(end of block),
-.B 3
-(partial word remaining), or
+(end of variable block),
 .B 4
-(EOT or tape mark encountered).
+(EOT or tape mark encountered),
+.B 10
+octal (fixed-block sprocket error), or
+.B 12
+octal (variable-block mod-6 error).
 
 .SS Emulator Interface
 
@@ -612,6 +618,10 @@ forward group spacing, rewind, and ER0v EOT status test.
 .TP
 .B tapemark_test.txt
 Uniservo multi-file boundary traversal across a 0x40 tape mark.
+.TP
+.B make test-readback
+Uniservo II Read Backward regression test verifying reverse word order,
+five-right-shift word reassembly, and read-bias EF commands.
 .TP
 .B examples/uasm/sl.uasm
 1950s Lockheed 1103AF-OPS-00001S Prepare Service Library utility

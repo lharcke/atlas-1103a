@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl docs
+.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback docs
 
 all: atlas $(TOOLS)
 
@@ -112,7 +112,19 @@ test-sl: all
 	@rm -f md tw sl_ops.uasm sl_ops.lst sl_prog.uasm sl_prog.lst sl_dupe.uasm sl_dupe.lst sl_lib.tap
 	@echo "1957 Lockheed SL Prepare Service Library regression test passed!"
 
-test: all test-slap test-odump test-psl test-dupe test-sl
+test-readback: all
+	@rm -f md tw readback_test.uasm readback_test.lst readback.tap readback_test.out
+	printf "      SETL  40000B      40000B\nSTART EF                WRT\n      RP    10170B      L+2\n      EW1               BUF\n      EF                STOP\n      EF                BIASL \n      EF                BIASN \n      EF                RDBK\n      RP    10170B      L+2\n      ER1               RBUF\n      ER0               STAT\n      EF                STOP\n      MS                START\nWRT   B     020000610000\nSTOP  B     020060000000\nBIASL B     020000160000\nBIASN B     020000150000\nRDBK  B     020001210000\nSTAT  B     000000000000\nBUF   RSRV  120         120\nRBUF  RSRV  120         120\n      END         START\n" > readback_test.uasm
+	./u1103asm readback_test.uasm -d md >/dev/null
+	python3 -c 'import struct; d=list(struct.unpack("<16384Q", open("md","rb").read())); base=0o40022-0o40000; d[base]=0o010203040506; d[base+119]=0o717273747576; open("md","wb").write(struct.pack("<16384Q",*d))'
+	printf "mt 1 readback\npak 40000\nstart\nshow 40212\nshow 40401\nshow 40021\nquit\n" | ./atlas > readback_test.out
+	grep -q "40212   71 72737 47576" readback_test.out
+	grep -q "40401   01 02030 40506" readback_test.out
+	grep -q "40021   00 00000 00000" readback_test.out
+	@rm -f md tw readback_test.uasm readback_test.lst readback.tap readback_test.out
+	@echo "Uniservo II Read Backward (reverse word order, intact 36-bit words) test passed!"
+
+test: all test-slap test-odump test-psl test-dupe test-sl test-readback
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap

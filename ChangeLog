@@ -1,5 +1,22 @@
 2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* tape.h, tape.c: Implement true Uniservo II Read Backward semantics
+	  (reverse word order with 5 right shifts per Paprotny 1958, Section
+	  V.f.I.E.2 via tape_unpack_word_back()), fix backward header offset
+	  walking in tape_read_group_back() and tape_skip_group_back(), add
+	  Change Bias (02 00001 5/6/70000) and Change Mode (02 00010 00000)
+	  EF functions, enforce single-block stop (tape_sub == 3) and
+	  fixed-block sprocket checks, and defer interlock faults until the
+	  following tape reference (Section V.f.I.G.6).
+	* uniservo_test.txt, multiblock_test.txt, Makefile: Update synthetic
+	  tape diagnostics to use Paprotny Table VIII standard rewind
+	  (02 00200 10000) and add the test-readback target to make test.
+	* atlas.1, docs/atlas.pdf: Document Uniservo II Read Backward word
+	  reassembly, Change Mode EF function, IOA status codes, and
+	  make test-readback.
+
+2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* tape.h, tape.c: Align Uniservo II control and status handling with
 	  1958 UNIVAC 1103A/1105 I/O programming manual (Table VIII): add
 	  rewind-with-interlock (02 00400), preserve active command/mode across

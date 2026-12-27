@@ -2,7 +2,9 @@
  * Atlas - UNIVAC Scientific 1103A Emulator
  * Copyright (C) 2004-2026 Leif Harcke
  * Uniservo magnetic tape subsystem backported from the 2023 Windows v0.5
- * release by Stephen W. Boyd.
+ * release by Stephen W. Boyd, updated per Guenther F. Paprotny (1958),
+ * "1103A and 1105 Programming: Special Discussion of Commands and
+ * Input-Output Equipment".
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,13 +28,18 @@
 
 #define MAX_TAPES 10
 #define TAPE_BUF_SIZE 65536 /* max variable block buffer (0xffff) */
-#define TAPE_BLOCK_BYTES 720 /* standard 120-word write flush */
+#define TAPE_BLOCK_BYTES 720 /* standard 120-word (6-blockette) block */
 
 /* External Function device types (0x41cd98) */
 #define DEV_NONE 0
 #define DEV_TAPE 002
 #define DEV_PTR  010
 #define DEV_PTP  040
+
+/* Read bias levels (Paprotny Table VIII: 02 00001 5/6/70000) */
+#define TAPE_BIAS_NORMAL 0
+#define TAPE_BIAS_LOW    1
+#define TAPE_BIAS_HIGH   2
 
 #pragma pack(push, 1)
 typedef struct {
@@ -68,6 +75,7 @@ void tape_rewind(Uniservo *u);
 void tape_to_eot(Uniservo *u);
 
 unsigned long long tape_unpack_word(void);
+unsigned long long tape_unpack_word_back(void);
 void tape_pack_word(unsigned long long word);
 
 int ef_select(void);
