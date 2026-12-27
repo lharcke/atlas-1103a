@@ -1,76 +1,76 @@
-      SETL  40000B      40000B
-START FR0
-      FS    TWO         ONE
-      TP    Q           A
-      EJ    CKONE       L+2
-      MJ                FAIL
-      FM    ONE         MONE
-      TP    Q           A
-      EJ    CKMONE      L+2
-      MJ                FAIL
-      FD    MONE        HALF
-      TP    Q           A
-      EJ    CKMTWO      L+2
-      MJ                FAIL
-      TP    ONE         Q
-      FP    TWO         HALF
-      TP    Q           A
-      EJ    CKTFIV      L+2
-      MJ                FAIL
-      TP    ONE         Q
-      FI    TWO         HALF
-      TP    Q           A
-      EJ    CKTWO       L+2
-      MJ                FAIL
-      UP    ONE         EXPW
-      NP    ONE         EXPW
-      TP    ONE         A
-      EJ    CKONE       L+2
-      MJ                FAIL
-      UP    MONE        EXPW
-      TP    EXPW        A
-      EJ    C201        L+2
-      MJ                FAIL
-      TP    TFIVE       Q
-      NP    MONE        EXPW
-      TP    MONE        A
-      EJ    CKMONE      L+2
-      MJ                FAIL
-      TP    Q           A
-      EJ    TFIVE       L+2
-      MJ                FAIL
-      TP    UNNORM      A
-      NP    A           C207
-      EJ    TEN         L+2
-      MJ                FAIL
-      TP    UNNORM      Q
-      NP    Q           C207
-      TP    Q           A
-      EJ    TEN         L+2
-      MJ                FAIL
-      FM    TINY        TINY
-      ZJ    FAIL        UFLOW
-UFLOW FR1
-      FA    ONE         HALF
-      FR0
-      FA    BIG         BIG
-FAIL  PS
-ONE   B     201400000000
-CKONE B     201400000001
-MONE  B     576377777777
-CKMONEB     576377777776
-HALF  B     200400000000
-TWO   B     202400000000
-CKTWO B     202400000001
-MTWO  B     575377777777
-CKMTWOB     575377777776
-TFIVE B     202500000000
-CKTFIVB     202500000001
-TINY  B     000400000000
-BIG   B     377600000000
-EXPW  B     000000000000
-C201  B     000000000201
-C207  B     000000000207
-UNNORMB     000050000000
-TEN   B     204500000001
-      END         START
+      SETL  40000B      40000B      1103AF FLOATING-POINT UNIT DIAGNOSTIC
+START FR0                           CLEAR NORMALIZE EXIT FLIP-FLOP (NEFF)
+      FS    TWO         ONE         SUBTRACT 2.0 - 1.0 -> Q = 1.0
+      TP    Q           A           MOVE RESULT TO A FOR COMPARISON
+      EJ    CKONE       L+2         VERIFY ROUNDED 1.0 (201400000001)
+      MJ                FAIL        HALT ON FS MISMATCH
+      FM    ONE         MONE        MULTIPLY +1.0 * -1.0 -> Q = -1.0
+      TP    Q           A           MOVE PRODUCT TO A
+      EJ    CKMONE      L+2         VERIFY ROUNDED -1.0 (576377777776)
+      MJ                FAIL        HALT ON FM MISMATCH
+      FD    MONE        HALF        DIVIDE -1.0 / +0.5 -> Q = -2.0
+      TP    Q           A           MOVE QUOTIENT TO A
+      EJ    CKMTWO      L+2         VERIFY ROUNDED -2.0 (575377777776)
+      MJ                FAIL        HALT ON FD MISMATCH
+      TP    ONE         Q           PRESET Q = +1.0 FOR POLYNOMIAL STEP
+      FP    TWO         HALF        POLYNOMIAL 1.0 * 2.0 + 0.5 -> Q = 2.5
+      TP    Q           A           MOVE POLYNOMIAL RESULT TO A
+      EJ    CKTFIV      L+2         VERIFY ROUNDED +2.5 (202500000001)
+      MJ                FAIL        HALT ON FP MISMATCH
+      TP    ONE         Q           PRESET Q = +1.0 FOR INNER PRODUCT
+      FI    TWO         HALF        INNER PRODUCT 1.0 + (2.0 * 0.5) = 2.0
+      TP    Q           A           MOVE INNER PRODUCT RESULT TO A
+      EJ    CKTWO       L+2         VERIFY ROUNDED +2.0 (202400000001)
+      MJ                FAIL        HALT ON FI MISMATCH
+      UP    ONE         EXPW        UNPACK +1.0: MANTISSA->A, CHAR->EXPW
+      NP    ONE         EXPW        PACK +1.0 FROM A AND EXPW -> Q
+      TP    ONE         A           LOAD +1.0 INTO A FOR COMPARISON
+      EJ    CKONE       L+2         VERIFY UP/NP POSITIVE ROUND-TRIP
+      MJ                FAIL        HALT ON POSITIVE UP/NP MISMATCH
+      UP    MONE        EXPW        UNPACK -1.0: INVERT CHAR TO +201
+      TP    EXPW        A           LOAD UNPACKED CHARACTERISTIC INTO A
+      EJ    C201        L+2         VERIFY BIASED CHAR = 201 OCTAL
+      MJ                FAIL        HALT ON NEGATIVE UP CHAR MISMATCH
+      TP    TFIVE       Q           PRELOAD Q = +2.5 TO VERIFY PRESERVATION
+      NP    MONE        EXPW        PACK -1.0 FROM MONE AND EXPW -> MONE
+      TP    MONE        A           LOAD PACKED -1.0 INTO A
+      EJ    CKMONE      L+2         VERIFY NEGATIVE NP RESULT (576377777776)
+      MJ                FAIL        HALT ON NEGATIVE NP MISMATCH
+      TP    Q           A           CHECK THAT Q WAS UNCHANGED BY NP MONE
+      EJ    TFIVE       L+2         VERIFY Q STILL EQUALS +2.5
+      MJ                FAIL        HALT IF NP CLOBBERED Q
+      TP    UNNORM      A           LOAD UNNORMALIZED MANTISSA INTO A
+      NP    A           C207        NORMALIZE AND PACK FROM A -> A
+      EJ    TEN         L+2         VERIFY NORMALIZED +10.0 (204500000001)
+      MJ                FAIL        HALT ON NP FROM A MISMATCH
+      TP    UNNORM      Q           LOAD UNNORMALIZED MANTISSA INTO Q
+      NP    Q           C207        NORMALIZE AND PACK FROM Q -> Q
+      TP    Q           A           MOVE PACKED RESULT FROM Q TO A
+      EJ    TEN         L+2         VERIFY NORMALIZED +10.0 (204500000001)
+      MJ                FAIL        HALT ON NP FROM Q MISMATCH
+      FM    TINY        TINY        MULTIPLY 2^-128 * 2^-128 (UNDERFLOW)
+      ZJ    FAIL        UFLOW       VERIFY UNDERFLOW FLUSHES TO +0
+UFLOW FR1                           SET NORMALIZE EXIT FLIP-FLOP (NEFF)
+      FA    ONE         HALF        ADD 1.0 + 0.5 WITH NEFF SET (SKIP NORM)
+      FR0                           RESTORE NORMALIZE EXIT FLIP-FLOP
+      FA    BIG         BIG         ADD 2^127 + 2^127 -> CHAR OVERFLOW
+FAIL  PS                            ERROR STOP IF ANY DIAGNOSTIC FAILS
+ONE   B     201400000000            +1.0 (CHAR 201, MANTISSA .400000000)
+CKONE B     201400000001            EXPECTED ROUNDED +1.0
+MONE  B     576377777777            -1.0 (1'S COMPLEMENT OF +1.0)
+CKMONEB     576377777776            EXPECTED ROUNDED -1.0
+HALF  B     200400000000            +0.5 (CHAR 200, MANTISSA .400000000)
+TWO   B     202400000000            +2.0 (CHAR 202, MANTISSA .400000000)
+CKTWO B     202400000001            EXPECTED ROUNDED +2.0
+MTWO  B     575377777777            -2.0 (1'S COMPLEMENT OF +2.0)
+CKMTWOB     575377777776            EXPECTED ROUNDED -2.0
+TFIVE B     202500000000            +2.5 (CHAR 202, MANTISSA .500000000)
+CKTFIVB     202500000001            EXPECTED ROUNDED +2.5
+TINY  B     000400000000            +2^-128 (MINIMUM BIASED CHAR 000)
+BIG   B     377600000000            +1.5 * 2^127 (MAXIMUM CHAR 377)
+EXPW  B     000000000000            TEMPORARY STORAGE FOR UNPACKED CHAR
+C201  B     000000000201            BIASED CHARACTERISTIC 201 OCTAL
+C207  B     000000000207            BIASED CHARACTERISTIC 207 OCTAL
+UNNORMB     000050000000            UNNORMALIZED MANTISSA FOR +10.0
+TEN   B     204500000001            EXPECTED NORMALIZED +10.0
+      END         START             END OF 1103AF FPU DIAGNOSTIC

@@ -1,5 +1,10 @@
 2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* fpu_diag.uasm: Document all 1103AF FPU diagnostic steps and test
+	  constants in standard 80-column SLAP/USE comment fields (cols 37-80).
+
+2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* atlas.c (inc_pak, dec_pak): Advance PAK sequentially across all
 	  three core banks (00000-27777, wrapping 27777 -> 00000) for normal
 	  3-bank operation per Paprotny 1958, Section II.b.2.b.
