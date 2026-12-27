@@ -79,7 +79,7 @@ SP    SP    NN1
       RA    Z+1         H
       SP    500U
       TU    A           Z+1
-      RJ    EX          1BLOCK
+      RJ    EX          ONEBLK
       RS    Z+1         H
       RA    Z           500U
       TU    NN1         Z+1
@@ -96,9 +96,9 @@ BUMP4 RA    P           FOURU
       EF                REWIND
       MJ                40034B)
 TST   TJ    20U         L+2
-      MJ                1BLOCK
+      MJ                ONEBLK
       SP    20U
-1BLOCKAT    D2          OUT
+ONEBLKAT    D2          OUT
       SA    JOF1
       TU    A           ADD
       RS    A           A
@@ -114,28 +114,28 @@ OUT   RPV               OUT+2
 EX    RJ    L           L+1
       MJ                BUMP4
 WRITE B     020006600000
-REWINDB     000011200000
+REWINDB     020020000000
 STOP  B     020060000000
-C2500                   CORE2+500
+C2500       CORE2+500
 LL1                     1
 LL2                     2
 INDEX1                  25
 INDEX2                  25
-MOST                    500
+MOST        500
 MV                      4
 DUMMY RPU               SUM+2
 OPS         DRUMST      DRUMST
-                        2048
+            2048
 I2                      1
 UMASK B15   77777
 D1    RPB               FETCH+2
 D2    RPV               OUT+2
-500U                    500
-501U                    501
-20U                     20
+500U        500
+501U        501
+20U         20
 JOF1  B     001000000000
 H     B33   4
-FOURU                   4
+FOURU       4
 EOF   B     606060606060
 ZERO  MJ                CELL1
       SETL              1
@@ -176,9 +176,9 @@ SJ    RJ    L           L+1
       AT    RPT         TODRUM
       SP    TEMP
       TJ    C20U        L+2
-      MJ                ADDER
+      MJ                ATA
       SP    C20U
-ADDER AT    ADDER       TOTAL
+ATA   AT    ADDER       TOTAL
       RS    A           A
 TOTAL RPU               L+2
       SA    TEMP+3
@@ -232,8 +232,8 @@ NORMALB     020000150000
 EFL   B     020000160000
 K2                      LOAD+2
 RPT   RPB               TODRUM+2
-RPU         TOTAL+2     ADDER
-C20U                    20
+ADDER RPU               TOTAL+2
+C20U        20
 K3          CORE2+3     CORE2
 ONE   RSRV              1
 TWO   RSRV              1

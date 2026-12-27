@@ -262,6 +262,15 @@ static int register_literal(const char *field) {
     lits[num_lits].addr = 0;
     return num_lits++;
 }
+static int is_numeric_tok(const char *tok, size_t len) {
+    if (len == 0) return 0;
+    size_t n = (len > 1 && tok[len - 1] == 'B') ? len - 1 : len;
+    for (size_t i = 0; i < n; i++) {
+        if (!isdigit((unsigned char)tok[i])) return 0;
+    }
+    return 1;
+}
+
 /* Evaluate an address/constant expression in U or V */
 static uint32_t eval_expr(const char *raw_expr, uint32_t exec_lc, uint32_t stor_lc, int pass, int line_no) {
     char expr[64];
@@ -339,7 +348,7 @@ static uint32_t eval_expr(const char *raw_expr, uint32_t exec_lc, uint32_t stor_
         base_val = 031000;
     } else if (strcmp(base_tok, "FILL") == 0) {
         base_val = 030000;
-    } else if (isdigit((unsigned char)base_tok[0])) {
+    } else if (is_numeric_tok(base_tok, blen)) {
         if (blen > 0 && base_tok[blen - 1] == 'B') {
             base_tok[blen - 1] = '\0';
             base_val = (uint32_t)strtoul(base_tok, NULL, 8);
