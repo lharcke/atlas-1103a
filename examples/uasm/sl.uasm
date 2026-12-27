@@ -1,3 +1,7 @@
+# PREPARE SERVICE LIBRARY (1103AF-OPS-00001S, drum 52200-52551)
+# Note: Line 52362 (REWIND) is printed as 000011200000 in the 1957 Lockheed
+# listing (missing the 02 Uniservo device code in bits 35-30); corrected to
+# 020020000000 (matching REWND at 52541) so EF REWIND succeeds.
       SETL  52200B)     52200B)     PREPARE SERVICE LIBRARY
 MAKE  RPB   300         CELL1
       TP    L+1         CELL1
