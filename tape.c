@@ -321,6 +321,10 @@ static int tape_unit_valid(void) {
     printf("\aUniservo unit %d not mounted\n", tape_unit_idx + 1);
     return 0;
   }
+  if (tape_units[tape_unit_idx].interlocked) {
+    printf("\aUniservo unit %d interlocked\n", tape_unit_idx + 1);
+    return 0;
+  }
   return 1;
 }
 
@@ -356,15 +360,18 @@ static int tape_ef(void) {
   tape_mode = (uint8_t)((iob >> 19) & 0x3);
   tape_count = (uint16_t)(iob & 0xfff);
 
+  int interlock_req = (int)((iob >> 24) & 0x1);
   int low = unit_field & 0xf;
   if (low == 0xd || low == 0xe || low == 0xf) {
+    tape_cmd = prev_cmd;
+    tape_mode = prev_mode;
     return 1;
   }
   if (low != 0) {
     tape_unit_idx = low - 1;
   }
 
-  if (tape_cmd == 0 && tape_sub == 0) {
+  if (tape_cmd == 0 && tape_sub == 0 && !interlock_req) {
     printf("\aUniservo unit %d: invalid EF %012llo\n", tape_unit_idx + 1, iob);
     return 0;
   }
@@ -434,11 +441,12 @@ static int tape_ef(void) {
       return 0;
     }
   } else {
-    /* tape_cmd == 0, subcommand in tape_sub (0x405147) */
-    if (tape_sub == 2) {
+    /* tape_cmd == 0, subcommand in tape_sub / bit 24 (Table VIII) */
+    if (tape_sub == 2 || interlock_req) {
       if (!tape_unit_valid()) return 0;
       if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
       tape_rewind(&tape_units[tape_unit_idx]);
+      if (interlock_req) tape_units[tape_unit_idx].interlocked = 1;
       tape_active = 0;
     } else if (tape_sub == 1) {
       if (!tape_unit_valid()) return 0;
@@ -448,6 +456,8 @@ static int tape_ef(void) {
     } else if (tape_sub == 3) {
       if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
       tape_active = 0;
+      tape_cmd = prev_cmd;
+      tape_mode = prev_mode;
     }
   }
   ef_device = DEV_TAPE;
@@ -584,7 +594,7 @@ static int tape_status_read(void) {
   } else if (u->eot || u->eof) {
     ioa = 4;
   } else if ((tape_buf_len - tape_buf_pos) < 6) {
-    ioa = 3;
+    ioa = (tape_mode == 0) ? 010 : 012;
     if (tape_sub == 3) ef_device = DEV_NONE;
     else tape_need_block = 1;
   }

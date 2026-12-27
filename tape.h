@@ -45,7 +45,8 @@ typedef struct {
   uint16_t cur_len;       /* +0x0c: current block byte length */
   uint16_t prev_len;      /* +0x0e: previous block byte length */
   uint8_t flags;          /* +0x10: 0x40 = tape mark, 0x20 = data */
-  uint8_t pad1[3];        /* +0x11..0x13: 20-byte struct size */
+  uint8_t interlocked;    /* +0x11: rewound with interlock (02 00400) */
+  uint8_t pad1[2];        /* +0x12..0x13: 20-byte struct size */
 } Uniservo;
 #pragma pack(pop)
 
