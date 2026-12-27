@@ -473,9 +473,9 @@ void repeat_cycle(void) {
     repeat_flag = 1;
     return;
   }
-  if (rpt_count > 1) {
-    rpt_count--;
-    switch (j_rpt) {
+  if (j_rpt >= 4 || rpt_count > 1) {
+    if (j_rpt < 4) rpt_count--;
+    switch (j_rpt & 3) {
     case 1:
       vak = (vak + 1) & 077777;
       break;
@@ -511,6 +511,11 @@ void nextop(void) {
     sar = pak;			// standard address source
   }
 
+  if (is_a(sar)) {
+    printf("\aSCC-Fault: cannot execute instruction from A (%05o)\n", sar);
+    run_flag = 0;
+    return;
+  }
   if (prog_int_flag) {	     // take next instruction from f3 if intr.
     sar = f3;
     x = readaddr(sar);
@@ -598,6 +603,8 @@ void decode(void) {
     sar = f1;
     writeaddr(sar,x,V_MASK);
     pak = f2;			// jump to location f2
+    repeat_flag = 0;
+    jump_flag = 0;
     break;
 
   case 015:			// Transmit U Address, TUuv
@@ -646,12 +653,10 @@ void decode(void) {
   case 022:			// Left Transmit, LTjkv
     k = uak & 000177;		// exception to k notation
     shifta(k);
-    if (j == 0) {
+    if ((j & 1) == 0) {
       x = al;
-    } else if (j == 1) {
-      x = ar;
     } else {
-      printf("\aLTjkv: unknown j value %d\n",j);
+      x = ar;
     }
     sar = vak;
     if (is_a(sar)) {
@@ -748,6 +753,8 @@ void decode(void) {
       pak = vak;
       sar = uak;
       writeaddr(sar,x,V_MASK);
+      repeat_flag = 0;
+      jump_flag = 0;
     }
     break;
 
@@ -766,6 +773,8 @@ void decode(void) {
     x = ar;
     if (!(al & BIT35)) {	// if accumulator bit 71 is 0
       pak = vak;		// set program counter to v
+      repeat_flag = 0;
+      jump_flag = 0;
       sar = uak;
       if (!is_a(sar)) {		// store if u is not accumulator
 	writeaddr(sar,x,WORD_MASK);
@@ -780,7 +789,7 @@ void decode(void) {
     sub();
     if (al & BIT35) {		// if accumulator bit 71 is 1
       if (repeat_flag) {
-	q = ((j_rpt << 12) | ((rpt_count > 0 ? rpt_count - 1 : 0) & N_MASK));
+	q = (((j_rpt << 12) | (rpt_count & N_MASK)) - 1) & 077777;
 	repeat_flag = 0;	// terminate repeat
 	jump_flag = 0;
       }
@@ -800,7 +809,7 @@ void decode(void) {
 
     if (a71borrow_flag) {	// jump if end-around borrow from A71
       if (repeat_flag) {	// if RPjnw (075) in effect
-	q = ((j_rpt << 12) | ((rpt_count > 0 ? rpt_count - 1 : 0) & N_MASK));
+	q = (((j_rpt << 12) | (rpt_count & N_MASK)) - 1) & 077777;
 	repeat_flag = 0;	// terminate repeat
 	jump_flag = 0;
       }
@@ -821,16 +830,19 @@ void decode(void) {
     } else {
       pak = vak;
     }
+    repeat_flag = 0;
+    jump_flag = 0;
     shiftq1();
     break;
 
-  case 045:			// Manually Selective Jump, MJjv
-    if (j > 3) {
-      printf("\aMJjv: error: j out of range: %d\n",j);
-      run_flag = 0;
-    }
-    if ((j == 0) || (mj[j])) {
-      pak = vak;
+  case 045:			// Manually Selective Jump, MJjv (1103A ignores i_29: j & 3)
+    {
+      unsigned int j_eff = j & 3;
+      if ((j_eff == 0) || (mj[j_eff])) {
+        pak = vak;
+        repeat_flag = 0;
+        jump_flag = 0;
+      }
     }
     break;
 
@@ -840,6 +852,8 @@ void decode(void) {
     } else {
       pak = vak;
     }
+    repeat_flag = 0;
+    jump_flag = 0;
     break;
 
   case 047:			// Zero Jump, ZJuv
@@ -851,6 +865,8 @@ void decode(void) {
     } else {
       pak = uak;
     }
+    repeat_flag = 0;
+    jump_flag = 0;
     x = 01ULL;
     dx();
     add();
@@ -892,6 +908,8 @@ void decode(void) {
     x = ar;
     if (!is_a(sar)) {
       writeaddr(sar,x,WORD_MASK);
+    } else {
+      al = 00ULL;
     }
     break;
 
@@ -928,20 +946,23 @@ void decode(void) {
     }
     break;
    
-  case 056:			// Manually Selective Stop, MSjv
-    if (j > 3) {
-      printf("\aMSjv: error: j out of range: %d\n",j);
-      run_flag = 0;
+  case 056:			// Manually Selective Stop, MSjv (1103A ignores i_29: j & 3)
+    {
+      unsigned int j_eff = j & 3;
+      if ((j_eff == 0) || (ms[j_eff])) {
+        printf("\aMSjv: manually selective stop j = %d\n", j_eff);
+        run_flag = 0;
+      }
+      pak = vak;
+      repeat_flag = 0;
+      jump_flag = 0;
     }
-    if ((j == 0) || (ms[j])) {
-     printf("\aMSjv: manually selective stop j = %d\n",j);
-     run_flag = 0;
-    }
-    pak = vak;
     break;
 
   case 057:			// Program Stop, PS--
     run_flag = 0;
+    repeat_flag = 0;
+    jump_flag = 0;
     printf("\aPS--: program stop\n");
     break;
 
@@ -990,6 +1011,11 @@ void decode(void) {
     x = readaddr(sar);
     q = x;
     shifta(36);
+    if (((ar >> 35) & 1ULL) != ((ar >> 34) & 1ULL)) {
+      printf("\aMAuv: overflow fault (\"A\"-Fault)\n");
+      run_flag = 0;
+      break;
+    }
     sar = vak;
     x = readaddr(sar);
     mul();
@@ -1057,7 +1083,7 @@ void decode(void) {
     writeaddr(sar, (unsigned long long)w, V_MASK);
     j_rpt = j;
     rpt_count = n;
-    if (rpt_count == 0) {
+    if (rpt_count == 0 && j_rpt < 4) {
       repeat_flag = 0;
       jump_flag = 0;
       pak = w;

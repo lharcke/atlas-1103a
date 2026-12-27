@@ -1,3 +1,18 @@
+2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
+
+	* atlas.c: Align basic 1103A instruction edge cases with Paprotny
+	  1958, Section IV: terminate RPjnw (075) immediately on IP, RJ,
+	  QJ, SJ, ZJ, MS, PS, or taken IJ/MJ jumps; support unterminated
+	  repeat sequences for j = 4..7 with j & 3 address modification;
+	  decode LTjkv (022) j parity ((j & 1) == 0 -> AL, odd -> AR); mask
+	  MJjv (045) and MSjv (056) j & 3 on 1103A; detect MAuv (072)
+	  overflow fault (A35 != A34 after 36-bit shift); clear AL on QSuv
+	  (053) when v = A; and raise SCC-Fault on instruction fetch from A.
+	* Makefile (test-cpu-section4): Add Section IV CPU edge-case
+	  regression target to make test.
+	* atlas.1, docs/atlas.pdf: Document make test-cpu-section4 and
+	  remove resolved RPjnw jump limitation from BUGS.
+
 2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
 
 	* Version 0.7.1 released (Uniservo II tape & 1103AF FPU refinements).

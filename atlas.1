@@ -327,7 +327,7 @@ and unit
 in bits 15\(en12, where unit 10 is
 .BR "00 00001 00000" ):
 .nf
-.ta 22n
+.ta 26n
 	02 00002 u0000	Read forward
 	02 00012 u0000	Read backward
 	02 00006 u0000	Write forward (high density; 02 00016 low density)
@@ -623,6 +623,11 @@ Uniservo multi-file boundary traversal across a 0x40 tape mark.
 Uniservo II Read Backward regression test verifying reverse word order,
 five-right-shift word reassembly, and read-bias EF commands.
 .TP
+.B make test-cpu-section4
+CPU edge-case regression test verifying RPjnw jump termination,
+unterminated repeat sequences (j = 4..7), LTjkv even/odd j, MJjv/MSjv
+j-masking, and MAuv overflow detection per Paprotny 1958, Section IV.
+.TP
 .B examples/uasm/sl.uasm
 1950s Lockheed 1103AF-OPS-00001S Prepare Service Library utility
 (computes service routine checksums and writes a bootable library tape
@@ -683,10 +688,8 @@ Locate original software systems to run on the emulator
 Port to Bob Supnik's SIMH simulator framework?
 
 .SH BUGS
-Arithmetic errors (overflow, divide by zero, etc.) are not detected
-
-Some jump instructions operating under repeat RPjnw (075) do not
-behave properly
+Integer divide overflow and divide-by-zero in DVuv (073) wrap silently
+instead of halting with a Divide Fault.
 
 .SH HISTORY
 The 1103A (c. 1956) was one of the first two commercially available,

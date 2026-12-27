@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback docs
+.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 docs
 
 all: atlas $(TOOLS)
 
@@ -124,7 +124,18 @@ test-readback: all
 	@rm -f md tw readback_test.uasm readback_test.lst readback.tap readback_test.out
 	@echo "Uniservo II Read Backward (reverse word order, intact 36-bit words) test passed!"
 
-test: all test-slap test-odump test-psl test-dupe test-sl test-readback
+test-cpu-section4: all
+	@rm -f md tw sec4_test.uasm sec4_test.lst sec4_test.out
+	printf "      SETL  40000B      40000B\nSTART TP    VAL         A\n      LA    A           00030\n      LT    20000B      OUT1\n      MJ    40000B      L+1\n      RP    10004B      FAIL\n      IJ    CNT         EXIT1\nFAIL  PS\nEXIT1 RP    60000B      FAIL\n      EJ    TARG        EXIT2\n      B     000000000000\nEXIT2 TP    Q           QRES\n      MA    ONE         ONE\n      MS                START\nVAL   B     123456654321\nOUT1  B     000000000000\nCNT   B     000000000002\nTARG  B     000000000000\nQRES  B     000000000000\nONE   B     000000000001\n      END         START\n" > sec4_test.uasm
+	./u1103asm sec4_test.uasm -d md >/dev/null
+	printf "pak 40000\nstart\nshow 40016\nshow 40021\nquit\n" | ./atlas > sec4_test.out
+	grep -q "MSjv: manually selective stop j = 0" sec4_test.out
+	grep -q "40016   00 12345 66543" sec4_test.out
+	grep -q "40021   00 00000 57777" sec4_test.out
+	@rm -f md tw sec4_test.uasm sec4_test.lst sec4_test.out
+	@echo "Paprotny Section IV CPU edge-case regression test passed!"
+
+test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap
