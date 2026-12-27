@@ -92,11 +92,11 @@ test-dupe: all
 	./u1103asm dupe_ops.uasm -d md >/dev/null
 	./u1103asm dupe_prog.uasm -d md >/dev/null
 	python3 -c 'import struct; d=list(struct.unpack("<16384Q", open("md","rb").read())); b=0o53373-0o40000; d[0o40131-0o40000]=sum(d[b:b+0o304])&0o777777777777; open("md","wb").write(struct.pack("<16384Q",*d))'
-	python3 -c 'import struct; f=open("dupe_src.tap","wb"); p=0; [f.write(struct.pack("<HHBB",720,p,0x20,0)+bytes((((b+1)<<30|(w<<15)|(0o12345+b+w))>>s)&0o77 for w in range(120) for s in (30,24,18,12,6,0))) or (p:=720) for b in range(2)]; f.close()'
-	printf "mt 1 dupe_src\nmt 2 dupe_dst\nq 000000100002\nar 000000000001\nmj 1\npak 40014\nstart\nquit\n" | ./atlas | grep -q "MSjv: manually selective stop"
-	python3 -c 'import struct; rd=lambda p:[sum(((b&0x3f)<<(30-6*k)) for k,b in enumerate(rec[i:i+6])) for rec in iter(lambda f=open(p,"rb"):(lambda h:f.read(struct.unpack("<HHBB",h)[0]) if len(h)==6 else b"")(f.read(6)),b"") for i in range(0,len(rec),6)]; s,t=rd("dupe_src.tap"),rd("dupe_dst.tap"); assert len(s)==240 and s==t, (len(s),len(t))'
+	python3 -c 'import struct; f=open("dupe_src.tap","wb"); sym=lambda w:min(w,119-w); word=lambda k:((k+1)<<30)|((k+2)<<24)|((k+3)<<18)|((k+4)<<12)|((k+5)<<6)|(k+6); f.write(struct.pack("<HHBB",720,0,0x20,0)+bytes((word(sym(w))>>s)&0o77 for w in range(120) for s in (30,24,18,12,6,0))); f.write(struct.pack("<HHBB",720,720,0x20,0)+bytes(0o60 for _ in range(720))); f.close()'
+	printf "mt 1 dupe_src\nmt 2 dupe_dst\nq 000000000002\nar 000000000001\npak 40014\nstart\nquit\n" | ./atlas | grep -q "MSjv: manually selective stop"
+	python3 -c 'import struct; rd=lambda p:[sum(((b&0x3f)<<(30-6*k)) for k,b in enumerate(rec[i:i+6])) for rec in iter(lambda f=open(p,"rb"):(lambda h:f.read(struct.unpack("<HHBB",h)[0]) if len(h)==6 else b"")(f.read(6)),b"") for i in range(0,len(rec),6)]; s,t=rd("dupe_src.tap"),rd("dupe_dst.tap"); assert len(s)==240 and len(t)==240 and t[:120]==s[120:] and t[120:]==s[:120], (len(s),len(t))'
 	@rm -f md tw dupe_ops.uasm dupe_ops.lst dupe_prog.uasm dupe_prog.lst dupe_src.tap dupe_dst.tap
-	@echo "1950s Lockheed DUPE magnetic tape duplicate regression test passed!"
+	@echo "1950s Lockheed DUPE magnetic tape duplicate + backward-read compare regression test passed!"
 
 test-sl: all
 	@rm -f md tw sl_ops.uasm sl_ops.lst sl_prog.uasm sl_prog.lst sl_dupe.uasm sl_dupe.lst sl_lib.tap

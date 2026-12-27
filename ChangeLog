@@ -1,5 +1,11 @@
 2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* Makefile (test-dupe): Run 1950s Lockheed DUPE with MJ1 off on a
+	  palindromic 120-word block to exercise the full hardware Read
+	  Backward compare path end-to-end.
+
+2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* tape.h, tape.c: Implement true Uniservo II Read Backward semantics
 	  (reverse word order with 5 right shifts per Paprotny 1958, Section
 	  V.f.I.E.2 via tape_unpack_word_back()), fix backward header offset
