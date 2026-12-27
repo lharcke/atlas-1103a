@@ -1,5 +1,11 @@
 2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* Version 0.7.2 released (Paprotny 1958 CPU, interrupt, and paper
+	  tape hardware compliance).
+	* atlas.h, atlas.1, docs/atlas.pdf, README.md: Bump version to 0.7.2.
+
+2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* atlas.1, docs/atlas.pdf, README.md: Cite Guenther F. Paprotny
 	  (1958), 1103A and 1105 Programming: Special Discussion of
 	  Commands and Input-Output Equipment.

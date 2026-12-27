@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://gnu.org>.
  */
 
-#define VERSION "0.7.1" // see ChangeLog
+#define VERSION "0.7.2" // see ChangeLog
 
 // This prototype is straight out of the GNU Readline Library manual
 char * rl_gets (char * p);
