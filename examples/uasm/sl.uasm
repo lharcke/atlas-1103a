@@ -1,0 +1,253 @@
+      SETL  52200B)     52200B)     PREPARE SERVICE LIBRARY
+MAKE  RPB   300         CELL1
+      TP    L+1         CELL1
+      SETL              1
+      SP    Q           12
+      AT    WRITE       WRITE
+      AT    REWIND      REWIND
+TP    TP    UMASK       Q
+QT    QT    LOAD+2      NN1
+      ZJ    NONZED      BUMP
+BUMP  RA    QT          FOURU
+      IJ    INDEX1      TP
+      MJ                DRIVER
+NONZEDAT    DUMMY       SUM
+      SP    NN1
+      DV    MOST        Q
+      ZJ    L+1         L+2
+      SP    LL1
+      AT    Q           NN2
+      SP    A           30
+      AT    NN1         NN1
+      TV    MV          NN1
+      RA    MV          NN2
+      LQ    QT          A+21
+      TV    A           L+1
+      TP    NN1
+      SA    LL1
+      TV    A           SUM+2
+      SS    LL2         15
+      TU    A           L+1
+      TU                SUM+1
+      RS    A           A
+SUM   RPU               SUM+2
+      SA
+      TP    A
+      MJ                BUMP
+DRIVEREF                WRITE
+      RPV   120         L+2
+      EW1               BUFFER
+      EF                STOP
+ENTIRERPB   4095        L+2
+      TP    DRUMST      CORE2
+      TP    47777B)     17777B)
+      RS    A           A
+      RPU   2048        L+2
+SA    SA    CORE2
+      EF                WRITE
+      EW1               OPS
+      EW1               OPS+1
+      EW1               A
+      LQ    SA          A+21
+      TV    A           L+2
+      RPV   2048        L+2
+      EW1               FILL
+      EF                STOP
+      RA    SA          OPS+1
+      RA    OPS         OPS+1
+      IJ    I2          SA-2
+DRJ   RJ    L           L+1
+      RA    ENTIRE+1    JOF1
+      RA    ENTIRE+2    JOF1
+      TU    ADD+1       SA
+      TP    LL1         I2
+      RJ    DRJ         ENTIRE
+NEXT  RPB   3           L+2
+P     TP    LOAD+1      Z
+      TU    C2500       BUMP4-3
+      TP    Z           A
+      ZJ    L+1         BUMP4
+      TU    A           FETCH+1
+      TP    Z+1         Q
+      QT    UMASK       NN1
+      AT    D1          FETCH
+FETCH RPB               L+2
+      TP    FILL        CORE2
+SP    SP    NN1
+      TJ    501U        TST
+      ST    500U        NN1
+      RA    Z+1         H
+      SP    500U
+      TU    A           Z+1
+      RJ    EX          1BLOCK
+      RS    Z+1         H
+      RA    Z           500U
+      TU    NN1         Z+1
+      RPB   500         L+2
+      TP    CORE2+500   CORE2
+      RA    L-1         500U
+      MJ                SP
+BUMP4 RA    P           FOURU
+      IJ    INDEX2      NEXT
+      EF                WRITE
+      RP    120         L+2
+      EW1               EOF
+      EF                STOP
+      EF                REWIND
+      MJ                40034B)
+TST   TJ    20U         L+2
+      MJ                1BLOCK
+      SP    20U
+1BLOCKAT    D2          OUT
+      SA    JOF1
+      TU    A           ADD
+      RS    A           A
+ADD   RPU               ADD+2
+      SA    CORE2
+      EF                WRITE
+      EW1               Z
+      EW1               Z+1
+      EW1               A
+OUT   RPV               OUT+2
+      EW1               CORE2
+      EF                STOP
+EX    RJ    L           L+1
+      MJ                BUMP4
+WRITE B     020006600000
+REWINDB     000011200000
+STOP  B     020060000000
+C2500                   CORE2+500
+LL1                     1
+LL2                     2
+INDEX1                  25
+INDEX2                  25
+MOST                    500
+MV                      4
+DUMMY RPU               SUM+2
+OPS         DRUMST      DRUMST
+                        2048
+I2                      1
+UMASK B15   77777
+D1    RPB               FETCH+2
+D2    RPV               OUT+2
+500U                    500
+501U                    501
+20U                     20
+JOF1  B     001000000000
+H     B33   4
+FOURU                   4
+EOF   B     606060606060
+ZERO  MJ                CELL1
+      SETL              1
+      TP    Q           TEMP
+      ZJ    L+1         ALL
+      SS    L2
+      MP    A           L4
+      SA    K2          15
+      TU    A           L+1
+      TP                Q
+      QT    VMASK       A
+      AT    EFMOVE      EFMOVE
+XX    SP    TEMP        12
+      ZJ    L+2         L+1
+      SP    L1          12
+      TP    MASKMT      Q
+      RPV   4           L+2
+      QS    A           EFMOVE
+      EF                EFMOVE
+SET   TP    L2          TWO
+      EF                NORMAL
+      TV    1           ER1
+      EF                READ
+IOA   ER                A
+      EJ    L1          PARITY
+      EJ    L2          ENDBLK
+      EJ    L3          MOD6
+      EJ    L4          ENDBLK+1
+ER1   ER1               TEMP
+      RA    L-1         L1
+      MJ                IOA
+ENDBLKEF                HALT
+SJ    RJ    L           L+1
+      LQ    TEMP        A+21
+      TV    Q           TODRUM+1
+      TP    TEMP+1      Q
+      QT    MASKU       TEMP
+      AT    RPT         TODRUM
+      SP    TEMP
+      TJ    C20U        L+2
+      MJ                ADDER
+      SP    C20U
+ADDER AT    ADDER       TOTAL
+      RS    A           A
+TOTAL RPU               L+2
+      SA    TEMP+3
+      TP    A           A
+      EJ    TEMP+2      L+2
+      MS                2
+TODRUMRPB               L+2
+      TP    TEMP+3      FILL
+SS    RJ    L           L+1
+      QJ    SET         L+1
+      EF                REWND
+      MJ                RESTOR
+ALL   TV    K3          CELL1
+      TU    K3          TODRUM+1
+      TU    K3          TOTAL+1
+      TP    L2          ONE
+      RJ    SJ          XX
+V     RPB   3           L+2
+      TP    CORE2       TEMP
+DU    RJ    L           L+1
+      RJ    SS          SJ+1
+      RJ    SJ          SET
+      RJ    DU          V
+      RJ    SS          SJ+1
+      IJ    ONE         L-3
+      MJ                SS+2
+PARITYER1               A
+      EF                HALT
+      IJ    TWO         L+2
+      TP    L2          TWO
+      LA    A           12
+      AT    EFL         TEMP
+      EF                TEMP
+      EF                BACK
+      MJ                IOA-2
+MOD6  EF                HALT
+      MJ                PARITY+2
+L1                      1
+L2                      2
+L3                      3
+L4                      4
+VMASK B     77777
+MASKU B15   77777
+MASKMTB12   17
+EFMOVEB     020006400000
+READ  B     020006200000
+BACK  B     020007400001
+REWND B     020020000000
+HALT  B     020060000000
+NORMALB     020000150000
+EFL   B     020000160000
+K2                      LOAD+2
+RPT   RPB               TODRUM+2
+RPU         TOTAL+2     ADDER
+C20U                    20
+K3          CORE2+3     CORE2
+ONE   RSRV              1
+TWO   RSRV              1
+TEMP  RSRV              400
+      SETL  06000B)     06000B)
+NN1   RSRV              1
+NN2   RSRV              1
+Z     RSRV              3
+CORE2 EQLS  10000B)
+DCI   EQLS  41770B)
+BUFFEREQLS  EOF+1
+CELL1 EQLS  1
+CELLO EQLS
+LOAD  EQLS  40056B)
+DRUMSTEQLS  40000B)
+RESTOREQLS  40046B)
+      END
