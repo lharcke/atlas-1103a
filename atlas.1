@@ -304,6 +304,17 @@ or
 .B 2
 splits the buffer into six 120-byte blocks).
 .TP
+.B cmd = 5
+Read backward one 720-byte block group (transfers 36-bit words into
+.B IOB
+via
+.BR ER1v ).
+.TP
+.B cmd = 6
+Backspace by
+.I count
+720-byte block groups.
+.TP
 .B cmd = 2
 Space forward by
 .I count
@@ -581,9 +592,16 @@ forward group spacing, rewind, and ER0v EOT status test.
 .B tapemark_test.txt
 Uniservo multi-file boundary traversal across a 0x40 tape mark.
 .TP
+.B examples/uasm/dupe.uasm
+1950s Lockheed 1103AF-OPS-00001S Magnetic Tape Duplicate/Compare
+utility (executed via the
+.B ops.uasm
+executive jump table in
+.BR "make test-dupe" ).
+.TP
 .B examples/uasm/*.uasm
 Companion toolchain round-trip test (c2t, t2p, u1103asm, and typewriter
-execution of twtest.uasm) plus two-pass assembly checks across all six
+execution of twtest.uasm) plus two-pass assembly checks across all
 SLAP/USE example programs.
 
 .SH FILES
