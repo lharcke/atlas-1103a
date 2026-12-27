@@ -224,9 +224,9 @@ void fpu_exec(unsigned int op) {
             break;
         }
         {
-            /* Shift numerator left by 35 bits so quotient has point at bit 62 (if m1 < m2) or bit 63 (if m1 >= m2) */
-            uint64_t quot = (m1 << 35) / m2;
-            int rexp = ec1 - ec2 + 128;
+            /* Scale numerator by 2^61 so quotient = 1.0 (m1 == m2) lands at bit 61 (0.5 * 2^1) */
+            uint64_t quot = (uint64_t)((((__uint128_t)m1) << 61) / m2);
+            int rexp = ec1 - ec2 + 129;
             if (quot >= (1ULL << 62)) {
                 quot >>= 1;
                 rexp++;
@@ -318,15 +318,26 @@ void fpu_exec(unsigned int op) {
         break;
 
     case 004: /* NPuv */
-        uw = is_a(uak) ? al : readaddr(uak);
-        vw = is_a(vak) ? al : readaddr(vak);
+        uw = is_a(uak) ? ar : (is_q(uak) ? q : readaddr(uak));
+        vw = is_a(vak) ? ar : (is_q(vak) ? q : readaddr(vak));
         {
+            uint64_t saved_q = q;
             int neg = (uw & BIT35) ? 1 : 0;
             uint64_t mag = (neg ? (uw ^ WORD_MASK) : uw) & MANT_MASK;
             int exp = (int)(vw & 0377ULL);
             fp_finish(exp, mag << 35, neg, 0);
-            if (!is_a(uak) && !is_q(uak) && run_flag) {
-                writeaddr(uak, q, WORD_MASK);
+            if (run_flag) {
+                uint64_t packed = q;
+                if (is_q(uak)) {
+                    q = packed;
+                } else if (is_a(uak)) {
+                    al = 0ULL;
+                    ar = packed;
+                    q = saved_q;
+                } else {
+                    writeaddr(uak, packed, WORD_MASK);
+                    q = saved_q;
+                }
             }
         }
         break;

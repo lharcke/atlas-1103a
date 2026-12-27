@@ -1,5 +1,13 @@
 2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* fpu.c: Fix FDuv (067) quotient scaling (((__uint128_t)m1 << 61) / m2
+	  with ec1 - ec2 + 129) and preserve Q unchanged in NPuv (04) when u
+	  is memory or A_R (32000) per the Oct 1956 1103A FP specification.
+	* fpu_diag.uasm: Tighten all equality assertions to compare A against
+	  expected rounded bit patterns and verify NPuv on memory, A_R, and Q.
+
+2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* fpu_diag.uasm: Add negative UPuv/NPuv round-trip check (MONE) to
 	  verify 1's-complement characteristic un-inversion and sign extension.
 

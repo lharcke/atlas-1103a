@@ -1,26 +1,53 @@
       SETL  40000B      40000B
 START FR0
-      FA    ONE         HALF
-      FS    Q           HALF
-      EJ    ONE         FAIL
+      FS    TWO         ONE
+      TP    Q           A
+      EJ    CKONE       L+2
+      MJ                FAIL
       FM    ONE         MONE
-      EJ    MONE        FAIL
+      TP    Q           A
+      EJ    CKMONE      L+2
+      MJ                FAIL
       FD    MONE        HALF
-      EJ    MTWO        FAIL
+      TP    Q           A
+      EJ    CKMTWO      L+2
+      MJ                FAIL
       TP    ONE         Q
       FP    TWO         HALF
-      EJ    TFIVE       FAIL
+      TP    Q           A
+      EJ    CKTFIV      L+2
+      MJ                FAIL
       TP    ONE         Q
       FI    TWO         HALF
-      EJ    TWO         FAIL
+      TP    Q           A
+      EJ    CKTWO       L+2
+      MJ                FAIL
       UP    ONE         EXPW
       NP    ONE         EXPW
-      EJ    ONE         FAIL
+      TP    ONE         A
+      EJ    CKONE       L+2
+      MJ                FAIL
       UP    MONE        EXPW
-      TP    EXPW        Q
-      EJ    C201        FAIL
+      TP    EXPW        A
+      EJ    C201        L+2
+      MJ                FAIL
+      TP    TFIVE       Q
       NP    MONE        EXPW
-      EJ    CKMONE      FAIL
+      TP    MONE        A
+      EJ    CKMONE      L+2
+      MJ                FAIL
+      TP    Q           A
+      EJ    TFIVE       L+2
+      MJ                FAIL
+      TP    UNNORM      A
+      NP    A           C207
+      EJ    TEN         L+2
+      MJ                FAIL
+      TP    UNNORM      Q
+      NP    Q           C207
+      TP    Q           A
+      EJ    TEN         L+2
+      MJ                FAIL
       FM    TINY        TINY
       ZJ    FAIL        UFLOW
 UFLOW FR1
@@ -29,14 +56,21 @@ UFLOW FR1
       FA    BIG         BIG
 FAIL  PS
 ONE   B     201400000000
+CKONE B     201400000001
 MONE  B     576377777777
+CKMONEB     576377777776
 HALF  B     200400000000
 TWO   B     202400000000
+CKTWO B     202400000001
 MTWO  B     575377777777
+CKMTWOB     575377777776
 TFIVE B     202500000000
+CKTFIVB     202500000001
 TINY  B     000400000000
 BIG   B     377600000000
 EXPW  B     000000000000
 C201  B     000000000201
-CKMONEB     576377777777
+C207  B     000000000207
+UNNORMB     000050000000
+TEN   B     204500000001
       END         START
