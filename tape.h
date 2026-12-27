@@ -82,6 +82,6 @@ int ef_select(void);
 int ext_read(unsigned int j_flag);
 int ext_write(unsigned int j_flag);
 void print_char(unsigned int v_addr);
-void punch_char(unsigned int v_addr);
+void punch_char(unsigned int v_addr, unsigned int j_flag);
 
 #endif
