@@ -16,6 +16,11 @@ START FR0
       UP    ONE         EXPW
       NP    ONE         EXPW
       EJ    ONE         FAIL
+      UP    MONE        EXPW
+      TP    EXPW        Q
+      EJ    C201        FAIL
+      NP    MONE        EXPW
+      EJ    CKMONE      FAIL
       FM    TINY        TINY
       ZJ    FAIL        UFLOW
 UFLOW FR1
@@ -32,4 +37,6 @@ TFIVE B     202500000000
 TINY  B     000400000000
 BIG   B     377600000000
 EXPW  B     000000000000
+C201  B     000000000201
+CKMONEB     576377777777
       END         START
