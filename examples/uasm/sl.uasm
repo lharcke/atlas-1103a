@@ -79,7 +79,7 @@ SP    SP    NN1
       RA    Z+1         H
       SP    500U
       TU    A           Z+1
-      RJ    EX          ONEBLK
+      RJ    EX          1BLOCK
       RS    Z+1         H
       RA    Z           500U
       TU    NN1         Z+1
@@ -96,9 +96,9 @@ BUMP4 RA    P           FOURU
       EF                REWIND
       MJ                40034B)
 TST   TJ    20U         L+2
-      MJ                ONEBLK
+      MJ                1BLOCK
       SP    20U
-ONEBLKAT    D2          OUT
+1BLOCKAT    D2          OUT
       SA    JOF1
       TU    A           ADD
       RS    A           A
