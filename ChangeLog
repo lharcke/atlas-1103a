@@ -1,5 +1,12 @@
 2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* tools/use2uasm.py: Add Remington Rand Univac St. Paul USE-to-UASM
+	  converter (IA/CA regions, octal U/V operands, A<octal> shift counts,
+	  and (30000) indirect placeholders) verified against the 1961 UNICODE
+	  1103A Tape Handler (PX 1790 Vol. I, pp. 396-405).
+
+2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* README.md, atlas.1, docs/atlas.pdf: Include Section VIII (1103AF
 	  floating-point system) and Section V (paper tape I/O) in the
 	  Paprotny (1958) provenance note, move the reference under SEE ALSO,
