@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl test-dupe docs
+.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl docs
 
 all: atlas $(TOOLS)
 
@@ -98,7 +98,21 @@ test-dupe: all
 	@rm -f md tw dupe_ops.uasm dupe_ops.lst dupe_prog.uasm dupe_prog.lst dupe_src.tap dupe_dst.tap
 	@echo "1950s Lockheed DUPE magnetic tape duplicate regression test passed!"
 
-test: all test-slap test-odump test-psl test-dupe
+test-sl: all
+	@rm -f md tw sl_ops.uasm sl_ops.lst sl_prog.uasm sl_prog.lst sl_dupe.uasm sl_dupe.lst sl_lib.tap
+	cp examples/uasm/ops.uasm sl_ops.uasm
+	cp examples/uasm/sl.uasm sl_prog.uasm
+	cp examples/uasm/dupe.uasm sl_dupe.uasm
+	./u1103asm sl_ops.uasm -d md >/dev/null
+	./u1103asm sl_prog.uasm -d md >/dev/null
+	./u1103asm sl_dupe.uasm -d md >/dev/null
+	python3 -c 'import struct; d=list(struct.unpack("<16384Q", open("md","rb").read())); c=lambda a,n:sum(d[a-0o40000:a-0o40000+n])&0o777777777777; d[0o40145-0o40000]=c(0o52200,0o352); open("md","wb").write(struct.pack("<16384Q",*d))'
+	printf "mt 2 sl_lib\nq 000000000002\npak 40017\nstart\nshow 40131\nquit\n" | ./atlas | grep -q "40131   15 41512 46721"
+	test -s sl_lib.tap
+	@rm -f md tw sl_ops.uasm sl_ops.lst sl_prog.uasm sl_prog.lst sl_dupe.uasm sl_dupe.lst sl_lib.tap
+	@echo "1957 Lockheed SL Prepare Service Library regression test passed!"
+
+test: all test-slap test-odump test-psl test-dupe test-sl
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap
