@@ -1,5 +1,10 @@
 2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* Version 0.7.1 released (Uniservo II tape & 1103AF FPU refinements).
+	* atlas.h, atlas.1, docs/atlas.pdf, README.md: Bump version to 0.7.1.
+
+2026-12-26  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* Makefile (test-dupe): Run 1950s Lockheed DUPE with MJ1 off on a
 	  palindromic 120-word block to exercise the full hardware Read
 	  Backward compare path end-to-end.
