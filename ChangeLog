@@ -1,5 +1,14 @@
 2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* atlas.c (nextop, repeat_cycle): Defer program interrupts
+	  (prog_int_flag) until after the F1 exit command of an active RPjnw
+	  repeat sequence completes per Paprotny 1958, Section VII.B.1, and
+	  check is_a(sar) after resolving the F3 interrupt vector.
+	* Makefile (test-cpu-section4): Add F3 interrupt vector return-linkage
+	  check to make test.
+
+2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* fpu_diag.uasm: Document all 1103AF FPU diagnostic steps and test
 	  constants in standard 80-column SLAP/USE comment fields (cols 37-80).
 
