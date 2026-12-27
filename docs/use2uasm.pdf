@@ -1,0 +1,1491 @@
+%PDF-1.1
+1 0 obj
+<<
+>>
+endobj
+3 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/Name /F0
+/BaseFont /Times-Roman
+>>
+endobj
+4 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/Name /F1
+/BaseFont /Times-Bold
+>>
+endobj
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/Name /F2
+/BaseFont /Times-Italic
+>>
+endobj
+6 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/Name /F3
+/BaseFont /Times-BoldItalic
+>>
+endobj
+7 0 obj
+<<
+/Length 8 0 R
+>>
+stream
+BT
+/F1 11 Tf
+68.024 702.988 Td
+(NAME) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+68.024 687.599 Td
+(use2uasm) Tj
+ET
+BT
+/F0 11 Tf
+114.158 687.599 Td
+(-) Tj
+ET
+BT
+/F0 11 Tf
+120.571 687.599 Td
+(convert) Tj
+ET
+BT
+/F0 11 Tf
+156.310 687.599 Td
+(Remington) Tj
+ET
+BT
+/F0 11 Tf
+207.955 687.599 Td
+(Rand) Tj
+ET
+BT
+/F0 11 Tf
+233.926 687.599 Td
+(Univac) Tj
+ET
+BT
+/F0 11 Tf
+268.444 687.599 Td
+(USE) Tj
+ET
+BT
+/F0 11 Tf
+291.973 687.599 Td
+(source) Tj
+ET
+BT
+/F0 11 Tf
+323.433 687.599 Td
+(to) Tj
+ET
+BT
+/F0 11 Tf
+334.741 687.599 Td
+(SLAP/USE) Tj
+ET
+BT
+/F0 11 Tf
+388.223 687.599 Td
+(.uasm) Tj
+ET
+BT
+/F0 11 Tf
+416.944 687.599 Td
+(format) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+68.024 656.821 Td
+(SYNOPSIS) Tj
+ET
+BT
+/F1 11 Tf
+68.024 641.432 Td
+(use2uasm.py) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+130.977 641.432 Td
+(input.use) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+173.756 641.432 Td
+([) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+177.419 641.432 Td
+(base_octal) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+225.082 641.432 Td
+(]) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+68.024 610.654 Td
+(DESCRIPTION) Tj
+ET
+BT
+/F1 11 Tf
+68.024 595.265 Td
+(use2uasm.py) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+130.977 595.265 Td
+(\(installed) Tj
+ET
+BT
+/F0 11 Tf
+174.669 595.265 Td
+(in) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+185.977 595.265 Td
+(tools/use2uasm.py) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+266.948 595.265 Td
+(\)) Tj
+ET
+BT
+/F0 11 Tf
+273.361 595.265 Td
+(converts) Tj
+ET
+BT
+/F0 11 Tf
+313.379 595.265 Td
+(Remington) Tj
+ET
+BT
+/F0 11 Tf
+365.024 595.265 Td
+(Rand) Tj
+ET
+BT
+/F0 11 Tf
+390.995 595.265 Td
+(Univac) Tj
+ET
+BT
+/F0 11 Tf
+425.513 595.265 Td
+(St.) Tj
+ET
+BT
+/F0 11 Tf
+440.187 595.265 Td
+(Paul) Tj
+ET
+BT
+/F0 11 Tf
+462.495 595.265 Td
+(USE) Tj
+ET
+BT
+/F0 11 Tf
+486.024 595.265 Td
+(assembly) Tj
+ET
+BT
+/F0 11 Tf
+68.024 579.876 Td
+(listings--such) Tj
+ET
+BT
+/F0 11 Tf
+130.053 579.876 Td
+(as) Tj
+ET
+BT
+/F0 11 Tf
+141.966 579.876 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+158.158 579.876 Td
+(1961) Tj
+ET
+BT
+/F0 11 Tf
+182.908 579.876 Td
+(UNICODE) Tj
+ET
+BT
+/F0 11 Tf
+235.147 579.876 Td
+(compiler) Tj
+ET
+BT
+/F0 11 Tf
+277.002 579.876 Td
+(and) Tj
+ET
+BT
+/F0 11 Tf
+295.636 579.876 Td
+(runtime) Tj
+ET
+BT
+/F0 11 Tf
+332.607 579.876 Td
+(routines) Tj
+ET
+BT
+/F0 11 Tf
+370.799 579.876 Td
+(in) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+382.107 579.876 Td
+(PX) Tj
+ET
+BT
+/F2 11 Tf
+398.299 579.876 Td
+(1790) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+420.299 579.876 Td
+(--into) Tj
+ET
+BT
+/F0 11 Tf
+447.491 579.876 Td
+(80-column) Tj
+ET
+BT
+/F0 11 Tf
+497.904 579.876 Td
+(fixed-) Tj
+ET
+BT
+/F0 11 Tf
+68.024 564.487 Td
+(field) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+90.937 564.487 Td
+(.uasm) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+121.495 564.487 Td
+(source) Tj
+ET
+BT
+/F0 11 Tf
+152.955 564.487 Td
+(suitable) Tj
+ET
+BT
+/F0 11 Tf
+189.926 564.487 Td
+(for) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+205.502 564.487 Td
+(u1103asm) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+252.560 564.487 Td
+(\(1\).) Tj
+ET
+BT
+/F0 11 Tf
+68.024 533.709 Td
+(Specifically,) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+126.071 533.709 Td
+(use2uasm.py) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+189.024 533.709 Td
+(performs) Tj
+ET
+BT
+/F0 11 Tf
+231.484 533.709 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+247.676 533.709 Td
+(following) Tj
+ET
+BT
+/F0 11 Tf
+293.205 533.709 Td
+(translations:) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+68.024 502.931 Td
+(Region) Tj
+ET
+BT
+/F1 11 Tf
+103.774 502.931 Td
+(declarations) Tj
+ET
+BT
+/F1 11 Tf
+163.966 502.931 Td
+(\(IA) Tj
+ET
+BT
+/F1 11 Tf
+182.600 502.931 Td
+(/) Tj
+ET
+BT
+/F1 11 Tf
+188.408 502.931 Td
+(CA\)) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+87.274 487.542 Td
+(Expands) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+127.908 487.542 Td
+(IA) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+142.879 487.542 Td
+(REG) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+167.013 487.542 Td
+(and) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+185.647 487.542 Td
+(CA) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+204.281 487.542 Td
+(REGnn) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+239.415 487.542 Td
+(region) Tj
+ET
+BT
+/F0 11 Tf
+270.270 487.542 Td
+(blocks) Tj
+ET
+BT
+/F0 11 Tf
+301.741 487.542 Td
+(sequentially) Tj
+ET
+BT
+/F0 11 Tf
+357.654 487.542 Td
+(starting) Tj
+ET
+BT
+/F0 11 Tf
+393.404 487.542 Td
+(from) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+417.538 487.542 Td
+(base_octal) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+467.951 487.542 Td
+(\(default) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+504.911 487.542 Td
+(40600) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+532.411 487.542 Td
+(\),) Tj
+ET
+BT
+/F0 11 Tf
+87.274 472.153 Td
+(generating) Tj
+ET
+BT
+/F0 11 Tf
+136.455 472.153 Td
+(sequential) Tj
+ET
+BT
+/F0 11 Tf
+183.810 472.153 Td
+(labels) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+212.223 472.153 Td
+(REG) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+233.607 472.153 Td
+(,) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+239.107 472.153 Td
+(REG1) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+265.991 472.153 Td
+(,) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+271.491 472.153 Td
+(REG2) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+298.375 472.153 Td
+(,) Tj
+ET
+BT
+/F0 11 Tf
+303.875 472.153 Td
+(and) Tj
+ET
+BT
+/F0 11 Tf
+322.509 472.153 Td
+(so) Tj
+ET
+BT
+/F0 11 Tf
+335.038 472.153 Td
+(on,) Tj
+ET
+BT
+/F0 11 Tf
+351.538 472.153 Td
+(and) Tj
+ET
+BT
+/F0 11 Tf
+370.172 472.153 Td
+(defining) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+409.585 472.153 Td
+(REGnn) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+444.719 472.153 Td
+(at) Tj
+ET
+BT
+/F0 11 Tf
+455.411 472.153 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+471.603 472.153 Td
+(end) Tj
+ET
+BT
+/F0 11 Tf
+490.237 472.153 Td
+(of) Tj
+ET
+BT
+/F0 11 Tf
+502.150 472.153 Td
+(each) Tj
+ET
+BT
+/F0 11 Tf
+87.274 456.764 Td
+(region.) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+68.024 425.986 Td
+(Octal-default) Tj
+ET
+BT
+/F1 11 Tf
+133.100 425.986 Td
+(operands) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+87.274 410.597 Td
+(Appends) Tj
+ET
+BT
+/F0 11 Tf
+129.129 410.597 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+145.321 410.597 Td
+(SLAP/USE) Tj
+ET
+BT
+/F0 11 Tf
+198.803 410.597 Td
+(octal) Tj
+ET
+BT
+/F0 11 Tf
+222.937 410.597 Td
+(suffix) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+251.350 410.597 Td
+(B) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+261.437 410.597 Td
+(to) Tj
+ET
+BT
+/F0 11 Tf
+272.745 410.597 Td
+(bare) Tj
+ET
+BT
+/F0 11 Tf
+294.426 410.597 Td
+(octal) Tj
+ET
+BT
+/F0 11 Tf
+318.560 410.597 Td
+(numeric) Tj
+ET
+BT
+/F0 11 Tf
+357.357 410.597 Td
+(tokens) Tj
+ET
+BT
+/F0 11 Tf
+388.828 410.597 Td
+(in) Tj
+ET
+BT
+/F0 11 Tf
+400.136 410.597 Td
+(the) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+416.328 410.597 Td
+(U) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+427.020 410.597 Td
+(and) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+445.654 410.597 Td
+(V) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+455.125 410.597 Td
+(fields,) Tj
+ET
+BT
+/F0 11 Tf
+485.067 410.597 Td
+(converts) Tj
+ET
+BT
+/F0 11 Tf
+87.274 395.208 Td
+(single-digit) Tj
+ET
+BT
+/F0 11 Tf
+140.140 395.208 Td
+(octal) Tj
+ET
+BT
+/F0 11 Tf
+164.274 395.208 Td
+(opcodes) Tj
+ET
+BT
+/F0 11 Tf
+203.071 395.208 Td
+(\() Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+206.734 395.208 Td
+(0) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+212.234 395.208 Td
+(-) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+215.897 395.208 Td
+(7) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+221.397 395.208 Td
+(\)) Tj
+ET
+BT
+/F0 11 Tf
+227.810 395.208 Td
+(to) Tj
+ET
+BT
+/F0 11 Tf
+239.118 395.208 Td
+(two-digit) Tj
+ET
+BT
+/F0 11 Tf
+282.205 395.208 Td
+(form) Tj
+ET
+BT
+/F0 11 Tf
+306.339 395.208 Td
+(\() Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+310.002 395.208 Td
+(00) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+321.002 395.208 Td
+(-) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+324.665 395.208 Td
+(07) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+335.665 395.208 Td
+(\),) Tj
+ET
+BT
+/F0 11 Tf
+344.828 395.208 Td
+(and) Tj
+ET
+BT
+/F0 11 Tf
+363.462 395.208 Td
+(translates) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+407.759 395.208 Td
+(A) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+415.701 395.208 Td
+(nn) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+429.451 395.208 Td
+(shift-count) Tj
+ET
+BT
+/F0 11 Tf
+479.864 395.208 Td
+(notation) Tj
+ET
+BT
+/F0 11 Tf
+518.672 395.208 Td
+(to) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+87.274 379.819 Td
+(nn) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+98.274 379.819 Td
+(B) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+105.611 379.819 Td
+(.) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+68.024 349.041 Td
+(Indirect) Tj
+ET
+BT
+/F1 11 Tf
+108.658 349.041 Td
+(placeholders) Tj
+ET
+BT
+/F1 11 Tf
+170.687 349.041 Td
+(and) Tj
+ET
+BT
+/F1 11 Tf
+191.169 349.041 Td
+(ignore) Tj
+ET
+BT
+/F1 11 Tf
+223.861 349.041 Td
+(address) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+87.274 333.652 Td
+(Translates) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+135.234 333.652 Td
+(\(30000\)) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+172.810 333.652 Td
+(indirect/self-modifying) Tj
+ET
+BT
+/F0 11 Tf
+277.607 333.652 Td
+(placeholders) Tj
+ET
+BT
+/F0 11 Tf
+335.951 333.652 Td
+(to) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+347.259 333.652 Td
+(30000B) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+384.846 333.652 Td
+(and) Tj
+ET
+BT
+/F0 11 Tf
+403.480 333.652 Td
+(defines) Tj
+ET
+BT
+/F0 11 Tf
+437.998 333.652 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+454.190 333.652 Td
+(hardware) Tj
+ET
+BT
+/F0 11 Tf
+87.274 318.263 Td
+(ignore/interrupt) Tj
+ET
+BT
+/F0 11 Tf
+159.071 318.263 Td
+(exit) Tj
+ET
+BT
+/F0 11 Tf
+178.321 318.263 Td
+(cell) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+196.955 318.263 Td
+(IA) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+211.926 318.263 Td
+(at) Tj
+ET
+BT
+/F0 11 Tf
+222.618 318.263 Td
+(octal) Tj
+ET
+BT
+/F0 11 Tf
+246.752 318.263 Td
+(address) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+282.491 318.263 Td
+(00000) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+309.991 318.263 Td
+(.) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+68.024 287.485 Td
+(OPTIONS) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+68.024 272.096 Td
+(input.use) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+87.274 256.707 Td
+(Input) Tj
+ET
+BT
+/F0 11 Tf
+113.245 256.707 Td
+(file) Tj
+ET
+BT
+/F0 11 Tf
+130.658 256.707 Td
+(in) Tj
+ET
+BT
+/F0 11 Tf
+141.966 256.707 Td
+(Remington) Tj
+ET
+BT
+/F0 11 Tf
+193.611 256.707 Td
+(Rand) Tj
+ET
+BT
+/F0 11 Tf
+219.582 256.707 Td
+(Univac) Tj
+ET
+BT
+/F0 11 Tf
+254.100 256.707 Td
+(USE) Tj
+ET
+BT
+/F0 11 Tf
+277.629 256.707 Td
+(assembly) Tj
+ET
+BT
+/F0 11 Tf
+321.321 256.707 Td
+(format.) Tj
+ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+68.024 225.929 Td
+(base_octal) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+87.274 210.540 Td
+(Optional) Tj
+ET
+BT
+/F0 11 Tf
+128.524 210.540 Td
+(starting) Tj
+ET
+BT
+/F0 11 Tf
+164.274 210.540 Td
+(octal) Tj
+ET
+BT
+/F0 11 Tf
+188.408 210.540 Td
+(address) Tj
+ET
+BT
+/F0 11 Tf
+224.147 210.540 Td
+(for) Tj
+ET
+BT
+/F0 11 Tf
+239.723 210.540 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+255.915 210.540 Td
+(first) Tj
+ET
+BT
+/F0 11 Tf
+276.386 210.540 Td
+(region) Tj
+ET
+BT
+/F0 11 Tf
+307.241 210.540 Td
+(\(default) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+344.201 210.540 Td
+(40600) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+371.701 210.540 Td
+(\).) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+68.024 179.762 Td
+(EXAMPLES) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+68.024 164.373 Td
+(Convert) Tj
+ET
+BT
+/F0 11 Tf
+106.216 164.373 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+122.408 164.373 Td
+(1961) Tj
+ET
+BT
+/F0 11 Tf
+147.158 164.373 Td
+(UNICODE) Tj
+ET
+BT
+/F0 11 Tf
+199.397 164.373 Td
+(1103A) Tj
+ET
+BT
+/F0 11 Tf
+232.089 164.373 Td
+(Tape) Tj
+ET
+BT
+/F0 11 Tf
+256.828 164.373 Td
+(Handler) Tj
+ET
+BT
+/F0 11 Tf
+295.009 164.373 Td
+(and) Tj
+ET
+BT
+/F0 11 Tf
+313.643 164.373 Td
+(assemble) Tj
+ET
+BT
+/F0 11 Tf
+356.719 164.373 Td
+(it) Tj
+ET
+BT
+/F0 11 Tf
+365.585 164.373 Td
+(alongside) Tj
+ET
+BT
+/F0 11 Tf
+410.498 164.373 Td
+(a) Tj
+ET
+BT
+/F0 11 Tf
+418.132 164.373 Td
+(driver) Tj
+ET
+BT
+/F0 11 Tf
+447.150 164.373 Td
+(program:) Tj
+ET
+BT
+/F0 11 Tf
+87.274 133.595 Td
+(python3) Tj
+ET
+BT
+/F0 11 Tf
+126.082 133.595 Td
+(tools/use2uasm.py) Tj
+ET
+BT
+/F0 11 Tf
+210.419 133.595 Td
+(examples/use/tape_handler_1103a.use) Tj
+ET
+BT
+/F0 11 Tf
+382.107 133.595 Td
+(40600) Tj
+ET
+BT
+/F0 11 Tf
+412.357 133.595 Td
+(>) Tj
+ET
+BT
+/F0 11 Tf
+421.311 133.595 Td
+(th.uasm) Tj
+ET
+BT
+/F0 11 Tf
+87.274 118.206 Td
+(cat) Tj
+ET
+BT
+/F0 11 Tf
+102.850 118.206 Td
+(harness.uasm) Tj
+ET
+BT
+/F0 11 Tf
+164.560 118.206 Td
+(th.uasm) Tj
+ET
+BT
+/F0 11 Tf
+201.839 118.206 Td
+(>) Tj
+ET
+BT
+/F0 11 Tf
+210.793 118.206 Td
+(full.uasm) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+68.024 739.233 Td
+(USE2UASM\(1\)) Tj
+ET
+BT
+/F0 11 Tf
+270.699 739.233 Td
+(User) Tj
+ET
+BT
+/F0 11 Tf
+294.217 739.233 Td
+(Commands) Tj
+ET
+BT
+/F0 11 Tf
+473.374 739.233 Td
+(USE2UASM\(1\)) Tj
+ET
+BT
+/F0 11 Tf
+68.024 36.245 Td
+(Atlas) Tj
+ET
+BT
+/F0 11 Tf
+93.995 36.245 Td
+(0.7.2) Tj
+ET
+BT
+/F0 11 Tf
+272.536 36.245 Td
+(December) Tj
+ET
+BT
+/F0 11 Tf
+320.485 36.245 Td
+(2026) Tj
+ET
+BT
+/F0 11 Tf
+473.374 36.245 Td
+(USE2UASM\(1\)) Tj
+ET
+endstream
+endobj
+8 0 obj
+11536
+endobj
+9 0 obj
+<<
+/ProcSet [/PDF /Text]
+/Font <<
+/F0 3 0 R
+/F1 4 0 R
+/F2 5 0 R
+/F3 6 0 R
+>>
+>>
+endobj
+10 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/Resources 9 0 R
+/Contents 7 0 R
+>>
+endobj
+11 0 obj
+<<
+/Length 12 0 R
+>>
+stream
+BT
+/F1 11 Tf
+68.024 702.988 Td
+(SEE) Tj
+ET
+BT
+/F1 11 Tf
+91.564 702.988 Td
+(ALSO) Tj
+ET
+BT
+/F1 11 Tf
+68.024 687.599 Td
+(atlas) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+90.024 687.599 Td
+(\(1\),) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+108.350 687.599 Td
+(u1103asm) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+155.408 687.599 Td
+(\(1\),) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+173.734 687.599 Td
+(c2t) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+187.781 687.599 Td
+(\(1\),) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+206.107 687.599 Td
+(t2p) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+221.386 687.599 Td
+(\(1\)) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+68.024 656.821 Td
+(AUTHOR) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+68.024 641.432 Td
+(Leif) Tj
+ET
+BT
+/F0 11 Tf
+89.100 641.432 Td
+(Harcke) Tj
+ET
+BT
+/F0 11 Tf
+123.607 641.432 Td
+(\(2026\).) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+68.024 739.233 Td
+(USE2UASM\(1\)) Tj
+ET
+BT
+/F0 11 Tf
+270.699 739.233 Td
+(User) Tj
+ET
+BT
+/F0 11 Tf
+294.217 739.233 Td
+(Commands) Tj
+ET
+BT
+/F0 11 Tf
+473.374 739.233 Td
+(USE2UASM\(1\)) Tj
+ET
+BT
+/F0 11 Tf
+68.024 36.245 Td
+(Atlas) Tj
+ET
+BT
+/F0 11 Tf
+93.995 36.245 Td
+(0.7.2) Tj
+ET
+BT
+/F0 11 Tf
+272.536 36.245 Td
+(December) Tj
+ET
+BT
+/F0 11 Tf
+320.485 36.245 Td
+(2026) Tj
+ET
+BT
+/F0 11 Tf
+473.374 36.245 Td
+(USE2UASM\(1\)) Tj
+ET
+endstream
+endobj
+12 0 obj
+1175
+endobj
+13 0 obj
+<<
+/ProcSet [/PDF /Text]
+/Font <<
+/F0 3 0 R
+/F1 4 0 R
+/F2 5 0 R
+/F3 6 0 R
+>>
+>>
+endobj
+14 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/Resources 13 0 R
+/Contents 11 0 R
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/MediaBox [0 0 612 790]
+/Count 2
+/Kids [ 10 0 R 14 0 R]
+>>
+endobj
+15 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+xref
+0 16
+0000000000 65535 f 
+0000000009 00000 n 
+0000013577 00000 n 
+0000000030 00000 n 
+0000000112 00000 n 
+0000000193 00000 n 
+0000000276 00000 n 
+0000000363 00000 n 
+0000011951 00000 n 
+0000011972 00000 n 
+0000012067 00000 n 
+0000012148 00000 n 
+0000013377 00000 n 
+0000013398 00000 n 
+0000013494 00000 n 
+0000013667 00000 n 
+trailer
+<<
+/Size 16
+/Root 15 0 R
+/Info 1 0 R
+>>
+startxref
+13717
+%%EOF

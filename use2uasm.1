@@ -1,0 +1,91 @@
+.TH USE2UASM 1 "December 2026" "Atlas 0.7.2" "User Commands"
+.SH NAME
+use2uasm \- convert Remington Rand Univac USE source to SLAP/USE .uasm format
+.SH SYNOPSIS
+.B use2uasm.py
+.I input.use
+.RI [ base_octal ]
+.SH DESCRIPTION
+.B use2uasm.py
+(installed in
+.IR tools/use2uasm.py )
+converts Remington Rand Univac St. Paul USE assembly listings\(emsuch as
+the 1961 UNICODE compiler and runtime routines in
+.IR "PX 1790" \(eminto
+80-column fixed-field
+.B .uasm
+source suitable for
+.BR u1103asm (1).
+.PP
+Specifically,
+.B use2uasm.py
+performs the following translations:
+.TP
+.B Region declarations (IA / CA)
+Expands
+.BI IA " REG"
+and
+.BI CA " REGnn"
+region blocks sequentially starting from
+.I base_octal
+(default
+.BR 40600 ),
+generating sequential labels
+.IR REG ,
+.IR REG1 ,
+.IR REG2 ,
+and so on, and defining
+.I REGnn
+at the end of each region.
+.TP
+.B Octal-default operands
+Appends the SLAP/USE octal suffix
+.B B
+to bare octal numeric tokens in the
+.I U
+and
+.I V
+fields, converts single-digit octal opcodes
+.RB ( 0 \(en 7 )
+to two-digit form
+.RB ( 00 \(en 07 ),
+and translates
+.BI A nn
+shift-count notation to
+.IB nn B .
+.TP
+.B Indirect placeholders and ignore address
+Translates
+.B (30000)
+indirect/self-modifying placeholders to
+.B 30000B
+and defines the hardware ignore/interrupt exit cell
+.B IA
+at octal address
+.BR 00000 .
+.SH OPTIONS
+.TP
+.I input.use
+Input file in Remington Rand Univac USE assembly format.
+.TP
+.I base_octal
+Optional starting octal address for the first region (default
+.BR 40600 ).
+.SH EXAMPLES
+Convert the 1961 UNICODE 1103A Tape Handler and assemble it alongside a
+driver program:
+.PP
+.RS
+.nf
+python3 tools/use2uasm.py examples/use/tape_handler_1103a.use 40600 > th.uasm
+cat harness.uasm th.uasm > full.uasm
+./u1103asm full.uasm -d md
+.fi
+.RE
+.SH SEE ALSO
+.BR atlas (1),
+.BR u1103asm (1),
+.BR c2t (1),
+.BR t2p (1)
+.SH AUTHOR
+Leif Harcke (2026).

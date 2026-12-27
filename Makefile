@@ -4,7 +4,7 @@ LDFLAGS = -lreadline
 
 OBJS = atlas.o tape.o fpu.o
 TOOLS = as2md c2t t2p u1103asm
-MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1
+MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
 .PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th docs

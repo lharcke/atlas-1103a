@@ -1,5 +1,12 @@
 2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* use2uasm.1, docs/use2uasm.pdf: Add manual page for tools/use2uasm.py
+	  and build docs/use2uasm.pdf in make docs.
+	* Makefile (MANPAGES), README.md: Include use2uasm.1 in PDF manual
+	  targets and component list.
+
+2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/tape_handler_1103a.use: Preserve the 1961 Remington
 	  Rand Univac St. Paul UNICODE 1103A Tape Handler USE source listing
 	  (PX 1790 Vol. I, pp. 396-405).
