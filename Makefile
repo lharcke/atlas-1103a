@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 docs
+.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th docs
 
 all: atlas $(TOOLS)
 
@@ -136,7 +136,24 @@ test-cpu-section4: all
 	@rm -f md tw sec4_test.uasm sec4_test.lst sec4_test.out
 	@echo "Paprotny Section IV CPU edge-case regression test passed!"
 
-test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4
+test-unicode-th: all
+	@rm -f md tw th_test.tap th_test.out th_harness.uasm th_body.uasm th_full.uasm th_full.lst
+	python3 tools/use2uasm.py examples/use/tape_handler_1103a.use 40600 > th_body.uasm
+	printf "      SETL  40000B      40000B\nSTART RP    30170B      L+3\n      TP    WBUF        01000B\n      B     000000000000\n      TP    PWRITE      TH3\n      CALL  TH\n      TP    PREW        TH3\n      CALL  TH\n      TP    PREADF      TH3\n      CALL  TH\n      TP    PREADB      TH3\n      CALL  TH\n      MS                START\nPWRITEB     700010101000\nPREW  B     100000100000\nPREADFB     500010101200\nPREADBB     600010101600\nWBUF  RSRV  120         120\n" > th_harness.uasm
+	cat th_harness.uasm th_body.uasm > th_full.uasm
+	echo "      END         START" >> th_full.uasm
+	./u1103asm th_full.uasm -d md >/dev/null
+	python3 -c 'import struct; d=list(struct.unpack("<16384Q", open("md","rb").read())); w=0o40020-0o40000; d[w]=0o112233445566; d[w+119]=0o665544332211; open("md","wb").write(struct.pack("<16384Q",*d))'
+	printf "mt 1 th_test\npak 40000\nstart\nshow 01200\nshow 01367\nshow 01600\nshow 01411\nquit\n" | ./atlas > th_test.out
+	grep -q "MSjv: manually selective stop j = 0" th_test.out
+	grep -q "01200   11 22334 45566" th_test.out
+	grep -q "01367   66 55443 32211" th_test.out
+	grep -q "01600   66 55443 32211" th_test.out
+	grep -q "01411   11 22334 45566" th_test.out
+	@rm -f md tw th_test.tap th_test.out th_harness.uasm th_body.uasm th_full.uasm th_full.lst
+	@echo "1961 UNICODE 1103A Tape Handler (PX 1790 pp. 396-405) regression test passed!"
+
+test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap

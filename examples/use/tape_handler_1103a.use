@@ -1,0 +1,303 @@
+# 1103A Tape Handler - Remington Rand Univac PX 1790 Vol. I, pp. 396-405
+IA TH
+0  MJ 0       TH4     ; Start
+1  TV CE15    IA      ; Set ignore address
+2  MJ 0       (30000) ; Exit
+3  0  30000   30000   ; Parameter
+4  MJ 0       TH5
+5  TP TH3     Q
+6  QT CE5     A       ; Servo no. -> VV2
+7  LT 41      A       ; Servo no. & tape bit -> VV
+10 TP A       VV2
+11 AT CD      VV
+12 TV CE15    IA      ; Set ignore address
+13 RJ CR10    CR      ; Test for zero blocks
+14 TP A       A       ; Op. code -> A
+15 EJ CC5     RW      ; Rewind -> RW
+16 EJ CC6     RW3     ; W/interlock -> RW3
+17 EJ CC7     MF      ; Move fwd -> MF
+20 EJ CC10    MB      ; Move bwd -> MB
+21 EJ CC11    RF      ; Read fwd -> RF
+22 EJ CC12    RB      ; Read bwd -> RB
+23 QT CC27    A       ; "A" -> A
+24 EJ CC31    WB      ; A = 2
+25 EJ CC32    WB2     ; A = 4
+26 QT CC30    A       ; "B" -> A
+27 EJ CC33    WB4     ; B = 1
+30 EJ CC34    WB6     ; B = 2
+31 EJ CC35    WB10    ; B = 3
+32 RA VV      CC21    ; B = 0
+33 MJ 0       WW      ; -> Write
+CA TH34
+
+IA WB
+0  RA VV      CC25    ; "A" = 2
+1  MJ 0       TH26    ; -> B sec.
+2  RA VV      CC26    ; A = 4
+3  MJ 0       TH26    ; -> B sec.
+4  RA VV      CC22    ; B = 1
+5  MJ 0       WW
+6  RA VV      CC23    ; B = 2
+7  MJ 0       WW
+10 RA VV      CC24    ; B = 3
+11 MJ 0       WW
+CA WB12
+
+IA WW
+0  RJ RE      RE1     ; Set index
+1  TP CE11    Q
+2  QT VV3     VV3
+3  TV TH3     WW6
+4  EF 0       VV      ; Start writing
+5  RP 10170   WW7
+6  EW 10000   (30000) ; Write blk
+7  RA WW6     CE12    ; Add + 170
+10 IJ VV3     WW4     ; No. blks
+11 MJ 0       TH1     ; Exit
+CA WW12
+
+IA RR
+0  MJ 0       (30000) ; Exit
+1  MJ 0       RR7     ; Start (normal entrance)
+2  CC VV      CC36    ; Reverse direction
+3  CC RR14    CD2     ; RA (RS)
+4  CC RR5     CD2     ; RA (RS)
+5  0  (30000) (30000) ; RS (RA) VV5 CC37
+6  RJ RR6     RR7     ; One shot
+7  TV VV5     RR13    ; Set address
+10 TV RR17    IA      ; Set ignore
+11 TP CC37    VV4     ; Set index
+12 EF 0       VV      ; Start reading
+13 ER 10000   (30000) ; Read
+14 0  (30000) (30000) ; RA (RS) RR13 CC1
+15 IJ VV4     RR13    ; One block
+16 ER 0       A       ; IOA -> A
+17 MJ 0       RR      ; Exit
+CA RR20
+
+IA RE
+0  MJ 0       (30000) ; Exit
+1  TV TH3     VV5     ; Set address
+2  TP TH3     Q
+3  QT CE4     A
+4  SS CE6     17
+5  LT 0       VV3     ; Index to VV3
+6  MJ 0       RE      ; Exit
+CA RE7
+
+IA RA
+0  RJ RR      RR1     ; Fwd (bwd) normal
+1  ZJ RA2     RA35    ; Parity no -> RA35
+2  RJ RR      RR2     ; Bwd (fwd) normal
+3  ZJ RA4     RA24    ; Parity no -> RA24
+4  EF 0       CD6     ; Set high
+5  RJ RR      RR2     ; Fwd (bwd) high
+6  ZJ RA7     RA35    ; Parity no -> RA35
+7  RJ RR      RR2     ; Bwd (fwd) high
+10 ZJ RA11    RA24    ; Parity no -> RA24
+11 EF 0       CD7     ; Set low
+12 RJ RR      RR2     ; Fwd (bwd) low
+13 ZJ RA14    RA35    ; Parity no -> RA35
+14 RJ RR      RR2     ; Bwd (fwd) low
+15 ZJ RA16    RA24    ; Parity no -> RA24
+16 TP CF      PC2
+17 RJ PC      PC1     ; Print PARITY ERROR
+20 EF 0       CD5     ; Set normal
+21 RJ RR6     RR2     ; Reverse direction
+22 TV CE10    IA      ; Set ignore address
+23 MS 0       RA      ; Stop for rereads
+24 RJ RR6     RR2     ; Reverse direction
+25 TV CE20    IA      ; Set ignore
+26 TP VV2     A
+27 AT VV1     A
+30 EF 0       A       ; Move fwd (bwd) 1 blk
+31 0  30000   30000   ; RA (RS) VV5 CC1
+32 EF 0       CD5     ; Set normal
+33 IJ VV3     RA      ; n blks
+34 MJ 0       TH1     ; Exit
+35 0  30000   30000   ; RA (RS) VV5 CE12
+36 MJ 0       RA32
+CA RA37
+IA RF
+0  RJ RE      RE1     ; Set index and address
+1  TP CE21    RR5
+2  TP CE      RR14
+3  TP CE2     RA31
+4  TP CE16    RA35
+5  TP CD3     VV1
+6  RA VV      CC17    ; Set for fwd.
+7  MJ 0       RA
+CA RF10
+
+IA RB
+0  RJ RE      RE1     ; Set index and address
+1  TP CE22    RR5
+2  TP CE1     RR14
+3  TP CE3     RA31
+4  TP CE17    RA35
+5  TP CD4     VV1
+6  RA VV      CC20    ; Set for bwd.
+7  MJ 0       RA
+CA RB10
+
+IA RW
+0  RA VV      CC13    ; Rewind
+1  EF 0       VV
+2  MJ 0       TH1     ; Exit
+3  RA VV      CC14    ; Rewind with interlock
+4  MJ 0       RW1
+CA RW5
+
+IA MF
+0  TU CE7     MF4     ; Set for fwd.
+1  RJ RE      RE1     ; Set index
+2  TV CE7     IA      ; Set ignore address
+3  MJ 0       MF4
+4  TP (30000) A       ; Set for fwd (bwd)
+5  AT VV      VV      ; Set EF wd.
+6  EF 0       VV      ; Move 1 blk
+7  IJ VV3     MF6     ; n blks
+10 MJ 0       TH1     ; Exit
+CA MF11
+
+IA MB
+0  TU CE10    MF4     ; Set for bwd.
+1  MJ 0       MF1     ; -> move fwd.
+CA MB2
+
+IA PC
+0  MJ 0       (30000) ; Exit
+1  MJ 0       PC16    ; Start
+2  0  30000   30000   ; Par. = 0 address n
+3  TP PC2     Q
+4  QT CE13    A45     ; Set index
+5  ST CC1     PC20
+6  TU PC2     PC7     ; Set address
+7  SP 30000   52
+10 PR 0       A       ; Print one word
+11 SS A       6
+12 ZJ PC10    PC13
+13 RA PC7     CE14    ; Next word
+14 IJ PC20    PC7     ; Finished no -> PC7
+15 MJ 0       PC      ; Exit
+16 RP 4       PC3
+17 PR 0       PC4
+20 0  0       0       ; Index
+CA PC21
+
+IA WE
+0  TP WE3     PC2
+1  RJ PC      PC1     ; "Cannot ignore. Rerun"
+2  MS 0       IA
+3  0  WE4     5
+4  47 16300   60603
+5  01 04141   30603
+6  12 20574   20404
+7  47 12201   23406
+10 57 42040   40404
+CA WE11
+
+IA CF
+0  0  CF1     12
+1  47 12203   02204
+2  20 12120   31204
+3  46 15301   21401
+4  25 04031   20424
+5  15 12031   63620
+6  01 42574   24704
+7  04 24013   01201
+10 04 26031   20412
+11 20 12203   02224
+12 57 42040   40404
+CA CF13
+
+IA CC
+0  0  0       0       ; Zero
+1  0  0       1       ; One
+2  0  10000   04000   ; Bypass no. 1
+3  0  20000   04000   ; Bypass no. 2
+4  70 0       0       ; Mask off op. code
+5  10 0       0       ; Rewind
+6  20 0       0       ; Rewind with interlock
+7  30 0       0       ; Move fwd
+10 40 0       0       ; Move bwd
+11 50 0       0       ; Read fwd
+12 60 0       0       ; Read bwd
+13 0  200     0       ; Rewind
+14 0  400     0       ; Rewind with interlock
+15 0  4       1       ; Move fwd
+16 0  14      1       ; Move bwd
+17 0  602     0       ; Read fwd
+20 0  612     0       ; Read bwd
+21 0  606     0       ; Write low and stop B=0 1" blk
+22 0  616     0       ; Write high B=1 1" blk
+23 0  706     0       ; Write low B=2 2.4" blk
+24 0  716     0       ; Write high B=3 2.4" blk
+25 0  20      0       ; A = 2
+26 0  40      0       ; A = 4
+27 07 0       0       ; Mask off A
+30 0  70000   0       ; Mask off B
+31 02 0       0       ; A = 2
+32 04 0       0       ; A = 4
+33 0  10000   0       ; B = 1
+34 0  20000   0       ; B = 2
+35 0  30000   0       ; B = 3
+36 0  10      0       ; To reverse read
+37 0  0       167     ; Set index
+CA CC40
+
+IA CE
+0  RA RR13    CC1     ; Set RR14 fwd
+1  RS RR13    CC1     ; bwd
+2  RA VV5     CC1     ; Set RA31 fwd
+3  RS VV5     CC1     ; bwd
+4  7  77700   0       ; Mask no. blks (read)
+5  0  77      0       ; Mask servo no.
+6  0  100     0       ; No. of blks - 1 subtractor
+7  0  CC15    MF7
+10 0  CC16    RA25
+11 0  0       77      ; Mask
+12 0  0       170     ; 120_10
+13 0  0       77777   ; v mask
+14 0  1       0       ; 1 in u
+15 0  0       WE
+16 RA VV5     CE12    ; Set RA35 fwd
+17 RS VV5     CE12    ; bwd
+20 0  0       RA31
+21 RS VV5     CC37    ; Set RR5 fwd
+22 RA VV5     CC37    ; bwd
+CA CE23
+
+IA CD
+0  2  0       0       ; Tape bit
+1  1  0       0
+2  2  0       0
+3  2  4       1       ; Move fwd 1 blk
+4  2  14      1       ; Move bwd 1 blk
+5  2  1       50000   ; Set normal
+6  2  1       60000   ; High
+7  2  1       70000   ; Low
+CA CD10
+
+IA VV
+0  0  0       0       ; EF code word
+1  0  0       0       ; Move fwd (bwd) 1 blk (read)
+2  0  0       0       ; Tape no.
+3  0  0       0       ; Index (n blks)
+4  0  0       0       ; Index 1 blk
+5  0  0       0       ; Address
+CA VV6
+
+IA CR
+0  QT CR11    A
+1  TP A       A
+2  EJ CC4     TH1
+3  QT CR12    A
+4  TP A       A
+5  RP 20004   CR7
+6  EJ CC7     TH1
+7  QT CC4     A
+10 MJ 0       30000
+11 70 07700   0
+12 77 77700   0
+CA CR13

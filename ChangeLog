@@ -1,5 +1,13 @@
 2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/tape_handler_1103a.use: Preserve the 1961 Remington
+	  Rand Univac St. Paul UNICODE 1103A Tape Handler USE source listing
+	  (PX 1790 Vol. I, pp. 396-405).
+	* Makefile (test-unicode-th): Assemble and test the 1961 UNICODE
+	  1103A Tape Handler via tools/use2uasm.py in make test.
+
+2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* tools/use2uasm.py: Add Remington Rand Univac St. Paul USE-to-UASM
 	  converter (IA/CA regions, octal U/V operands, A<octal> shift counts,
 	  and (30000) indirect placeholders) verified against the 1961 UNICODE
