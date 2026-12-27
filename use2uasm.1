@@ -73,12 +73,15 @@ Optional starting octal address for the first region (default
 .BR 40600 ).
 .SH EXAMPLES
 Convert the 1961 UNICODE 1103A Tape Handler and assemble it alongside a
-driver program:
+caller program (see also the
+.B test-unicode-th
+target in
+.IR Makefile ):
 .PP
 .RS
 .nf
 python3 tools/use2uasm.py examples/use/tape_handler_1103a.use 40600 > th.uasm
-cat harness.uasm th.uasm > full.uasm
+cat caller.uasm th.uasm > full.uasm
 ./u1103asm full.uasm -d md
 .fi
 .RE

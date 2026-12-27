@@ -1162,66 +1162,110 @@ ET
 BT
 /F0 11 Tf
 418.132 164.373 Td
-(driver) Tj
+(caller) Tj
 ET
 BT
 /F0 11 Tf
-447.150 164.373 Td
-(program:) Tj
+445.313 164.373 Td
+(program) Tj
 ET
 BT
 /F0 11 Tf
-87.274 133.595 Td
-(python3) Tj
+485.331 164.373 Td
+(\(see) Tj
 ET
 BT
 /F0 11 Tf
-126.082 133.595 Td
-(tools/use2uasm.py) Tj
+505.791 164.373 Td
+(also) Tj
 ET
 BT
 /F0 11 Tf
-210.419 133.595 Td
-(examples/use/tape_handler_1103a.use) Tj
+526.262 164.373 Td
+(the) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+68.024 148.984 Td
+(test-unicode-th) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+141.042 148.984 Td
+(target) Tj
 ET
 BT
 /F0 11 Tf
-382.107 133.595 Td
-(40600) Tj
+168.839 148.984 Td
+(in) Tj
 ET
+/F2 11 Tf
+BT
+/F2 11 Tf
+180.147 148.984 Td
+(Makefile) Tj
+ET
+/F0 11 Tf
 BT
 /F0 11 Tf
-412.357 133.595 Td
-(>) Tj
-ET
-BT
-/F0 11 Tf
-421.311 133.595 Td
-(th.uasm) Tj
+218.636 148.984 Td
+(\):) Tj
 ET
 BT
 /F0 11 Tf
 87.274 118.206 Td
-(cat) Tj
+(python3) Tj
 ET
 BT
 /F0 11 Tf
-102.850 118.206 Td
-(harness.uasm) Tj
+126.082 118.206 Td
+(tools/use2uasm.py) Tj
 ET
 BT
 /F0 11 Tf
-164.560 118.206 Td
-(th.uasm) Tj
+210.419 118.206 Td
+(examples/use/tape_handler_1103a.use) Tj
 ET
 BT
 /F0 11 Tf
-201.839 118.206 Td
+382.107 118.206 Td
+(40600) Tj
+ET
+BT
+/F0 11 Tf
+412.357 118.206 Td
 (>) Tj
 ET
 BT
 /F0 11 Tf
-210.793 118.206 Td
+421.311 118.206 Td
+(th.uasm) Tj
+ET
+BT
+/F0 11 Tf
+87.274 102.817 Td
+(cat) Tj
+ET
+BT
+/F0 11 Tf
+102.850 102.817 Td
+(caller.uasm) Tj
+ET
+BT
+/F0 11 Tf
+156.002 102.817 Td
+(th.uasm) Tj
+ET
+BT
+/F0 11 Tf
+193.281 102.817 Td
+(>) Tj
+ET
+BT
+/F0 11 Tf
+202.235 102.817 Td
 (full.uasm) Tj
 ET
 /F0 11 Tf
@@ -1273,7 +1317,7 @@ ET
 endstream
 endobj
 8 0 obj
-11536
+11947
 endobj
 9 0 obj
 <<
@@ -1466,20 +1510,20 @@ xref
 0 16
 0000000000 65535 f 
 0000000009 00000 n 
-0000013577 00000 n 
+0000013988 00000 n 
 0000000030 00000 n 
 0000000112 00000 n 
 0000000193 00000 n 
 0000000276 00000 n 
 0000000363 00000 n 
-0000011951 00000 n 
-0000011972 00000 n 
-0000012067 00000 n 
-0000012148 00000 n 
-0000013377 00000 n 
-0000013398 00000 n 
-0000013494 00000 n 
-0000013667 00000 n 
+0000012362 00000 n 
+0000012383 00000 n 
+0000012478 00000 n 
+0000012559 00000 n 
+0000013788 00000 n 
+0000013809 00000 n 
+0000013905 00000 n 
+0000014078 00000 n 
 trailer
 <<
 /Size 16
@@ -1487,5 +1531,5 @@ trailer
 /Info 1 0 R
 >>
 startxref
-13717
+14128
 %%EOF
