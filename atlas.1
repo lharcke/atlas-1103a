@@ -314,6 +314,27 @@ via
 Backspace by
 .I count
 720-byte block groups.
+.PP
+Reference Table VIII octal bit assignments for
+.B EF-v
+(with Uniservo master select bit
+.B 02 00000 00000
+and unit
+.I u
+in bits 15\(en12, where unit 10 is
+.BR "00 00001 00000" ):
+.nf
+.ta 22n
+	02 00002 u0000	Read forward
+	02 00012 u0000	Read backward
+	02 00006 u0000	Write forward (high density; 02 00016 low density)
+	02 00004 uxxxx	Move forward xxxx blocks
+	02 00014 uxxxx	Move backward xxxx blocks
+	02 00600 00000	Stop (after Read or Write operation)
+	02 00200 00000	Rewind (02 00400 rewind with interlock)
+	02 00060 00000	Select Variable Block Length mode
+	02 00001 50000	Set Read Bias Normal (60000 Low, 70000 High)
+.fi
 .TP
 .B cmd = 2
 Space forward by
