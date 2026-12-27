@@ -1,5 +1,13 @@
 2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* atlas.c (inc_pak, dec_pak): Advance PAK sequentially across all
+	  three core banks (00000-27777, wrapping 27777 -> 00000) for normal
+	  3-bank operation per Paprotny 1958, Section II.b.2.b.
+	* Makefile (test-cpu-section4): Add 07777 -> 10000 core bank crossing
+	  check to make test.
+
+2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* atlas.c: Align basic 1103A instruction edge cases with Paprotny
 	  1958, Section IV: terminate RPjnw (075) immediately on IP, RJ,
 	  QJ, SJ, ZJ, MS, PS, or taken IJ/MJ jumps; support unterminated

@@ -126,12 +126,13 @@ test-readback: all
 
 test-cpu-section4: all
 	@rm -f md tw sec4_test.uasm sec4_test.lst sec4_test.out
-	printf "      SETL  40000B      40000B\nSTART TP    VAL         A\n      LA    A           00030\n      LT    20000B      OUT1\n      MJ    40000B      L+1\n      RP    10004B      FAIL\n      IJ    CNT         EXIT1\nFAIL  PS\nEXIT1 RP    60000B      FAIL\n      EJ    TARG        EXIT2\n      B     000000000000\nEXIT2 TP    Q           QRES\n      MA    ONE         ONE\n      MS                START\nVAL   B     123456654321\nOUT1  B     000000000000\nCNT   B     000000000002\nTARG  B     000000000000\nQRES  B     000000000000\nONE   B     000000000001\n      END         START\n" > sec4_test.uasm
+	printf "      SETL  40000B      40000B\nSTART TP    VAL         A\n      LA    A           00030\n      LT    20000B      OUT1\n      MJ    40000B      L+1\n      RP    10004B      FAIL\n      IJ    CNT         EXIT1\nFAIL  PS\nEXIT1 RP    60000B      FAIL\n      EJ    TARG        EXIT2\n      B     000000000000\nEXIT2 TP    Q           QRES\n      MA    ONE         ONE\n      TP    L+4         10000B\n      TP    L+2         07777B\n      MJ                07777B\n      TP    ONE         BANKX\n      MS                START\nVAL   B     123456654321\nOUT1  B     000000000000\nCNT   B     000000000002\nTARG  B     000000000000\nQRES  B     000000000000\nONE   B     000000000001\nBANKX B     000000000000\n      END         START\n" > sec4_test.uasm
 	./u1103asm sec4_test.uasm -d md >/dev/null
-	printf "pak 40000\nstart\nshow 40016\nshow 40021\nquit\n" | ./atlas > sec4_test.out
+	printf "pak 40000\nstart\nshow 40022\nshow 40025\nshow 40027\nquit\n" | ./atlas > sec4_test.out
 	grep -q "MSjv: manually selective stop j = 0" sec4_test.out
-	grep -q "40016   00 12345 66543" sec4_test.out
-	grep -q "40021   00 00000 57777" sec4_test.out
+	grep -q "40022   00 12345 66543" sec4_test.out
+	grep -q "40025   00 00000 57777" sec4_test.out
+	grep -q "40027   00 00000 00001" sec4_test.out
 	@rm -f md tw sec4_test.uasm sec4_test.lst sec4_test.out
 	@echo "Paprotny Section IV CPU edge-case regression test passed!"
 

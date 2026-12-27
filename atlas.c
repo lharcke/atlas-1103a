@@ -534,14 +534,15 @@ void nextop(void) {
 }
 
 
-//   inc_pak -- increment program counter
-//   if pak on drum (>= 40000), stay on drum
-//   if in a core bank, stay in that core bank
+//   inc_pak -- increment program counter (Paprotny Section II.b)
+//   drum (40000-77777) wraps 77777 -> 40000;
+//   3-bank core (00000-27777, MCS-Section NORMAL) wraps 27777 -> 00000
 void inc_pak(unsigned int *pak) {
   if (*pak & 040000) {		// drum address
     *pak = (*pak & 040000) | ((*pak + 1) & 037777);
   } else {
-    *pak = (*pak & 070000) | ((*pak + 1) & 07777);
+    unsigned int next = (*pak + 1) & 037777;
+    *pak = (next >= MAX_CORE) ? 000000 : next;
   }
 }
 
@@ -550,7 +551,8 @@ void dec_pak(unsigned int *pak) {
   if (*pak & 040000) {		// drum address
     *pak = (*pak & 040000) | ((*pak - 1) & 037777);
   } else {
-    *pak = (*pak & 070000) | ((*pak - 1) & 07777);
+    unsigned int prev = (*pak - 1) & 037777;
+    *pak = (prev >= MAX_CORE) ? (MAX_CORE - 1) : prev;
   }
 } 
 
