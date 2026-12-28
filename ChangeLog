@@ -1,5 +1,16 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* atlas.c (main, help, decode): Add Supervisory Control Panel Master
+	  Clear (mc) command (U-1519 Sec. 3-5, 3-10), halt on illegal
+	  typewriter codes with Print-Fault (Sec. 3-42), and report MCT-Fault
+	  on illegal opcodes (Sec. 3-49).
+	* atlas.1: Document the mc (Master Clear) console command and update
+	  the Accumulator address range to 32000-37777.
+	* Makefile (test-u1519-ch3): Add regression test for Master Clear,
+	  Print-Fault, and MCT-Fault.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* atlas.c (decode): Align Section II edge cases with U-1519:
 	  allow QSuv targeting Q or A with Omit-if-v-is-A (Sec. 2-56), and
 	  store ~(jn-1) and ~(jn-2) when IP-- or RJuv follows RPjnw

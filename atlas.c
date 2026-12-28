@@ -232,6 +232,26 @@ int main() {
 	  } else {
 	    printf("\aunknown manual stop number %d\n",i);
 	  }
+	} else if (strcmp("mc",command) == 0) { // Master Clear (U-1519 Sec. 3-5, 3-10)
+	  cleara();
+	  q = 0ULL;
+	  x = 0ULL;
+	  ioa = 0;
+	  iob = 0ULL;
+	  twr = 0;
+	  hpr = 0;
+	  twshft_flag = 0;
+	  vhigh_flag = 0;
+	  a71borrow_flag = 0;
+	  repeat_flag = 0;
+	  jump_flag = 0;
+	  prog_int_flag = 0;
+	  pak_flag = 0;
+	  s = 0;
+	  neff = 0;
+	  pak = PAK_START;
+	  nextop();
+	  pstate();
 	} else if (strcmp("pak",command) == 0) {
 	  sscanf(myline,"%79s %o",command,&pak);
 	  vhigh_flag = 0;
@@ -337,6 +357,7 @@ int main() {
 void help(void) {
   printf("\n");
   printf("state        -- show machine state\n");
+  printf("mc           -- master clear registers/flags and reset PAK to 40000\n");
   printf("start        -- start machine\n");
   printf("step (st, s) -- step machine one instruction\n");
   printf("pak <addr>   -- set program counter to octal address <addr>\n");
@@ -1008,8 +1029,9 @@ void decode(void) {
 	fputc(tc[twshft_flag][twr],tw);
 	putchar(tc[twshft_flag][twr]);
       } else {
-	printf("\aPR-v: unknown typewriter code: %02o\n",
+	printf("\aPrint-Fault: unknown typewriter code: %02o (\"A\"-Fault)\n",
 	       twr);
+	run_flag = 0;
       }
     }
     break;
@@ -1166,7 +1188,7 @@ void decode(void) {
     break;
 
   default:
-    printf("\aunknown opcode: %02o\n",mcr);
+    printf("\aMCT-Fault: unknown opcode: %02o (\"B\"-Fault)\n",mcr);
     run_flag = 0;
   }
 }

@@ -108,7 +108,7 @@ Accumulator right half register (36 bit,
 .IR a "_35 ... " a _0).
 Contains the 36 least
 significant bits of the accumulator.  AR is a valid
-operand for most instructions.  Any address in the range 32000-32777
+operand for most instructions.  Any address in the range 32000-37777
 octal will specify AR as an operand.
 .TP
 .B Q
@@ -386,6 +386,10 @@ and
 .B ms
 commands.
 
+.TP
+.B mc
+perform a Supervisory Control Panel Master Clear (zero A, Q, X, IOA,
+IOB, S, and NEFF, reset PAK to 40000, and fetch (40000))
 .TP
 .B state
 show machine registers, mounted Uniservo tape units, and disassembly

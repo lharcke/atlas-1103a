@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-u1519-ch1 test-u1519-ch2 docs
+.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
 
 all: atlas $(TOOLS)
 
@@ -234,7 +234,20 @@ test-u1519-ch2: all
 	@rm -f md tw u1519_ch2.uasm u1519_ch2.lst u1519_ch2_1.out u1519_ch2_2.out u1519_ch2_3.out u1519_ch2_4.out
 	@echo "U-1519 Chapter 2 QSuv on A and RP+IP/RJ repeat counter test passed!"
 
-test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-u1519-ch1 test-u1519-ch2
+test-u1519-ch3: all
+	@rm -f md tw u1519_ch3_1.out u1519_ch3_2.out u1519_ch3_3.out
+	printf "40000 570000000000\nal 123456654321\nq 765432123456\nmc\nquit\n" | ./atlas > u1519_ch3_1.out
+	grep -q "al: 000000000000  ar: 000000000000" u1519_ch3_1.out
+	grep -q "q: 000000000000" u1519_ch3_1.out
+	grep -q "pak: 40001 sar: 40000" u1519_ch3_1.out
+	printf "40000 610000040001\n40001 000000000002\npak 40000\nstart\nquit\n" | ./atlas > u1519_ch3_2.out
+	grep -q "Print-Fault: unknown typewriter code: 02" u1519_ch3_2.out
+	printf "40000 060000000000\npak 40000\nstart\nquit\n" | ./atlas > u1519_ch3_3.out
+	grep -q "MCT-Fault: unknown opcode: 06" u1519_ch3_3.out
+	@rm -f md tw u1519_ch3_1.out u1519_ch3_2.out u1519_ch3_3.out
+	@echo "U-1519 Chapter 3 Master Clear, Print-Fault, and MCT-Fault test passed!"
+
+test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap
