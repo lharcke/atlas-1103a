@@ -27,10 +27,16 @@ def conv_operand(tok):
         return tok + "B"
     return tok
 
-def convert_use(lines, base_oct=0o40600, ia_oct=0o00000):
+def convert_use(lines, base_oct=0o40600, ia_oct=0o00000, drum_load_oct=None):
+    def stage(addr):
+        if drum_load_oct is not None and addr < 0o40000:
+            return drum_load_oct + (addr - base_oct)
+        return addr
+
+    init_loc = stage(base_oct)
     out = [
         f"{'IA':6s}{'EQLS':6s}{ia_oct:05o}B",
-        f"{'':6s}{'SETL':6s}{base_oct:05o}B      {base_oct:05o}B",
+        f"{'':6s}{'SETL':6s}{init_loc:05o}B      {init_loc:05o}B",
     ]
     reg_bases = {}
     defined_regs = set()
@@ -64,14 +70,14 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000):
             if m_cont and m_cont.group(1) in reg_bases:
                 cur_reg = m_cont.group(1)
                 cur_idx = int(m_cont.group(2), 8)
-                b = reg_bases[cur_reg] + cur_idx
-                out.append(f"{'':6s}{'SETL':6s}{b:05o}B      {b:05o}B")
+                sb = stage(reg_bases[cur_reg] + cur_idx)
+                out.append(f"{'':6s}{'SETL':6s}{sb:05o}B      {sb:05o}B")
             else:
                 cur_reg = raw_reg
                 cur_idx = 0
                 if cur_reg in reg_bases:
-                    b = reg_bases[cur_reg]
-                    out.append(f"{'':6s}{'SETL':6s}{b:05o}B      {b:05o}B")
+                    sb = stage(reg_bases[cur_reg])
+                    out.append(f"{'':6s}{'SETL':6s}{sb:05o}B      {sb:05o}B")
                 elif re.match(r'^[A-Z]+[0-7]+$', cur_reg):
                     out.append(f"{'':6s}{'SETL':6s}{cur_reg:<12s}{cur_reg:<12s}")
             defined_regs.add(cur_reg)
@@ -80,8 +86,13 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000):
             continue
         if parts[0] == "CA" and len(parts) >= 2:
             end_lbl = parts[1]
-            ca_labels.add(end_lbl)
-            out.append(f"{end_lbl:<6s}{'EQLS':6s}{'L':12s}{'':12s}{comment[:44]}")
+            if end_lbl != cur_reg:
+                ca_labels.add(end_lbl)
+            if drum_load_oct is not None and cur_reg in reg_bases and reg_bases[cur_reg] < 0o40000:
+                eb = reg_bases[cur_reg] + cur_idx
+                out.append(f"{end_lbl:<6s}{'EQLS':6s}{eb:05o}B      {'':12s}{comment[:44]}")
+            else:
+                out.append(f"{end_lbl:<6s}{'EQLS':6s}{'L':12s}{'':12s}{comment[:44]}")
             if exec_reg and exec_reg in reg_bases:
                 eb = reg_bases[exec_reg] + cur_idx
                 em = re.match(r'^([A-Z]+)([0-7]+)$', end_lbl)
@@ -94,7 +105,7 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000):
             cur_idx = int(parts[0], 8)
             parts = parts[1:]
         cand = f"{cur_reg}{cur_idx:o}" if (cur_reg and cur_idx > 0) else (cur_reg or "")
-        if cand and cand in ca_labels:
+        if cur_idx > 0 and cand and cand in ca_labels:
             tag = ""
         else:
             tag = cand
@@ -107,7 +118,12 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000):
             op = "0" + op
         u = conv_operand(parts[1]) if len(parts) >= 2 else ""
         v = conv_operand(parts[2]) if len(parts) >= 3 else ""
-        out.append(f"{tag:<6s}{op:<6s}{u:<12s}{v:<12s}{comment[:44]}")
+        if drum_load_oct is not None and tag and cur_reg in reg_bases and reg_bases[cur_reg] < 0o40000:
+            caddr = reg_bases[cur_reg] + cur_idx
+            out.append(f"{tag:<6s}{'EQLS':6s}{caddr:05o}B")
+            out.append(f"{'':6s}{op:<6s}{u:<12s}{v:<12s}{comment[:44]}")
+        else:
+            out.append(f"{tag:<6s}{op:<6s}{u:<12s}{v:<12s}{comment[:44]}")
         if cur_reg is not None:
             cur_idx += 1
     for rname, raddr in reg_bases.items():
@@ -119,7 +135,17 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        sys.exit("Usage: use2uasm.py input.use [base_octal]")
-    base = int(sys.argv[2], 8) if len(sys.argv) >= 3 else 0o40600
+        sys.exit("Usage: use2uasm.py input.use [base_octal] [--drum-load drum_octal]")
+    base = 0o40600
+    drum_load = None
+    args = sys.argv[2:]
+    i = 0
+    while i < len(args):
+        if args[i] == "--drum-load" and i + 1 < len(args):
+            drum_load = int(args[i + 1], 8)
+            i += 2
+        else:
+            base = int(args[i], 8)
+            i += 1
     with open(sys.argv[1], "r") as f:
-        sys.stdout.write(convert_use(f.readlines(), base_oct=base))
+        sys.stdout.write(convert_use(f.readlines(), base_oct=base, drum_load_oct=drum_load))

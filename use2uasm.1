@@ -5,6 +5,7 @@ use2uasm \- convert Remington Rand Univac USE source to SLAP/USE .uasm format
 .B use2uasm.py
 .I input.use
 .RI [ base_octal ]
+.RI [ "--drum-load " drum_octal ]
 .SH DESCRIPTION
 .B use2uasm.py
 (installed in
@@ -71,6 +72,11 @@ Input file in Remington Rand Univac USE assembly format.
 .I base_octal
 Optional starting octal address for the first region (default
 .BR 40600 ).
+.TP
+.BI "--drum-load " drum_octal
+Stage core-addressed regions (< 40000) into magnetic drum starting at
+.I drum_octal
+while keeping all symbol definitions at their core runtime addresses.
 .SH EXAMPLES
 Convert the 1961 UNICODE 1103A Tape Handler and assemble it alongside a
 caller program (see also the

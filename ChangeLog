@@ -1,5 +1,18 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/print_text_1103a.use: Transcribe the 1961 UNICODE
+	  Print Text subroutine (UP/UQ/US/UW, 00421-00536) and Excess-3 to
+	  Flexowriter code table (FC, 40001-40100) from PX 1790 Vol. I,
+	  Sec. III.3.a.(10)(x) & (an) (pp. 383-384, 426-427).
+	* tools/use2uasm.py, use2uasm.1, docs/use2uasm.pdf: Add --drum-load
+	  flag to stage core-addressed modules onto drum while preserving
+	  core runtime symbol addresses.
+	* examples/README, Makefile (test-unicode-printtext): Document and
+	  run live execution test printing Excess-3 text on the console
+	  typewriter via UP and FC.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/tape_merge_1103a.use: Transcribe the 1961 UNICODE
 	  Tape Merge & Correction Routine (PX 1790 Vol. I, Sec. III.2,
 	  pp. 217-287, 40 regions RQ..CD and PZ across 00035-03134).
