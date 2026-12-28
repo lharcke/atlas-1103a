@@ -1,5 +1,11 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* fpu.c (fpu_exec): Double-length sign-extend A when UPuv or NPuv
+	  writes to A (U-1519 Sec. 2-159/2-161).
+	* fpu_diag.uasm: Verify AL sign extension on negative UP A.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* atlas.c (is_a, inc_uavak, inc_pak, decode), atlas.h: Align
 	  addressable Q/A register behavior with the 1958 UNIVAC Scientific
 	  1103A Programming Manual (U-1519, Chapter 1): expand is_a() across

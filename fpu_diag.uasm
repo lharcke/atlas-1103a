@@ -22,6 +22,9 @@ START FR0                           CLEAR NORMALIZE EXIT FLIP-FLOP (NEFF)
       TP    Q           A           MOVE INNER PRODUCT RESULT TO A
       EJ    CKTWO       L+2         VERIFY ROUNDED +2.0 (202400000001)
       MJ                FAIL        HALT ON FI MISMATCH
+      TP    MONE        A           LOAD -1.0 INTO A FOR UP A TEST
+      UP    A           EXPW        UNPACK -1.0 IN A: SIGN-EXTEND AL
+      SJ    L+1         FAIL        VERIFY AL SIGN BIT REMAINS NEGATIVE
       UP    ONE         EXPW        UNPACK +1.0: MANTISSA->A, CHAR->EXPW
       NP    ONE         EXPW        PACK +1.0 FROM A AND EXPW -> Q
       TP    ONE         A           LOAD +1.0 INTO A FOR COMPARISON

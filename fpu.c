@@ -299,10 +299,19 @@ void fpu_exec(unsigned int op) {
             uint64_t uc_word = ((comp >> 27) & 0377ULL);
             uint64_t um_word = (uw & MANT_MASK) | (neg ? (~MANT_MASK & WORD_MASK) : 0ULL);
 
-            writeaddr(uak, um_word, WORD_MASK);
+            if (is_a(uak)) {
+                cleara();
+                x = um_word;
+                dx();
+                add();
+            } else {
+                writeaddr(uak, um_word, WORD_MASK);
+            }
             if (is_a(vak)) {
                 cleara();
-                ar = uc_word;
+                x = uc_word;
+                dx();
+                add();
             } else {
                 writeaddr(vak, uc_word, WORD_MASK);
             }
@@ -322,6 +331,12 @@ void fpu_exec(unsigned int op) {
                 uint64_t packed = q;
                 if (is_q(uak)) {
                     q = packed;
+                } else if (is_a(uak)) {
+                    cleara();
+                    x = packed;
+                    dx();
+                    add();
+                    q = saved_q;
                 } else {
                     writeaddr(uak, packed, WORD_MASK);
                     q = saved_q;
