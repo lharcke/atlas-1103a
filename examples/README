@@ -23,6 +23,7 @@ Remington Rand / ERA 1103A system software listings:
   examples/use/tape_handler_1103a.use  1961 UNICODE 1103A Tape Handler (PX 1790 Vol. I, pp. 396-405)
   examples/use/comp_service_1103a.use  1961 UNICODE Compilation Service Routines (PX 1790 Vol. I, pp. 18-32)
   examples/use/obj_loader_1103a.use    1961 UNICODE 1103A Object Program Loader (PX 1790 Vol. I, pp. 35-40)
+  examples/use/sentinel_blocks_1103a.use 1961 UNICODE System Tape Sentinel Blocks (PX 1790 Vol. I, pp. 203-213)
   examples/use/sys_tape_1103a.use      1961 UNICODE System Tape Package (PX 1790 Vol. I, pp. 123-139)
   examples/use/rw_tape_1103a.use       1961 UNICODE System Tape Read-Write Subpackage (PX 1790 Vol. I, pp. 140-150)
   examples/sys/md               Drum 4 multi-unit Uniservo bootstrap image

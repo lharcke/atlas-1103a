@@ -1,5 +1,13 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/sentinel_blocks_1103a.use: Transcribe the 1961
+	  UNICODE System Tape Sentinel Blocks (PX 1790 Vol. I, Sec. III.1,
+	  pp. 203-213, regions ZZ, CC, CE, ZU, ZW, ZX, ZY, ZC at 7230-7604).
+	* examples/README, Makefile (test-unicode-sentinels): Document and
+	  verify exact octal region layout for sentinel_blocks_1103a.use.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* Version 0.7.3 released (U-1519 1958 UNIVAC Scientific 1103A
 	  Programming Manual completeness across Sections I-V & Appendix A,
 	  1961 UNICODE PX 1790 Object Program Loader and System Tape Package).

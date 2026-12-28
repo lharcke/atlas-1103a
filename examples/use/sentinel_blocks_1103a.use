@@ -1,0 +1,260 @@
+      RE    PX 1790 VOL. I SEC. III.1 (PP. 205-213)
+      RE    UNICODE SYSTEM TAPE SENTINEL BLOCKS (1103A)
+      RE    ZZ7230
+      RE    CC7267
+      RE    ZZ7230
+      RE    CC7267
+      RE    ZZ7230
+      RE    CC7267
+      RE    BB7116
+      RE    TI7610
+      RE    TH21
+      RE    TN20
+      RE    UP421
+      RE    UW513
+      RE    FC40001
+      RE    ZA77000
+      RE    XA35
+      RE    XB3134
+      RE    BR537
+      IA    ZZ
+0     MJ    0           ZZ6         77000 START
+1     MJ    0           ZZ13        77004 START
+2     67    50342       65127       U N I C O D
+3     30    77657       36566       E 77 S Y S T
+4     30    47776       62452       E M 77 T A P
+5     30    77777       77777       E 77 77 77 77 77
+6     TP    CC1         BB2         READ IN SUBS
+7     RJ    BB          BB1
+10    TP    CC2         ZC2         READ IN MERGE
+11    RJ    ZC          ZC1
+12    MJ    0           XA          TO MERGE
+13    TP    CC1         BB2         READ IN SUBS
+14    RJ    BB          BB1
+15    EF    0           CC3         MOVE FWD TO FC
+16    TP    CE42        BB2         READ IN FC
+17    RJ    BB          BB1
+20    RP    30100       ZZ22        FC TO DRUM
+21    TP    TI          FC
+22    TP    CC4         ZC2         READ IN GTH, UP
+23    RJ    ZC          ZC1
+24    TP    CE31        TH3         MOVE FWD TO BR
+25    RJ    TH2         TH
+26    TP    CE30        TH3         READ IN BR
+27    RJ    TH2         TH
+30    TP    CE27        TH3         MOVE FWD TO SEG. SETUP
+31    RJ    TH2         TH
+32    MJ    0           ZU          TO LIB CHECK
+      CA    ZZ33
+      IA    CC
+0     0     0           0           ZERO
+1     0     170         ZZ+170B     READ IN SUBS
+2     0     XA          XB          READ IN MERGE
+3     2     4           10153       MOVE FWD TO FC TCU2 & 1103A
+4     0     TH          UW23        READ IN GTH, UP, ETC.
+5     50    102         TI          READ LIB SENT. & 2ND BLK.
+6     01    01463       42501       SP SP L I B SP
+7     01    66245       23001       SP T A P E SP
+10    10    2           0           REWIND #2
+11    30    2           0           MOVE PAST LIB CATALOG
+12    0     0           170
+13    0     0           1
+14    0     0           07777       MASK
+15    0     3           0           SET TN
+16    50    104         TI          READ GEN SENT. (4 OR 7)
+17    01    01323       05001       SP SP G E N SP
+20    10    4           0           REWIND GEN (4 OR 7)
+21    07    22010       16566       4 (PRINT WITH 5 SERVOS)
+22    12    22010       16566       7 (PRINT WITH 7 SERVOS)
+23    0     CC24        11          PAR. FOR PRINT GEN SENT. ERROR
+24    47    51675       06601       M O U N T SP
+25    67    50342       65127       U N I C O D
+26    30    01323       05030       E SP G E N E
+27    54    24663       02701       R A T E D SP
+30    54    51676       63450       R O U T I N
+31    30    65015       15001       E S SP O N SP
+32    65    30547       05101       S E R V O SP
+33    0     0           0           4 . SP SP S T FILLED IN
+34    24    54662       27777       A R T . 77 77
+35    0     CC36        17          PAR. FOR PRINT LIB SENT. ERROR
+36    47    51675       06601       M O U N T SP
+37    67    50342       65127       U N I C O D
+40    30    01463       42554       E SP L I B R
+41    24    54730       15150       A R Y SP O N
+42    01    65305       47051       SP S E R V O
+43    01    05220       10134       SP 2 . SP SP I
+44    31    01505       10146       F SP N O SP L
+45    34    25542       45473       I B R A R Y
+46    01    54305       36734       SP R E Q U I
+47    54    30270       16530       R E D SP S E
+50    66    01240       15051       T SP A SP N O
+51    66    01760       17430       T SP = SP Z E
+52    54    51220       10101       R O . SP SP SP
+53    01    01016       56624       SP SP SP S T A
+54    54    66227       77777       R T . 77 77 77
+      CA    CC55
+      IA    CE
+0     0     0           0           # BLK. SERVO 5
+1     0     0           0           BUILD WORD
+2     0     0           0           CHAR.
+3     0     0           3           U N I C O D BUILD
+4     0     0           4           E P R O G R
+5     0     0           5           0 0 0 0 A M
+6     67    50342       65127       U N I C O D
+7     30    52545       13254       E P R O G R
+10    0     0           02447       0 0 0 0 A M
+11    0     TI          CE3
+12    0     1           0
+13    0     0           0           INDEXES
+14    0     0           0
+15    0     0           0
+16    0     0           0
+17    0     23          0           SET INDEXES
+20    0     5           0
+21    0     16          0
+22    0     0           5
+23    0     0           77          MASK
+24    10    5           0           REWIND #5
+25    50    105         TI          READ 1 BLK. #5
+26    30    5           0           MOVE #5 FWD N BLKS. TO OP FILE
+27    30    501         0           MOVE #1 FWD TO SEGMENTOR
+30    50    101         BR          READ IN BR
+31    30    11001       0           MOVE #1 FWD TO BR ROUTINE
+32    0     CE33        7           PAR. FOR PRINT PROG SENT. ERROR
+33    47    51675       06601       M O U N T SP
+34    67    50342       65127       U N I C O D
+35    30    01525       45132       E SP P R O G
+36    54    24470       15150       R A M SP O N
+37    01    65305       47051       SP S E R V O
+40    01    10220       10165       SP 5 . SP SP S
+41    66    24546       62277       T A R T . 77
+42    0     170         TI          READ IN FC
+      CA    CE43
+      IA    ZU
+0     TP    CC5         TH3         READ LIB SENT.
+1     RJ    TH2         TH
+2     TP    TI24        A           CHECK LIB SENT.
+3     EJ    CC6         ZU5         WORD 21 = SP SP L I B SP
+4     MJ    0           ZU7
+5     TP    TI25        A           WORD 22 = SP T A P E SP
+6     EJ    CC7         ZU16        ERROR DOWN, O.K. TO ZU16
+7     TP    CC10        TH3         REWIND #2
+10    RJ    TH2         TH
+11    TP    CC35        UP3         LIB ON 2
+12    RJ    UP2         UP
+13    TP    CC          A           A = 0
+14    MS    0           ZU15
+15    ZJ    ZY          ZU          NOT REQUIRED TO GEN CHECK
+16    TP    CC5         TH3         READ 2ND BLK. OF LIB TAPE
+17    RJ    TH2         TH
+20    TP    TI2         A
+21    DV    CC12        Q
+22    ZJ    ZU23        ZU24        NO. BLKS. IN CATALOG TO A
+23    RA    Q           CC13
+24    SP    Q           25
+25    AT    CC11        TH3         MOVE PAST LIB CATALOG
+26    RJ    TH2         TH
+27    MJ    0           ZY          TO GEN SENT. CHECK
+      CA    ZU30
+      IA    ZW
+0     RS    CE          CC13        # BLOCKS ON 5
+1     SP    A           25
+2     AT    CE26        TH3         MOVE #5 FWD TO OP FILE I
+3     RJ    TH2         TH
+4     MJ    0           ZA10        TO SEG. SETUP
+      CA    ZW5
+      IA    ZX
+0     MJ    0           (30000)     EXIT
+1     TU    CE11        ZX7         SETUP
+2     TV    CE11        ZX20
+3     TP    CC          CE1
+4     RP    30004       ZX6         SET INDEXES
+5     TP    CE17        CE13
+6     TP    CE20        CE14        ONE WORD INDEX
+7     LQ    (30000)     6           CHAR. TO CE2
+10    QT    CE23        CE2
+11    EJ    CC13        ZX24        SP -> NO DOWN
+12    IJ    CE15        ZX14        14 NON SP'S ->
+13    MJ    0           ZX24        NO ->
+14    SP    CE1         6           COLLECT CHAR. IN CE1
+15    AT    CE2         CE1
+16    TP    CE1         CE5
+17    IJ    CE16        ZX24        CE1 FULL DOWN, NO ->
+20    TP    CE1         (30000)     STORE CE1
+21    RA    ZX20        CC13        MODIFY
+22    TP    CC          CE1         CLEAR TEMP
+23    TP    CE22        CE16        RESET INDEX
+24    IJ    CE14        ZX7         ONE WORD INDEX
+25    RA    ZX7         CE12        MODIFY
+26    IJ    CE13        ZX6         20 WORD INDEX
+27    MJ    0           ZX          EXIT
+      CA    ZX30
+      IA    ZY
+0     TP    CC15        TN          TN = 0 3 0
+1     MJ    10000       ZY3         FIVE SERVOS DOWN, 7 TO ZY3
+2     TP    CC          TN          TN = 0
+3     TP    TN          A
+4     AT    CC16        TH3         READ GEN SENT.
+5     RJ    TH2         TH
+6     TP    CC20        A
+7     AT    TN          TH3         REWIND GEN. TAPE
+10    RJ    TH2         TH
+11    TP    CC17        A
+12    EJ    TI24        ZY21        SENT. O.K. TO ZY21, NO DOWN
+13    TP    CC22        CC33        SET FOR 7 SERVO PRINT
+14    MJ    10000       ZY16        FIVE SERVOS DOWN, 7 TO ZY16
+15    TP    CC21        CC33        SET FOR 5 SERVO PRINT
+16    TP    CC23        UP3         GEN TAPE NOT ON SERVO 4 OR 7
+17    RJ    UP2         UP
+20    MS    0           ZY          STOP FOR RE-ENTRY
+21    TP    TI25        CE          SENT. O.K., STORE # BLK. ON 5
+22    TP    CE25        TH3         READ 1 BLK. #5
+23    RJ    TH2         TH
+24    RJ    ZX          ZX1         PICK UP SENTINEL
+25    RP    30003       ZY27
+26    CC    CE3         CE6         CHECK SENTINEL
+27    SP    CE3         0
+30    SA    CE4         0
+31    SA    CE5         0
+32    ZJ    ZY33        ZW          NO DOWN, O.K. TO ZW
+33    TP    CE24        TH3         REWIND #5
+34    RJ    TH2         TH
+35    TP    CE32        UP3         MOUNT UNICODE PROGRAM #5 ETC.
+36    RJ    UP2         UP
+37    MS    0           ZY22        STOP FOR RE-ENTRY
+      CA    ZY40
+      IA    ZC
+0     MJ    0           (30000)     EXIT
+1     MJ    0           ZC3
+2     0     (30000)     (30000)     0 1ST ADDRESS LAST ADDRESS
+3     TP    ZC2         Q           PAR. TO Q
+4     QT    ZC34        ZC35        STORE 1ST ADDRESS IN U
+5     LQ    Q           17          LAST ADDRESS TO QU
+6     QT    ZC34        A           LAST ADDRESS TO AU
+7     ST    ZC35        A           LAST - 1ST + 1 TO AU
+10    AT    ZC37        A
+11    LQ    Q           6           1ST ADD. TO QV
+12    TV    Q           BB2         SET UP 1ST ADDRESS
+13    DV    ZC40        ZC33        N / 170(8) TO INDEX
+14    TP    A           ZC32        STORE REMAINDER
+15    TP    Q           A
+16    ZJ    ZC17        ZC26        QUOTIENT = 0 TO ZC26, NO DOWN
+17    RS    ZC33        ZC36        INDEX - 1
+20    TU    ZC40        BB2         NO. OF WORDS = 170(8)
+21    RJ    BB          BB1         READ BLK
+22    RA    BB2         ZC31        ADDRESS + 170(8)
+23    IJ    ZC33        ZC21        N BLKS
+24    TP    ZC32        A
+25    ZJ    ZC26        ZC          REMAINDER = 0 TO EXIT, NO DOWN
+26    TU    ZC32        BB2         REMAINDER TO PAR.
+27    RJ    BB          BB1         READ REMAINDER
+30    MJ    0           ZC          EXIT
+31    0     0           170         CONSTANT
+32    0     0           0           REMAINDER
+33    0     0           0           INDEX
+34    0     77777       0           MASK
+35    0     (30000)     0           1ST ADDRESS
+36    0     0           1           CONSTANT
+37    0     1           0
+40    0     170         0
+      CA    ZC41
