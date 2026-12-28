@@ -1,0 +1,141 @@
+      RE    PX 1790 VOL. I SEC. III.3.A.(10)(A) (PP. 350-354)
+      RE    UNICODE SETUP TRANSLATION PHASE (ZZ/CE/ZY/ZC, 07230-07436)
+      RE    ZZ7230
+      RE    CE7270
+      RE    ZY7331
+      RE    ZC7375
+      RE    TH21
+      RE    CT714
+      RE    OT2500
+      RE    TN2510
+      RE    UB2511
+      RE    CB40101
+      IA    ZZ
+0     MJ    0           ZZ6         ENTRANCE
+1     0     0           0
+2     0     0           0
+3     0     0           0
+4     0     0           0
+5     0     0           0
+6     TP    CE34        TH3         READ NEXT BLOCK FROM UNICODE TAPE
+7     RJ    TH2         TH
+10    TP    CE35        TH3         READ NEXT BLOCK FROM UNICODE TAPE
+11    RJ    TH2         TH
+12    TP    CE36        TH3         READ NEXT BLOCK FROM UNICODE TAPE
+13    RJ    TH2         TH
+14    TP    CE37        TH3         READ NEXT BLOCK FROM UNICODE TAPE
+15    RJ    TH2         TH
+16    TP    CE          TH3         READ 2D PART OF SETUP ROUTINE INTO
+17    RJ    TH2         TH          07331 - 07516
+20    TP    CE1         TH3         READ 1ST BLOCK OF TRANSLATION ROUTINES
+21    RJ    TH2         TH          INTO 00537 - 00726
+22    TP    CE2         TH3         READ 2D BLOCK OF TRANSLATION ROUTINES
+23    RJ    TH2         TH          INTO 00727 - 01116
+24    TP    CE3         TH3         READ 3D BLOCK OF TRANSLATION ROUTINES
+25    RJ    TH2         TH          INTO 01117 - 01306
+26    TP    CE4         TH3         READ 4TH BLOCK OF TRANSLATION ROUTINES
+27    RJ    TH2         TH          INTO 01307 - 01476
+30    TP    CE5         TH3         READ 5TH BLOCK OF TRANSLATION ROUTINES
+31    RJ    TH2         TH          INTO 01477 - 01666
+32    TP    CE6         TH3         READ 6TH BLOCK OF TRANSLATION ROUTINES
+33    RJ    TH2         TH          INTO 01667 - 02056
+34    TP    CE7         TH3         READ 7TH BLOCK OF TRANSLATION ROUTINES
+35    RJ    TH2         TH          INTO 02057 - 02246
+36    TP    CE10        TH3         READ 8TH BLOCK OF TRANSLATION ROUTINES
+37    MJ    0           ZY          JUMP TO ZY
+      CA    ZZ40
+      IA    CE
+0     50    00105       7331        TH PARAMETERS FOR READING SETUP AND
+1     50    00105       537         TRANSLATION ROUTINES FROM MASTER
+2     50    00105       727         UNICODE TAPE (UNIT 1)
+3     50    00105       1117
+4     50    00105       1307
+5     50    00105       1477
+6     50    00105       1667
+7     50    00105       2057
+10    50    00105       2247
+11    50    00105       2437
+12    50    00105       2627
+13    50    00105       3017
+14    50    00105       3207
+15    50    00105       50333
+16    50    00105       50523
+17    50    00105       50713
+20    50    00105       51103
+21    50    00105       51273
+22    50    00105       51463
+23    50    00105       51653
+24    50    00105       52043
+25    50    00105       52233
+26    50    00105       52423
+27    50    00105       52613
+30    50    00105       53003
+31    50    00105       53173
+32    50    00105       53363
+33    50    00105       53553
+34    50    00105       30000
+35    50    00105       30000
+36    50    00105       30000
+37    50    00105       30000
+      CA    CE40
+      IA    ZY
+0     RJ    TH2         TH          READ 8TH BLOCK INTO 02247 - 02436
+1     TP    CE11        TH3         READ 9TH BLOCK OF TRANSLATION ROUTINES
+2     RJ    TH2         TH          INTO 02437 - 02626
+3     TP    CE12        TH3         READ 10TH BLOCK OF TRANSLATION ROUTINES
+4     RJ    TH2         TH          INTO 02627 - 03016
+5     TP    CE13        TH3         READ 11TH BLOCK OF TRANSLATION ROUTINES
+6     RJ    TH2         TH          INTO 03017 - 03206
+7     TP    CE14        TH3         READ 12TH BLOCK OF TRANSLATION ROUTINES
+10    RJ    TH2         TH          INTO 03207 - 03316
+11    TP    ZC          ZC34        INITIALIZE DRUM TRANSFER LOOP
+12    TP    ZC2         ZC35        FOR TRANSLATOR OVERLAY BLOCKS
+13    TP    ZC1         TH3         READ TRANSLATOR BLOCK INTO 50333
+14    RJ    TH2         TH
+15    RA    ZC1         ZC3         ADVANCE DRUM ADDRESS BY 170(8)
+16    IJ    ZC35        ZY13        REPEAT FOR ALL 14 BLOCKS (50333-53742)
+17    TP    ZC4         TH3         REWIND MASTER UNICODE TAPE (UNIT 1)
+20    RJ    TH2         TH
+21    TP    ZC5         TH3         REWIND CORRECTED PROGRAM TAPE (UNIT 2)
+22    RJ    TH2         TH
+23    TP    ZC6         TH3         READ FIRST BLOCK OF CORRECTED PROGRAM
+24    RJ    TH2         TH          INTO 03317 - 03506
+25    RJ    OT          OT1         CHECK MJ1 FOR TAPE 3 OR TAPE 6
+26    RJ    UB          UB1         WRITE STRING-OUTS TITLE BLOCK
+27    RP    30024       ZY31        COPY BUILT-IN LIBRARY TABLE INTO CB
+30    TP    ZC10        CB1
+31    TP    ZC7         CB          SET CB HEADER WORD (5 ENTRIES)
+32    MJ    0           CT          ENTER TRANSLATION CONTROL (CT = 00714)
+      CA    ZY33
+      IA    ZC
+0     50    00105       50333       INITIAL DRUM READ PARAMETER
+1     50    00105       50333       WORKING DRUM READ PARAMETER
+2     0     0           15          LOOP INDEX FOR 14 DRUM BLOCKS
+3     0     0           170         120-WORD BLOCK INCREMENT
+4     10    00105       30000       REWIND UNIT 1
+5     10    00205       30000       REWIND UNIT 2
+6     50    00205       3317        READ 1ST BLOCK OF UNIT 2 INTO BF (03317)
+7     00    20024       00024       CB HEADER: 20(10) WORDS IN BUILT-IN LIST
+10    65    34503       07777       S I N E SP SP (BUILTIN 1: ARCSIN/SIN)
+11    77    77777       77777
+12    77    77777       77777
+13    00    00001       50001       BUILTIN CALL WORD
+14    26    51653       45030       C O S I N E (BUILTIN 2: COS)
+15    77    77777       77777
+16    77    77777       77777
+17    00    00002       50002       BUILTIN CALL WORD
+20    24    54266       62450       A R C T A N (BUILTIN 3: ARCTAN)
+21    77    77777       77777
+22    77    77777       77777
+23    00    00003       50003       BUILTIN CALL WORD
+24    46    50777       77777       L N SP SP SP SP (BUILTIN 4: LN)
+25    77    77777       77777
+26    77    77777       77777
+27    00    00004       50004       BUILTIN CALL WORD
+30    30    72527       77777       E X P SP SP SP (BUILTIN 5: EXP)
+31    77    77777       77777
+32    77    77777       77777
+33    00    00005       50005       BUILTIN CALL WORD
+34    0     0           0           SCRATCH
+35    0     0           0           SCRATCH
+      CA    ZC36

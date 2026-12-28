@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
+.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
 
 all: atlas $(TOOLS)
 
@@ -292,6 +292,18 @@ test-unicode-transsubs: all
 	@rm -f ts_test.uasm ts_test.lst
 	@echo "1961 UNICODE Resident Translation Subroutines (PX 1790 pp. 355-425) test passed!"
 
+test-unicode-transsetup: all
+	@rm -f tsu_test.uasm tsu_test.lst tsu_err.txt
+	python3 tools/use2uasm.py examples/use/trans_setup_1103a.use 7230 > tsu_test.uasm
+	echo "      END" >> tsu_test.uasm
+	./u1103asm tsu_test.uasm > tsu_err.txt 2>&1 && ! grep -E "Error|Warning" tsu_err.txt && rm -f tsu_err.txt
+	grep -q "ZZ    MJ    0B          ZZ6                                                            07230  45 00000 07236" tsu_test.lst
+	grep -q "CE    50    00105B      7331B                                                          07270  50 00105 07331" tsu_test.lst
+	grep -q "ZY    RJ    TH2         TH                                                             07331  37 00023 00021" tsu_test.lst
+	grep -q "ZC    50    00105B      50333B                                                         07375  50 00105 50333" tsu_test.lst
+	@rm -f tsu_test.uasm tsu_test.lst
+	@echo "1961 UNICODE Setup Translation Phase (PX 1790 pp. 350-354) test passed!"
+
 test-u1519-ch1: all
 	@rm -f md tw u1519_ch1.uasm u1519_ch1.lst u1519_ch1_1.out u1519_ch1_2.out u1519_ch1_3.out
 	printf "      SETL  40000B      40000B\nSTART TP    VAL         37777B\n      TP    37777B      OUTA\n      RP    30002B      L+2\n      TP    27777B      31777B\n      TP    Q           OUTQ\n      RP    10002B      L+2\n      TP    VAL         33777B\n      MS                START\nVAL   B     123456654321\nOUTA  B     000000000000\nOUTQ  B     000000000000\n      END         START\n" > u1519_ch1.uasm
@@ -331,7 +343,7 @@ test-u1519-ch3: all
 	@rm -f md tw u1519_ch3_1.out u1519_ch3_2.out u1519_ch3_3.out
 	@echo "U-1519 Chapter 3 Master Clear, Print-Fault, and MCT-Fault test passed!"
 
-test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
+test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap

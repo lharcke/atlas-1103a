@@ -1,5 +1,16 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/trans_setup_1103a.use: Transcribe the 1961 UNICODE
+	  Setup Translation Phase (ZZ/CE/ZY/ZC across 07230-07436) from PX 1790
+	  Vol. I, Sec. III.3.a.(10)(a) (pp. 350-354), which loads the resident
+	  Translation Subroutines and Drum Translator Overlays from Master Tape,
+	  initializes the built-in library call-word table CB (SINE, COSINE,
+	  ARCTAN, LN, EXP), and enters CT (00714).
+	* examples/README, Makefile (test-unicode-transsetup): Document and
+	  verify zero-warning assembly and exact octal addresses for ZZ/CE/ZY/ZC.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/trans_subs_1103a.use: Transcribe the 52 resident
 	  1961 UNICODE Translation Subroutines (CT/ZO/HA/UA/HB/FW/KB,
 	  GS/GR/GX/GU/GN/KA, SY/DG/XM/UD/UM/LL/RL/RU/BS/FS/DS/KK,
