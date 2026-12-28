@@ -249,6 +249,7 @@ int main() {
 	  pak_flag = 0;
 	  s = 0;
 	  neff = 0;
+	  tape_master_clear();
 	  pak = PAK_START;
 	  nextop();
 	  pstate();

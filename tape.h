@@ -78,6 +78,7 @@ unsigned long long tape_unpack_word(void);
 unsigned long long tape_unpack_word_back(void);
 void tape_pack_word(unsigned long long word);
 
+void tape_master_clear(void);
 int ef_select(void);
 int ext_read(unsigned int j_flag);
 int ext_write(unsigned int j_flag);

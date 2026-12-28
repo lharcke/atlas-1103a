@@ -1,5 +1,11 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* tape.c (tape_master_clear), tape.h, atlas.c (main): Reset tape
+	  control state, reading bias, and continuous-input mode on Master
+	  Clear (U-1519 Sec. 5-39, 5-119, 5-254).
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* atlas.c (main, help, decode): Add Supervisory Control Panel Master
 	  Clear (mc) command (U-1519 Sec. 3-5, 3-10), halt on illegal
 	  typewriter codes with Print-Fault (Sec. 3-42), and report MCT-Fault

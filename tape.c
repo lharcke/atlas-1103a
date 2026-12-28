@@ -598,6 +598,23 @@ static int ptr_ef(void) {
   }
 }
 
+/* Reset tape control state on Master Clear (U-1519 Sec. 5-39, 5-119, 5-254) */
+void tape_master_clear(void) {
+  ef_device = DEV_NONE;
+  tape_cmd = 0;
+  tape_sub = 0;
+  tape_mode = 0;
+  tape_count = 0;
+  tape_buf_pos = 0;
+  tape_buf_len = 0;
+  tape_need_block = 0;
+  tape_active = 0;
+  tape_write_pending = 0;
+  tape_bias = TAPE_BIAS_NORMAL;
+  tape_cont_mode = 0;
+  tape_interlock_fault = 0;
+}
+
 /* 0x405a27: Top-level EF-v dispatcher */
 int ef_select(void) {
   int dev = (int)((iob >> 30) & 0x3f);
