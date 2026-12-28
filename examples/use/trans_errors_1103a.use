@@ -1,0 +1,257 @@
+      RE    PX 1790 VOL. I SEC. III.3.A.(10)(AA)-(AI) (PP. 406-413)
+      RE    UNICODE DRUM ERROR TEXT TABLES (FA/FB/FD/FE/FF/FG/FH/FI/NO, 50333-50751)
+      RE    FA50333
+      RE    FB50411
+      RE    FD50451
+      RE    FE50515
+      RE    FF50555
+      RE    FG50605
+      RE    FH50634
+      RE    FI50703
+      RE    NO50732
+      IA    FA
+0     00    FA1         24          F1: UNRECOGNIZABLE SENTENCE TYPE
+1     65    30506       63050       S E N T E N
+2     26    30010       17777       C E SP SP 77 77
+3     01    01010       10101       LINE NUMBER
+4     01    01017       77777       SP SP SP 77 77
+5     34    65015       05166       I S SP N O T
+6     01    63302       65132       SP R E C O G
+7     50    34763       02546       N I Z A B L
+10    30    01246       50145       E SP A L S O
+11    01    50307       66601       SP N E X T SP
+12    65    30506       63050       S E N T E N
+13    26    30010       17777       C E SP SP 77 77
+14    01    01010       10101       NEXT SYMBOL
+15    01    01010       10101
+16    01    01010       10101
+17    01    01017       77777       SP SP SP 77 77
+20    34    65015       05166       I S SP N O T
+21    01    63302       65132       SP R E C O G
+22    50    34763       02546       N I Z A B L
+23    30    77777       77777       E 77 77 77 77
+24    00    FA25        15          F2: ILLEGAL VARIABLE NAME
+25    34    46463       03224       I L L E G A
+26    46    01702       45434       L SP V A R I
+27    24    25463       00150       A B L E SP N
+30    24    47300       17777       A M E SP 77 77
+31    01    01010       10101       LINE NUMBER
+32    01    01017       77777       SP SP SP 77 77
+33    17    77777       77777       ( 77 77 77 77
+34    01    01010       10101       SYMBOL
+35    01    01010       10101
+36    01    01010       10101
+37    43    77777       77777       ) 77 77 77 77
+      CA    FA40
+      IA    FB
+0     40    FB1         14          F3: TOO MANY ERRORS IN SENTENCE
+1     66    51510       14724       T O O SP M A
+2     50    73013       05454       N Y SP E R R
+3     51    54650       13450       O R S SP I N
+4     01    65305       06630       SP S E N T E
+5     50    26300       16654       N C E SP T R
+6     24    50654       62466       A N S L A T
+7     34    51500       12425       I O N SP A B
+10    51    54663       02701       O R T E D SP
+11    31    51540       16633       F O R SP T H
+12    34    65016       53050       I S SP S E N
+13    66    30502       63077       T E N C E 77
+14    00    FB15        23          F4: TOO MANY ERRORS IN PROJECT
+15    66    51510       14724       T O O SP M A
+16    50    73013       05454       N Y SP E R R
+17    51    54650       13450       O R S SP I N
+20    01    52545       14430       SP P R O J E
+21    26    66016       65424       C T SP T R A
+22    50    65462       46634       N S L A T I
+23    51    50012       42551       O N SP A B O
+24    54    66302       70166       R T E D SP T
+25    51    66244       60130       O T A L SP E
+26    54    54515       46501       R R O R S SP
+27    30    72263       03027       E X C E E D
+30    01    05100       16530       SP 2 5 SP S E
+31    50    66305       02630       N T E N C E
+32    65    01777       77777       S SP 77 77 77
+33    01    01010       10101       LINE NUMBER
+34    01    01017       77777       SP SP SP 77 77
+35    34    65014       62465       I S SP L A S
+36    66    77777       77777       T 77 77 77 77
+      CA    FB37
+      IA    FD
+0     00    FD1         15          F5: STATEMENT CALL WORDS EXCEED 511
+1     65    66246       63047       S T A T E M
+2     30    50660       12624       E N T SP C A
+3     46    46017       15154       L L SP W O R
+4     27    65013       07226       D S SP E X C
+5     30    30270       11004       E E D SP 5 1
+6     04    01246       60165       1 SP A T SP S
+7     30    50663       05026       E N T E N C
+10    30    01777       77777       E SP 77 77 77
+11    01    01010       10101       LINE NUMBER
+12    01    01017       77777       SP SP SP 77 77
+13    34    65014       62465       I S SP L A S
+14    66    77777       77777       T 77 77 77 77
+15    00    FD16        22          F6: P.O. CALL WORDS EXCEED 511
+16    52    65306       72751       P S E U D O
+17    01    51523       05424       SP O P E R A
+20    66    34515       00126       T I O N SP C
+21    24    46460       17151       A L L SP W O
+22    54    27650       13072       R D S SP E X
+23    26    30302       70110       C E E D SP 5
+24    04    04012       46601       1 1 SP A T SP
+25    52    65306       72751       P S E U D O
+26    01    51523       05424       SP O P E R A
+27    66    34515       00177       T I O N SP 77
+30    01    01010       10101       SYMBOL
+31    01    01010       10101
+32    01    01010       10101
+33    01    01017       77777       SP SP SP 77 77
+34    34    50016       53050       I N SP S E N
+35    66    30502       63077       T E N C E 77
+36    01    01010       10101       LINE NUMBER
+37    01    01017       77777       SP SP SP 77 77
+      CA    FD40
+      IA    FE
+0     40    FE1         16          F7: SYMBOL EXCEEDS 12 CHARACTERS
+1     65    73472       55146       S Y M B O L
+2     01    30722       63030       SP E X C E E
+3     27    65010       40501       D S SP 1 2 SP
+4     26    33245       42426       C H A R A C
+5     66    30546       50117       T E R S SP (
+6     01    01010       10101       SYMBOL
+7     01    01010       10101
+10    01    01010       10101
+11    43    01305       45451       ) SP E R R O
+12    54    01515       00131       R SP O N SP F
+13    34    54656       60104       I R S T SP 1
+14    05    01263       32454       2 SP C H A R
+15    24    26663       05465       A C T E R S
+16    43    77777       77777       ) 77 77 77 77
+17    40    FE20        13          F8: TOO MANY DECIMAL POINTS
+20    66    51510       14724       T O O SP M A
+21    50    73012       73026       N Y SP D E C
+22    34    47244       60152       I M A L SP P
+23    51    34506       66501       O I N T S SP
+24    17    77777       77777       ( 77 77 77 77
+25    01    01010       10101       SYMBOL
+26    01    01010       10101
+27    01    01010       10101
+30    43    77777       77777       ) 77 77 77 77
+      CA    FE31
+      IA    FF
+0     40    FF1         11          F9: SYMBOL CONTAINS NO LETTER
+1     65    73472       55146       S Y M B O L
+2     01    26515       06624       SP C O N T A
+3     34    50650       15051       I N S SP N O
+4     01    46306       66630       SP L E T T E
+5     54    01777       77777       R SP 77 77 77
+6     01    01010       10101       SYMBOL
+7     01    01010       10101
+10    01    01010       10101
+11    77    77777       77777       77 77 77 77 77
+12    40    FF13        12          F10: SYMBOL EXCEEDS 6 CHARACTERS
+13    65    73472       55146       S Y M B O L
+14    01    30722       63030       SP E X C E E
+15    27    65011       10126       D S SP 6 SP C
+16    33    24542       42666       H A R A C T
+17    30    54650       17777       E R S SP 77 77
+20    01    01010       10101       SYMBOL
+21    01    01010       10101
+22    01    01010       10101
+23    77    77777       77777       77 77 77 77 77
+      CA    FF24
+      IA    FG
+0     40    FG1         10          F11: SYMBOL CONTAINS A POINT
+1     65    73472       55146       S Y M B O L
+2     01    26515       06624       SP C O N T A
+3     34    50650       12401       I N S SP A SP
+4     52    51345       06677       P O I N T 77
+5     01    01010       10101       SYMBOL
+6     01    01010       10101
+7     01    01010       10101
+10    77    77777       77777       77 77 77 77 77
+11    40    FG12        12          F12: STATEMENT NAME EXCEEDS 6 CHARACTERS
+12    65    66246       63047       S T A T E M
+13    30    50660       15024       E N T SP N A
+14    47    30013       07226       M E SP E X C
+15    30    30276       50111       E E D S SP 6
+16    01    26332       45424       SP C H A R A
+17    26    66305       46577       C T E R S 77
+20    01    01010       10101       SYMBOL
+21    01    01010       10101
+22    01    01010       10101
+23    77    77777       77777       77 77 77 77 77
+      CA    FG24
+      IA    FH
+0     40    FH1         10          F13: STATEMENT NAME CONTAINS POINT
+1     65    66246       63047       S T A T E M
+2     30    50660       15024       E N T SP N A
+3     47    30012       65150       M E SP C O N
+4     66    24345       06501       T A I N S SP
+5     52    51345       06677       P O I N T 77
+6     01    01010       10101       SYMBOL
+7     01    01010       10101
+10    01    01010       10101
+11    40    FH12        10          F14: NO LINE NUMBER GIVEN
+12    50    51014       63450       N O SP L I N
+13    30    01506       74725       E SP N U M B
+14    30    54013       23470       E R SP G I V
+15    30    50012       43166       E N SP A F T
+16    30    54017       77777       E R SP 77 77
+17    01    01010       10101       LINE NUMBER
+20    01    01017       77777       SP SP SP 77 77
+21    40    FH22        24          F15: CB LIST FULL
+22    26    25014       63465       C B SP L I S
+23    66    01316       74646       T SP F U L L
+24    01    66542       45065       SP T R A N S
+25    46    24663       45150       L A T I O N
+26    01    24255       15466       SP A B O R T
+27    30    27012       46601       E D SP A T SP
+30    65    30506       63050       S E N T E N
+31    26    30017       77777       C E SP 77 77
+32    01    01010       10101       LINE NUMBER
+33    01    01017       77777       SP SP SP 77 77
+34    24    50270       16633       A N D SP T H
+35    30    01543       04724       E SP R E M A
+36    34    50273       05401       I N D E R SP
+37    51    31016       63330       O F SP T H E
+40    01    52545       14430       SP P R O J E
+41    26    66013       46501       C T SP I S SP
+42    65    45345       25230       S K I P P E
+43    27    77777       77777       D 77 77 77 77
+      CA    FH44
+      IA    FI
+0     40    FI1         3           F16: GENERATED OBJECT LIST OVERFLOW
+1     51    25443       02666       O B J E C T
+2     01    46346       56601       SP L I S T SP
+3     51    70305       43146       O V E R F L
+4     00    FI5         17          F17: BLOCKETTE WITHOUT LINE NUMBER
+5     65    30506       63050       S E N T E N
+6     26    30017       13466       C E SP W I T
+7     33    51676       60146       H O U T SP L
+10    34    50300       15067       I N E SP N U
+11    47    25305       40165       M B E R SP S
+12    45    34525       23027       K I P P E D
+13    01    24316       63054       SP A F T E R
+14    01    65305       06630       SP S E N T E
+15    50    26300       17777       N C E SP 77 77
+16    01    01010       10101       LINE NUMBER
+17    01    01017       77777       SP SP SP 77 77
+20    34    65014       62465       I S SP L A S
+21    66    77777       77777       T 77 77 77 77
+      CA    FI22
+      IA    NO
+0     00    NO1         7           NO ERRORS IN TRANSLATION
+1     50    51013       05454       N O SP E R R
+2     51    54650       13450       O R S SP I N
+3     01    66542       45065       SP T R A N S
+4     46    24663       45150       L A T I O N
+5     01    52332       46530       SP P H A S E
+6     00    00000       00000
+7     00    00000       00000
+10    40    NO11        6           F20: DIMENSION NOT BEFORE START
+11    27    34473       05065       D I M E N S
+12    34    51500       15051       I O N SP N O
+13    66    01253       03151       T SP B E F O
+14    54    30016       56624       R E SP S T A
+15    54    66777       77777       R T 77 77 77
+      CA    NO16

@@ -1,5 +1,14 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/trans_errors_1103a.use: Transcribe the 1961 UNICODE
+	  Drum Error Text Tables (FA/FB/FD/FE/FF/FG/FH/FI/NO across 50333-50751)
+	  from PX 1790 Vol. I, Sec. III.3.a.(10)(aa)-(ai) (pp. 406-413),
+	  completing 100% of Section III.3.a (pp. 350-433).
+	* examples/README, Makefile (test-unicode-transerrors): Document and
+	  verify zero-warning assembly and exact octal addresses for FA-NO.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/trans_setup_1103a.use: Transcribe the 1961 UNICODE
 	  Setup Translation Phase (ZZ/CE/ZY/ZC across 07230-07436) from PX 1790
 	  Vol. I, Sec. III.3.a.(10)(a) (pp. 350-354), which loads the resident
