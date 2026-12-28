@@ -1,5 +1,20 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/trans_subs_1103a.use: Transcribe the 52 resident
+	  1961 UNICODE Translation Subroutines (CT/ZO/HA/UA/HB/FW/KB,
+	  GS/GR/GX/GU/GN/KA, SY/DG/XM/UD/UM/LL/RL/RU/BS/FS/DS/KK,
+	  TD/TE/TG/TA/TB/TS/VB/VD/EW/TK/XJ, WA/WB/UZ/RB/RD/RH/CJ,
+	  RA/RW/OT/TN/UB/WT/IX/VE/VG/VH/VI across 00537-02677) from PX 1790
+	  Vol. I, Sec. III.3.a.(10) (pp. 355-385, 414-416, 423-425).
+	* u1103asm.c (MAX_SYMS): Increase symbol table capacity to 16384.
+	* tools/use2uasm.py (convert_use): Support inline `<oct> CA <REG><oct>`
+	  region reservations and arbitrary external `RE` offsets.
+	* examples/README, Makefile (test-unicode-transsubs): Document and
+	  verify zero-warning assembly and exact octal addresses for all 52
+	  resident Translation Subroutine regions.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/line_num_1103a.use: Transcribe the 1961 UNICODE
 	  Line Number Processor (LN/DR/MR/RC/UC/WS/PA/CD across 02037-03206
 	  and 50752-51074) from PX 1790 Vol. I, Sec. III.3.a.(10)(ao)

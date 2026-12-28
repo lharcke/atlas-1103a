@@ -26,7 +26,7 @@
 #include <math.h>
 
 #define MAX_LINES      16384
-#define MAX_SYMS       4096
+#define MAX_SYMS       16384
 #define MAX_LITS       1024
 #define DRUM_BASE      040000
 #define DRUM_WORDS     (4 * 4096)

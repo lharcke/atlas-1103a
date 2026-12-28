@@ -84,6 +84,15 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000, drum_load_oct=None):
             if exec_reg and exec_reg in reg_bases:
                 defined_regs.add(exec_reg)
             continue
+        if len(parts) >= 3 and OCT_RE.match(parts[0]) and parts[1] == "CA":
+            m_res = re.match(r'^([A-Z]+)([0-7]+)$', parts[2])
+            if m_res and m_res.group(1) in reg_bases:
+                cur_reg = m_res.group(1)
+                cur_idx = int(m_res.group(2), 8)
+                for k in range(cur_idx, 0o32):
+                    raddr_k = reg_bases[cur_reg] + k
+                    out.append(f"{cur_reg}{k:o}"[:6].ljust(6) + f"{'EQLS':6s}{raddr_k:05o}B")
+            continue
         if parts[0] == "CA" and len(parts) >= 2:
             end_lbl = parts[1]
             if end_lbl != cur_reg:
@@ -126,11 +135,19 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000, drum_load_oct=None):
             out.append(f"{tag:<6s}{op:<6s}{u:<12s}{v:<12s}{comment[:44]}")
         if cur_reg is not None:
             cur_idx += 1
+    ext_refs = {}
+    for line_out in out:
+        for tok in re.findall(r'\b([A-Z]+)([0-7]+)\b', line_out):
+            if tok[0] in reg_bases and tok[0] not in defined_regs:
+                ext_refs.setdefault(tok[0], set()).add(int(tok[1], 8))
     for rname, raddr in reg_bases.items():
         if rname not in defined_regs:
-            for k in range(0o60):
+            offs = {0} | ext_refs.get(rname, set())
+            for k in sorted(offs):
                 lbl = rname if k == 0 else f"{rname}{k:o}"
                 out.append(f"{lbl:<6s}{'EQLS':6s}{raddr + k:05o}B")
+            if 0 in ext_refs.get(rname, set()):
+                out.append(f"{rname}0".ljust(6) + f"{'EQLS':6s}{raddr:05o}B")
     return "\n".join(out) + "\n"
 
 if __name__ == "__main__":
