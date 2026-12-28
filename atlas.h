@@ -64,6 +64,7 @@ void shiftq(unsigned int count);
 void mul(void);
 void atlas_div(void);
 void repeat_cycle(void);
+void inc_uavak(unsigned int *addr);
 void inc_pak(unsigned int *pak);
 void dec_pak(unsigned int *pak);
 void split_pcr(void);

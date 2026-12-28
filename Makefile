@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape docs
+.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-u1519-ch1 docs
 
 all: atlas $(TOOLS)
 
@@ -208,7 +208,22 @@ test-unicode-systape: all
 	@rm -f md tw rw_tape.uasm rw_tape.lst sys_tape.uasm sys_tape.lst sys_rw.tap sys_rw.out sys_master.tap sys_master.out sys_mon.uasm sys_mon.lst sys_boot.out
 	@echo "1961 UNICODE System Tape Package (PX 1790 pp. 123-150) test passed!"
 
-test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape
+test-u1519-ch1: all
+	@rm -f md tw u1519_ch1.uasm u1519_ch1.lst u1519_ch1_1.out u1519_ch1_2.out u1519_ch1_3.out
+	printf "      SETL  40000B      40000B\nSTART TP    VAL         37777B\n      TP    37777B      OUTA\n      RP    30002B      L+2\n      TP    27777B      31777B\n      TP    Q           OUTQ\n      RP    10002B      L+2\n      TP    VAL         33777B\n      MS                START\nVAL   B     123456654321\nOUTA  B     000000000000\nOUTQ  B     000000000000\n      END         START\n" > u1519_ch1.uasm
+	./u1103asm u1519_ch1.uasm -d md >/dev/null
+	printf "00000 765432123456\n27777 111111222222\npak 40000\nstart\nshow 40011\nshow 40012\nquit\n" | ./atlas > u1519_ch1_1.out
+	grep -q "MSjv: manually selective stop j = 0" u1519_ch1_1.out
+	grep -q "40011   12 34566 54321" u1519_ch1_1.out
+	grep -q "40012   76 54321 40004" u1519_ch1_1.out
+	printf "40000 530000031000\npak 40000\nstart\nquit\n" | ./atlas > u1519_ch1_2.out
+	grep -q "SCC-Fault: QSuv partial replacement on Q/A (31000)" u1519_ch1_2.out
+	printf "40000 450000031777\nq 113100031000\npak 40000\nstart\nquit\n" | ./atlas > u1519_ch1_3.out
+	grep -q "SCC-Fault: cannot execute instruction from A (32000)" u1519_ch1_3.out
+	@rm -f md tw u1519_ch1.uasm u1519_ch1.lst u1519_ch1_1.out u1519_ch1_2.out u1519_ch1_3.out
+	@echo "U-1519 Chapter 1 addressable Q/A registers, wraparound, and SCC fault test passed!"
+
+test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-u1519-ch1
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap

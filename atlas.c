@@ -477,14 +477,14 @@ void repeat_cycle(void) {
     if (j_rpt < 4) rpt_count--;
     switch (j_rpt & 3) {
     case 1:
-      vak = (vak + 1) & 077777;
+      inc_uavak(&vak);
       break;
     case 2:
-      uak = (uak + 1) & 077777;
+      inc_uavak(&uak);
       break;
     case 3:
-      vak = (vak + 1) & 077777;
-      uak = (uak + 1) & 077777;
+      inc_uavak(&vak);
+      inc_uavak(&uak);
       break;
     default:
       break;
@@ -537,11 +537,29 @@ void nextop(void) {
 //   inc_pak -- increment program counter (Paprotny Section II.b)
 //   drum (40000-77777) wraps 77777 -> 40000;
 //   3-bank core (00000-27777, MCS-Section NORMAL) wraps 27777 -> 00000
-void inc_pak(unsigned int *pak) {
-  if (*pak & 040000) {		// drum address
-    *pak = (*pak & 040000) | ((*pak + 1) & 037777);
+void inc_uavak(unsigned int *addr) {
+  unsigned int a = *addr & 077777;
+  if (a < MAX_CORE) {
+    *addr = (a + 1 >= MAX_CORE) ? 000000 : (a + 1);
+  } else if (a >= 031000 && a <= 031777) {
+    *addr = (a == 031777) ? 031000 : (a + 1);
+  } else if (a >= 032000 && a <= 037777) {
+    *addr = (a & 077000) | ((a + 1) & 00777);
+  } else if (a >= 040000) {
+    *addr = 040000 | ((a + 1) & 037777);
   } else {
-    unsigned int next = (*pak + 1) & 037777;
+    *addr = (a + 1) & 077777;
+  }
+}
+
+void inc_pak(unsigned int *pak) {
+  unsigned int a = *pak & 077777;
+  if (a & 040000) {		// drum address
+    *pak = 040000 | ((a + 1) & 037777);
+  } else if (a >= 031000 && a <= 031777) { // Q register advances 31777 -> 32000 (SCC fault)
+    *pak = a + 1;
+  } else {
+    unsigned int next = (a + 1) & 037777;
     *pak = (next >= MAX_CORE) ? 000000 : next;
   }
 }
@@ -908,10 +926,11 @@ void decode(void) {
     add();
     q = q ^ WORD_MASK;
     x = ar;
-    if (!is_a(sar)) {
-      writeaddr(sar,x,WORD_MASK);
+    if (is_q(sar) || is_a(sar)) {
+      printf("\aSCC-Fault: QSuv partial replacement on Q/A (%05o)\n", sar);
+      run_flag = 0;
     } else {
-      al = 00ULL;
+      writeaddr(sar,x,WORD_MASK);
     }
     break;
 
@@ -1312,7 +1331,7 @@ void halt(int sig_num) {
 
 // test if address is A (accumulator)
 int is_a(unsigned int addr) {
-  if ((addr >= 032000) && (addr <= 032777)) {
+  if ((addr >= 032000) && (addr <= 037777)) {
     return 1;
   } else {
     return 0;
