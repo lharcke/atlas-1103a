@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th docs
+.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor docs
 
 all: atlas $(TOOLS)
 
@@ -92,7 +92,7 @@ test-dupe: all
 	./u1103asm dupe_ops.uasm -d md >/dev/null
 	./u1103asm dupe_prog.uasm -d md >/dev/null
 	python3 -c 'import struct; d=list(struct.unpack("<16384Q", open("md","rb").read())); b=0o53373-0o40000; d[0o40131-0o40000]=sum(d[b:b+0o304])&0o777777777777; open("md","wb").write(struct.pack("<16384Q",*d))'
-	python3 -c 'import struct; f=open("dupe_src.tap","wb"); sym=lambda w:min(w,119-w); word=lambda k:((k+1)<<30)|((k+2)<<24)|((k+3)<<18)|((k+4)<<12)|((k+5)<<6)|(k+6); f.write(struct.pack("<HHBB",720,0,0x20,0)+bytes((word(sym(w))>>s)&0o77 for w in range(120) for s in (30,24,18,12,6,0))); f.write(struct.pack("<HHBB",720,720,0x20,0)+bytes(0o60 for _ in range(720))); f.close()'
+	python3 -c 'import struct; f=open("dupe_src.tap","wb"); sym=lambda w:min(w,119-w); word=lambda k:((k+1)<<30)|((k+2)<<24)|((k+3)<<18)|((k+4)<<12)|((k+5)<<6)|(k+6); f.write(struct.pack("<HHBB",720,0,0xa0,0)+bytes((word(sym(w))>>s)&0o77 for w in range(120) for s in (30,24,18,12,6,0))); f.write(struct.pack("<HHBB",720,720,0x20,0)+bytes(0o60 for _ in range(720))); f.close()'
 	printf "mt 1 dupe_src\nmt 2 dupe_dst\nq 000000000002\nar 000000000001\npak 40014\nstart\nquit\n" | ./atlas | grep -q "MSjv: manually selective stop"
 	python3 -c 'import struct; rd=lambda p:[sum(((b&0x3f)<<(30-6*k)) for k,b in enumerate(rec[i:i+6])) for rec in iter(lambda f=open(p,"rb"):(lambda h:f.read(struct.unpack("<HHBB",h)[0]) if len(h)==6 else b"")(f.read(6)),b"") for i in range(0,len(rec),6)]; s,t=rd("dupe_src.tap"),rd("dupe_dst.tap"); assert len(s)==240 and len(t)==240 and t[:120]==s[120:] and t[120:]==s[:120], (len(s),len(t))'
 	@rm -f md tw dupe_ops.uasm dupe_ops.lst dupe_prog.uasm dupe_prog.lst dupe_src.tap dupe_dst.tap
@@ -153,7 +153,23 @@ test-unicode-th: all
 	@rm -f md tw th_test.tap th_test.out th_harness.uasm th_body.uasm th_full.uasm th_full.lst
 	@echo "1961 UNICODE 1103A Tape Handler (PX 1790 pp. 396-405) regression test passed!"
 
-test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th
+test-unicode-monitor: all
+	@rm -f md tw mon_sys.tap mon_bad.tap mon_out1.txt mon_out2.txt mon_cs.uasm mon_cs.lst
+	python3 tools/use2uasm.py examples/use/comp_service_1103a.use 77000 > mon_cs.uasm
+	echo "      END" >> mon_cs.uasm
+	./u1103asm mon_cs.uasm -d md >/dev/null
+	python3 -c 'import struct; open("mon_bad.tap","wb").write(struct.pack("<HHBB",720,0,0xa0,0)+bytes(720))'
+	printf "mt 1 mon_bad\npak 77000\nstart\nquit\n" | ./atlas > mon_out1.txt
+	grep -q "MOUNT UNICODE SYSTEM TAPE" tw
+	grep -q "START." tw
+	@rm -f tw
+	python3 -c 'import struct; w=[0]*120; w[0]=0o450000007236; w[1]=0o450000007243; w[2]=0o675034265127; w[3]=0o307765736566; w[4]=0o304777662452; w[5]=0o307777777777; w[6]=0o560000000000; open("mon_sys.tap","wb").write(struct.pack("<HHBB",720,0,0xa0,0)+bytes((x>>s)&0o77 for x in w for s in (30,24,18,12,6,0)))'
+	printf "mt 1 mon_sys\npak 77000\nstart\nquit\n" | ./atlas > mon_out2.txt
+	grep -q "MSjv: manually selective stop j = 0" mon_out2.txt
+	@rm -f md tw mon_sys.tap mon_bad.tap mon_out1.txt mon_out2.txt mon_cs.uasm mon_cs.lst
+	@echo "1961 UNICODE Compilation Service Routines (PX 1790 pp. 18-32) boot & sentinel test passed!"
+
+test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap

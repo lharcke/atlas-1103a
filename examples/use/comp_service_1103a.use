@@ -1,0 +1,144 @@
+# UNICODE Compilation Service Routines (1103A) - PX 1790 Vol. I, pp. 22, 28-32
+RE ZA77000
+RE CA77014
+RE ZB77054
+RE BD77102
+RE PD77173
+RE YC07070
+RE BB07116
+RE PC07207
+RE ZZ07230
+
+IA ZA
+0  TP ZA3     0       ; Set up zero (77000: 1st entrance)
+1  RJ ZA12    ZA12    ; Subs and 1st driver -> core
+2  RJ YC      YC1     ; -> 1st driver
+3  MJ 0       ZZ      ; -> 1st entrance of buffer
+4  TP ZA3     0       ; Set up zero (77004: Entrance after stop)
+5  RJ ZA12    ZA12    ; Subs and 1st driver -> core
+6  RJ YC      YC1     ; -> 1st driver
+7  MJ 0       ZZ1     ; -> 2nd entrance of buffer
+10 RJ ZA12    ZA12    ; Subs -> core (77010: Merge and others)
+11 MJ 0       YC20    ; 2nd driver -> core -> 2nd driver
+12 RP 30140   (30000) ; Driver & subs -> core
+13 TP ZB      YC
+CA ZA14
+
+IA CA
+0  0  170     ZZ      ; ZZ prob. = 7230
+1  67 50342   65127   ; U N I C O D
+2  30 77657   36566   ; E 77 S Y S T
+3  30 47776   62452   ; E M 77 T A P
+4  30 77777   77777   ; E 77 77 77 77 77
+5  0  0       77777   ; V mask
+6  0  0       1
+7  0  1       0
+10 0  CA13    10      ; Print parameter (parity error)
+11 0  CA23    11      ; Print parameter (mount system tape)
+12 0  77777   0       ; u mask
+13 47 12203   02204   ; <UP> R E A D <SP>
+14 20 12120   31204   ; E R R O R <SP>
+15 46 15301   21401   ; ( P A R I T
+16 25 42574   24704   ; Y ) <DN> . <UP> <SP>
+17 04 24013   01201   ; <SP> S T A R T
+20 04 26031   20412   ; <SP> F O R <SP> R
+21 20 12203   02224   ; E R E A D S
+22 57 42040   40404   ; <DN> . <SP> <SP> <SP> <SP>
+23 47 07033   40601   ; <UP> M O U N T
+24 04 34061   41603   ; <SP> U N I C O
+25 22 20042   42524   ; D E <SP> S Y S
+26 01 20070   40130   ; T E M <SP> T A
+27 15 20040   30604   ; P E <SP> O N <SP>
+30 24 20121   70304   ; S E R V O <SP>
+31 57 52420   40447   ; <DN> 1 . <SP> <SP> <UP>
+32 24 01301   20157   ; S T A R T <DN>
+33 42 04040   40404   ; . <SP> <SP> <SP> <SP>
+34 2  200     10000   ; Rewind Uniservo 1
+CA CA35
+
+IA ZB YC
+0  MJ 0       (30000) ; Exit
+1  TP CA      BB2     ; Read 1st blk
+2  RJ BB      BB1
+3  RP 30004   YC5     ; Check Sentinel
+4  CC ZZ2     CA1
+5  SP ZZ2     0
+6  RP 20003   YC10
+7  SA ZZ3     0
+10 ZJ YC11    YC      ; O.K. -> exit; no -> YC11
+11 EF 0       CA34    ; Rewind tape #1
+12 TP CA11    PC2     ; UNICODE NOT ON TAPE #1
+13 RJ PC      PC1
+14 TV YC      YC16    ; Exit - 3
+15 RS YC16    YC17
+16 MS 0       (30000) ; Stop while tapes changed
+17 0  0       3       ; Constant
+20 TP CA      BB2     ; 2nd driver
+21 RJ BB      BB1
+22 MJ 0       ZZ      ; -> blk
+CA ZB23
+
+IA BD BB
+0  MJ 0       (30000) ; Exit
+1  MJ 0       BB3     ; Start
+2  0  30000   30000   ; Par.
+3  MJ 0       BB4     ; Set normal bias
+4  TV BB2     BB47    ; Set address
+5  TP BB41    Q       ; Mask -> Q
+6  QS BB2     BB46    ; n of RP
+7  QT BB2     Q       ; n -> Q
+10 TP BB42    A       ; 170_8 - n -> A_u
+11 ST Q       A
+12 AT BB43    BB50    ; 170_8 - n -> RP inst.
+13 RJ BB50    BB45    ; Read block
+14 ER 0       A       ; IOA -> A
+15 ZJ BB16    BB32    ; Parity; no -> BB32
+16 EF 0       BB37    ; High
+17 RJ BB50    BB44    ; Reread
+20 ER 0       A       ; IOA -> A
+21 ZJ BB22    BB32    ; Parity; no -> BB32
+22 EF 0       BB36    ; Low
+23 RJ BB50    BB44    ; Reread
+24 ER 0       A       ; IOA -> A
+25 ZJ BB26    BB32    ; Parity
+26 EF 0       BB35    ; Move bwd one blk.
+27 TP CA10    PC2     ; Print parity error
+30 RJ PC      PC1
+31 MS 0       BB13    ; Stop for reread
+32 EF 0       BB40    ; Set normal
+33 MJ 0       BB      ; Exit
+34 2  602     10000   ; Read one blk & stop
+35 2  14      10001   ; Move bwd. one blk.
+36 2  1       70000   ; Low
+37 2  1       60000   ; High
+40 2  1       50000   ; Normal
+41 0  07777   0       ; Mask
+42 0  170     0       ; 120_10
+43 RP 0       (30000)
+44 EF 0       BB35    ; Move bwd one blk.
+45 EF 0       BB34    ; Read one blk. & stop
+46 RP 10000   BB50    ; Read to core
+47 ER 10000   (30000)
+50 0  0       0       ; RP 0 exit
+51 ER 10000   A       ; throw away
+CA BD52
+
+IA PD PC
+0  MJ 0       (30000) ; Exit
+1  MJ 0       PC16    ; Start
+2  0  30000   (0)     ; Par. = 0 address n
+3  TP PC2     Q       ; Set index
+4  QT CA5     A45
+5  ST CA6     PC20
+6  TU PC2     PC7     ; Set address
+7  SP (30000) 52      ; Print one word
+10 PR 0       A
+11 SS A       6
+12 ZJ PC10    PC13
+13 RA PC7     CA7     ; Set for next word
+14 IJ PC20    PC7     ; Finished; no -> PC7
+15 MJ 0       PC      ; Exit
+16 RP 4       PC3     ; Four carriage returns
+17 PR 0       PC4
+20 0  0       0       ; Index
+CA PD21

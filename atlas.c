@@ -1089,7 +1089,6 @@ void decode(void) {
       repeat_flag = 0;
       jump_flag = 0;
       pak = w;
-      nextop();
     } else {
       sar = pak;
       x = readaddr(sar);

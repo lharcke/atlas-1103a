@@ -1,5 +1,19 @@
 2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* atlas.c (decode): Avoid calling nextop() twice when RPjnw (075)
+	  terminates immediately with n = 0 and j < 4, which previously
+	  skipped the first instruction at the exit address w.
+	* tools/use2uasm.py: Support RE <REG><octal> region declarations and
+	  dual drum-storage / core-execution IA <DRUM> <CORE> region mapping.
+	* examples/use/comp_service_1103a.use: Preserve the 1961 Remington
+	  Rand Univac St. Paul UNICODE Compilation Service Routines
+	  (PX 1790 Vol. I, pp. 18-32).
+	* Makefile (test-unicode-monitor): Verify UNICODE monitor boot at
+	  77000 (wrong-tape Flexowriter prompt and UNICODE SYSTEM TAPE
+	  sentinel validation) in make test.
+
+2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* use2uasm.1, docs/use2uasm.pdf: Add manual page for tools/use2uasm.py
 	  and build docs/use2uasm.pdf in make docs.
 	* Makefile (MANPAGES), README.md: Include use2uasm.1 in PDF manual
