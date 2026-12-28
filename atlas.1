@@ -632,6 +632,14 @@ CPU edge-case regression test verifying RPjnw jump termination,
 unterminated repeat sequences (j = 4..7), LTjkv even/odd j, MJjv/MSjv
 j-masking, and MAuv overflow detection per Paprotny 1958, Section IV.
 .TP
+.B make test-u1519-ch1 / test-u1519-ch2 / test-u1519-ch3
+Hardware compliance suites verified against the 1958
+.I UNIVAC Scientific 1103A Programming Manual
+(U-1519): 6-octant Accumulator addressing (32000\-37777), storage-class
+wraparound during RPjnw, PAK 31777\->32000 SCC fault, QSuv Omit-if-v-is-A,
+RP+IP/RJ repeat counter writes, Master Clear (mc), Print-Fault, and
+MCT-Fault.
+.TP
 .B examples/uasm/sl.uasm
 1950s Lockheed 1103AF-OPS-00001S Prepare Service Library utility
 (computes service routine checksums and writes a bootable library tape
@@ -677,6 +685,10 @@ Uniservo magnetic tape reel images
 Guenther F. Paprotny,
 .I "1103A and 1105 Programming: Special Discussion of Commands and Input-Output Equipment"
 (Remington Rand Univac, 1958), Sections I\(enV, VII, and VIII.
+.PP
+Remington Rand Univac,
+.I "UNIVAC Scientific 1103A Programming Manual"
+(Form U-1519, 1958), Sections I\(enV and Appendix A.
 
 .SH TODO
 Punched card I/O
@@ -695,8 +707,17 @@ Port to Bob Supnik's SIMH simulator framework?
 
 
 .SH BUGS
-Integer divide overflow and divide-by-zero in DVuv (073) wrap silently
-instead of halting with a Divide Fault.
+Four deliberate deviations from strict U-1519 (1958) fault rules are
+preserved for compatibility with 1957\-1961 archival software:
+(1) integer divide overflow and divide-by-zero in DVuv (073) wrap
+silently without halting with a Divide Fault so service routines such as
+PSL and lnx.uasm can use DV for modulo remainder and boundary tests;
+(2) unassigned addresses 30000\-30777 act as a dummy read/write sink
+rather than triggering an SCC fault because St. Paul USE routines use
+30000 as a bit-bucket; (3) ERjv/EWjv permit magnetic drum addresses
+(40000\-77777) for drum-resident utilities; and (4) 1103AF UPuv/NPuv
+and FR1 (NEFF) follow the revised 1105-compatible FPU specification in
+Paprotny (1958, Section VIII) rather than the earlier U-1519 FPU layout.
 
 .SH HISTORY
 The 1103A (c. 1956) was one of the first two commercially available,

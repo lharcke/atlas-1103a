@@ -1,5 +1,12 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* README.md, atlas.1, docs/atlas.pdf: Cite the 1958 UNIVAC
+	  Scientific 1103A Programming Manual (U-1519), document the
+	  test-u1519-ch1..ch3 compliance suites, and record the four
+	  archival compatibility deviations in atlas.1.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* tape.c (tape_master_clear), tape.h, atlas.c (main): Reset tape
 	  control state, reading bias, and continuous-input mode on Master
 	  Clear (U-1519 Sec. 5-39, 5-119, 5-254).
