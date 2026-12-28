@@ -27,6 +27,7 @@ Remington Rand / ERA 1103A system software listings:
   examples/use/tape_merge_1103a.use      1961 UNICODE Tape Merge & Correction Routine (PX 1790 Vol. I, pp. 217-287)
   examples/use/print_text_1103a.use      1961 UNICODE Print Text & Flex Codes (PX 1790 Vol. I, pp. 383-384, 426-427)
   examples/use/trans_conv_1103a.use      1961 UNICODE Excess-3 Conversion & Constant CW (PX 1790 Vol. I, pp. 417-422)
+  examples/use/line_num_1103a.use        1961 UNICODE Line Number Processor (LN, PX 1790 Vol. I, pp. 428-433)
   examples/use/sys_tape_1103a.use      1961 UNICODE System Tape Package (PX 1790 Vol. I, pp. 123-139)
   examples/use/rw_tape_1103a.use       1961 UNICODE System Tape Read-Write Subpackage (PX 1790 Vol. I, pp. 140-150)
   examples/sys/md               Drum 4 multi-unit Uniservo bootstrap image

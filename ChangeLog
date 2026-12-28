@@ -1,5 +1,14 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/line_num_1103a.use: Transcribe the 1961 UNICODE
+	  Line Number Processor (LN/DR/MR/RC/UC/WS/PA/CD across 02037-03206
+	  and 50752-51074) from PX 1790 Vol. I, Sec. III.3.a.(10)(ao)
+	  (pp. 428-433).
+	* examples/README, Makefile (test-unicode-linenum): Document and run
+	  live execution tests normalizing Excess-3 line numbers via LN.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/trans_conv_1103a.use: Transcribe the 1961 UNICODE
 	  Excess-3 Decimal-to-Octal (RS, 02350-02424), Excess-3 Decimal-to-
 	  Floating-Point (GG/CF, 01134-01323, 00657-00675), and Assign
