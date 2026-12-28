@@ -1,5 +1,19 @@
 2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* tools/use2uasm.py (conv_operand, convert_use): Support <SYM>+10000B/30000B
+	  offset operands (NN30000, CN10000, CN30000) and emit 60 octal symbol
+	  offsets for external RE region declarations.
+	* examples/use/sys_tape_1103a.use, examples/use/rw_tape_1103a.use:
+	  Preserve the 1961 Remington Rand Univac St. Paul UNICODE System Tape
+	  Package (Routines 1-5: Produce/Reproduce Master Tape, Dump System Tape,
+	  Compare System Tapes, and self-bootstrapping Read/Write Magnetic Tape;
+	  PX 1790 Vol. I, pp. 123-150).
+	* Makefile (test-unicode-systape), examples/README: Verify Read/Write
+	  Magnetic Tape (MD41000/ZD41152) and Master Tape Section 1 generation
+	  and boot (GG40200 -> 77000) in make test.
+
+2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* README.md, examples/README: Document tools/use2uasm.py,
 	  examples/uasm/dupe.uasm, examples/uasm/sl.uasm, and the 1961
 	  UNICODE 1103A routines in examples/use/ (PX 1790 Vol. I).

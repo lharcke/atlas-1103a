@@ -1,0 +1,380 @@
+# 1961 UNICODE System Tape Read-Write Subpackage (1103A Version)
+# Transcribed from Remington Rand Univac, "UNICODE Compiler Technical
+# Manual, Volume I" (PX 1790, April 1961), pp. 140-150.
+# Includes Write Magnetic Tape (MD41000) and Read Magnetic Tape (ZD41152).
+
+# Read-Write core & drum regions (p. 140)
+RE BS05267
+RE BF05270
+RE DD06230
+RE EE06270
+RE FF06304
+RE WB06311
+RE CR06336
+RE SU06343
+RE CC06347
+RE BG06367
+RE ZA06402
+RE ZB06453
+RE ZC06466
+RE BB06526
+RE CA06603
+RE PC06640
+RE MD41000
+RE ME41040
+RE MF41054
+RE MB41061
+RE MR41106
+RE MU41113
+RE MC41117
+RE MG41137
+RE ZD41152
+RE CB41223
+RE DC41236
+RE DB41276
+RE CT41353
+RE PD41410
+RE CN00740
+RE CL00737
+RE LA06227
+RE CM00741
+RE NN00432
+
+RE ZZ07607
+
+# Routine 5: Write Magnetic Tape (p. 141)
+IA MD DD
+0  MJ 0       MU      ; -> Setup
+1  RP NN30000 DD5     ; Bootstrap
+2  TP MD      DD
+3  0  30000   30000   ; Par. 40 1st add. last add.
+4  0  30000   30000   ; Next add. in buffer
+5  TP Q       DD3
+6  QT CC2     BG2     ; 1st add. -> temp.
+7  LQ Q       17
+10 QT CC2     BG3     ; Last add. -> temp. -> A
+11 ST BG2     BG4     ; Last - 1st -> temp.
+12 AT CC5     BG6     ; Last - 1st + 1
+13 TP BG5     A       ; No. left -> A
+14 TJ BG6     EE      ; Room this load -> No -> EE
+15 TV DD4     DD22
+16 TP CC11    Q       ; Set RP & TP
+17 QS BG6     DD21
+20 TU DD3     DD22
+21 RP 30000   DD23    ; Words -> buffer
+22 TP 30000   30000
+23 TP DD4     A
+24 SA BG6     17      ; Update address
+25 SA BG6     25
+26 LT 0       DD4
+27 RS BG5     BG6     ; Set cells left
+30 ZJ FF      DD31    ; Buffer full -> no -> FF
+31 RJ WB      WB1     ; Write tape
+32 RJ CR      CR1     ; Clear
+33 TP DD4     MD4     ; Set drum
+34 TP BG5     MG5
+35 MJ 0       MD36    ; -> drum
+36 RJ MD36    MD37    ; Exit
+37 MS 0       MD1     ; Stop
+CA MD40
+
+# No room this load (p. 142)
+IA ME EE
+0  TV DD4     EE5
+1  TU DD3     EE5     ; Set addresses
+2  TP CC11    Q       ; Set n of RP
+3  QS BG5     EE4
+4  RP 30000   EE6     ; Fill buffer
+5  TP 30000   30000
+6  RA DD3     BG5     ; Update parameter
+7  TP CC      BG5     ; Clear number of cells left
+10 RJ WB      WB1     ; Write on tape
+11 RJ CR      CR1     ; Clear
+12 TP DD3     Q       ; Return to finish parameter
+13 MJ 0       DD6
+CA ME14
+
+# Room & buffer not full (p. 142)
+IA MF FF
+0  TP DD3     Q       ; 40 00 -> exit
+1  QJ FF2     DD33
+2  RJ WB      WB1     ; Write tape
+3  RJ CR      CR1     ; Clear
+4  MJ 0       DD33    ; Exit
+CA MF5
+
+# Write Buffer (p. 143, 1103A variant at WB10)
+IA MB WB
+0  MJ 0       (30000) ; Exit
+1  TP CC14    A
+2  ST BG5     A       ; No. blks. -> Q
+3  DV CC7     BG7
+4  ZJ WB6     WB5
+5  RS BG7     CC6
+6  SP BG7     0
+7  AT CC6     BG10    ; Index = No. blks - 1 -> BG7
+10 MJ 0       WB11    ; 1103A bypass skip (EF 0 CC3 on 1105)
+11 TV CC10    WB21    ; Set at BF
+12 TP DD3     Q
+13 LQ Q       22
+14 QT CC17    A       ; Set tape No. in code word
+15 TP CC17    Q
+16 QS A       CC4
+17 EF 0       CC4
+20 RP 10170   WB22
+21 EW 10000   (30000) ; BF + n(170)
+22 RA WB21    CC16
+23 IJ BG7     WB17    ; Write n blks.
+24 MJ 0       WB      ; Exit
+CA MB25
+
+# Clear (p. 143)
+IA MR CR
+0  MJ 0       30000   ; Exit
+1  TP CC10    DD4     ; = BF
+2  TP CC14    BG5     ; No. of cells left = 1 buffer load
+3  RP CN10000 CR      ; Buffer = Z's -> exit
+4  TP CC1     BF
+CA MR5
+
+# Set-up (p. 143)
+IA MU SU
+0  RP NN30000 SU2     ; SU in core bootstrap
+1  TP MD      DD
+2  RJ CR      CR1     ; Clear
+3  MJ 0       DD5
+CA MU4
+
+# Constants (p. 144)
+IA MC CC
+0  0  0       0       ; Zero
+1  74 74747   47474   ; Fill buffer - Z's
+2  0  77777   0       ; u mask
+3  0  20000   04000   ; Set bypass mode - TCU2
+4  02 00606   0       ; Write & 128/in - tape #1
+5  0  1       0       ; 1 in u
+6  0  0       1       ; 1 in v
+7  0  170     0       ; Words/blk. in u
+10 0  BF      BF      ; 1st add. of buffer
+11 0  07777   0       ; Mask
+12 0  0       0
+13 0  2       2
+14 0  CN      0       ; Set number of cells left
+15 0  LA      LA      ; Last address in buffer
+16 0  0       170     ; Words/blk. in v
+17 0  1       70000
+CA MC20
+
+# Temporaries and Variables (p. 144)
+IA MG BG
+0  0  0       0       ; High checksum
+1  0  0       0       ; Low checksum
+2  0  0       0       ; u is first address
+3  0  0       0       ; u is last address
+4  0  0       0       ; u = Last - first
+5  0  0       0       ; u = No. cells left in buffer
+6  0  0       0       ; u = Last - first + 1
+7  0  0       0       ; v = No. of blocks - 1 (Index)
+10 0  0       0       ; u = No. of blocks
+11 0  0       0
+12 0  0       0
+CA MG13
+
+# Routine 4: Read Tape N (p. 145)
+IA ZD ZA
+0  TP Q       ZD2
+1  MJ 0       ZD47
+2  0  30000   30000   ; Par. 0 1st add. last add.
+3  LQ Q       22
+4  QT ZB      ZB1
+5  TP ZB      Q       ; Set tape number
+6  QS ZB1     BB36
+7  QS ZB1     BB37
+10 TP ZA2     Q
+11 QT ZB2     ZB3     ; 1st add. -> ZB3
+12 LQ Q       17
+13 QT ZB2     A       ; Last add. -> A
+14 ST ZB3     A
+15 AT ZB4     ZB5     ; Last - 1st + 1 -> ZB5
+16 TJ ZB6     ZA31    ; Fit -> ZA31 No
+17 TP ZB7     ZC2     ; Fill buffer
+20 RJ ZC      ZC1
+21 TP ZA2     Q
+22 LQ Q       25
+23 TV Q       ZA25
+24 RP CN30000 ZA26    ; Buffer -> storage
+25 TP BF      (30000)
+26 RA ZA2     ZB10    ; Update par.
+27 TP ZA2     Q
+30 MJ 0       ZA3
+31 TP ZB5     Q
+32 LQ Q       25      ; No. -> V
+33 TP ZB11    A
+34 AT Q       ZC2     ; Read to buffer
+35 RJ ZC      ZC1
+36 TP ZA2     Q
+37 LQ Q       25
+40 TV Q       ZA44    ; Set address
+41 TP ZB12    Q       ; Mask -> Q
+42 QS ZB5     ZA43
+43 RP 30000   ZD45    ; Buffer -> storage
+44 TP BF      (30000)
+45 RJ ZD45    ZD46    ; Exit
+46 MS 0       ZD
+47 RP NN30000 ZA3
+50 TP MD      DD
+CA ZD51
+
+# Constants and Variables (p. 146)
+IA CB ZB
+0  0  1       70000   ; Mask
+1  0  0       0       ; Tape No.
+2  0  77777   0       ; Mask
+3  0  (0)     0       ; 1st address
+4  0  1       0
+5  0  (0)     0       ; Last - 1st + 1
+6  0  CM      0
+7  0  BF      LA      ; Standard par. to fill buffer
+10 0  CN      0
+11 0  BF      BS      ; Other par.
+12 0  07777   0       ; Mask
+CA CB13
+
+# Read Tape (p. 147)
+IA DC ZC
+0  MJ 0       30000   ; Exit
+1  MJ 0       ZC3     ; Start
+2  0  30000   30000   ; 0 address address
+3  TP ZC2     Q
+4  QT ZC34    ZC35    ; 1st add. -> 35
+5  LQ Q       17
+6  QT ZC34    A
+7  ST ZC35    A       ; Last - 1st + 1 -> Au
+10 AT ZC37    A
+11 LQ Q       6
+12 TV Q       BB2     ; Address -> BB2
+13 DV BB45    ZC33    ; No. of blks. -> index
+14 TP A       ZC32    ; Store remainder
+15 TP Q       A
+16 ZJ ZC17    ZC26    ; No. of blks. != zero -> No -> ZC26
+17 RS ZC33    ZC36    ; Index - 1
+20 TU BB45    BB2     ; No. of words = 170
+21 RJ BB      BB1     ; Read
+22 RA BB2     ZC31    ; Increase address
+23 IJ ZC33    ZC21    ; n blks.
+24 TP ZC32    A       ; Remainder zero -> exit
+25 ZJ ZC26    ZC
+26 TU ZC32    BB2     ; Read remainder
+27 RJ BB      BB1
+30 MJ 0       ZC      ; Exit
+31 0  0       170
+32 0  0       0       ; Remainder
+33 0  0       0       ; No. of blocks
+34 0  77777   0
+35 0  30000   0       ; 1st address
+36 0  0       1
+37 0  1       0
+CA DC40
+
+# Read One Block of Tape (p. 148, 1103A variant at BB3, BB4, BB34)
+IA DB BB
+0  MJ 0       (30000) ; Exit
+1  MJ 0       BB3
+2  0  (30000) (30000) ; Par. = 00 n address
+3  MJ 20000   BB5     ; 1103A bypass skip (MJ 0 BB4 on 1105)
+4  MJ 0       BB5     ; 1103A (EF 0 BB43 on 1105)
+5  EF 0       BB42    ; Set normal bias
+6  TV BB2     BB52    ; Set address
+7  TP BB44    Q       ; Set n of RP
+10 QS BB2     BB51
+11 QT BB2     Q       ; n -> Q
+12 TP BB45    A       ; 170 -> A
+13 ST Q       A       ; 170 - n -> RP
+14 AT BB46    BB53
+15 RJ BB53    BB50    ; Read
+16 ER 0       A       ; IOA -> A
+17 ZJ BB20    BB34    ; Parity -> No -> 34
+20 EF 0       BB41    ; Set high
+21 RJ BB53    BB47    ; Read
+22 ER 0       A       ; IOA -> A
+23 ZJ BB24    BB34    ; Parity -> No -> 34
+24 EF 0       BB40    ; Set low
+25 RJ BB53    BB47    ; Read
+26 ER 0       A       ; IOA -> A
+27 ZJ BB30    BB34    ; Parity ->
+30 EF 0       BB37    ; Move back
+31 TP CA10    PC2     ; Print PARITY
+32 RJ PC      PC1
+33 MS 0       BB1     ; Stop for rereads
+34 MJ 0       BB35    ; 1103A exit (EF 0 BB42 on 1105)
+35 MJ 0       BB      ; Exit
+36 2  602     10000   ; Read one blk. fwd.
+37 2  14      10001   ; Move back one blk.
+40 2  1       70000   ; Low
+41 2  1       60000   ; High
+42 2  1       50000   ; Normal
+43 0  20000   04000   ; Set bypass
+44 0  07777   0
+45 0  170     0
+46 RP 0       (30000)
+47 EF 0       BB37    ; Move back one blk.
+50 EF 0       BB36    ; Read one blk.
+51 RP 10000   BB53
+52 ER 10000   (30000)
+53 0  0       0       ; RP
+54 ER 10000   A       ; Throwaway
+CA DB55
+
+# Print (p. 149)
+IA PD PC
+0  MJ 0       30000   ; Exit
+1  MJ 0       PC16    ; Start
+2  0  30000   0       ; 0 address n
+3  TP PC2     Q
+4  QT CA5     A45
+5  ST CA6     PC20
+6  TU PC2     PC7
+7  SP 30000   52
+10 PR 0       A
+11 SS A       6
+12 ZJ PC10    PC13
+13 RA PC7     CA7
+14 IJ PC20    PC7
+15 MJ 0       PC
+16 RP 4       PC3
+17 PR 0       PC4
+20 0  0       0       ; Index
+CA PD21
+
+# Constants (From 1103A Unicode Service Routines, p. 150)
+IA CT CA
+0  0  170     ZZ
+1  67 50342   65127   ; Sentinel
+2  30 77657   36566
+3  30 47776   62452
+4  30 77777   77777
+5  0  0       77777
+6  0  0       1
+7  0  1       0
+10 0  CA13    10
+11 0  CA23    11
+12 0  77777   0
+13 47 12203   02204
+14 20 12120   31204
+15 46 15301   21401
+16 25 42574   24704
+17 04 24013   01201
+20 04 26031   20412
+21 20 12203   02224
+22 57 42040   40404
+23 47 07033   40601
+24 04 34061   41603
+25 22 20042   42524
+26 01 20070   40130
+27 15 20040   30604
+30 24 20121   70304
+31 57 52420   40447
+32 24 01301   20157
+33 42 04040   40404
+34 2  200     10000   ; Rewind #1
+CA CT35

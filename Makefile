@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader docs
+.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape docs
 
 all: atlas $(TOOLS)
 
@@ -185,7 +185,30 @@ test-unicode-loader: all
 	@rm -f md tw obj_bad.tap obj_good.tap obj_out1.txt obj_out2.txt obj_ldr.uasm obj_ldr.lst
 	@echo "1961 UNICODE 1103A Object Program Loader (PX 1790 pp. 35-40) test passed!"
 
-test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader
+test-unicode-systape: all
+	@rm -f md tw rw_tape.uasm rw_tape.lst sys_tape.uasm sys_tape.lst sys_rw.tap sys_rw.out sys_master.tap sys_master.out sys_mon.uasm sys_mon.lst sys_boot.out
+	python3 tools/use2uasm.py examples/use/rw_tape_1103a.use 41000 > rw_tape.uasm
+	echo "      END" >> rw_tape.uasm
+	./u1103asm rw_tape.uasm -d md >/dev/null
+	python3 tools/use2uasm.py examples/use/sys_tape_1103a.use 40200 > sys_tape.uasm
+	echo "      END" >> sys_tape.uasm
+	./u1103asm sys_tape.uasm -d md >/dev/null
+	python3 -c 'import struct; d=list(struct.unpack("<16384Q", open("md","rb").read())); d[0]=0o560000040000; open("md","wb").write(struct.pack("<16384Q",*d))'
+	printf "mt 1 sys_rw\n02000 123456654321\n02017 765432123456\nq 400200002017\npak 41000\nstart\nquit\n" | ./atlas >/dev/null
+	printf "mt 1 sys_rw\n02000 000000000000\n02017 000000000000\nq 000200002017\npak 41152\nstart\nshow 02000\nshow 02017\nquit\n" | ./atlas > sys_rw.out
+	grep -q "02000   12 34566 54321" sys_rw.out
+	grep -q "02017   76 54321 23456" sys_rw.out
+	printf "mt 1 sys_master\n07230 675034265127\n07231 307765736566\n07232 304777662452\n07233 307777777777\npak 40200\nstart\npak 40000\nstart\nquit\n" | ./atlas > sys_master.out
+	grep -q "1" tw && grep -q "2" tw
+	python3 tools/use2uasm.py examples/use/comp_service_1103a.use 77000 > sys_mon.uasm
+	echo "      END" >> sys_mon.uasm
+	./u1103asm sys_mon.uasm -d md >/dev/null
+	printf "mt 1 sys_master\npak 77000\nstart\nquit\n" | ./atlas > sys_boot.out
+	grep -q "MSjv: manually selective stop j = 0" sys_boot.out
+	@rm -f md tw rw_tape.uasm rw_tape.lst sys_tape.uasm sys_tape.lst sys_rw.tap sys_rw.out sys_master.tap sys_master.out sys_mon.uasm sys_mon.lst sys_boot.out
+	@echo "1961 UNICODE System Tape Package (PX 1790 pp. 123-150) test passed!"
+
+test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap

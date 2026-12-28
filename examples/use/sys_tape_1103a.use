@@ -1,0 +1,344 @@
+# 1961 UNICODE System Tape Package (1103A Version)
+# Transcribed from Remington Rand Univac, "UNICODE Compiler Technical
+# Manual, Volume I" (PX 1790, April 1961), pp. 131-150.
+# Includes Routines 1-5: Produce Master Tape (GG40200), Reproduce/Update
+# System Tape (KK40400), Dump System Tape (ZB40500), Compare System Tapes
+# (HH40600), Write Magnetic Tape (MD41000), and Read Magnetic Tape (ZD41152).
+
+# Target section regions (p. 131)
+RE BA07230
+RE CA00035
+RE EA50333
+RE FA40001
+RE GA00021
+RE HA04400
+RE JA07230
+RE KA50212
+RE LA00537
+RE NA00674
+RE RA00674
+RE TA02000
+RE VA00653
+RE WA00010
+RE YA00653
+
+# Package regions (p. 131)
+RE GG40200
+RE PR40222
+RE CE40232
+RE CC40242
+RE FF40302
+RE KK40400
+RE CD40431
+RE ZB40500
+RE CP40514
+RE HH40600
+RE HJ40702
+RE VV40717
+RE RS40000
+RE MD41000
+RE ZD41152
+RE EN44600
+
+RE BZ07607
+RE CZ03134
+RE EZ75600
+RE FZ40101
+RE GZ03316
+RE HZ05267
+RE JZ07417
+RE KZ64731
+RE LZ02043
+RE NZ02726
+RE RZ02403
+RE TZ05057
+RE VZ02172
+RE WZ03417
+RE YZ03027
+# Master Tape 23 Section Parameters (p. 132)
+IA FF
+0  41 BA      BZ      ; 1: 1st & 2nd blks. (UNICODE Sentinel Blocks)
+1  41 CA      CZ      ; 2: Merge
+2  41 BA      BZ      ; 3: Two blks. after merge set-up S.O.S.
+3  41 EA      EZ      ; 4: S.O. & S.O.S. prints
+4  41 FA      FZ      ; 5: FC
+5  41 GA      GZ      ; 6: S.O.S.
+6  41 HA      HZ      ; 7: Dim. #1 & #2
+7  41 JA      JZ      ; 8: Lib. Catalog
+10 41 JA      JZ      ; 9: Set-up Generation
+11 41 KA      KZ      ; 10: Generation
+12 41 LA      LZ      ; 11: Generation Subs
+13 41 JA      JZ      ; 12: Seg. Set-up
+14 41 NA      NZ      ; 13: Segmentation
+15 41 JA      JZ      ; 14: Op. file 1 for Fixed Library
+16 41 JA      JZ      ; 15: Set-up Allocation
+17 41 RA      RZ      ; 16: Allocation
+20 41 JA      JZ      ; 17: Set-up Initialization
+21 41 TA      TZ      ; 18: Initialization Generation
+22 41 JA      JZ      ; 19: Processor Set-up
+23 41 VA      VZ      ; 20: Processor
+24 41 WA      WZ      ; 21: Fixed Library routines
+25 41 JA      JZ      ; 22: Listing Set-up
+26 41 YA      YZ      ; 23: Listing
+CA FF27
+
+# Routine 1: Produce Master Tape (p. 133)
+IA GG
+0  TU CC      GG5     ; Set to print #1
+1  TU GG17    GG11    ; Set address of 1st par.
+2  TP CE4     CE3     ; Set index
+3  TV CE5     GG10    ; Set one shot
+4  TP CE6     RS      ; Set restart address (40000)
+5  TP (30000) CE7     ; No. to print
+6  RJ PR      PR1     ; Print number
+7  MS 0       EN2     ; Stop for load
+10 RJ GG10    (30000) ; One shot
+11 TP (30000) Q       ; Write tape
+12 RJ MD36    MD1
+13 RA GG11    CE      ; Modify
+14 RA GG5     CE
+15 IJ CE3     GG4     ; n parameters
+16 MS 0       GG
+17 TP FF      Q
+20 RJ MD36    MD
+21 MJ 0       GG13
+CA GG22
+
+# Print Digit (p. 133)
+IA PR
+0  MJ 0       (30000) ; Exit
+1  RP 2       PR3
+2  PR 0       CE2
+3  PR 0       CE1     ; Lower carriage
+4  SP CE7     52
+5  PR 0       A       ; Print word
+6  SS A       6
+7  ZJ PR5     PR
+CA PR10
+
+# Constants (p. 133)
+IA CE
+0  0  1       0
+1  0  0       57      ; Shift down
+2  0  0       45      ; Return carriage
+3  0  0       0       ; Index
+4  0  0       26      ; Set index
+5  0  0       GG17
+6  MJ 0       GG10    ; Set restart
+7  0  0       0       ; No. to print
+CA CE10
+
+# Flex Digit Constants 1..31 (p. 134)
+IA CC
+0  0  CC1     0
+1  52 0       0       ; Flex for 1
+2  74 0       0       ; 2
+3  70 0       0       ; 3
+4  64 0       0       ; 4
+5  62 0       0       ; 5
+6  66 0       0       ; 6
+7  72 0       0       ; 7
+10 60 0       0       ; 8
+11 33 0       0       ; 9
+12 52 37000   0       ; 10
+13 52 52000   0       ; 11
+14 52 74000   0       ; 12
+15 52 70000   0       ; 13
+16 52 64000   0       ; 14
+17 52 62000   0       ; 15
+20 52 66000   0       ; 16
+21 52 72000   0       ; 17
+22 52 60000   0       ; 18
+23 52 33000   0       ; 19
+24 74 37000   0       ; 20
+25 74 52000   0       ; 21
+26 74 74000   0       ; 22
+27 74 70000   0       ; 23
+30 74 64000   0       ; 24
+31 74 62000   0       ; 25
+32 74 66000   0       ; 26
+33 74 72000   0       ; 27
+34 74 60000   0       ; 28
+35 74 33000   0       ; 29
+36 70 37000   0       ; 30
+37 70 52000   0       ; 31
+CA CC40
+
+# Routine 1b: Update System Tape or Reproduce System Tape (p. 135)
+IA KK
+0  TU CC      KK11    ; Set to print #1
+1  TU KK26    KK6     ; Set address of 1st par.
+2  TP CE4     CE3     ; Set index
+3  TV CD      KK15    ; Set one shot
+4  MJ 0       KK5     ; Skip
+5  TP CD1     RS      ; Set restart address
+6  TP (30000) Q       ; Set to read tape #2
+7  RA Q       CD4
+10 RJ ZD45    ZD      ; Read tape
+11 TP (30000) CE7     ; Set print number
+12 RJ PR      PR1     ; Print number
+13 MS 10000   KK14    ; Stop for write
+14 TU KK6     KK16    ; Set write address
+15 RJ KK15    (30000) ; One shot
+16 TP (30000) Q       ; Write tape
+17 RJ MD36    MD1
+20 RA KK6     CE      ; Modify
+21 RA KK11    CE
+22 IJ CE3     KK5
+23 EF 0       CD2     ; Rewind #1
+24 EF 0       CD3     ; Rewind #2
+25 MS 0       KK      ; Stop
+26 TP FF      Q
+27 RJ MD36    MD
+30 MJ 0       KK20
+CA KK31
+
+# Constants (p. 135)
+IA CD
+0  0  0       KK26
+1  MJ 0       KK14
+2  2  200     10000   ; Rewind #1
+3  2  200     20000   ; Rewind #2
+4  01 0       0
+CA CD5
+
+# Routine 3: Dump System Tape on Servo 3 TCU2 (p. 136)
+IA ZB
+0  TP CP3     CP2     ; Set index
+1  TU CP1     ZB3     ; Set par. address
+2  MJ 50000   ZB2     ; Test buffer
+3  TP (30000) Q       ; Par. -> Q
+4  RJ ZD45    ZD      ; Read Uniservo 1
+5  TU ZB3     ZB6     ; Par. -> Q
+6  TP (30000) Q
+7  RA Q       CP      ; Uniservo 3
+10 RJ EN36    EN25    ; Write Uniservo 3
+11 RA ZB3     CP4     ; Next parameter
+12 IJ CP2     ZB2     ; 23-parameter index
+13 MS 0       ZB      ; Stop
+CA ZB14
+
+# Constants (p. 136)
+IA CP
+0  2  0       0       ; TCU2 designator
+1  0  FF      0       ; 1st parameter address
+2  0  0       0       ; Index
+3  0  0       26      ; Set index
+4  0  1       0       ; 1 in u
+CA CP5
+
+# Routine 2: Compare System Tapes (pp. 137-138)
+IA HH
+0  TU CC      HH17    ; Set to print 1
+1  TU VV27    HH3     ; Set 1st parameter
+2  TP VV6     VV5     ; Set index
+3  TP (30000) Q
+4  TP Q       VV      ; Set prog. address
+5  RJ ZD45    ZD      ; Tape 1 -> storage
+6  TU HH3     HH7     ; Set parameter in Q
+7  TP (30000) Q
+10 RA Q       VV2     ; 1st add. of image to Av
+11 LT 25      A
+12 TV A       VV      ; Set image address
+13 TP Q       A       ; Last add. -> A
+14 ST VV      A       ; Last - 1st -> Av
+15 AT VV4     VV1     ; +1 to set A parameter
+16 RJ ZD45    ZD      ; Read to image (No. 2)
+17 TP (30000) CE7     ; Print number
+20 RJ PR      PR1
+21 TP VV      Q       ; Do CWPM
+22 TP VV1     A
+23 RJ EN36    EN13
+24 RA HH3     VV23    ; Modify
+25 RA HH17    VV23
+26 RJ HH26    HH27    ; One shot
+27 IJ VV5     HH3     ; 3 parameters
+30 TP FF3     Q       ; Read in S.O. from No. 1
+31 RJ ZD45    ZD
+32 TP CC4     CE7     ; Print 4
+33 RJ PR      PR1
+34 TP VV7     HJ2     ; Compare S.O.
+35 TP VV10    HJ3
+36 TP VV17    HJ4
+37 RJ HJ      HJ1
+40 TP VV12    HJ2     ; Last of S.O.
+41 RJ HJ      HJ1
+42 TP FF4     Q       ; Read FC (#1)
+43 RJ ZD45    ZD
+44 TP CC5     CE7     ; Print 5
+45 RJ PR      PR1
+46 TP VV14    Q       ; Read FC (#2)
+47 RJ ZD45    ZD
+50 TP VV15    Q       ; Compare FC
+51 TP VV14    A
+52 RJ EN36    EN13
+53 RA HH3     VV16    ; Set for S.O.S.
+54 RA HH17    VV16
+55 TP VV17    VV5     ; Set index
+56 RJ HH26    HH3     ; Up to generators
+57 IJ VV5     HH56
+60 TP FF11    Q       ; Read generator (#1)
+61 RJ ZD45    ZD
+62 TP CC12    CE7     ; Print 10
+63 RJ PR      PR1
+64 TP VV7     HJ2     ; Compare gen.
+65 TP VV20    HJ3
+66 TP VV4     HJ4
+67 RJ HJ      HJ1
+70 TP VV22    HJ2     ; Last generator read
+71 RJ HJ      HJ1
+72 RA HH3     VV23    ; Skip generator parameters
+73 RA HH17    VV23
+74 TP VV24    VV5     ; Set index
+75 RJ HH26    HH3     ; Do rest of parameters
+76 IJ VV5     HH75
+77 EF 0       VV25    ; Rewind
+100 EF 0      VV26    ; Rewind
+101 MS 0      HH
+CA HH102
+
+# Constants (p. 139)
+IA VV
+0  0  0       0       ; Q for CWPM
+1  0  0       0       ; A for CWPM
+2  1  50000   50000   ; Set for image read
+3  0  0       77777   ; Mask
+4  0  0       1
+5  0  0       0       ; Index
+6  0  0       2       ; Set index
+7  2  1       5120    ; Read S.O. & gen.
+10 1  50333   1       ; Compare S.O.
+11 0  5120    0       ; For more reads
+12 2  1       546     ; Last read of S.O.
+13 0  0       0
+14 2  1       100     ; Read FC
+15 1  40001   1       ; Compare FC
+16 0  2       0
+17 0  0       3       ; Set index
+20 1  50212   1       ; Compare gen.
+21 0  0       0
+22 2  1       2260    ; Last gen. read
+23 0  1       0
+24 0  0       14      ; Set index
+25 2  200     10000   ; Rewind #1
+26 2  200     20000   ; Rewind #2
+27 0  FF      0
+CA VV30
+
+# Subroutine HJ (p. 139)
+IA HJ
+0  MJ 0       30000   ; Exit
+1  MJ 0       HJ5     ; Start
+2  0  30000   30000   ; Read par. & comp. par. for A
+3  0  30000   30000   ; Compare par. for Q
+4  0  30000   30000   ; Index
+5  TP HJ2     Q       ; Read S.O. or gen.
+6  RJ ZD45    ZD
+7  TP HJ3     Q
+10 TP HJ2     A       ; CWPM
+11 RJ EN36    EN13
+12 RA HJ3     VV11    ; Modify
+13 IJ HJ4     HJ5     ; N times
+14 MJ 0       HJ      ; Exit
+CA HJ15
+

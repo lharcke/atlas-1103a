@@ -23,6 +23,8 @@ Remington Rand / ERA 1103A system software listings:
   examples/use/tape_handler_1103a.use  1961 UNICODE 1103A Tape Handler (PX 1790 Vol. I, pp. 396-405)
   examples/use/comp_service_1103a.use  1961 UNICODE Compilation Service Routines (PX 1790 Vol. I, pp. 18-32)
   examples/use/obj_loader_1103a.use    1961 UNICODE 1103A Object Program Loader (PX 1790 Vol. I, pp. 35-40)
+  examples/use/sys_tape_1103a.use      1961 UNICODE System Tape Package (PX 1790 Vol. I, pp. 123-139)
+  examples/use/rw_tape_1103a.use       1961 UNICODE System Tape Read-Write Subpackage (PX 1790 Vol. I, pp. 140-150)
   examples/sys/md               Drum 4 multi-unit Uniservo bootstrap image
   examples/sys/lib.aws          Pre-built system library tape (BOSS / SLAP)
 
@@ -52,4 +54,5 @@ Operational System Listing (1103AF-SUBR-00003S). Evaluates sqrt(2.0)
 Transcribed from Remington Rand Univac, "UNICODE Compiler Technical
 Manual, Volume I" (PX 1790, April 1961). Convert to 80-column SLAP/USE
 source via tools/use2uasm.py and assemble with u1103asm (see Makefile
-targets test-unicode-th, test-unicode-monitor, and test-unicode-loader).
+targets test-unicode-th, test-unicode-monitor, test-unicode-loader, and
+test-unicode-systape).

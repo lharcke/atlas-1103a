@@ -16,6 +16,9 @@ def conv_operand(tok):
         return "0B"
     if re.match(r'^A[0-7]+$', tok):
         return tok[1:] + "B"
+    m_off = re.match(r'^(NN|CN|CL|CM|LA)([13]0000)$', tok)
+    if m_off:
+        return f"{m_off.group(1)}+{m_off.group(2)}B"
     if OCT_RE.match(tok):
         return tok + "B"
     return tok
@@ -96,7 +99,7 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000):
             cur_idx += 1
     for rname, raddr in reg_bases.items():
         if rname not in defined_regs:
-            for k in range(0o30):
+            for k in range(0o60):
                 lbl = rname if k == 0 else f"{rname}{k:o}"
                 out.append(f"{lbl:<6s}{'EQLS':6s}{raddr + k:05o}B")
     return "\n".join(out) + "\n"
