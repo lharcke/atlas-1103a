@@ -169,7 +169,8 @@ The emulator keeps all arithmetic and control registers
 in global memory.
 
 .SS Floating Point Unit (1103AF)
-Atlas emulates the optional 1103AF hardware floating-point unit,
+Atlas emulates the later 1958 1103AF / 1105-compatible hardware
+floating-point unit revision documented in Paprotny (1958, Section VIII),
 using a 36-bit packed format: sign bit 35, 8-bit biased characteristic
 (y + 128) in bits 34-27, and 27-bit normalized mantissa in bits 26-0
 (with negative values stored in full 1's complement).  Hardware state
@@ -180,6 +181,16 @@ characteristic register and the
 normalize-exit flip-flop toggled by FRj-/NEJj- (005).  Results with
 y + 128 < 0 underflow to zero, while y + 128 > 255 halts execution
 with a Characteristic Overflow Fault.
+.P
+In this revised 1103AF/1105 FPU design (demanded by the 1961 UNICODE
+compiler and runtime library in PX 1790), UPuv (003) and NPuv (004)
+read and write the 8-bit biased characteristic in bits 7\-0 (rather than
+bits 34\-27 as in the earlier U-1519 1103A FPU), and FR1 sets NEFF to
+suppress normalization and rounding altogether (rather than normalizing
+without rounding).  Legacy 1957\-1958 Lockheed math routines
+(sqroot, cmplx, sincos, exp, lnx, arctan, arcsin_arcos) use only
+FA, FS, FM, FD, FP, and FI, and therefore execute identically on both
+FPU revisions.
 
 .SS Machine Cycle
 

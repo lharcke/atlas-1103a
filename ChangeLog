@@ -1,5 +1,12 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* atlas.1, docs/atlas.pdf: Document in the Floating Point Unit
+	  section that Atlas implements the later 1958 1103AF/1105 FPU
+	  revision (Paprotny Sec. VIII, required by UNICODE PX 1790) and
+	  explain compatibility with legacy Lockheed math routines.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* README.md, atlas.1, docs/atlas.pdf: Cite the 1958 UNIVAC
 	  Scientific 1103A Programming Manual (U-1519), document the
 	  test-u1519-ch1..ch3 compliance suites, and record the four
