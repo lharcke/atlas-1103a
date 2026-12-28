@@ -1,5 +1,23 @@
 2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* tape.c (tape_ef): Decode cmd = 0 subcommands per Paprotny Table VIII
+	  so sub = 1 (02 00200 u0000) rewinds to BOT and sub = 2 (02 00400
+	  u0000) rewinds with interlock.
+	* atlas.c (tc): Map shifted Flexowriter code 02 to closing parenthesis
+	  ")" for diagnostic printouts such as "(PARITY)".
+	* tools/use2uasm.py (convert_use): Avoid re-emitting CA region-end
+	  labels on subsequent IA blocks to prevent duplicate-symbol warnings.
+	* examples/use/obj_loader_1103a.use: Preserve the 1961 Remington Rand
+	  Univac St. Paul UNICODE 1103A Object Program Loader (PX 1790 Vol. I,
+	  pp. 35-40).
+	* Makefile (test-unicode-loader): Verify UNICODE Object Program Loader
+	  at 77300 (wrong-tape Flexowriter prompt and 3-block object tape load
+	  and transfer) in make test.
+	* atlas.1, docs/atlas.pdf: Document EF-v cmd = 0 subcommands 1, 2,
+	  and 3.
+
+2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* atlas.c (decode): Avoid calling nextop() twice when RPjnw (075)
 	  terminates immediately with n = 0 and j < 4, which previously
 	  skipped the first instruction at the exit address w.

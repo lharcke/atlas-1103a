@@ -346,8 +346,8 @@ Space forward by
 720-byte block groups, or rewind to BOT when
 .BR "mode = 3" .
 .TP
-.B cmd = 0, sub = 1 or 2
-Advance tape forward to EOT or next tape mark.
+.B cmd = 0, sub = 1, 2, or 3
+Rewind to BOT (\fBsub = 1\fP, \fB02 00200 u0000\fP), rewind with interlock (\fBsub = 2\fP, \fB02 00400 u0000\fP), or stop after read/write (\fBsub = 3\fP, \fB02 00600 00000\fP).
 
 .P
 Executing

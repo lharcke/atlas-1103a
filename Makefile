@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor docs
+.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader docs
 
 all: atlas $(TOOLS)
 
@@ -169,7 +169,23 @@ test-unicode-monitor: all
 	@rm -f md tw mon_sys.tap mon_bad.tap mon_out1.txt mon_out2.txt mon_cs.uasm mon_cs.lst
 	@echo "1961 UNICODE Compilation Service Routines (PX 1790 pp. 18-32) boot & sentinel test passed!"
 
-test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor
+test-unicode-loader: all
+	@rm -f md tw obj_bad.tap obj_good.tap obj_out1.txt obj_out2.txt obj_ldr.uasm obj_ldr.lst
+	python3 tools/use2uasm.py examples/use/obj_loader_1103a.use 77300 > obj_ldr.uasm
+	echo "      END" >> obj_ldr.uasm
+	./u1103asm obj_ldr.uasm -d md >/dev/null
+	python3 -c 'import struct; open("obj_bad.tap","wb").write(struct.pack("<HHBB",720,0,0xa0,0)+bytes(720))'
+	printf "mt 1 obj_bad\npak 77300\nstart\nquit\n" | ./atlas > obj_out1.txt
+	grep -q "MOUNT UNICODE OBJECT PROGRAM" tw
+	@rm -f tw
+	python3 -c 'import struct; w1=[0]*120; w1[20:24]=[0o675034265127,0o300151254430,0o266601525451,0o325424472201]; w2=[0]*120; w2[0]=0o000000502000; w2[1]=0o110200332000; w2[2]=0o210200402003; w2[3]=0o560000002000; w2[4]=0o000000000012; w2[5]=0o000000000005; w3=[0]*120; w3[0]=0o000000002000; f=open("obj_good.tap","wb"); [f.write(struct.pack("<HHBB",720,0,0xa0,0)+bytes((x>>s)&0o77 for x in blk for s in (30,24,18,12,6,0))) for blk in (w1,w2,w3)]; f.close()'
+	printf "mt 1 obj_good\npak 77300\nstart\nshow 02004\nquit\n" | ./atlas > obj_out2.txt
+	grep -q "MSjv: manually selective stop j = 0" obj_out2.txt
+	grep -q "02004   00 00000 00017" obj_out2.txt
+	@rm -f md tw obj_bad.tap obj_good.tap obj_out1.txt obj_out2.txt obj_ldr.uasm obj_ldr.lst
+	@echo "1961 UNICODE 1103A Object Program Loader (PX 1790 pp. 35-40) test passed!"
+
+test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap

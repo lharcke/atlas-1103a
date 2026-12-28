@@ -1,0 +1,134 @@
+# UNICODE Object Program Loader (1103A) - PX 1790 Vol. I, pp. 35-40
+RE DA77300
+RE PR77250
+RE LD01500
+RE LE01564
+RE LT01624
+RE SN00114
+
+# Resident Flex Print Routine (PC from PX 1790 p. 32 at PR=77250)
+IA PR
+0  MJ 0       PR17    ; Start
+1  0  0       0       ; Unused
+2  MJ 0       (30000) ; Exit
+3  0  30000   (0)     ; Par. = 0 address n
+4  TP PR3     Q       ; Set index
+5  QT PR22    A45
+6  ST PR23    PR21
+7  TU PR3     PR10    ; Set address
+10 SP (30000) 52      ; Print one word
+11 PR 0       A
+12 SS A       6
+13 ZJ PR11    PR14
+14 RA PR10    PR24    ; Set for next word
+15 IJ PR21    PR10    ; Finished; no -> PR10
+16 MJ 0       PR2     ; Exit
+17 RP 4       PR4    ; Four carriage returns
+20 PR 0       PR25
+21 0  0       0       ; Index
+22 0  0       77777   ; V mask
+23 0  0       1       ; 1
+24 0  1       0       ; u advance
+25 0  0       45      ; CR
+CA PR26
+
+IA DA
+0  RP 30004   0
+1  TP DA4     0
+2  RP 30124   LD34
+3  TP DA10    LD
+4  MJ 0       2
+5  0  0       0
+6  RP 17776   DA2     ; Clear one bank of core
+7  TP 1       2
+CA DA10
+
+IA DA10 LD
+0  EF 0       LE1     ; Move back one block
+1  TP LE      LT2     ; Set to normal bias
+2  TP LE7     LT1     ; Set index
+3  MJ 167     LD4
+4  EF 0       LE2     ; Prepare to read one block
+5  ER 10000   Q       ; Read one word
+6  QT LE5     LT      ; Save word count
+7  ZJ LD10    LD16    ; = 0 ?
+10 TV Q       LD13    ; Non-zero so set up Read and Repeat
+11 AT LE6     LD12
+12 0  30000   30000   ; Read info to Loading Address
+13 ER 10000   (30000)
+14 RJ LD24    LD17    ; Check parity and throw away
+15 MJ 0       LD1     ; Back to read next block
+16 TV Q       LD24    ; Set transfer address
+17 TU LD3     LD21    ; Determine no. of throw away words
+20 RS LD21    LT
+21 RP 0       LD23    ; Throw away
+22 ER 10000   A
+23 ER 0       A       ; Check parity
+24 ZJ LD25    (30000)
+25 IJ LT1     LD31
+26 TP LE10    PR3     ; Print READ ERROR
+27 RJ PR2     PR
+30 MS 0       LD
+31 RA LT2     LE4     ; Change bias
+32 EF 0       LE1     ; Move back one block
+33 MJ 0       LD3
+34 TP LE      LT2     ; Set to normal bias
+35 TP LE7     LT1     ; Set index
+36 MJ 0       LD37
+37 EF 0       LE3     ; Rewind Uniservo 1
+40 EF 0       LE2     ; Prepare to Read one block Uniservo 1
+41 RP 10170   LD43    ; Read 1st block, Sentinel + 3 blkts. of Tape Handler
+42 ER 10000   SN
+43 ER 0       A       ; Parity error?
+44 ZJ LD45    LD52
+45 IJ LT1     LD50
+46 TP LE10    PR3     ; Print READ ERROR
+47 MJ 0       LD55
+50 RA LT2     LE4     ; Change bias
+51 MJ 0       LD36    ; Try again
+52 TP SN24    A
+53 EJ LE32    LD60
+54 TP LE11    PR3     ; Print MOUNT UNICODE OBJECT PROGRAM
+55 RJ PR2     PR
+56 EF 0       LE3     ; Rewind
+57 MS 0       DA
+60 RA LD52    LE36    ; Increment test instructions
+61 RA LD53    LE36
+62 IJ LE37    LD52
+63 MJ 0       LD1
+CA DA74
+
+IA DA74 LE
+0  02 1       50000   ; Normal bias
+1  02 14      10001   ; Move Uniservo 1 back one block
+2  02 602     10000   ; Read Uniservo 1 one block
+3  02 200     10000   ; Rewind Uniservo 1
+4  0  0       10000   ; Change bias
+5  0  177     0       ; Word count mask
+6  RP 10000   LD14    ; Dummy
+7  0  0       2       ; Index for parity rereads
+10 0  LE12    10      ; Parameter for READ Error
+11 0  LE22    10      ; Parameter for wrong tape
+12 45 45471   22030   ; CR CR <UP> R E A
+13 22 04201   21203   ; D <SP> E R R O
+14 12 04461   53012   ; R <SP> ( P A R
+15 14 01250   25742   ; I T Y ) <DN> .
+16 04 04472   40130   ; <SP> <SP> <UP> S T A
+17 12 01042   60312   ; R T <SP> F O R
+20 04 12201   22030   ; <SP> R E R E A
+21 22 24574   24545   ; D S <DN> . CR CR
+22 45 45470   70334   ; CR CR <UP> M O U
+23 06 01043   40614   ; N T <SP> U N I
+24 16 03222   00403   ; C O D E <SP> O
+25 23 32201   60104   ; B J E C T <SP>
+26 15 12031   31230   ; P R O G R A
+27 07 04030   60424   ; M <SP> O N <SP> S
+30 20 12170   30457   ; E R V O <SP> <DN>
+31 52 42040   44545   ; 1 . <SP> <SP> CR CR
+32 67 50342   65127   ; U N I C O D
+33 30 01512   54430   ; E <SP> O B J E
+34 26 66015   25451   ; C T <SP> P R O
+35 32 54244   72201   ; G R A M <SP>
+36 0  1       0       ; u-advance
+37 0  0       3       ; Index for Sentinel check
+CA DA134

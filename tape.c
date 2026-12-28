@@ -553,16 +553,11 @@ static int tape_ef(void) {
     }
   } else {
     /* tape_cmd == 0, subcommand in tape_sub / bit 24 (Table VIII) */
-    if (tape_sub == 2 || interlock_req) {
+    if (tape_sub == 1 || tape_sub == 2) {
       if (!tape_unit_valid()) return 0;
       if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
       tape_rewind(&tape_units[tape_unit_idx]);
-      if (interlock_req) tape_units[tape_unit_idx].interlocked = 1;
-      tape_active = 0;
-    } else if (tape_sub == 1) {
-      if (!tape_unit_valid()) return 0;
-      if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
-      tape_to_eot(&tape_units[tape_unit_idx]);
+      if (tape_sub == 2) tape_units[tape_unit_idx].interlocked = 1;
       tape_active = 0;
     } else if (tape_sub == 3) {
       if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
