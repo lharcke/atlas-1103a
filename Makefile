@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-u1519-ch1 docs
+.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-u1519-ch1 test-u1519-ch2 docs
 
 all: atlas $(TOOLS)
 
@@ -216,14 +216,25 @@ test-u1519-ch1: all
 	grep -q "MSjv: manually selective stop j = 0" u1519_ch1_1.out
 	grep -q "40011   12 34566 54321" u1519_ch1_1.out
 	grep -q "40012   76 54321 40004" u1519_ch1_1.out
-	printf "40000 530000031000\npak 40000\nstart\nquit\n" | ./atlas > u1519_ch1_2.out
-	grep -q "SCC-Fault: QSuv partial replacement on Q/A (31000)" u1519_ch1_2.out
 	printf "40000 450000031777\nq 113100031000\npak 40000\nstart\nquit\n" | ./atlas > u1519_ch1_3.out
 	grep -q "SCC-Fault: cannot execute instruction from A (32000)" u1519_ch1_3.out
 	@rm -f md tw u1519_ch1.uasm u1519_ch1.lst u1519_ch1_1.out u1519_ch1_2.out u1519_ch1_3.out
 	@echo "U-1519 Chapter 1 addressable Q/A registers, wraparound, and SCC fault test passed!"
 
-test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-u1519-ch1
+test-u1519-ch2: all
+	@rm -f md tw u1519_ch2.uasm u1519_ch2.lst u1519_ch2_1.out u1519_ch2_2.out u1519_ch2_3.out u1519_ch2_4.out
+	printf "      SETL  40000B      40000B\nSTART TP    MASK        Q\n      QS    VALU        A\n      LT    00000B      OUTAL\n      TP    A           OUTAR\n      RP    20010B      L+2\n      IP\n      RP    20010B      L+2\n      RJ    RET         DONE\nRET   MJ                00000B\nDONE  TP    00000B      OUTF1\n      TP    RET         OUTRJ\n      MS                START\nMASK  B     000000000077\nVALU  B     000000000052\nOUTAL B     000000000000\nOUTAR B     000000000000\nOUTF1 B     000000000000\nOUTRJ B     000000000000\n      END         START\n" > u1519_ch2.uasm
+	./u1103asm u1519_ch2.uasm -d md >/dev/null
+	printf "00001 450000040006\npak 40000\nstart\nshow 40016\nshow 40017\nshow 40020\nshow 40021\nquit\n" | ./atlas > u1519_ch2_1.out
+	grep -q "MSjv: manually selective stop j = 0" u1519_ch2_1.out
+	grep -q "40016   00 00000 00000" u1519_ch2_1.out
+	grep -q "40017   00 00000 00052" u1519_ch2_1.out
+	grep -q "40020   00 00000 40010" u1519_ch2_1.out
+	grep -q "40021   45 00000 57771" u1519_ch2_1.out
+	@rm -f md tw u1519_ch2.uasm u1519_ch2.lst u1519_ch2_1.out u1519_ch2_2.out u1519_ch2_3.out u1519_ch2_4.out
+	@echo "U-1519 Chapter 2 QSuv on A and RP+IP/RJ repeat counter test passed!"
+
+test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-u1519-ch1 test-u1519-ch2
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap

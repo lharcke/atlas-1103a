@@ -617,9 +617,14 @@ void decode(void) {
     }
     break;
 
-  case 014:			// Interpret, IP--
+  case 014:			// Interpret, IP-- (U-1519 Sec. 2-82)
     x = 00ULL;
-    x = (unsigned long long) pak;
+    if (repeat_flag) {
+      unsigned int jn = ((j_rpt << 12) | (rpt_count & N_MASK)) & V_MASK;
+      x = (unsigned long long)((~(jn - 1)) & V_MASK);
+    } else {
+      x = (unsigned long long) pak;
+    }
     sar = f1;
     writeaddr(sar,x,V_MASK);
     pak = f2;			// jump to location f2
@@ -763,13 +768,18 @@ void decode(void) {
     }
     break;
 
-  case 037:			// Return Jump, RJuv
+  case 037:			// Return Jump, RJuv (U-1519 Sec. 2-83)
     if (is_q(uak) || is_a(uak)) {
       printf("\aRJuv: invalid u address: %05o\n",uak);
       run_flag = 0;
     } else {
       x = 00ULL;
-      x = (unsigned long long) pak;
+      if (repeat_flag) {
+        unsigned int jn = ((j_rpt << 12) | (rpt_count & N_MASK)) & V_MASK;
+        x = (unsigned long long)((~(jn - 2)) & V_MASK);
+      } else {
+        x = (unsigned long long) pak;
+      }
       pak = vak;
       sar = uak;
       writeaddr(sar,x,V_MASK);
@@ -926,10 +936,7 @@ void decode(void) {
     add();
     q = q ^ WORD_MASK;
     x = ar;
-    if (is_q(sar) || is_a(sar)) {
-      printf("\aSCC-Fault: QSuv partial replacement on Q/A (%05o)\n", sar);
-      run_flag = 0;
-    } else {
+    if (!is_a(sar)) {
       writeaddr(sar,x,WORD_MASK);
     }
     break;
@@ -1118,6 +1125,7 @@ void decode(void) {
     break;
 
   case 076:			// External Read, ERjv
+    sar = vak;
     if (!ext_read(j)) {
       run_flag = 0;
       break;
@@ -1130,7 +1138,6 @@ void decode(void) {
       x = (unsigned long long) ioa;
       ioa = '\0';
     }
-    sar = vak;
     if (is_a(sar)) {
       cleara();
       dx();

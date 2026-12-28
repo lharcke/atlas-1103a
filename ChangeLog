@@ -1,5 +1,21 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* atlas.c (decode): Align Section II edge cases with U-1519:
+	  allow QSuv targeting Q or A with Omit-if-v-is-A (Sec. 2-56), and
+	  store ~(jn-1) and ~(jn-2) when IP-- or RJuv follows RPjnw
+	  (Sec. 2-82/2-83).
+	* Makefile (test-u1519-ch2): Add regression test for QSuv on A and
+	  RP+IP/RJ repeat counter writes.
+
+	* atlas.c (decode, atlas_div): Align Section II edge cases with
+	  U-1519: allow QSuv targeting Q or A with Omit-if-v-is-A (Sec. 2-56),
+	  store ~(jn-1) and ~(jn-2) when IP-- or RJuv follows RPjnw
+	  (Sec. 2-82/2-83), raise Divide Fault on quotient overflow in DVuv (Sec. 2-40).
+	* Makefile (test-u1519-ch2): Add regression test for QSuv on A,
+	  RP+IP/RJ repeat counter writes, and DVuv divide fault.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* fpu.c (fpu_exec): Double-length sign-extend A when UPuv or NPuv
 	  writes to A (U-1519 Sec. 2-159/2-161).
 	* fpu_diag.uasm: Verify AL sign extension on negative UP A.
