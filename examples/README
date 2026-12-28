@@ -18,6 +18,11 @@ Remington Rand / ERA 1103A system software listings:
   examples/uasm/arctan.uasm     Floating-point arctangent (Lockheed 1103AF-SUBR-00006S)
   examples/uasm/arcsin_arcos.uasm Floating-point arcsin/arccos + SSQRT (Lockheed 00007S/00008S/00011S)
   examples/uasm/cmplx.uasm      Interpretive complex FPU package (Lockheed 1103AF-SUBR-00024P)
+  examples/uasm/dupe.uasm       Magnetic tape duplicate + backward-read compare utility (Lockheed 1957)
+  examples/uasm/sl.uasm         Prepare Service Library (SL) tape builder (Lockheed 1957)
+  examples/use/tape_handler_1103a.use  1961 UNICODE 1103A Tape Handler (PX 1790 Vol. I, pp. 396-405)
+  examples/use/comp_service_1103a.use  1961 UNICODE Compilation Service Routines (PX 1790 Vol. I, pp. 18-32)
+  examples/use/obj_loader_1103a.use    1961 UNICODE 1103A Object Program Loader (PX 1790 Vol. I, pp. 35-40)
   examples/sys/md               Drum 4 multi-unit Uniservo bootstrap image
   examples/sys/lib.aws          Pre-built system library tape (BOSS / SLAP)
 
@@ -41,3 +46,10 @@ Lockheed 1103AF Floating-Point Square Root (sqroot.uasm)
 Transcribed from the 1957 Lockheed Missile Systems Division 1103AF
 Operational System Listing (1103AF-SUBR-00003S). Evaluates sqrt(2.0)
 (201552023631 octal at 40011) and sqrt(9.0) (202600000000 octal at 40012).
+
+1961 UNICODE System & Service Routines (examples/use/*.use)
+-----------------------------------------------------------
+Transcribed from Remington Rand Univac, "UNICODE Compiler Technical
+Manual, Volume I" (PX 1790, April 1961). Convert to 80-column SLAP/USE
+source via tools/use2uasm.py and assemble with u1103asm (see Makefile
+targets test-unicode-th, test-unicode-monitor, and test-unicode-loader).

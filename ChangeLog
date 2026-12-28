@@ -1,5 +1,11 @@
 2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* README.md, examples/README: Document tools/use2uasm.py,
+	  examples/uasm/dupe.uasm, examples/uasm/sl.uasm, and the 1961
+	  UNICODE 1103A routines in examples/use/ (PX 1790 Vol. I).
+
+2026-12-27  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* tape.c (tape_ef): Decode cmd = 0 subcommands per Paprotny Table VIII
 	  so sub = 1 (02 00200 u0000) rewinds to BOT and sub = 2 (02 00400
 	  u0000) rewinds with interlock.
