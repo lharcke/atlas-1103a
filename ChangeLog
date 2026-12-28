@@ -1,5 +1,13 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* Version 0.7.3 released (U-1519 1958 UNIVAC Scientific 1103A
+	  Programming Manual completeness across Sections I-V & Appendix A,
+	  1961 UNICODE PX 1790 Object Program Loader and System Tape Package).
+	* atlas.h, atlas.1, use2uasm.1, docs/atlas.pdf, docs/use2uasm.pdf,
+	  README.md: Bump version to 0.7.3.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* atlas.1, docs/atlas.pdf: Document in the Floating Point Unit
 	  section that Atlas implements the later 1958 1103AF/1105 FPU
 	  revision (Paprotny Sec. VIII, required by UNICODE PX 1790) and
