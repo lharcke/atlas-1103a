@@ -16,6 +16,10 @@ def conv_operand(tok):
         return "0B"
     if re.match(r'^A[0-7]+$', tok):
         return tok[1:] + "B"
+    if re.match(r'^Q[0-7]+$', tok):
+        return f"{0o31000 + int(tok[1:], 8):05o}B"
+    if re.match(r'^BU[0-7]+$', tok):
+        return f"BU+{tok[2:]}B"
     m_off = re.match(r'^(NN|CN|CL|CM|LA)([13]0000)$', tok)
     if m_off:
         return f"{m_off.group(1)}+{m_off.group(2)}B"
@@ -54,14 +58,22 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000):
                 reg_bases[m.group(1)] = int(m.group(2), 8)
             continue
         if parts[0] == "IA" and len(parts) >= 2:
-            cur_reg = parts[1]
+            raw_reg = parts[1]
             exec_reg = parts[2] if len(parts) >= 3 else None
-            cur_idx = 0
-            if cur_reg in reg_bases:
-                b = reg_bases[cur_reg]
+            m_cont = re.match(r'^([A-Z]+)([0-7]+)$', raw_reg)
+            if m_cont and m_cont.group(1) in reg_bases:
+                cur_reg = m_cont.group(1)
+                cur_idx = int(m_cont.group(2), 8)
+                b = reg_bases[cur_reg] + cur_idx
                 out.append(f"{'':6s}{'SETL':6s}{b:05o}B      {b:05o}B")
-            elif re.match(r'^[A-Z]+[0-7]+$', cur_reg):
-                out.append(f"{'':6s}{'SETL':6s}{cur_reg:<12s}{cur_reg:<12s}")
+            else:
+                cur_reg = raw_reg
+                cur_idx = 0
+                if cur_reg in reg_bases:
+                    b = reg_bases[cur_reg]
+                    out.append(f"{'':6s}{'SETL':6s}{b:05o}B      {b:05o}B")
+                elif re.match(r'^[A-Z]+[0-7]+$', cur_reg):
+                    out.append(f"{'':6s}{'SETL':6s}{cur_reg:<12s}{cur_reg:<12s}")
             defined_regs.add(cur_reg)
             if exec_reg and exec_reg in reg_bases:
                 defined_regs.add(exec_reg)
@@ -81,10 +93,11 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000):
         if cur_reg is not None and OCT_RE.match(parts[0]) and len(parts) >= 2:
             cur_idx = int(parts[0], 8)
             parts = parts[1:]
-        if cur_reg and cur_idx == 0 and cur_reg in ca_labels:
+        cand = f"{cur_reg}{cur_idx:o}" if (cur_reg and cur_idx > 0) else (cur_reg or "")
+        if cand and cand in ca_labels:
             tag = ""
         else:
-            tag = f"{cur_reg}{cur_idx:o}" if (cur_reg and cur_idx > 0) else (cur_reg or "")
+            tag = cand
         if exec_reg and exec_reg in reg_bases:
             etag = f"{exec_reg}{cur_idx:o}" if cur_idx > 0 else exec_reg
             eaddr = reg_bases[exec_reg] + cur_idx

@@ -1,5 +1,17 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/tape_merge_1103a.use: Transcribe the 1961 UNICODE
+	  Tape Merge & Correction Routine (PX 1790 Vol. I, Sec. III.2,
+	  pp. 217-287, 40 regions RQ..CD and PZ across 00035-03134).
+	* tools/use2uasm.py (conv_operand, convert_use): Support continuation
+	  IA <REG><OCT> headers without duplicate CA labels, Q<oct> offsets,
+	  and BU<oct> buffer offsets.
+	* examples/README, Makefile (test-unicode-merge): Document and verify
+	  zero-warning assembly and exact octal region layout for
+	  tape_merge_1103a.use.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/sentinel_blocks_1103a.use: Transcribe the 1961
 	  UNICODE System Tape Sentinel Blocks (PX 1790 Vol. I, Sec. III.1,
 	  pp. 203-213, regions ZZ, CC, CE, ZU, ZW, ZX, ZY, ZC at 7230-7604).

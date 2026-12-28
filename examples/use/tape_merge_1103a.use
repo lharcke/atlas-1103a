@@ -1,0 +1,1578 @@
+      RE    PX 1790 VOL. I SEC. III.2 (PP. 252-287)
+      RE    UNICODE TAPE MERGE ROUTINE (1103A & 1105)
+      RE    REGIONS RQ..CD (00035-02652) AND PZ (03071-03134)
+      RE    GQ761
+      RE    PZ3071
+      RE    ZA77000
+      RE    UC2507
+      RE    RQ35
+      RE    RR52
+      RE    RS110
+      RE    LP140
+      RE    CN147
+      RE    CX232
+      RE    XY273
+      RE    JL375
+      RE    XX433
+      RE    VF525
+      RE    MG543
+      RE    MN604
+      RE    NW711
+      RE    MP770
+      RE    KW1003
+      RE    BJ1042
+      RE    UN1077
+      RE    NR1164
+      RE    ET1213
+      RE    SV1310
+      RE    LC1374
+      RE    SR1453
+      RE    XZ1553
+      RE    WT1655
+      RE    NZ1736
+      RE    ZR1766
+      RE    WX2005
+      RE    FT2045
+      RE    PB2105
+      RE    DL2205
+      RE    RB2246
+      RE    LN2340
+      RE    DR2353
+      RE    MR2375
+      RE    RC2471
+      RE    WS2534
+      RE    PA2540
+      RE    CD2575
+      RE    UP2653
+      RE    UQ2675
+      RE    US2705
+      RE    UW2745
+      RE    FC2771
+      RE    DT40002
+      RE    BR7635
+      RE    TM5
+      RE    BU4225
+      RE    CB6125
+      RE    GZ3073
+      RE    GR5735
+      RE    TB3073
+      IA    RQ
+0     RJ    PZ2         PZ          MJ 0 RQ2 ON 1103A TAPE
+1     EF    0           VF14        SET BYPASS
+2     MJ    30000       SV          IF MJ3 SET GO TO SV, ELSE COPY TAPE
+3     RJ    ET42        SR60        SET UP TAPE COMMANDS AND PARITY REREAD
+4     RJ    MG14        MG          READ LABEL, CHECK AND WRITE
+5     RJ    XY11        RQ10        SET END OF TAPE EXIT FOR PARITY REREAD
+6     TV    RQ13        RS14
+7     MJ    0           XY12
+10    RJ    XY35        RR          SET END OF TAPE EXIT FOR PARITY REREAD
+11    TV    RQ13        RS14        SET NEW EXIT FOR PARITY REREAD
+12    MJ    0           XY36        GO BACK TO FINISH REREAD
+13    0     0           RS2
+14    0     0           24
+      CA    RQ15
+      IA    PZ
+0     MJ    20000       RQ1         TEST: IS TCU2 TO BE USED? IF SO GO TO RQ1
+1     TP    PZ5         VF14        IF NOT, RESET TAPE COMMANDS FOR TCU1
+2     RP    20014       30000
+3     CC    VF          PZ4
+4     03    0           0
+5     00    10000       4000
+      CA    PZ6
+      IA    RR
+0     EF    0           VF          START READ
+1     TP    RQ14        TM2         SET BUFFER INDEX
+2     TU    RR35        RR7         SET INITIAL READ ADDRESSES
+3     TV    RR35        RR6
+4     TP    CN4         TM4         SET BLOCKETTE INDEX
+5     RP    10024       RR7         READ BLOCKETTE
+6     ER    10000       30000
+7     TP    30000       A           TEST: IS IT END OF TAPE BLOCKETTE?
+10    EJ    CX6         RS          IF SO GO TO RS
+11    RA    RR6         CN5         SET FOR NEXT BLOCKETTE
+12    RA    RR7         CN12
+13    IJ    TM4         RR5         TEST: FINISHED WITH BLOCK?
+14    ER    0           A           CHECK PARITY
+15    ZJ    RS11        RR16
+16    RJ    RR16        RR17
+17    IJ    TM2         RR4         IS BUFFER FULL?
+20    EF    0           VF10        IF SO, STOP TAPE
+21    EF    0           VF12        START WRITE ON SERVO 5
+22    TP    RQ14        TM2         SET BUFFER INDEX
+23    TV    RR35        RR26        SET INITIAL WRITE ADDRESS
+24    TP    CN4         TM4         SET BLOCKETTE INDEX
+25    RP    10024       RR27        WRITE BLOCKETTE
+26    EW    10000       30000
+27    RA    RR26        CN5         SET FOR NEXT BLOCKETTE
+30    IJ    TM4         RR25        FINISHED WITH BLOCK?
+31    IJ    TM2         RR24        IS BUFFER EMPTY?
+32    EF    0           VF10        IF SO STOP TAPE
+33    RJ    RR33        RR34
+34    MJ    0           RR          GO BACK TO READ MORE ITEMS
+35    0     GZ          GZ
+      CA    RR36
+      IA    RS
+0     RJ    RR16        RR11
+1     EF    0           VF10        STOP TAPE
+2     TP    RQ14        A           SET BUFFER INDEX FOR WRITE
+3     ST    TM2         TM2
+4     EF    0           VF12        START WRITE
+5     RJ    RR33        RR23
+6     EF    0           VF11        REWIND TAPE 5
+7     EF    0           VF2         REWIND TAPE 3
+10    MJ    0           RS21        GO TO RS21
+11    TV    RR6         XY5         SET ADDRESSES INTO PARITY REREAD
+12    TU    RR7         XY10
+13    RJ    XY20        JL26        REREAD
+14    RJ    RS14        RS15        SWITCH SET BY PARITY ROUTINE IF EOT
+15    TP    TM2         A           ARE MORE BLOCKS TO BE READ?
+16    ZJ    RS17        RR21
+17    EF    0           VF          IF SO, START READ AND GO TO RR16
+20    MJ    0           RR16
+21    TP    CX31        UP3         PRINT: PROGRAM NOW ON TAPE 5
+22    RJ    UP2         UP
+23    MJ    10000       RS27        IF MJ1 IS SET, GO TO EXIT
+24    TP    XX71        UP3         PRINT: PUT 1500 FT. TAPES ON SERVO 3 AND 4
+25    RJ    UP2         UP
+26    MS    0           RS27        STOP, SET TO RE-ENTER AFTER TAPES CHANGED
+27    MJ    0           ZA10        EXIT
+      CA    RS30
+      IA    SV
+0     TP    CX40        UP3         PRINT: MERGE
+1     RJ    UP2         UP
+2     TP    CX33        UP3         PRINT CORRECTION TAPE
+3     RJ    UP2         UP
+4     EF    0           VF14        SET BYPASS
+5     MJ    0           SV40        OUT TO REST OF SETUP
+6     TV    SV47        TM          SET ADDRESS OF ERROR ENTRY
+7     MJ    0           SV15
+10    TV    SV50        TM
+11    MJ    0           SV15
+12    TV    SV51        TM
+13    MJ    0           SV15
+14    TV    SV52        TM
+15    TP    LN4         30000       STORE ILLEGAL LINE NUMBER
+16    TV    TM          30000       STORE ENTRY FOR ERROR PRINT
+17    RA    SV15        CN1         SET FOR NEXT ENTRY
+20    RA    SV16        CN1
+21    TP    CN52        LN3         SET LN3 TO ZERO
+22    MJ    0           LN2         EXIT
+23    TP    SV15        TM          STORE NO. OF ILLEGAL LINE NOS. IN INDEX
+24    RS    TM          SV55
+25    LT    43          TM
+26    TU    SV54        SV32        SET UP INITIAL ADDRESSES
+27    TU    SV53        SV33
+30    IJ    TM          SV32        FINISHED WITH ALL ERROR PRINTS
+31    MJ    0           SV43        IF SO TO SV43
+32    TV    30000       SV34        SET ENTRY TO LNP NO. 3
+33    TP    30000       LN4         SEND LINE NUMBER TO LNP NO. 3
+34    RJ    LN2         30000       GO TO LNP FOR ERROR PRINT
+35    RA    SV32        CN14        SET FOR NEXT PRINT
+36    RA    SV33        CN14
+37    MJ    0           SV30        GO BACK FOR REMAINING ITEMS
+40    TP    CX36        XX10        SET PRINT FOR LABEL CHECK
+41    RP    30003       SV43
+42    TP    CX20        XX13
+43    TV    SV55        SV15        SET INITIAL ERROR ENTRIES
+44    TV    SV54        SV16
+45    RJ    SV45        SV46
+46    MJ    0           WX
+47    00    0           PA11        LINE NUMBER ERROR PRINT ENTRY ADDRESSES
+50    00    0           PA16
+51    00    0           PA23
+52    00    0           PA30
+53    00    BR          0
+54    00    BR1         BR1
+55    TP    LN4         BR          PRINT: SENTENCE - - - (DELETE)
+56    TP    CX35        UP3
+57    RJ    UP2         UP
+60    MJ    0           30000
+61    TP    XX24        UP3         PRINT: TOO MANY CORRECTIONS 300 IS MAXIMUM
+62    RJ    UP2         UP
+63    MJ    0           ET7
+      CA    SV64
+      IA    WX
+0     EF    0           VF3         READ LABEL
+1     RP    10170       WX3
+2     ER    10000       BU
+3     ER    0           A           CHECK PARITY
+4     ZJ    JL12        WX5
+5     TP    CX25        LC3         CHECK LABEL
+6     TP    CX30        LC4
+7     RJ    LC2         LC
+10    ZJ    WX13        WX11        WAS LABEL IN ERROR?
+11    EF    0           VF2         IF SO, REWIND TAPE & STOP SET TO RE-ENTER
+12    MS    0           SV2
+13    EF    0           VF          IF NOT START READ
+14    TV    RB53        PB7
+15    TV    CN22        PB4
+16    TV    CN23        PB5
+17    TP    CN7         TM5
+20    TU    CN46        PB6
+21    TU    CN46        PB7
+22    TV    CN20        FT20
+23    TU    CN20        CN17
+24    TV    CN25        FT5         SET INITIAL BUFFER STORAGE ADDRESS
+25    TP    CN4         TM4         SET BLOCK INDEX
+26    TV    CN24        FT2         SET INITIAL DRUM ADDRESS
+27    RP    10170       WX31        READ 1 BLOCK
+30    ER    10000       BU
+31    ER    0           A           CHECK PARITY
+32    ZJ    JL21        WX33
+33    TV    WX35        MP2         CHECK: END OF TAPE
+34    RJ    MP5         MP
+35    TV    MN25        MP5         IF SO TO ET1
+36    EJ    CX6         ET1
+37    MJ    0           FT23        IF NOT, TO FT23
+      CA    WX40
+      IA    FT
+0     RJ    PB35        PB          PROCESS BLOCKETTE
+1     ER    10000       A           READ 1ST WORD
+2     TP    A           30000       STORE 1ST WORD
+3     EJ    CX6         ET          END OF TAPE? IF SO TO ET
+4     RP    10023       FT6         READ REST OF BLOCKETTE
+5     ER    10000       30000
+6     RA    FT2         CN5         INCREMENT ADDRESSES
+7     RA    FT5         CN5
+10    IJ    TM4         FT          FINISHED WITH BLOCK?
+11    ER    0           A           CHECK PARITY
+12    ZJ    JL          FT13
+13    RJ    FT13        FT14        END OF TAPE SWITCH
+14    RJ    FT14        FT15        LAST BLOCK OF GROUP SWITCH
+15    IJ    TM5         FT24        TEST: IS BUFFER FULL?
+16    EF    0           VF10        IF SO, STOP TAPE
+17    RP    33220       FT21        TRANSFER CORRECTIONS TO DRUM
+20    TP    BU          30000
+21    RJ    ET20        ET11        OUT TO PRINT ERRORS AND PROCESS DELETE NOS.
+22    RJ    FT14        FT26        SET LAST BLOCK OF GROUP SWITCH
+23    TU    FT20        PB          RESET FIRST BUFFER ADDRESS
+24    TP    CN4         TM4         SET BLOCK INDEX
+25    MJ    0           FT          GO BACK TO FT
+26    EF    0           VF          START READ
+27    TV    WX2         FT2         RESET INITIAL BUFFER ADDRESS
+30    SP    FT2         0
+31    SA    CN          0
+32    TV    A           FT5
+33    TP    CN10        TM5         SET BUFFER INDEX
+34    TP    CN4         TM4         SET BLOCK INDEX
+35    RA    FT20        CN11        SET FOR NEXT DRUM TRANSFER
+36    TV    CN41        RB50
+37    MJ    0           FT
+      CA    FT40
+      IA    PB
+0     TP    BU          A           SENTENCE NUMBER TO A
+1     EJ    CX7         PB22        IS IT ALL SPACES? IF SO, GO TO PB22
+2     TP    A           LN4         PROCESS LINE NUMBER
+3     RJ    LN2         LN1
+4     TP    LN3         30000       STORE LINE NO. IN TABLE
+5     TP    CN17        30000       STORE DIRECTORY WORD IN TABLE
+6     TP    30000       A           TEST: IS ITEM OUT OF SEQUENCE?
+7     TJ    30000       PB74
+10    TU    PB6         PB7         SET FOR NEXT TABLE ENTRY
+11    RA    PB6         CN14
+12    RA    PB4         CN1
+13    RA    PB5         CN1
+14    IJ    CX26        PB33        HAVE 300 CORRECTIONS BEEN PROCESSED?
+15    TV    PB35        FT          IF SO, SET TO IGNORE REMAINING CORRECTIONS
+16    RA    FT          CN
+17    RJ    FT13        PB35        BACK TO READ, REMAINDER OF BLOCK
+20    EF    0           VF10        STOP TAPE
+21    MJ    0           SV61        GO TO SV61 TO INDICATE ERROR
+22    TP    PB          A           SET UP TEST
+23    AT    CN13        PB24
+24    TP    PB1         A           TEST: IS FIRST WORD OF SENTENCE DELETE?
+25    EJ    RB62        DL
+26    MJ    0           PB36        IF NOT, GO TO PB36
+27    SP    PB5         17          CONTINUATION OF LAST SENTENCE
+30    SS    CN14        0
+31    TU    A           PB32
+32    RA    30000       CN5
+33    RA    PB          CN12        SET FOR NEXT BLOCKETTE
+34    RA    CN17        CN12        SET FOR NEXT TABLE ENTRY
+35    MJ    0           30000       EXIT
+36    TU    PB24        PB41
+37    TP    CX7         A
+      CA    PB40
+      IA    PB40
+40    RP    20020       PB27        FIND 1ST WORD THAT IS NOT ALL SPACES
+41    TJ    30000       PB42
+42    TP    RB63        A           SET ADDRESS OF 1ST WORD INTO PB24 AND PB47
+43    ST    Q           TM
+44    LA    A           17
+45    AT    PB24        PB24
+46    TU    A           PB47
+47    TP    30000       A           IF WORD IS DELETE, GO TO DL
+50    EJ    RB62        DL
+51    RP    20005       PB27        IF WORD IS NOT DELETE, TEST ALIGNMENT
+52    EJ    RB55        PB53
+53    TP    RB64        A           SET NUMBER OF SHIFTS
+54    ST    Q           TM
+55    LA    A           1
+56    SA    TM          1
+57    TV    A           PB65
+60    TU    PB47        PB64        ALIGN SENTENCE AND STORE
+61    TP    CN37        TM
+62    TV    DL2         PB66
+63    MJ    0           PB70
+64    SP    30000       44
+65    SA    30000       30000
+66    TP    A           30000
+67    RA    PB66        CN
+70    TU    PB64        PB65
+71    RA    PB64        CN13
+72    IJ    TM          PB64
+73    MJ    0           RB67        GO TO RB67
+74    TV    PB77        PB7         SET TO BYPASS OUT OF SEQUENCE TEST
+75    TV    PB77        CN30        SET ADDRESS OF 1ST OUT OF SEQUENCE ITEM
+76    TV    PB77        RB53
+77    MJ    0           PB10
+      CA    PB100
+      IA    DL
+0     TU    PB24        DL2
+1     RP    30006       DL3         PUT ALIGNED DELETE COMMAND INTO TM6-TM13
+2     TP    30000       TM6
+3     TV    PB4         DL5
+4     RP    10002       DL6         FILL OUTPUT LINES IN TABLE WITH SPACES
+5     TP    CX7         30000
+6     TP    CN15        Q
+7     QT    TM10        A           TEST: IS MORE THAN ONE SENTENCE TO BE DELETED?
+10    EJ    RB54        DL31
+11    SP    TM11        44          POSITION SENTENCE NUMBER
+12    SA    TM10        30
+13    TP    A           TM12
+14    TV    DL5         DL27        SET UP STORAGE ADDRESS FOR LINE NUMBER
+15    TV    DL5         RB47
+16    TV    PB5         RB52
+17    RJ    RB44        RB40        FIND LENGTH OF NUMBER
+20    LQ    CN15        Q22
+21    MJ    0           DL27
+22    TP    DL40        Q           SET MASK INTO Q
+23    MJ    0           DL27
+24    TP    DL36        Q
+25    MJ    0           DL27
+26    TP    DL37        Q
+27    QS    TM12        30000       SET LINE NUMBER INTO TABLE AND INTO A
+30    MJ    0           RB65        GO TO RB65
+31    TV    PB4         RB5         SET STORAGE ADDRESS
+32    TV    PB4         RB15
+33    TV    PB4         RB36
+34    LQ    CN15        Q22         SET MASK INTO Q
+35    MJ    0           RB          GO TO RB
+36    77    77770       0
+37    77    77777       70000
+40    77    77000       0
+      CA    DL41
+      IA    RB
+0     QT    TM12        A           MASK OUT CHARACTER
+1     TP    A           A
+2     RP    20005       RB4         CHECK ALIGNMENT OF THRU
+3     EJ    CX          RB10
+4     TP    CN6         Q           CHARACTER WAS NOT T,H,R,U OR SPACE
+5     QS    TM10        30000
+6     TV    PB5         DL5         SET NEW OUTPUT STORAGE
+7     MJ    0           DL14
+10    TP    RB64        A           WAS FIRST CHARACTER OF TM12 A T?
+11    ST    Q           TM
+12    TJ    CN3         RB25
+13    SP    TM11        44          IF SO, ALIGN TM10 AND TM11
+14    SA    TM10        36
+15    TP    A           30000       STORE 1ST LINE NUMBER IN TABLE
+16    LA    TM          A1          SET NO. OF SHIFTS TO ALIGN SECOND LINE NO.
+17    SA    TM          1
+20    TV    A           RB22
+21    SP    TM13        44          ALIGN SECOND LINE NO. AND PUT INTO TM12
+22    SA    TM12        30000
+23    TP    A           TM12
+24    MJ    0           RB6         GO TO RB6
+25    LA    A           1           SET NO. OF SHIFTS TO ALIGN FIRST LINE NO.
+26    SA    TM          1
+27    TV    A           RB32
+30    TP    CN3         A           ADJUST INDEX IN TM
+31    ST    TM          TM
+32    SP    CN50        30000       PUT MASK INTO Q
+33    TP    A           Q
+34    SP    TM11        44          STORE 1ST LINE NO. IN TABLE
+35    SA    TM10        36
+36    QS    A           30000
+37    MJ    0           RB16        GO TO RB16
+      CA    RB40
+      IA    RB40
+40    TP    CN2         TM          SET SPACE TEST INDEX TO 3
+41    LQ    TM12        Q6          MASK OUT CHARACTER AND CHECK FOR SPACE
+42    LQ    Q           6
+43    QT    CN6         A
+44    EJ    CN          30000
+45    RA    RB44        CN1         IF NO SPACE IS FOUND, SET NEXT CHAR
+46    IJ    TM          RB42
+47    TP    TM12        30000       IF NO MORE CHARS, STORE ALL OF TM12
+50    TV    PB4         30000       SET TABLE ADDRESS INTO DELETE LIST
+51    RA    RB50        CN          SET FOR NEXT DELETE ITEM
+52    TP    TM12        30000       STORE 2ND LINE NUMBER IN TABLE
+53    MJ    0           PB74        EXIT TO PB74
+54    00    6           50000
+55    01    27304       63066
+56    01    01273       04630
+57    01    01012       73046
+60    01    01010       12730
+61    01    01010       10127
+62    27    30463       06630
+63    00    0           20017
+64    00    0           20005
+65    TP    A           TM12        STORE LINE NUMBER IN TM12 AND GO TO RB50
+66    MJ    0           RB50
+67    TP    TM6         A           TEST: IS FIRST WORD DELETE?
+70    EJ    RB62        DL3
+71    MJ    0           PB27
+      CA    RB72
+      IA    ET
+0     RJ    FT13        FT4         SET END OF TAPE SWITCH TO EXIT TO ET1
+1     EF    0           VF10        STOP TAPE
+2     TU    PB          ET3         SET NEXT LINE NUMBER ADDRESS
+3     TP    30000       A           END OF TAPE? IF SO, GO TO ET7
+4     EJ    CX6         ET7
+5     RJ    PB35        PB1         IF NOT, PROCESS LINE NUMBER
+6     MJ    0           ET2         GO BACK FOR NEXT ITEM
+7     EF    0           VF2         REWIND TAPE 4
+10    RJ    FT17        FT17        TRANSFER LAST GROUP OF CORRECTIONS TO DRUM
+11    RJ    SV45        SV23        PRINT LINE NUMBER PROCESSOR ERRORS
+12    TP    RB50        TM3         SET TO PROCESS DELETE COMMAND ITEM NUMBERS
+13    RS    TM3         CN41
+14    SP    CN41        17
+15    TU    A           ET22
+16    IJ    TM3         ET22        FINISHED WITH ALL DELETE COMMAND ITEM NOS?
+17    RJ    SV45        SV23        PRINT LINE NUMBER PROCESSOR ERRORS
+20    RJ    ET20        ET21        EXIT WHEN USED AS SUBROUTINE
+21    MJ    0           ET70        EXIT AFTER END OF TAPE HAS BEEN FOUND
+22    TP    30000       A           SET ADDRESS OF ITEM NUMBER TO BE PROCESSED
+23    TV    A           ET31
+24    LA    A           17
+25    TU    A           ET27
+26    TP    CN          TM1
+27    TP    30000       LN4
+30    RJ    LN2         LN          PROCESS LINE NUMBER AND STORE
+31    TP    LN3         30000
+32    RA    ET27        CN13        SET TO PROCESS NEXT ITEM NO. OF DELETE CMD
+33    RA    ET31        CN
+34    IJ    TM1         ET27        FINISHED WITH BOTH LINE NUMBERS?
+35    RA    ET22        CN13        IF SO, SET FOR NEXT DELETE ITEM
+36    MJ    0           ET16
+37    TP    CN52        TM17        SET OUT OF SEQUENCE ITEM COUNTER TO ZERO
+40    TP    CN52        TM15
+41    TP    CX37        XX10        RESET TAPE LABEL ERROR PRINT FOR SERVO 3
+42    RP    30003       ET44
+43    TP    CX15        XX13
+44    TP    CX34        UP3         PRINT: PROGRAM TAPE
+45    RJ    UP2         UP
+46    TP    CN4         TM10        SET UP WRITE FILL COUNTER AND TEMP
+47    TP    CN4         TM5
+50    TU    CN46        ET52        FIND ADDRESS OF FIRST NON ZERO TABLE ENTRY
+51    TP    CN43        TM1
+52    TP    30000       A
+53    ZJ    ET56        ET54
+54    RA    ET52        CN14
+55    IJ    TM1         ET52
+56    SP    ET52        0
+57    SS    CN46        70
+60    AT    CN          TM
+61    RS    CN43        TM
+62    TU    ET52        MN42        SET UP ADDRESS OF 1ST NON ZERO TABLE ENTRY
+63    TU    ET52        MN63
+64    RA    ET52        CN13
+65    TU    A           MN54
+66    RP    30003       MG          SET UP PRINTOUT FOR OUT OF SEQUENCE ITEMS
+67    TP    CN55        XX21
+70    TP    CN30        A           IF 1ST TABLE ITEM WAS A DELETE ADJUST
+71    EJ    CN22        GQ
+72    TJ    CN51        SR
+73    TV    PB4         CN30
+74    MJ    0           SR          GO TO SR
+      CA    ET75
+      IA    GQ
+0     RA    CN30        CN1         SET NEW NUMBER OF IN SEQUENCE ITEMS
+1     MJ    0           SR
+      CA    GQ2
+      IA    XX
+0     01    01010       10101       UP PARAMETERS & XS3 CODES FOR PRINTOUTS
+1     47    30543       23022       SP SP SP SP SP SP MERGE.
+2     26    51545       43026       CORRECTION TAPE
+3     66    34515       00166
+4     24    52300       12277
+5     71    54515       03201       WRONG TAPE SERVO - - - SHOULD BE - - -
+6     66    24523       00165
+7     30    54705       10177
+10    01    01010       10101
+11    65    33516       74627
+12    01    25300       17777
+13    01    01010       10101
+14    01    01010       10101
+15    01    01010       10101
+16    65    30506       63050       SENTENCE - - - - - - (DELETE)
+17    26    30010       10101
+20    17    27304       63066
+21    30    43010       10101
+22    52    54513       25424       PROGRAM TAPE
+23    47    01662       45230
+24    00    XX25        6
+25    66    51510       14724       TOO MANY CORRECTIONS 300 IS MAXIMUM
+26    50    73012       65154
+27    54    30266       63451
+30    50    65010       60303
+31    01    34650       14724
+32    72    34476       74701
+33    52    24543       46673
+34    01    54305       43024       PARITY REREAD FAILS: TO REREAD START.
+35    27    01312       43446       TO IGNORE ERROR SET A NOT = 0 AND START
+36    65    22016       65101
+37    54    30543       02427
+40    01    65662       45466
+41    22    01665       10134
+42    32    50515       43001
+43    30    54545       15401
+44    65    30660       12401
+45    50    51660       17601
+46    03    01245       02701
+47    65    66245       46622
+50    52    24543       46673       PARITY ERROR IGNORED
+51    01    30545       45154
+52    01    34325       05154
+53    30    27227       77777
+54    00    XX50        4
+55    01    01010       10101       SP SP SP SP SP SP PROGRAM NOW ON TAPE 5.
+56    52    54513       25424
+57    47    01505       17101
+60    51    50016       62452
+61    30    01102       27777
+62    01    01010       10101       SP SP SP SP SP SP PUT 1500 FT. TAPES ON S. 3 AND 4
+63    52    67660       10410
+64    03    03013       16622
+65    01    66245       23065
+66    01    51500       16522
+67    01    06012       45027
+70    01    07227       77777
+71    00    XX62        7
+      CA    XX72
+      IA    SR
+0     TV    PB4         CN43        SET TOTAL NUMBER OF ITEMS
+1     RS    CN43        CN22
+2     LT    43          CN43
+3     TV    CN30        CN44        SET NUMBER OF IN SEQUENCE ITEMS
+4     RS    CN44        CN22
+5     LT    43          CN45
+6     SP    CN45        20          SET UP TRANSFER COMMAND
+7     AT    CN33        ZR10
+10    TU    CN46        XZ
+11    SP    CN45        20
+12    AT    XZ          A
+13    TU    A           XZ1
+14    TP    XZ1         TM
+15    TP    CN37        TM1
+16    TV    XZ20        SR21
+17    TV    XZ15        SR23
+20    RA    TM          CN14        SET ADDRESSES INTO COMPARES
+21    TU    A           30000
+22    RA    TM          CN14
+23    TU    A           30000
+24    RA    SR21        CN35
+25    RA    SR23        CN35
+26    IJ    TM1         SR20
+27    TV    SR70        XZ4         SET INITIAL EXITS OF SWITCHES
+30    TP    XZ4         A
+31    AT    CN61        XZ31
+32    AT    CN61        XZ51
+33    AT    CN61        XZ71
+34    TV    SR71        XZ21
+35    TP    XZ21        A
+36    AT    CN1         XZ41
+37    AT    CN1         XZ61
+40    AT    CN1         XZ101
+41    TV    SR72        WT10
+42    TP    WT10        A
+43    AT    CN61        WT32
+44    TV    SR73        WT21        SET SWITCH J TO WT44
+45    TV    SR74        WT43        SET SWITCH L TO WT46
+46    TV    SR75        NZ10        SET SWITCH M TO NZ26
+47    TP    CN45        A           SET NO. COMPARES INDEX
+50    ST    CN          TM
+51    RA    CN45        CN47        FORM NEW NO. OF IN SEQUENCE ITEMS
+52    TJ    CN43        SR64        TEST: IS TOTAL NO. OF ITEMS > NEW NO.
+53    TP    CN43        TM1
+54    TV    PB4         SR56
+55    RP    10036       SR57        FILL REMAINDER OF TABLE WITH LARGEST NUMBER
+56    TP    CN50        30000
+57    RJ    ZR10        SR66
+60    TV    SR77        XY11        SET PARITY REREAD EXITS FOR PROGRAM TAPE
+61    TV    SR76        XY35
+62    RP    20005       ET37        RESET TAPE READ CODES FOR SERVO 3
+63    RS    VF          VF15
+64    TP    CN45        TM1
+65    RS    TM1         CN
+66    TV    CN54        ZR5
+67    MJ    0           XZ
+70    0     0           WT
+71    0     0           WT51
+72    0     0           NZ
+73    0     0           WT44
+74    0     0           WT46
+75    0     0           NZ26
+76    0     0           XY65
+77    0     0           XY73
+      CA    SR100
+      IA    XZ
+0     TP    30000       A           COMPARE A
+1     TJ    30000       XZ5
+2     TU    XZ1         WT1
+3     TU    WT50        XZ1
+4     MJ    0           WT          SWITCH A
+5     TU    XZ          WT1
+6     RA    XZ          CN14
+7     IJ    TM          XZ4
+10    TU    WT50        XZ
+11    MJ    0           XZ4
+12    TP    30000       A           COMPARE B
+13    TJ    30000       XZ17
+14    TU    XZ13        WT2
+15    TU    WT50        XZ13
+16    MJ    0           XZ21
+17    TU    XZ12        WT2
+20    TU    WT50        XZ12
+21    MJ    0           WT51        SWITCH B
+22    TP    30000       A           COMPARE C
+23    TJ    30000       XZ27
+24    TU    XZ23        WT12
+25    TU    WT50        XZ23
+26    MJ    0           XZ31
+27    TU    XZ22        WT12
+30    TU    WT50        XZ22
+31    MJ    0           WT11        SWITCH C
+32    TP    30000       A           COMPARE D
+33    TJ    30000       XZ37
+34    TU    XZ33        WT13
+35    TU    WT50        XZ33
+36    MJ    0           XZ41
+37    TU    XZ32        WT13
+      CA    XZ40
+      IA    XZ40
+40    TU    WT50        XZ32
+41    MJ    0           WT53        SWITCH D
+42    TP    30000       A           COMPARE E
+43    TJ    30000       XZ47
+44    TU    XZ43        WT23
+45    TU    WT50        XZ43
+46    MJ    0           XZ51
+47    TU    XZ42        WT23
+50    TU    WT50        XZ42
+51    MJ    0           WT22        SWITCH E
+52    TP    30000       A           COMPARE F
+53    TJ    30000       XZ57
+54    TU    XZ53        WT24
+55    TU    WT50        XZ53
+56    MJ    0           XZ61
+57    TU    XZ52        WT24
+60    TU    WT50        XZ52
+61    MJ    0           WT55        SWITCH F
+62    TP    30000       A           COMPARE G
+63    TJ    30000       XZ67
+64    TU    XZ63        WT34
+65    TU    WT50        XZ63
+66    MJ    0           XZ71
+67    TU    XZ62        WT34
+70    TU    WT50        XZ62
+71    MJ    0           WT33        SWITCH G
+72    TP    30000       A           COMPARE H
+73    TJ    30000       XZ77
+74    TU    XZ73        WT35
+75    TU    WT50        XZ73
+76    MJ    0           XZ101
+77    TU    XZ72        WT35
+100   TU    WT50        XZ72
+101   MJ    0           WT57        SWITCH H
+      CA    XZ102
+      IA    WT
+0     RJ    XZ4         XZ12        SET SWITCH A TO EXIT TO WT1 AND GO TO XZ12
+1     TP    30000       A           COMPARE I
+2     TJ    30000       WT6
+3     TU    WT2         NZ1
+4     TV    XZ20        NZ22
+5     MJ    0           WT10
+6     TU    WT1         NZ1
+7     TV    XZ10        NZ22
+10    MJ    0           NZ          SWITCH I
+11    RJ    XZ31        XZ32        SET SWITCH C TO EXIT TO WT12 AND GO TO XZ32
+12    TP    30000       A           COMPARE J
+13    TJ    30000       WT17
+14    TU    WT13        NZ2
+15    TV    XZ40        NZ23
+16    MJ    0           WT21
+17    TU    WT12        NZ2
+20    TV    XZ30        NZ23
+21    MJ    0           WT44        SWITCH J
+22    RJ    XZ51        XZ52        SET SWITCH E TO EXIT TO WT23 AND GO TO XZ52
+23    TP    30000       A           COMPARE K
+24    TJ    30000       WT30
+25    TU    WT24        NZ12
+26    TV    XZ60        NZ24
+27    MJ    0           WT32
+30    TU    WT23        NZ12
+31    TV    XZ50        NZ24
+32    MJ    0           NZ11        SWITCH K
+33    RJ    XZ71        XZ72        SET SWITCH G TO EXIT TO WT34 AND GO TO XZ72
+34    TP    30000       A           COMPARE L
+35    TJ    30000       WT41
+36    TU    WT35        NZ13
+37    TV    XZ100       NZ25
+40    MJ    0           WT43
+41    TU    WT34        NZ13
+42    TV    XZ70        NZ25
+43    MJ    0           WT46        SWITCH L
+44    TV    WT10        WT21        SET SWITCH J TO EXIT TO NZ1 AND GO TO COMP K
+45    MJ    0           WT23
+46    TV    WT32        WT43        SET SWITCH L TO EXIT TO NZ11 AND GO TO COMP M
+47    MJ    0           NZ1
+50    00    CN50        0
+51    TV    XZ4         XZ21
+52    MJ    0           XZ22
+53    TV    XZ31        XZ41
+54    MJ    0           XZ42
+55    TV    XZ51        XZ61
+56    MJ    0           XZ62
+57    TV    XZ71        XZ101
+60    MJ    0           WT1
+      CA    WT61
+      IA    NZ
+0     RJ    WT10        WT12        COMPARE M
+1     TP    30000       A
+2     TJ    30000       NZ6
+3     TU    NZ2         ZR
+4     TV    NZ23        ZR15
+5     MJ    0           NZ10
+6     TU    NZ1         ZR
+7     TV    NZ22        ZR15
+10    MJ    0           NZ26        SWITCH M
+11    RJ    WT32        WT34        COMPARE N
+12    TP    30000       A
+13    TJ    30000       NZ17
+14    TU    NZ13        ZR1
+15    TV    NZ25        ZR16
+16    MJ    0           ZR
+17    TU    NZ12        ZR1
+20    TV    NZ24        ZR16
+21    MJ    0           ZR
+22    0     0           30000       STORAGE FOR RETURN ADDRESS
+23    0     0           30000
+24    0     0           30000
+25    0     0           30000
+26    TV    NZ21        NZ10        SET SWITCH M TO ZR AND GO TO COMPARE N
+27    MJ    0           NZ12
+      CA    NZ30
+      IA    ZR
+0     TP    30000       A           COMPARE P
+1     TJ    30000       ZR12
+2     TU    ZR1         ZR5
+3     TV    ZR16        ZR7
+4     RP    30002       ZR6         TRANSFER TABLE ITEM TO BUFFER
+5     TP    30000       30000
+6     RA    ZR5         CN1         SET NEXT BUFFER ADDRESS
+7     IJ    TM1         30000       TEST: FINISHED WITH THIS GROUP OF ITEMS?
+10    RP    30000       30000       YES: TRANSFER SORTED STRING BACK TO TABLE
+11    TP    BU          TB
+12    TU    ZR          ZR5
+13    TV    ZR15        ZR7
+14    MJ    0           ZR4
+15    00    0           30000
+16    00    0           30000
+      CA    ZR17
+      IA    MG
+0     EF    0           VF3         READ LABEL BLOCK
+1     RP    10170       MG3
+2     ER    10000       BU
+3     ER    0           A           CHECK PARITY
+4     ZJ    JL24        MG5
+5     TP    CX24        LC3         CHECK LABEL
+6     TP    CX30        LC4
+7     RJ    LC2         LC
+10    ZJ    MG13        MG11        WAS LABEL CORRECT?
+11    EF    0           VF2         IF NOT, REWIND TAPE AND STOP
+12    MS    0           MG
+13    EF    0           VF13        IF SO, WRITE LABEL BLOCK ON TAPE 5
+14    RP    10170       MG16
+15    EW    10000       BU
+16    EF    0           VF          START READ
+17    SP    MN1         17          SET UP INITIAL BUFFER ADDRESSES
+20    TU    A           MN5
+21    SP    CN24        17
+22    TU    A           MN13
+23    TV    MN1         MN36
+24    TV    CN24        MN12
+25    TP    CN4         TM4         SET BLOCK INDEX
+26    TP    CN4         TM2         SET BUFFER INDEX
+27    TP    CN62        TM1         SET NO. OF BLOCKETTES INTO TM1 AND TM3
+30    TP    CN62        TM3
+31    TU    MN5         NW23
+32    TV    MN77        MN64
+33    TU    MN5         KW3
+34    TV    CN26        MN63
+35    TV    NW56        MN65
+36    TU    CN26        KW5         SET INITIAL CORRECTION BUFFER ADDRESS
+37    TU    CN26        KW6
+40    TP    CX7         LN3         MN MUST EQUAL MG41
+      CA    MG41
+      IA    MN
+0     RP    10170       MN2         READ BLOCK
+1     ER    10000       BU
+2     ER    0           A           CHECK PARITY
+3     ZJ    XY52        MP
+4     TP    CN4         TM4         SET BLOCK INDEX
+5     TP    BU          A
+6     TP    CN          TM14
+7     RJ    NR25        MN33
+10    MJ    0           MN11
+11    RP    10024       MN13        READ BLOCKETTE
+12    ER    10000       BU
+13    TP    BU170       A           WAS LINE NO. ALL Z'S?
+14    EJ    CX6         NR
+15    RA    MN5         CN12        SET FOR NEXT BLOCKETTE
+16    MJ    0           MN17
+17    RA    MN12        CN5
+20    RA    MN13        CN12
+21    IJ    TM4         MN5         FINISHED WITH BLOCK?
+22    ER    0           A           IF SO, CHECK PARITY
+23    ZJ    XY55        MN24
+24    RJ    MN24        MN25        END OF TAPE SWITCH
+25    IJ    TM2         MN4         FINISHED FILLING BUFFER?
+26    EF    0           VF10        IF SO, STOP TAPE
+27    TP    CN4         TM14        SET TO PROCESS LINE NUMBERS OF LAST BLOCK
+30    TU    MN5         MN32
+31    TV    CN42        NR25
+32    TP    30000       A           TEST: IS LINE NUMBER ALL SPACES?
+33    EJ    CX7         MN36
+34    TP    A           LN4
+35    RJ    LN2         LN1         PROCESS LINE NUMBER
+36    TP    LN3         30000       PUT PROCESSED LINE NUMBER BACK IN BUFFER
+37    TP    LN3         A
+      CA    MN40
+      IA    MN40
+40    ZJ    NR17        NR23        TEST: WAS LINE NUMBER ILLEGAL?
+41    TP    TM15        LN3         PUT LAST LEGAL LINE NUMBER INTO LN3
+42    TP    TB          A           CORRECTION ITEM NUMBER TO A
+43    TJ    LN3         MN54        TEST: DOES CORRECTION REFER TO THIS GROUP
+44    EJ    LN3         MN54
+45    TV    MN63        MN46
+46    TP    CN50        30000       FILL NEXT CORRECTION BUFFER WITH LARGEST NO.
+47    MJ    0           NW46        GO TO NW46
+50    TV    MN52        MN64        SET NEW EXIT FOR DRUM TRANSFER COMMAND
+51    TV    MN67        MN43        SET NEW EXITS FOR TESTS AT MN43 AND MN44
+52    RJ    MN44        MN66
+53    EJ    30000       NW
+54    TP    TB1         A           TEST: IS THIS A DELETE SENTENCE?
+55    SJ    MN56        NW21
+56    RJ    MN56        MN57        EQUAL SWITCH FOR DRUM ITEMS
+57    TU    A           MN65        SET DRUM ADDRESS INTO MN65
+60    TV    A           TM14
+61    SA    CN51        17          SET NUMBER OF WORDS INTO MN64
+62    TU    A           MN64
+63    TP    TB          30000       ITEM NUMBER TO CORRECTION BUFFER
+64    RP    30000       MN50        REMAINDER OF ITEM FROM DRUM TO BUFFER
+65    TP    30000       30000
+66    SP    MN63        17          SET ADDRESS OF LAST ITEM TRANSFERRED
+67    TU    A           MN53
+70    RA    MN63        TM14
+71    AT    CN          MN65        SET NEXT CORRECTION BUFFER LOCATION
+72    RA    MN42        CN14
+73    TU    A           MN63        SET FOR NEXT TABLE ENTRY
+74    AT    CN13        MN54
+75    IJ    CN43        MN42        HAVE CORRECTIONS BEEN EXHAUSTED?
+76    MJ    0           LP          OUT TO BLOCK NEXT CORRECTION PHASE
+77    00    0           MN50
+100   TV    MN101       MN14        SET TO IGNORE ADDITIONAL LINES OF Z'S
+101   MJ    0           MN15
+102   RJ    NW44        MN54
+103   RJ    MN56        MN56
+104   MJ    0           NW3
+      CA    MN105
+      IA    NW
+0     RJ    MN56        MN102       SET EQUAL SWITCH FOR DRUM ITEMS
+1     RJ    NW44        NW44
+2     MJ    0           MN72
+3     RS    MN63        TM14        RESET TRANSFER COMMAND
+4     AT    CN          MN65
+5     TU    MN54        NW7         SET UP TEST
+6     TU    MN42        NW10
+7     TP    TB1         A           TEST: IS ITEM TO BE DELETED?
+10    TJ    TB          NW14
+11    RA    NW10        CN14        IF SO, SET TO TEST NEXT ITEM
+12    IJ    CN43        NW7         ANY MORE CORRECTION ITEMS TO BE TESTED?
+13    MJ    0           LP          OUT TO SET END OF CORRECTIONS
+14    TU    NW10        MN42
+15    TU    NW10        MN63
+16    TU    NW10        MN54        RESET TABLE ADDRESSES
+17    RA    MN54        CN13
+20    MJ    0           MN42        GO TO MN42
+21    TU    MN42        NW24
+22    TU    MN54        NW34
+23    TP    BU          A           TEST: IS PROGRAM ITEM > 1ST DELETE ADDR?
+24    TJ    30000       NW26
+25    MJ    0           NW31
+26    RA    NW23        CN12        SET TO TEST NEXT ITEM
+27    IJ    TM1         NW23        HAVE ALL ITEMS BEEN TESTED?
+30    MJ    0           MN45
+31    LQ    NW23        Q25
+32    TV    Q           NW36        SET ADDRESS OF ITEM FROM ABOVE INTO NW35
+33    TU    NW23        NW35
+34    TP    TB1         A           LAST ADDRESS OF DELETE ITEM TO A
+35    TJ    30000       NW44        TEST: IS THIS PROGRAM ITEM TO BE DELETED?
+36    TP    CN52        30000       STORE ZERO IN LINE NUMBER POSITION
+37    RA    NW35        CN12        SET FOR NEXT PROGRAM ITEM
+40    RA    NW36        CN5
+41    RA    NW23        CN12
+42    IJ    TM1         NW34        FINISHED WITH CURRENT GROUP OF ITEMS?
+43    MJ    0           NW52
+44    RJ    NW44        NW45
+45    MJ    0           NW5
+46    RJ    SV45        SV23        PRINT LINE NUMBER PROCESSOR ERRORS
+47    MJ    0           KW
+      CA    NW50
+      IA    NW52
+52    LQ    NW24        Q25
+53    TV    Q           NW54        SET ZERO AS 1ST ADDRESS OF DELETE CMD
+54    TP    CN52        30000
+55    MJ    0           MN45
+56    00    0           CB1
+      CA    NW57
+      IA    KW
+0     TP    TM10        A           SET UP WRITE FILL INDEX
+1     AT    CN          TM7
+2     EF    0           VF12        START WRITE
+3     TP    30000       A           CURRENT PROGRAM ITEM NO. TO A
+4     ZJ    KW5         KW34        IS IT TO BE DELETED?
+5     TJ    30000       KW23        IS CURRENT CORRECTION ITEM > PROG ITEM?
+6     EJ    30000       KW14        IS CURRENT CORRECTION ITEM = PROG ITEM?
+7     TU    KW5         TM          SET CORRECTION ITEM ADDRESS INTO TM
+10    RA    KW5         CN12        SET FOR NEXT CORRECTION ITEM
+11    TU    A           KW6
+12    RJ    BJ34        BJ          OUT TO SET UP AND WRITE BLOCKETTE
+13    MJ    0           KW3         BACK FOR NEXT ITEM
+14    RA    KW3         CN12        SET FOR NEXT PROGRAM ITEM
+15    TP    A           KW20
+16    IJ    TM3         KW20        FINISHED WITH ALL PROGRAM ITEMS?
+17    MJ    0           UN32        IF SO, GO TO UN32
+20    00    30000       30000       TEST: IS NEXT PROG BLOCKETTE CONTINUATION?
+21    EJ    CX7         KW14
+22    MJ    0           KW7         IF NOT, GO TO KW7
+23    TU    KW3         TM
+24    RA    KW3         CN12
+25    TP    A           KW31
+26    IJ    TM3         KW30        FINISHED WITH ALL PROGRAM ITEMS?
+27    MJ    0           UN          IF SO, GO TO UN
+30    RJ    BJ34        BJ          SET UP AND WRITE NEXT BLOCKETTE
+31    00    30000       30000
+32    EJ    CX7         KW23
+33    MJ    0           KW3
+34    RA    KW3         CN12
+35    IJ    TM3         KW3         FINISHED WITH ALL PROGRAM ITEMS?
+36    MJ    0           UN1
+      CA    KW37
+      IA    BJ
+0     IJ    TM7         BJ26        HAS WHOLE BLOCK BEEN SET UP?
+1     RJ    BJ1         BJ11
+2     RJ    BJ1         BJ13
+3     RJ    BJ1         BJ15
+4     RJ    BJ1         BJ17
+5     RJ    BJ1         BJ21
+6     RJ    BJ1         BJ23
+7     TV    CN53        BJ27        RESET STORE ADDRESS OF 1ST WRITE
+10    RJ    BJ1         BJ34        RESET SWITCH TO WRITE 1ST BLOCKETTE
+11    RP    10024       BJ25        WRITE 1ST BLOCKETTE
+12    EW    10000       30000
+13    RP    10024       BJ25        WRITE 2ND BLOCKETTE
+14    EW    10000       30000
+15    RP    10024       BJ25        WRITE 3RD BLOCKETTE
+16    EW    10000       30000
+17    RP    10024       BJ25        WRITE 4TH BLOCKETTE
+20    EW    10000       30000
+21    RP    10024       BJ25        WRITE 5TH BLOCKETTE
+22    EW    10000       30000
+23    RP    10024       BJ25        WRITE 6TH BLOCKETTE
+24    EW    10000       30000
+25    RJ    BJ25        BJ26
+26    LQ    TM          Q25         SET ADDRESS FROM TM INTO WRITE COMMAND
+27    TV    Q           BJ12
+30    RA    BJ27        CN1         SET FOR NEXT WRITE COMMAND
+31    IJ    TM5         BJ34        HAS FULL BLOCK BEEN WRITTEN?
+32    TP    CN4         TM5         RESET INDEX
+33    MJ    0           BJ7         BACK TO BJ7
+34    MJ    0           30000       EXIT
+      CA    BJ35
+      IA    UN
+0     RJ    BJ34        BJ          SET UP AND WRITE LAST BLOCK
+1     TV    BJ27        TM11        STORE INDEX AND ADDRESS OF NEXT WRITE CMD
+2     TP    TM5         TM10
+3     RJ    BJ25        BJ          WRITE REMAINDER OF BLOCK
+4     IJ    TM5         UN3
+5     EF    0           VF10        STOP TAPE
+6     RJ    UN56        UN34        TRANSFER UNWRITTEN BLOCKETTES TO TEMP
+7     MJ    0           MG16        GO BACK TO MG16 FOR NEXT GROUP
+10    TP    CN52        TM14        PUT LARGEST NUMBER INTO LN3
+11    TP    CN50        LN3
+12    TP    CN50        30000       PUT LARGEST NUMBER INTO END OF TAPE LINE
+13    RJ    UN33        MN42        OUT TO BRING IN REMAINING CORRECTIONS
+14    TP    CX6         30000       RESET ALL Z'S INTO END OF TAPE LINE
+15    LA    CN30        17          SET INDEX FOR REMAINING BLOCK(S)
+16    RA    UN64        TM5
+17    TU    CN30        TM          SET ADDRESS OF END OF TAPE LINE INTO TM
+20    RJ    BJ34        BJ          WRITE REMAINING BLOCK(S)
+21    IJ    UN64        UN20
+22    EF    0           VF10        STOP TAPE
+23    IJ    TM17        UN25        ARE THERE MORE OUT OF SEQUENCE ITEMS?
+24    MJ    0           RS6         IF NOT, GO TO RS6
+25    TP    CX27        UP3         PRINT: SENTENCE - - - OUT OF SEQUENCE
+26    TP    TM20        XX20
+27    RJ    UP2         UP
+30    RA    UN26        CN13        SET FOR NEXT ITEM
+31    MJ    0           UN23        BACK TO TEST
+32    TU    KW5         TM          SET CORRECTION ITEM ADDRESS INTO TM
+33    MJ    0           UN
+34    TU    CN42        UN37
+35    TP    CN4         TM
+36    TV    CN60        UN42        SET TEMP BUFFER ADDRESS INTO TRANSFER CMD
+37    SP    30000       17          SET ADDRESS OF ITEM INTO TRANSFER CMD
+40    TU    A           UN42
+41    RP    30024       UN43        MOVE BLOCKETTE TO TEMP BUFFER
+42    TP    30000       30000
+43    RA    UN37        CN14        SET FOR NEXT BLOCKETTE
+44    RA    UN42        CN5
+45    IJ    TM          UN37        HAVE ALL BLOCKETTES BEEN TRANSFERRED?
+46    TP    CN60        A
+47    TP    A           BJ12        RESET ADDRESSES OF WRITE COMMANDS
+50    AT    CN5         BJ14
+51    AT    CN5         BJ16
+52    AT    CN5         BJ20
+53    AT    CN5         BJ22
+54    AT    CN5         BJ24
+55    TP    TM10        TM5
+56    MJ    0           30000       EXIT
+57    TP    A           TM20        STORE SENTENCE NO. OF OUT OF SEQUENCE ITEM
+60    TP    CN52        LN3         SET A ZERO INTO LN3 SO ITEM WILL BE DELETED
+61    RA    UN57        CN          SET FOR NEXT OUT OF SEQUENCE ITEM
+62    RA    TM17        CN
+63    MJ    0           MN36
+64    0     0           14
+      CA    UN65
+      IA    NR
+0     TV    MN12        CN30        SET ADDRESS OF END OF TAPE LINE INTO CN30
+1     TP    TM4         TM16        STORE BLOCK INDEX
+2     RJ    MN24        MN100       SET END OF TAPE SWITCH TO EXIT TO NR3
+3     EF    0           VF10        STOP TAPE
+4     TP    CN30        A           COMPUTE NO. OF BLOCKETTES READ BEFORE EOT
+5     SS    CN54        0
+6     DV    CN5         TM3
+7     TP    Q           TM1
+10    TP    CN3         A           COMPUTE NO. OF LINE NUMBERS LEFT
+11    ST    TM16        TM14
+12    TV    CN30        UN12        SET ADDRESS OF END OF TAPE LINE
+13    TV    CN30        UN14
+14    SJ    UN10        NR15        IF NO LINE NUMBERS LEFT, GO TO UN10
+15    RJ    NR26        MN30        OUT TO PROCESS LINE NUMBERS
+16    MJ    0           UN10        GO TO UN10
+17    EJ    CX7         NR23        WAS LINE NUMBER ALL SPACES?
+20    TJ    TM15        UN57        WAS PREVIOUS LINE NO. > THIS LINE NO.?
+21    TP    LN3         TM15        SET CURRENT LINE NUMBER INTO TM15
+22    TP    CX7         LN3         PUT ALL SPACES INTO LN3
+23    RA    MN36        CN5         SET FOR NEXT LINE NUMBER
+24    RA    MN32        CN12
+25    IJ    TM14        MN32        FINISHED WITH ALL LINE NUMBERS
+26    MJ    0           MN41        EXIT TO MN41
+      CA    NR27
+      IA    MP
+0     TU    MN5         MP1         SET UP LINE NUMBER ADDRESS
+1     TP    30000       A           IS LINE NUMBER ALL Z'S?
+2     EJ    CX6         MP6
+3     RA    MP1         CN12        IF NOT, SET FOR NEXT LINE NUMBER
+4     IJ    TM4         MP1         FINISHED WITH ALL LINE NUMBERS?
+5     RJ    MP2         MN4         EXIT, END OF TAPE NOT FOUND
+6     EF    0           VF10        STOP TAPE
+7     LQ    MP1         Q25         SET ADDRESS OF END OF TAPE LINE INTO CN30
+10    TV    Q           CN30
+11    TP    TM4         TM16        STORE BLOCK INDEX
+12    MJ    0           NR4         GO TO NR4
+      CA    MP13
+      IA    LP
+0     TV    LP2         NR26        SET TO BYPASS CORRECTION PHASE
+1     TV    LP2         UN13
+2     MJ    0           MN45
+3     ZJ    LP4         JL30        IS PARITY ERROR TO BE IGNORED?
+4     TP    XX54        UP3         IF SO, PRINT: PARITY ERROR IGNORED
+5     RJ    UP2         UP
+6     MJ    0           XY15        GO TO XY15 TO REPOSITION TAPE
+      CA    LP7
+      IA    JL
+0     TV    FT2         XY5         SET ADDRESSES INTO REREAD
+1     SP    FT2         17
+2     TU    A           XY10
+3     RJ    FT13        FT13        CLEAR END OF TAPE INDICATOR
+4     RJ    XY20        JL26        REREAD
+5     RJ    JL5         JL6         END OF TAPE?
+6     TP    TM5         A           BUFFER INDEX = 0
+7     ZJ    JL10        FT17
+10    EF    0           VF          START READ
+11    MJ    0           FT13        EXIT
+12    TV    WX4         JL20        SET EXIT
+13    TV    CN24        XY5         SET ADDRESSES INTO REREAD
+14    SP    CN24        17
+15    TU    A           XY10
+16    RJ    XY20        JL26        REREAD
+17    RJ    JL5         JL5         CLEAR END OF TAPE INDICATOR
+20    MJ    0           30000       EXIT
+21    RJ    JL11        JL          OUT FOR SET UP
+22    TV    FT12        JL11
+23    MJ    0           FT23        EXIT
+24    RJ    JL20        JL13        OUT FOR SET UP
+25    MJ    0           MG5         EXIT
+26    RJ    JL26        JL27        DISTRIBUTOR FOR REREAD CYCLES
+27    RJ    JL26        XY1
+30    RJ    JL26        XY23
+31    RJ    JL26        XY45
+32    TP    CX32        UP3         PRINT ERROR INDICATION
+33    RJ    UP2         UP
+34    TP    CN52        A           SET A TO 0
+35    MS    0           LP3         STOP SET TO RE-ENTER
+      CA    JL36
+      IA    XY
+0     00    0           XY1
+1     TP    CN4         TM4         SET BLOCK INDEX
+2     EF    0           VF1         START READ BACKWARD 1 BLOCK
+3     TP    CN21        TM6         SET BLOCKETTE INDEX
+4     RS    XY5         CN          RESET READ COMMAND
+5     ER    10000       30000       READ WORD
+6     IJ    TM6         XY4         FINISHED WITH BLOCKETTE
+7     RS    XY10        CN12        SET FOR BLOCKETTE
+10    TP    30000       A           END OF CORRECTIONS?
+11    EJ    CX6         XY21
+12    IJ    TM4         XY3         FINISHED WITH BLOCK?
+13    ER    0           A           CHECK PARITY
+14    ZJ    JL26        XY15
+15    EF    0           VF4         MOVE FORWARD 1 BLOCK
+16    RJ    JL26        JL26        RESET DISTRIBUTOR
+17    EF    0           VF5         SET TO NORMAL BIAS
+20    MJ    0           30000       EXIT
+21    TV    XY51        JL5
+22    MJ    0           XY12
+23    EF    0           VF6         SET TO LOW BIAS
+24    TP    CN4         TM4         SET BLOCK INDEX
+25    TV    XY5         XY31        SET INITIAL ADDRESSES
+26    TU    XY10        XY34
+27    EF    0           VF3         START READ
+30    TP    CN21        TM6         SET BLOCKETTE INDEX
+31    ER    10000       30000       READ WORD
+32    RA    XY31        CN          SET FOR NEXT WORD
+33    IJ    TM6         XY31        FINISHED WITH BLOCKETTE
+34    TP    30000       A           END OF CORRECTIONS
+35    EJ    CX6         XY47
+36    RA    XY34        CN12        SET FOR NEXT BLOCKETTE
+37    IJ    TM4         XY30        FINISHED WITH BLOCK
+40    ER    0           A           CHECK PARITY
+41    ZJ    XY42        XY16
+42    TV    XY31        XY5         PARITY ERROR: RESET ADDRESSES
+43    TU    XY34        XY10
+44    MJ    0           XY1
+45    EF    0           VF7         SET TO HIGH BIAS
+46    MJ    0           XY24        GO TO REREAD
+47    TV    XY51        JL5
+50    MJ    0           XY36
+51    00    XY51        ET2
+52    RJ    XY60        XY55        SET XY GO TO EXIT TO NI AND GO TO XY55
+53    EF    0           VF          START READ
+54    MJ    0           MN4         GO TO MN4
+55    TV    MN12        XY51        SET ADDRESS INTO END OF TAPE TEST
+56    TU    MN13        XY10
+57    RJ    XY20        JL26        REREAD
+60    RJ    XY60        XY61        EXIT
+61    TP    TM2         A           TEST: IS BUFFER FULL?
+62    ZJ    XY63        MN27
+63    EF    0           VF          START READ
+64    MJ    0           MN25
+65    LQ    XY34        Q25
+66    TV    Q           CN30
+67    RJ    NR2         NR1
+70    TV    MN24        XY60
+71    TV    XY72        XY35
+72    MJ    0           XY36
+73    TV    XY5         CN30
+74    TP    CN4         A
+75    ST    TM4         TM16
+76    RJ    NR2         NR2
+77    TV    MN24        XY60
+100   RA    XY60        CN
+101   MJ    0           XY22
+      CA    XY102
+      IA    LC
+0     MJ    0           LC5
+1     RS    TM          TM          SET A = 0 TO INDICATE ERROR
+2     MJ    0           30000
+3     00    30000       30000       STORAGE FOR CORRECT LABEL
+4     00    30000       30000
+5     TP    CX5         TM3
+6     TU    LC3         LC11
+7     SP    LC3         17
+10    TU    A           LC47
+11    TP    30000       A           FIND 1ST WORD THAT IS NOT ALL SPACES
+12    EJ    CX7         LC15
+13    RP    20006       LC17        DETERMINE ALIGNMENT OF 1ST WORD
+14    EJ    CX10        LC22
+15    RA    LC11        CN13        FIND 1ST WORD THAT IS NOT ALL SPACES
+16    IJ    TM3         LC11
+17    TP    LC4         UP3         ERROR OUT TO PRINT
+20    RJ    UP2         UP
+21    MJ    0           LC1
+22    TP    CX23        A           SET UP NUMBER OF SHIFTS TO ALIGN SENTENCE
+23    ST    Q           TM
+24    EJ    CN37        LC55
+25    LA    A           1
+26    SA    TM          1
+27    TV    A           LC36
+30    TU    LC11        LC36        SET UP ADDRESSES AND INDEX
+31    RA    LC11        CN13
+32    TU    A           LC35
+33    TV    LC23        LC37
+34    TP    CN1         TM3
+35    SP    30000       44          ALIGN LABEL SO 1ST SIGNIFICANT CHAR IS LEFT
+36    SA    30000       30000
+37    TP    A           30000
+40    TU    LC35        LC36
+41    RA    LC35        CN13
+42    RA    LC37        CN
+43    IJ    TM3         LC35
+44    TU    LC26        LC46
+45    TP    CN          TM3
+46    TP    30000       A           CHECK A WORD OF LABEL
+47    EJ    30000       LC51
+50    MJ    0           LC17        WORD IS INCORRECT; GO TO LC17
+51    RA    LC46        CN13        SET TO CHECK NEXT WORD
+52    RA    LC47        CN13
+53    IJ    TM3         LC46
+54    MJ    0           LC2         ALL WORDS CHECKED AND LABEL IS OK
+55    TU    LC11        LC46
+56    MJ    0           LC45
+      CA    LC57
+      IA    VF
+0     02    00002       40000       READ FORWARD
+1     02    00612       40000       READ BACKWARD (STOP INCLUDED)
+2     02    00200       40000       REWIND
+3     02    00602       40000       READ FORWARD (STOP INCLUDED)
+4     02    00004       40001       MOVE FORWARD 1 BLOCK
+5     02    00001       50000       SET NORMAL BIAS
+6     02    00001       60000       SET LOW BIAS
+7     02    00001       70000       SET HIGH BIAS
+10    02    00600       00000       STOP TAPE
+11    02    00200       50000       REWIND SERVO 5
+12    02    00146       50000       WRITE 1 IN BKT, 2.4 IN BK, 128/IN-SERVO 5
+13    02    00746       50000       WRITE 1 IN BKT (STOP INCLUDED)
+14    00    20000       04000       BYPASS BUFFER
+15    00    0           10000       INCREMENT TO RESET TAPE CODES
+      CA    VF16
+      IA    CX
+0     54    00000       00000       R
+1     67    00000       00000       U
+2     01    00000       00000       SP
+3     33    00000       00000       H
+4     66    00000       00000       T
+5     00    00000       00022       PERIOD
+6     74    74747       47474       ALL Z'S
+7     01    01010       10101       ALL SPACES
+10    01    67503       42651       SP U N I C O
+11    01    01675       03426       SP SP U N I C
+12    01    01016       75034       SP SP SP U N I
+13    01    01010       16750       SP SP SP SP U N
+14    01    01010       10167       SP SP SP SP SP U
+15    67    50342       65127       U N I C O D
+16    30    01525       45132       E SP P R O G
+17    54    24470       12201       R A M . SP
+20    67    50342       65127       U N I C O D
+21    30    01265       15454       E SP C O R R
+22    30    26663       45150       E C T I O N
+23    00    0           20006
+24    00    BU          CX15
+25    00    BU          CX20
+26    00    0           454         INDEX FOR NO. CORRECTIONS
+27    00    XX16        6           TO SET INDEX
+30    00    XX5         11          CONSTANTS FOR ERROR PRINT CORRECTION TAPE
+31    00    XX55        5           CONSTANTS FOR ERROR PRINT PROGRAM TAPE
+32    00    XX33        15          CONSTANTS FOR ERROR PRINT PARITY ERROR
+33    00    XX2         3           CONSTANTS FOR HEADING PRINT CORRECTION TAPE
+34    00    XX22        2           CONSTANTS FOR HEADING PRINT PROGRAM TAPE
+35    00    XX16        4           CONSTANT FOR DELETE PRINT
+36    77    77777       70701
+37    77    77777       70601
+40    0     XX          2
+      CA    CX41
+      IA    CN
+0     00    0           1           CONSTANTS
+1     00    0           2
+2     00    0           3
+3     00    0           4
+4     00    0           5
+5     00    0           24
+6     77    0           0
+7     00    0           14          TO SET BUFFER INDEX 1ST GROUP ONLY
+10    00    0           15          TO SET BUFFER INDEX ALL OTHER GROUPS
+11    00    0           3220        INCREMENT FOR DRUM TRANSFER
+12    00    24          0
+13    00    1           0
+14    00    2           0
+15    00    7           70000
+16    00    1           1
+17    77    30000       00024
+20    00    DT1         DT
+21    00    0           23
+22    00    0           TB
+23    00    0           TB1
+24    00    0           BU170
+25    00    0           BU171
+26    00    CB          CB
+27    00    2           2
+30    00    0           30000       SEQUENCE INDICATOR
+31    00    4           4
+32    00    36          0
+33    75    30036       SR6
+34    00    4           0
+35    00    0           10
+36    00    0           7
+37    00    0           6
+40    00    0           FT21
+41    TV    PB4         TM14
+42    00    BJ12        MN32
+43    00    0           30000       TOTAL NO. OF ITEMS
+44    00    0           30000       NUMBER OF STORAGE LOCATIONS
+45    00    0           30000       NUMBER OF IN SEQUENCE ITEMS
+46    TP    TB          A
+47    00    0           17
+50    37    77777       77777
+51    00    0           30000
+52    00    0           0
+53    00    0           BU12
+54    00    0           BU
+55    01    51676       60151       XS3 CODES FOR OUT OF SEQUENCE
+56    31    01653       05367
+57    30    50263       02277
+60    EW    10000       GR
+61    00    0           11
+62    00    0           51
+      CA    CN63
+      IA    LN
+0     MJ    0           LN5
+1     MJ    0           LN7
+2     MJ    0           30000
+3     00    30000       30000
+4     00    30000       30000
+5     TV    RC14        PA1
+6     MJ    0           DR
+7     TV    RC15        PA1
+10    MJ    0           DR
+11    TP    LN4         LN3
+12    MJ    0           LN2
+      CA    LN13
+      IA    DR
+0     TV    RC6         MR27
+1     TV    DR          DR15
+2     RJ    MR12        MR12
+3     RJ    MR43        MR43
+4     TP    UC23        LN3
+5     TP    UC4         WS3
+6     TP    LN4         WS
+7     TV    RC10        MR3
+10    TV    RC13        MR4
+11    TV    RC12        MR5
+12    TV    RC11        MR7
+13    TV    RC1         MR16
+14    IJ    WS3         MR
+15    RJ    DR15        30000
+16    TP    LN3         A
+17    EJ    UC23        SV14
+20    EJ    UC24        SV14
+21    MJ    0           LN2
+      CA    DR22
+      IA    MR
+0     LQ    WS          6
+1     QT    UC20        A
+2     RP    20004       MR4
+3     EJ    UC14        30000
+4     EJ    UC13        30000
+5     EJ    UC1         30000
+6     RP    20011       SV6         EXIT TO STORE LINE NUMBER AND TYPE OF ERROR
+7     EJ    UC2         30000
+10    TV    RC          MR16
+11    TV    RC2         MR3
+12    RJ    MR12        MR13
+13    RJ    MR12        MR22
+14    RJ    MR12        MR22
+15    MJ    0           MR24
+16    MJ    0           30000
+17    SA    LN3         6
+20    TP    A           LN3
+21    MJ    0           30000
+22    RJ    MR21        MR16
+23    MJ    0           DR14
+24    TV    RC3         MR5
+25    TV    RC3         MR7
+26    RJ    MR21        MR16
+27    RJ    MR27        30000
+30    MJ    0           DR14
+31    SP    LN3         0
+32    SA    UC13        6
+33    SA    UC14        6
+34    AT    UC14        LN3
+35    MJ    0           DR14
+36    TV    RC2         MR3
+37    TV    RC5         MR4
+40    TV    RC7         MR5
+41    TV    RC7         MR7
+42    MJ    0           MR27
+43    RJ    MR43        MR44
+44    RJ    MR43        MR46
+45    MJ    0           MR60
+46    EJ    UC1         MR55
+47    LA    A           6
+50    TP    UC21        Q
+51    QS    A           LN3
+52    TP    UC          WS1
+53    TP    UC20        WS2
+54    MJ    0           DR14
+55    LT    10006       WS1
+56    TP    UC22        WS2
+57    MJ    0           DR14
+60    TV    RC4         MR5
+61    TV    RC4         MR7
+62    EJ    UC1         DR14
+63    AT    WS1         WS1
+64    TP    WS2         Q
+65    QS    WS1         LN3
+66    MJ    0           DR14
+67    TV    RC10        MR3
+70    TV    RC5         MR4
+71    TV    RC5         MR5
+72    TV    RC5         MR7
+73    MJ    0           DR14
+      CA    MR74
+      IA    RC
+0     0     0           MR17
+1     0     0           MR21
+2     0     0           MR67
+3     0     0           SV10        USED TO SET ERROR EXITS
+4     0     0           SV12
+5     0     0           SV14
+6     0     0           MR31
+7     0     0           MR43
+10    0     0           DR14
+11    0     0           MR10
+12    0     0           MR11
+13    0     0           MR36
+14    0     0           PA3
+15    0     0           PA5
+      CA    RC16
+      IA    UC
+0     00    0           0
+1     00    0           3
+2     00    0           4
+3     00    0           5
+4     00    0           6
+5     00    0           7
+6     00    0           10
+7     00    0           11
+10    00    0           12
+11    00    0           13
+12    00    0           14
+13    00    0           22
+14    00    0           1
+15    00    0           77
+16    00    0           17
+17    00    0           43
+20    00    0           77
+21    00    0           7700
+22    00    0           7777
+23    1     1010        10100
+24    1     1012        20101
+      CA    UC25
+      IA    WS
+0     0     30000       30000
+1     0     30000       30000
+2     0     30000       30000
+3     0     30000       30000
+      CA    WS4
+      IA    PA
+0     MJ    0           PA1
+1     MJ    0           0
+2     MJ    0           0
+3     RJ    SV60        SV56        OUT TO PRINT SENTENCE TYPE
+4     MJ    0           PA2
+5     TP    LN4         CD3
+6     TP    CD          UP3
+7     RJ    UP2         UP
+10    MJ    0           PA2
+11    RJ    PA2         PA
+12    TP    LN4         CD15
+13    TP    CD5         UP3
+14    RJ    UP2         UP
+15    MJ    0           LN11
+16    RJ    PA2         PA
+17    TP    LN4         CD27
+20    TP    CD17        UP3
+21    RJ    UP2         UP
+22    MJ    0           LN11
+23    RJ    PA2         PA
+24    TP    LN4         CD42
+25    TP    CD31        UP3
+26    RJ    UP2         UP
+27    MJ    0           LN11
+30    RJ    PA2         PA
+31    TP    LN4         CD54
+32    TP    CD44        UP3
+33    RJ    UP2         UP
+34    MJ    0           LN11
+      CA    PA35
+      IA    CD
+0     00    CD1         4
+1     65    30506       63050
+2     26    30010       17777
+3     01    01010       10101
+4     01    01017       77777
+5     40    CD6         11
+6     34    46463       03224
+7     46    01263       32454
+10    24    26663       05401
+11    34    50016       53050
+12    66    30502       63001
+13    50    67472       53054
+14    01    77777       77717
+15    01    01010       10101
+16    43    77777       77777
+17    40    CD20        11
+20    30    72665       42401
+21    34    50663       03254
+22    24    46012       73432
+23    34    66650       13450
+24    01    65305       06630
+25    50    26300       15067
+26    47    25305       40117
+27    01    01010       10101
+30    43    77777       77777
+31    40    CD32        12
+32    30    72665       42401
+33    31    54242       66634
+34    51    50244       60127
+35    34    32346       66501
+36    34    50016       53050
+37    66    30502       63001
+40    50    67472       53054
+41    01    77777       77717
+42    01    01010       10101
+43    43    77777       77777
+44    40    CD45        11
+45    34    46463       03224
+46    46    01653       05367
+47    30    50263       00134
+50    50    01653       05066
+51    30    50263       00150
+52    67    47253       05401
+53    17    77777       77777
+54    01    01010       10101
+55    43    77777       77777
+      CA    CD56

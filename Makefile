@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
+.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
 
 all: atlas $(TOOLS)
 
@@ -224,6 +224,20 @@ test-unicode-sentinels: all
 	@rm -f sb_test.uasm sb_test.lst
 	@echo "1961 UNICODE System Tape Sentinel Blocks (PX 1790 pp. 203-213) test passed!"
 
+test-unicode-merge: all
+	@rm -f tm_test.uasm tm_test.lst
+	python3 tools/use2uasm.py examples/use/tape_merge_1103a.use 35 > tm_test.uasm
+	echo "      END" >> tm_test.uasm
+	./u1103asm tm_test.uasm 2>&1 | { ! grep -q "Warning"; }
+	grep -q "RQ    RJ    PZ2         PZ                                                             00035  37 03073 03071" tm_test.lst
+	grep -q "MG    EF    0B          VF3                                                            00543  17 00000 00530" tm_test.lst
+	grep -q "SV    TP    CX40        UP3                                                            01310  11 00272 02656" tm_test.lst
+	grep -q "WX    EF    0B          VF3                                                            02005  17 00000 00530" tm_test.lst
+	grep -q "CD    00    CD1         4B                                                             02575  00 02576 00004" tm_test.lst
+	grep -q "PZ    MJ    20000B      RQ1                                                            03071  45 20000 00036" tm_test.lst
+	@rm -f tm_test.uasm tm_test.lst
+	@echo "1961 UNICODE Tape Merge Routine (PX 1790 pp. 217-287) test passed!"
+
 test-u1519-ch1: all
 	@rm -f md tw u1519_ch1.uasm u1519_ch1.lst u1519_ch1_1.out u1519_ch1_2.out u1519_ch1_3.out
 	printf "      SETL  40000B      40000B\nSTART TP    VAL         37777B\n      TP    37777B      OUTA\n      RP    30002B      L+2\n      TP    27777B      31777B\n      TP    Q           OUTQ\n      RP    10002B      L+2\n      TP    VAL         33777B\n      MS                START\nVAL   B     123456654321\nOUTA  B     000000000000\nOUTQ  B     000000000000\n      END         START\n" > u1519_ch1.uasm
@@ -263,7 +277,7 @@ test-u1519-ch3: all
 	@rm -f md tw u1519_ch3_1.out u1519_ch3_2.out u1519_ch3_3.out
 	@echo "U-1519 Chapter 3 Master Clear, Print-Fault, and MCT-Fault test passed!"
 
-test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
+test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap
