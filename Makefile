@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
+.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
 
 all: atlas $(TOOLS)
 
@@ -250,6 +250,19 @@ test-unicode-printtext: all
 	@rm -f md tw pt_harness.uasm pt_body.uasm pt_full.uasm pt_full.lst
 	@echo "1961 UNICODE Print Text (UP/FC, PX 1790 pp. 383-384, 426-427) test passed!"
 
+test-unicode-conv: all
+	@rm -f md tw tc_harness.uasm tc_rs.uasm tc_gg.uasm tc_full.uasm tc_full.lst
+	printf "      SETL  40600B      40600B\nSTART RP    30055B      L+2\n      TP    42350B      02350B\n      RP    30170B      L+2\n      TP    41134B      01134B\n      RP    30017B      L+2\n      TP    40657B      00657B\n      TP    INRS        RS4\n      RJ    RS2         RS\n      TP    RS3         OUTRS\n      TP    INGG1       GG4\n      TP    INGG2       GG5\n      RJ    GG2         GG\n      TP    GG3         OUTGG\n      MS                START\nINRS  B     040510010101\nINGG1 B     040522100101\nINGG2 B     010101010101\nOUTRS B     000000000000\nOUTGG B     000000000000\n" > tc_harness.uasm
+	python3 tools/use2uasm.py examples/use/trans_conv_1103a.use 2350 --drum-load 42350 > tc_rs.uasm
+	cat tc_harness.uasm tc_rs.uasm > tc_full.uasm
+	echo "      END         START" >> tc_full.uasm
+	./u1103asm tc_full.uasm -d md 2>&1 | { ! grep -q "Warning"; }
+	printf "pak 40600\nstart\nshow 40621\nshow 40622\nquit\n" | ./atlas > tc_full.lst
+	grep -q "40621   00 00000 00175" tc_full.lst
+	grep -q "40622   20 46200 00000" tc_full.lst
+	@rm -f md tw tc_harness.uasm tc_rs.uasm tc_gg.uasm tc_full.uasm tc_full.lst
+	@echo "1961 UNICODE Excess-3 Conversion (RS/GG/GW, PX 1790 pp. 417-422) test passed!"
+
 test-u1519-ch1: all
 	@rm -f md tw u1519_ch1.uasm u1519_ch1.lst u1519_ch1_1.out u1519_ch1_2.out u1519_ch1_3.out
 	printf "      SETL  40000B      40000B\nSTART TP    VAL         37777B\n      TP    37777B      OUTA\n      RP    30002B      L+2\n      TP    27777B      31777B\n      TP    Q           OUTQ\n      RP    10002B      L+2\n      TP    VAL         33777B\n      MS                START\nVAL   B     123456654321\nOUTA  B     000000000000\nOUTQ  B     000000000000\n      END         START\n" > u1519_ch1.uasm
@@ -289,7 +302,7 @@ test-u1519-ch3: all
 	@rm -f md tw u1519_ch3_1.out u1519_ch3_2.out u1519_ch3_3.out
 	@echo "U-1519 Chapter 3 Master Clear, Print-Fault, and MCT-Fault test passed!"
 
-test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
+test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap

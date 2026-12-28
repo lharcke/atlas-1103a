@@ -1,5 +1,16 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/trans_conv_1103a.use: Transcribe the 1961 UNICODE
+	  Excess-3 Decimal-to-Octal (RS, 02350-02424), Excess-3 Decimal-to-
+	  Floating-Point (GG/CF, 01134-01323, 00657-00675), and Assign
+	  Constant Call Word (GW/ZS/FX, 01457-01474, 03267-03316,
+	  01120-01133) routines from PX 1790 Vol. I, Sec. III.3.a.(10)(aj)-(al).
+	* examples/README, Makefile (test-unicode-conv): Document and run live
+	  execution tests converting Excess-3 integers and floating-point
+	  constants via RS and GG.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/print_text_1103a.use: Transcribe the 1961 UNICODE
 	  Print Text subroutine (UP/UQ/US/UW, 00421-00536) and Excess-3 to
 	  Flexowriter code table (FC, 40001-40100) from PX 1790 Vol. I,

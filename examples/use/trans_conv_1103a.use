@@ -1,0 +1,255 @@
+      RE    PX 1790 VOL. I SEC. III.3.A.(10)(AJ)-(AL) (PP. 417-422)
+      RE    UNICODE EXCESS-3 CONVERSION & CONSTANT CALL-WORD SUBROUTINES
+      RE    RS2350
+      RE    GG1134
+      RE    CC630
+      RE    CF657
+      RE    GW1457
+      RE    ZS3267
+      RE    FX1120
+      RE    CL46101
+      RE    UP421
+      RE    UZ3067
+      IA    RS
+0     MJ    0           RS5         ENTRANCE
+1     RJ    0           0           ALARM EXIT
+2     MJ    0           30000       EXIT
+3     0     0           0           OUTPUT
+4     0     0           0           INPUT
+5     TP    RS51        RS3         CLEARING OUTPUT
+6     TP    RS51        RS42        CLEARING DIGIT COUNTER
+7     TP    RS51        RS43        CLEARING DECIMAL NUMBER ACCUMULATOR
+10    TP    RS52        RS44        SETTING INDEX 5
+11    TP    RS54        RS45        SETTING 6 IN WORKING STORAGE
+12    LQ    RS4         6           MASKING OUT EACH CHARACTER AND CONVERTING
+13    QT    RS46        RS41        FROM EXCESS 3
+14    RS    RS41        RS47
+15    SJ    RS20        RS16        BELOW-0 END-OF-DIGITS CHECK
+16    ST    RS50        A           ABOVE-9 END-OF-DIGITS CHECK
+17    SJ    RS22        RS20
+20    TP    RS42        A           COUNT-OF-DIGITS ZERO CHECK
+21    ZJ    RS26        RS2
+22    RA    RS42        RS53        COUNT OF DIGITS
+23    LQ    RS43        6           ACCUMULATION OF DECIMAL DIGITS IN ONE LINE
+24    RA    RS43        RS41
+25    IJ    RS44        RS12
+26    RS    RS45        RS42        COMPUTING AND PERFORMING INITIAL SHIFT ON
+27    MP    RS45        RS54        LINE OF DECIMAL DIGITS
+30    TV    A           RS31
+31    LQ    RS43        0
+32    RS    RS42        RS53        COMPUTING INDEX OF OCTAL CONVERSION
+33    LQ    RS43        6           DECIMAL-TO-OCTAL CONVERSION
+34    SP    RS3         2
+35    SA    RS3         1
+36    QA    RS46        RS3
+37    IJ    RS42        RS33
+40    MJ    0           RS2         JUMP TO EXIT
+41    0     0           0           STORAGE FOR SINGLE DECIMAL DIGITS
+42    0     0           0           1ST-COUNTER FOR DIGITS, 2D-INDEX FOR OCTAL
+43    0     0           0           LINE OF DECIMAL DIGITS ACCUMULATED HERE
+44    0     0           0           SET AT START TO INDEX 5
+45    0     0           0           SET AT START TO 6
+46    0     0           77          MASK
+47    0     0           3           SUBTRAHEND TO CONVERT FROM EXCESS THREE
+50    0     0           12          10(10)
+51    0     0           0           ZERO CONSTANT
+52    0     0           5           INDEX CONSTANT
+53    0     0           1           CONSTANT 1
+54    0     0           6           CONSTANT 6
+      CA    RS55
+      IA    GG
+0     MJ    0           GG6         ENTRANCE
+1     RJ    0           0           ALARM EXIT NOT USED
+2     MJ    0           30000       EXIT
+3     0     0           0           FLOATING POINT OUTPUT
+4     0     0           0           INPUT IN EXCESS-THREE DECIMAL
+5     0     0           0
+6     TP    CF2         CC          SET INDEXES
+7     TP    CF3         CC1
+10    TP    CF6         CC2         SET DIVISOR AT 12(8)
+11    RP    10006       GG13        CLEAR 6 PLACES OF WORKING STORAGE
+12    TP    CF13        CC3         CC3-CC11
+13    TU    GG165       GG15        PUT GG4 IN U PART OF GG15
+14    TV    GG164       GG33        PUT CC13 IN V PART OF GG33
+15    LQ    GG4         6           MASK OUT CHARACTER AND PUT IN CC12
+16    QT    CF          CC12
+17    RS    CC12        CF1         SUBTRACT 3
+20    SJ    GG21        GG24        BELOW ZERO END-OF-DIGITS CHECK
+21    TP    CC3         A           TEST FOR ZERO NUMBER OF SIGNIFICANT
+22    AT    CC4         A           DIGITS
+23    ZJ    GG66        GG162
+24    EJ    CF16        GG56        TEST FOR DECIMAL POINT
+25    ZJ    GG30        GG26        TEST FOR ZERO
+26    TP    CC3         A           ZERO IN CC3 COUNTER CAUSES ZERO IN CC12
+27    ZJ    GG32        GG35        TO BE BYPASSED AS NON-SIGNIFICANT ZERO
+30    RS    A           CF6         TEST FOR ABOVE-9 END-OF-DIGITS
+31    SJ    GG32        GG21        CHARACTER
+32    RA    CC3         CF3         COUNT OF DIGITS BEFORE DECIMAL POINT
+33    TP    CC12        CC13        STORAGE OF DIGITS IN CONSECUTIVE ADDRESSES
+34    RA    GG33        CF3         MODIFY PREVIOUS V TO NEXT ADDRESS
+35    IJ    CC          GG15        6-CHARACTER INDEX JUMP
+36    IJ    CC1         GG40        2-LINE INDEX JUMP
+37    MJ    0           GG64        JUMP TO CONVERSION AT END OF INPUT
+40    TU    GG166       GG15        SET U OF GG15 TO GG5 FOR SECOND INPUT LINE
+41    TP    CF2         CC          RESTORE 6-CHARACTER INDEX TO 5
+42    MJ    0           GG15        JUMP TO ASSEMBLY OF SECOND INPUT LINE
+43    TP    GG15        GG44
+44    0     0           0
+45    QT    CF          CC12
+46    RS    CC12        CF1
+47    SJ    GG21        GG50
+50    RS    A           CF6
+51    SJ    GG52        GG21
+52    RA    CC4         CF3
+53    TP    GG33        GG54
+54    0     0           0
+55    RA    GG33        CF3
+56    IJ    CC          GG43
+57    IJ    CC1         GG61
+60    MJ    0           GG64
+61    TU    GG166       GG15
+62    TP    CF2         CC
+63    MJ    0           GG43
+64    TP    CC3         A           COMPUTING INDEX CC11 FOR OCTAL
+65    AT    CC4         A           CONVERSION
+66    ST    CF3         CC11
+67    MP    CC7         CF6
+70    TP    A           CC1
+71    MP    CC10        CF6
+72    AT    CC13        A
+73    LT    0           CC12
+74    LT    10000       CC10
+75    TP    CC12        A
+76    AT    CC1         CC7
+77    RA    GG72        CF4
+100   IJ    CC11        GG67
+101   TU    GG167       GG72        RESTORING CC13 TO U PART OF GG72
+102   TP    CC4         A           TEST FOR ZERO DIGITS AFTER DECIMAL POINT
+103   ZJ    GG104       GG132
+      IA    GG104
+104   EJ    CF7         GG113       TEST FOR 11 DIGITS AFTER DECIMAL POINT
+105   ST    CF3         CC11        SET INDEX FOR COMPUTATION OF POWER-OF-10
+106   IJ    CC11        GG110
+107   MJ    0           GG114
+110   MP    CF6         CC2
+111   TP    A           CC2
+112   MJ    0           GG106
+113   TP    CF11        CC2         10**11 / 8 -> CC2
+114   TP    CF6         A           COMPUTATION OF DIVIDEND SHIFT
+115   ST    CC3         CC          NEEDED TO GET 10 SIGNIFICANT FIGURES
+116   MP    CC          CF1
+117   TP    A           CC5
+120   SP    CC7         44          OCTAL NUMBER -> A WITH PROPER SHIFT
+121   TV    CC5         GG122
+122   SA    CC10        0
+123   DV    CC2         CC26        DIVISION BY POWER OF 10
+124   TP    CC4         A           IF CC4 = 11, ADDITIONAL SHIFT TO
+125   EJ    CF7         GG127       GIVE EFFECT OF DIVIDING BY 8
+126   MJ    0           GG130
+127   LA    CC26        105
+130   TP    CC26        A
+131   MJ    0           GG134       FINAL CONVERTED-TO-OCTAL NUMBER -> A
+132   SP    CC7         44
+133   SA    CC10        0
+134   SF    A           CC1         SCALING FOR NUMBER SIZE
+135   AT    CF10        CC          ROUNDING OFF
+136   TP    CC          Q           IF ROUND-OFF CAUSED A CARRY-OVER
+137   QJ    GG140       GG143       -> CC6 AND SHIFTING IS ALTERED
+140   LQ    CC          33
+141   TP    CF3         CC6
+142   MJ    0           GG144
+143   LQ    CC          34
+144   TP    CF12        Q           ASSEMBLY AND INSERTION OF MANTISSA
+145   QT    CC          CC          INTO OUTPUT LINE
+146   TP    CC          GG3
+147   TP    CC6         CC3         ((CC6) + 243 - (CC5) + K) SHIFTED
+150   RA    CC3         CF5         TO POSITION OF CHARACTERISTIC AND
+151   RS    CC3         CC5         PUT INTO CC4
+152   SA    CC1         33
+153   TP    A           CC4
+154   TP    CC1         A           IF K = 45(8), BOTH CHARACTERISTIC
+155   EJ    CF14        GG162       AND MANTISSA = 0
+156   TJ    CF14        GG160       IF 45(8) > K, 110(8) IS SUBTRACTED
+157   RS    CC4         CF15        FROM CC4
+160   RA    GG3         CC4         FINAL ASSEMBLY OF NON-ZERO FLOAT
+161   MJ    0           GG2         JUMP TO EXIT
+162   TP    CF13        GG3         CLEARING OUTPUT LINE TO ZERO
+163   MJ    0           GG2         EXIT
+164   0     0           CC13
+165   0     GG4         0
+166   0     GG5         0
+167   0     CC13        0
+      CA    GG170
+      IA    CF
+0     0     0           77
+1     0     0           3
+2     0     0           5
+3     0     0           1
+4     0     1           0
+5     0     0           243
+6     0     0           12
+7     0     0           13
+10    0     0           200
+11    13    51035       56400
+12    00    07777       77777
+13    0     0           0
+14    0     0           45
+15    11    0           0
+16    0     0           17
+      CA    CF17
+      IA    GW
+0     MJ    0           30000       EXIT
+1     TP    A           FX12        ENTRY. STORE CONSTANT TEMPORARILY
+2     TP    10          A           TEST IF NUMBER OF CONSTANTS <= 1000
+3     TJ    FX          ZS
+4     TP    FX12        A           TEST IF CONSTANT IS IN LIST THAT IS
+5     RP    21000       GW7         ALREADY 1000 IN LENGTH
+6     EJ    CL          GW13
+7     RA    FX13        FX2         COUNT OF NUMBER OF REFERRALS OF CONSTANTS
+10    TP    FX3         Q           GIVING MAXIMUM CALL WORD 67777 TO
+11    SP    FX3         17          ALL OF THESE REFERRAL CONSTANTS
+12    MJ    0           GW
+13    SN    Q           17
+14    SA    FX11        0
+15    MJ    0           ZS22
+      CA    GW16
+      IA    ZS
+0     TP    FX12        A           CONSTANT -> A
+1     TU    10          ZS2         SETS UP U OF REPEAT BY CONSTANT LIST COUNT
+2     RP    30000       ZS7         TEST IF CONSTANT IS IN LIST CL
+3     EJ    CL          ZS4
+4     SN    Q           17
+5     SA    10          0
+6     MJ    0           ZS22
+7     TV    10          ZS20        N -> (ZS20)V
+10    RA    10          FX1         COUNTER 10 INCREASED BY 1
+11    TJ    FX          ZS17        IS CALL WORD LIST OF CONSTANTS <= 1000?
+12    TP    ZS27        UP3         ALARM PRINT-OUT -- TOO MANY CONSTANTS
+13    RJ    UP2         UP
+14    RJ    UZ          UZ1         REFERENCES ERROR ROUTINE
+15    TP    FX2         FX13        STARTS EXCESS COUNT OF REFERRALS IN FX13
+16    MJ    0           GW10
+17    RA    ZS20        ZS26        (N + CL) -> (ZS26)V
+20    TP    FX12        30000       CONSTANT ADDED TO NEXT POSITION IN LIST
+21    SP    10          17          N -> (AR)U
+22    AT    FX4         Q           (R + 66777) -> QU
+23    QT    FX5         Q           IRRELEVANT MATERIAL IN Q MASKED OUT
+24    LQ    Q           25          CALL WORD FORMED IN QV
+25    MJ    0           GW
+26    0     0           CL
+27    0     FX6         3           PARAMETER FOR ERROR PRINT-OUT
+      CA    ZS30
+      IA    FX
+0     00    21001       01001       THRESHOLD CONSTANT FOR CHECK ON SIZE OF CL
+1     0     1           1
+2     0     0           1
+3     0     0           67777       MAXIMUM CALL WORD
+4     0     66777       0           BASE NUMBER FOR CONSTANT CALL WORDS
+5     0     77777       0           MASK
+6     66    51510       14724       T O O SP M A
+7     50    73012       65150       N Y SP C O N
+10    65    66245       06665       S T A N T S
+11    0     21000       0
+12    0     0           0
+13    0     0           0
+      CA    FX14
