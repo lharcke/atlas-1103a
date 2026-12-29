@@ -1,0 +1,151 @@
+.TH STPAULASM 1 "December 2026" "Atlas 0.7" "User Commands"
+.SH NAME
+stpaulasm \- stand-alone St. Paul RECO / UNICODE regional assembler for the UNIVAC Scientific 1103A
+.SH SYNOPSIS
+.B stpaulasm
+.I src_file
+.RB [ \-o
+.IR lst_file ]
+.RB [ \-d
+.IR drum_file ]
+.RB [ \-t
+.IR tap_file ]
+.RB [ \-b
+.IR base_oct ]
+.RB [ \-\-drum\-load
+.IR drum_oct ]
+.RB [ \-D
+.IR sym=oct ]
+.SH DESCRIPTION
+.B stpaulasm
+is a two-pass symbolic assembler for the Remington Rand Univac St. Paul Regional Coding
+.RI ( RECO )
+and
+.I PX 1790
+UNICODE regional assembly dialect for the UNIVAC Scientific 1103A computer.
+Unlike Lockheed SLAP
+.RB ( u1103asm (1)),
+.B stpaulasm
+defaults to octal radix for all addresses and numeric literals, organizes memory into named
+regions via
+.BR RE ,
+.BR IA ,
+and
+.B CA
+directives, and emits side-by-side octal listings, magnetic drum images, or 120-word Uniservo II
+tape blocks directly without intermediate translation.
+.SH OPTIONS
+.TP
+.BI \-o " lst_file"
+Write the two-pass assembly listing to
+.I lst_file
+(default
+.IR <stem>.lst ).
+.TP
+.BI \-d " drum_file"
+Write assembled magnetic drum words
+.RI ( 40000 \(en 77777
+octal) into a 16,384-word drum image
+.I drum_file
+(typically
+.IR md ),
+preserving words outside the assembled range.
+.TP
+.BI \-t " tap_file"
+Write assembled words packed into 120-word (720-byte) Uniservo II magnetic tape blocks
+.RI ( 0xA0
+forward data record headers) to
+.IR tap_file .
+.TP
+.BI \-b " base_oct"
+Set the default starting octal address when an
+.B IA
+region has no prior
+.B RE
+declaration (default
+.BR 40600 ).
+.TP
+.BI \-\-drum\-load " drum_oct"
+Stage core-addressed regions
+.RI ( 00000 \(en 37777
+octal) into magnetic drum starting at
+.I drum_oct
+while keeping all symbol definitions at their core runtime addresses.
+.TP
+.BI \-D " sym=oct"
+Predefine an external symbol
+.I sym
+with octal value
+.IR oct .
+.SH DIRECTIVES AND SYNTAX
+Comments begin with
+.B ;
+(inline) or
+.B #
+(full-line). All numbers are octal.
+.TP
+.BI RE " reg_oct"
+Declare the octal base address of a region (for example,
+.B RE TH21
+or
+.BR "RE FA50333" ).
+.TP
+.BI IA " reg[oct] [exec_reg]"
+Begin sequential word emission in region
+.I reg
+at optional octal offset
+.I oct
+(default 0). If
+.I exec_reg
+is given, execution symbols
+.IR exec_reg [ oct ]
+are defined in parallel for relocated overlays.
+.TP
+.BI CA " reg_oct"
+Close the active region and define the closing symbol
+.IR reg_oct .
+.TP
+.IB oct " CA " reg_oct
+Reserve uninitialized words from octal offset
+.I oct
+up to
+.IR reg_oct .
+.TP
+.B Operands and Registers
+Regional symbols have the form
+.I reg
+(offset 0) or
+.IR reg_oct ,
+with optional
+.BI + oct
+or
+.BI \- oct
+offsets.
+.B A
+evaluates to
+.BR 32000 ,
+.B Q
+to
+.BR 31000 ,
+.BI A oct
+to
+.IR oct ,
+.BI Q oct
+to
+.IR 31000+oct ,
+.B (30000)
+to
+.BR 30000 ,
+and
+.B (0)
+to
+.BR 00000 .
+.SH EXIT STATUS
+.B stpaulasm
+exits 0 on success, and >0 if a syntax, file, or table error occurs.
+.SH SEE ALSO
+.BR atlas (1),
+.BR u1103asm (1),
+.BR use2uasm (1)
+.SH AUTHORS
+Written for Atlas 0.7 by Leif Harcke (2026) from Remington Rand Univac reports PX 18 / PX 40 (1956) and PX 1790 (1961).

@@ -1,5 +1,17 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* stpaulasm.c, stpaulasm.1, docs/stpaulasm.pdf: Implement a standalone
+	  native C two-pass assembler for the Remington Rand Univac St. Paul
+	  Regional Coding (RECO) and PX 1790 UNICODE regional dialect, with
+	  direct .lst listing, 16K drum image (-d), 120-word Uniservo II
+	  .tap tape block (-t), and --drum-load staging output, independent of
+	  u1103asm and Python.
+	* Makefile (TOOLS, MANPAGES, test-stpaulasm): Build stpaulasm and
+	  docs/stpaulasm.pdf, and verify zero-warning assembly across all 13
+	  examples/use/*.use modules plus live Print Text execution.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/trans_errors_1103a.use: Transcribe the 1961 UNICODE
 	  Drum Error Text Tables (FA/FB/FD/FE/FF/FG/FH/FI/NO across 50333-50751)
 	  from PX 1790 Vol. I, Sec. III.3.a.(10)(aa)-(ai) (pp. 406-413),

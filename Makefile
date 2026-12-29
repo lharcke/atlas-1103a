@@ -3,11 +3,11 @@ CFLAGS = -Wall -O2
 LDFLAGS = -lreadline
 
 OBJS = atlas.o tape.o fpu.o
-TOOLS = as2md c2t t2p u1103asm
-MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1
+TOOLS = as2md c2t t2p u1103asm stpaulasm
+MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1 stpaulasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
+.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
 
 all: atlas $(TOOLS)
 
@@ -30,6 +30,9 @@ t2p: t2p.c
 u1103asm: u1103asm.c
 	$(CC) $(CFLAGS) u1103asm.c -lm -o u1103asm
 
+stpaulasm: stpaulasm.c
+	$(CC) $(CFLAGS) stpaulasm.c -o stpaulasm
+
 docs: $(DOCS)
 
 docs/%.pdf: %.1
@@ -45,6 +48,21 @@ docs/%.pdf: %.1
 		echo "Error: install mandoc or groff to build $@" >&2; \
 		exit 1; \
 	fi
+
+test-stpaulasm: all
+	@rm -f md tw sp_all.lst sp_pt.tap sp_pt_run.uasm sp_pt_run.lst
+	@for f in examples/use/*.use; do \
+		./stpaulasm "$$f" -D IA=77300 -o sp_all.lst > sp_err.txt 2>&1 || exit 1; \
+		! grep -E "Error|Warning" sp_err.txt || { cat sp_err.txt; exit 1; }; \
+	done
+	./stpaulasm examples/use/print_text_1103a.use -b 421 --drum-load 40421 -d md -t sp_pt.tap -o sp_all.lst
+	test -s sp_pt.tap
+	printf "      SETL  40600B      40600B\nSTART RP    30116B      L+2\n      TP    40421B      00421B\n      TP    PAR         00424B\n      RJ    00423B      00421B\n      MS                START\nPAR   00    MSG         4\nMSG   B     713046265147\n      B     300166510167\n      B     503426512730\n      B     227777777777\n      END         START\n" > sp_pt_run.uasm
+	./u1103asm sp_pt_run.uasm -d md >/dev/null
+	printf "00000 450000000000\npak 40600\nstart\nquit\n" | ./atlas >/dev/null
+	grep -q "WELCOME TO UNICODE." tw
+	@rm -f md tw sp_all.lst sp_pt.tap sp_pt_run.uasm sp_pt_run.lst sp_err.txt
+	@echo "Native St. Paul Regional Assembler (stpaulasm, 13 UNICODE modules + live execution) test passed!"
 
 test-slap: all
 	@rm -f md tw slap_roundtrip_test.uasm slap_roundtrip_test.aws slap_roundtrip_test.out slap_in.tap slap_lst.tap slap_lst.prn slap_oct.tap
@@ -360,7 +378,7 @@ test-u1519-ch3: all
 	@rm -f md tw u1519_ch3_1.out u1519_ch3_2.out u1519_ch3_3.out
 	@echo "U-1519 Chapter 3 Master Clear, Print-Fault, and MCT-Fault test passed!"
 
-test: all test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
+test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap
