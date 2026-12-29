@@ -1,0 +1,74 @@
+# 1961 UNICODE Resume String-Out Translator (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section III.3.b, pp. 773-775
+
+RE RT4400
+RE NA4431
+RE NB4446
+
+# String-Out Subroutines & Working Regions (PX 1790 pp. 350-433)
+RE CT00714
+RE SY00510
+RE LN02037
+RE WL03507
+RE IX02100
+RE SS02120
+RE WA00537
+RE UP00421
+
+IA RT
+0   MJ    0           CT          ; Exit
+1   RJ    SY          SY1         ; Get next symbol
+2   TP    SY11        Q           ; Is symbol a line number?
+3   QJ    RT4         RT5
+4   MJ    0           RT10
+5   EJ    RT27        RT7         ; Is symbol SENTEN?
+6   MJ    0           NA1         ; Error print-out: Sentence -- (Resume) Failed to Reference (VARY) SENTENCE
+7   MJ    0           RT1
+10  TP    SY2         LN4         ; Getting line number in proper form and putting in output
+11  RJ    LN2         LN
+12  TP    LN3         WL4
+13  RJ    IX          IX1         ; Putting referenced line number in Referenced Line Number List
+14  RJ    SY          SY1         ; Is next symbol delta . ?
+15  TP    SY2         A
+16  EJ    RT24        RT20
+17  MJ    0           NB1         ; Error print-out: Sentence -- (Resume) No Space Period Symbol
+20  TP    RT26        WL          ; Word count to output
+21  TP    RT25        WL2         ; "RESUME" to title line of output
+22  RJ    SS          SS1         ; Get output block written on tape
+23  MJ    0           RT          ; Exit
+24  01    22777       77777       ; delta .
+25  54    30656       74730       ; R E S U M E
+26  0     0           5
+27  65    30506       63050       ; S E N T E N
+CA RT30
+
+IA NA
+0   MJ    0           RT
+1   RJ    WA          WA1         ; Print-Out and Error Reference: Sentence -- (Resume):
+2   TP    NA14        UP3         ; Print-Out: Failed to Reference (VARY) Sentence
+3   RJ    UP2         UP
+4   MJ    0           NA          ; Exit
+5   31    24344       63027       ; F A I L E D
+6   01    66510       15430       ; delta T O delta R E
+7   31    30543       05026       ; F E R E N C
+10  30    01240       11770       ; E delta A delta ( V
+11  24    54734       30165       ; A R Y ) delta S
+12  30    50663       05026       ; E N T E N C
+13  30    22777       77777       ; E .
+14  40    NA5         7
+CA NA15
+
+IA NB
+0   MJ    0           RT20
+1   RJ    WA          WA1         ; Error Reference and Print-Out: Sentence -- (Resume)
+2   TP    NB11        UP3         ; Print-Out: No Space Period Symbol
+3   RJ    UP2         UP
+4   MJ    0           NB          ; Exit
+5   50    51016       55224       ; N O delta S P A
+6   26    30015       23054       ; C E delta P E R
+7   34    51270       16573       ; I O D delta S Y
+10  47    25514       62277       ; M B O L .
+11  40    NB5         4
+CA NB12
+
+END.

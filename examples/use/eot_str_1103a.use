@@ -1,0 +1,196 @@
+# 1961 UNICODE End of Tape String-Out Translator (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section III.3.b, pp. 783-791
+
+RE ZA77000
+RE TV4400
+RE TW4435
+RE TX4447
+RE TY4455
+RE EA4502
+RE EE4520
+RE NU4537
+RE ZU4555
+
+# String-Out Subroutines & Working Regions (PX 1790 pp. 350-433)
+RE TS01134
+RE VD03460
+RE WA00537
+RE UP00421
+RE TH03250
+RE TN03470
+RE UZ03067
+RE VB03450
+RE WL03507
+RE SS02120
+RE FX02200
+RE IX02100
+
+IA TV
+0   MJ    0           ZA10        ; Exit -> UNICODE serv. rtn. (read 1 blk UNICODE tape & jump to 1st word)
+1   TP    TS4         Q           ; Heading bit -> Q35
+2   QJ    TV3         TV10        ; Within sub-program (pseudo operation)?
+3   TP    VD1         Q           ; Exit bit -> Q35
+4   QJ    TV10        TV5         ; Was there exit inst. for preceding sub-program
+5   RJ    WA          WA1
+6   TP    75552       UP3         ; Parameter -> Uniprint (NO EXIT IN PRECEDING SUB-PROGRAM)
+7   RJ    UP2         UP          ; Print: NO EXIT IN PRECEDING SUB-PROGRAM
+10  TP    VD          A           ; #Start instructions -> A
+11  EJ    TX          TW          ; #Start inst. = 1?
+12  ZJ    TV13        TV15        ; #Start inst. = 0? No -> more than 1 start inst.
+13  TP    TY          UP3         ; Alarm #1 parameter -> Uniprint
+14  MJ    0           TV16
+15  TP    TY6         UP3         ; Alarm #2 parameter -> Uniprint
+16  RJ    UP2         UP          ; Print alarm
+17  RJ    EA          EA1         ; Print #excess constant referrals
+20  RJ    EE          EE1         ; Print # excess referenced-line referrals
+21  TP    TX2         TH3         ; Rewind UNICODE tape (servo #1)
+22  RJ    TH2         TH
+23  TP    TX3         TH3         ; Rewind library tape (servo #2)
+24  RJ    TH2         TH
+25  TP    TX4         A           ; Codeword to rewind stringout tape (servo #3) -> A
+26  AT    TN          TH3         ; Adv. servo no. by 3 -> servo #6 if 7 servos
+27  RJ    TH2         TH          ; Rewind stringout tape (servo #3 or #6)
+30  TP    TX5         TH3         ; Rewind corrected problem tape (servo #5)
+31  RJ    TH2         TH
+32  TP    TY12        UP3         ; Print: END OF PASS I. CORRECT ERRORS ETC.
+33  RJ    UP2         UP
+34  MS    0           TV34
+CA TV35
+
+IA TW
+0   TP    UZ2         A           ; # errors in problem -> A
+1   ZJ    TV17        TW2         ; Were there errors in program?
+2   TP    VB1         A           ; # single valued variables less 1 -> A
+3   AT    TX          7           ; # single valued variables -> "v" of fixed loc. 7
+4   TP    TX1         WL3         ; End of tape callword (23000) -> string-out
+5   RJ    SS          SS1         ; End of tape string-out -> tape
+6   TP    TX4         A           ; Codeword to rewind string-out tape (servo #3) -> A
+7   AT    TN          TH3         ; Adv. servo no. by 3 -> Servo #6 if 7 servos
+10  RJ    TH2         TH          ; Rewind string-out tape
+11  MJ    0           TV
+CA TW12
+
+IA TX
+0   0     0           1
+1   0     0           23000
+2   10    1           0           ; Codeword to rewind UNICODE tape
+3   10    2           0           ; Codeword to rewind library tape
+4   10    3           0           ; Codeword to rewind string-out tape (5 servos)
+5   10    5           0           ; Codeword to rewind corrected problem tape
+CA TX6
+
+IA TY
+0   00    TY1         5
+1   47    51543       00166       ; M O R E delta T
+2   33    24500       15150       ; H A N delta O N
+3   30    01656       62454       ; E delta S T A R
+4   66    01653       05066       ; T delta S E N T
+5   30    50263       02277       ; E N C E .
+6   00    TY7         3
+7   50    51016       56624       ; N O delta S T A
+10  54    66016       53050       ; R T delta S E N
+11  66    30502       63022       ; T E N C E .
+12  00    TY13        12
+13  30    52070       15131       ; E N D delta O F
+14  01    52246       56501       ; delta P A S S delta
+15  34    22010       12651       ; I . delta delta C O
+16  54    54302       66601       ; R R E C T delta
+17  30    54545       15465       ; E R R O R S
+20  01    46346       56630       ; delta L I S T E
+21  27    01242       55170       ; D delta A B O V
+22  30    01245       02701       ; E delta A N D delta
+23  54    30265       14752       ; R E C O M P
+24  34    46302       27777       ; I L E .
+CA TY25
+
+IA EA
+0   MJ    0           30000       ; Print-Out of FX13, Number of Excess Constant Referrals: Exit
+1   TP    FX13        A           ; Is the number in FX13 zero?
+2   ZJ    EA3         EA
+3   TP    EA10        UP3         ; Print-Out: EXCESS CONSTANT REFERRALS --
+4   RJ    UP2         UP
+5   TP    FX13        A           ; Converts number to decimal and prints it out
+6   RJ    ZU          ZU1
+7   MJ    0           EA
+10  0     EA11        5           ; Parameter for print-out
+11  30    72263       06565       ; E X C E S S
+12  01    26515       06566       ; delta C O N S T
+13  24    50660       15430       ; A N T delta R E
+14  31    30545       42446       ; F E R R A L
+15  65    02027       77777       ; S - -
+CA EA16
+
+IA EE
+0   MJ    0           30000       ; Print-Out of IX47, Number of Excess Referenced-Line Referrals: Exit
+1   TP    IX47        A           ; Is the number zero?
+2   ZJ    EE3         EE
+3   TP    EE10        UP3         ; Print-Out: EXCESS REFERENCED-LINE REFERRALS __
+4   RJ    UP2         UP
+5   TP    IX47        A           ; Converts number to decimal and prints it out
+6   RJ    ZU          ZU1
+7   MJ    0           EE
+10  0     EE11        6           ; Parameter for Print-Out
+11  30    72263       06565       ; E X C E S S
+12  01    54303       13054       ; delta R E F E R
+13  30    50263       02702       ; E N C E D -
+14  46    34503       00154       ; L I N E delta R
+15  30    31305       45424       ; E F E R R A
+16  46    65020       27777       ; L S - -
+CA EE17
+
+IA NU
+0   AT    NU3         NU1         ; Single Digit Print-Out Routine: Adds dummy print command to octal digit
+1   PR    0           0           ; Prints out decimal digit
+2   MJ    0           30000       ; Exit
+3   PR    0           NU4         ; Dummy Print Command
+4   0     0           37          ; 0
+5   0     0           52          ; 1
+6   0     0           74          ; 2
+7   0     0           70          ; 3
+10  0     0           64          ; 4
+11  0     0           62          ; 5
+12  0     0           66          ; 6
+13  0     0           72          ; 7
+14  0     0           60          ; 8
+15  0     0           33          ; 9
+CA NU16
+
+IA ZU
+0   MJ    0           30000       ; Octal to Decimal Print-Out for Numbers <= 77777: Exit
+1   TJ    ZU32        ZU21        ; Entry, Is 10 > no.?
+2   TJ    ZU33        ZU17        ; Is 10^2 > no?
+3   TJ    ZU34        ZU15        ; Is 10^3 > no?
+4   TJ    ZU35        ZU13        ; Is 10^4 > no?
+5   TJ    ZU41        ZU11        ; Is 100 000_8 > no.?
+6   TP    ZU31        UP3         ; Error print-out: OVER 32,767
+7   RJ    UP2         UP
+10  MJ    0           ZU          ; Jump to exit
+11  DV    ZU35        Q           ; / 10^4 to convert to decimal
+12  RJ    ZU30        ZU24        ; Printing out digit
+13  DV    ZU34        Q           ; / 10^3 to convert to decimal
+14  RJ    ZU30        ZU24        ; Printing digit
+15  DV    ZU33        Q           ; / 10^2 to convert to decimal
+16  RJ    ZU30        ZU24        ; Printing digit
+17  DV    ZU32        Q           ; / 10 to convert to decimal
+20  RJ    ZU30        ZU24        ; Printing digit
+21  RJ    NU2         NU          ; Printing digit
+22  PR    0           ZU36        ; Printing carriage return
+23  MJ    0           ZU          ; Jump to exit
+24  TP    A           ZU42        ; Subroutine to facilitate continued conversion
+25  TP    Q           A
+26  RJ    NU2         NU
+27  TP    ZU42        A
+30  MJ    0           30000
+31  40    ZU37        2           ; Parameter for print-out: OVER 32,767
+32  0     0           12          ; 10
+33  0     0           144         ; 10^2
+34  0     0           1750        ; 10^3
+35  0     0           23420       ; 10^4
+36  0     0           45          ; Carriage return
+37  51    70305       40106       ; O V E R delta 3
+40  05    23121       11222       ; 2 , 7 6 7 .
+41  0     1           0           ; 100,000_8 < 10^5
+42  0     0           0           ; Temporary
+CA ZU43
+
+END.

@@ -1,0 +1,123 @@
+# 1961 UNICODE Jump String-Out Translator (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section III.3.b, pp. 776-780
+
+RE VN03507
+RE SY02466
+RE LN02037
+RE IX01552
+RE WT03207
+RE UP00421
+RE CT00714
+RE TS02762
+RE UZ03067
+
+RE SJ4700
+RE NQ4730
+RE JK4745
+RE CN5020
+
+IA SJ
+0   MJ    0           CT          ; Exit
+1   TP    CN          VN          ; Number of lines output (6) to 1st line of VN
+2   TP    TS4         VN5         ; Pseudo-op indicator to VN5
+3   TP    CN2         SJ27        ; Indicator 1 to SJ27
+4   RJ    SY          SY1         ; Get next symbol
+5   EJ    CN5         SJ10        ; Is symbol "TO"?
+6   TP    CN3         SJ27        ; No. Clearing SJ27
+7   RJ    NQ14        NQ6         ; Comparison subroutine
+10  RJ    SY          SY1         ; Get next symbol
+11  RJ    NQ14        NQ6         ; Comparison subroutine
+12  MJ    0           SJ10
+13  TP    SY2         LN4         ; Getting line no. in standard form in VN4
+14  RJ    LN2         LN
+15  TP    LN3         VN4
+16  RJ    SY          SY1         ; Get next symbol
+17  EJ    CN1         SJ21        ; Is symbol delta . ?
+20  MJ    0           NQ
+21  TP    SJ27        A           ; If zero, without error, print: Sentence ___ has been interpreted...
+22  ZJ    SJ23        NQ2
+23  TP    VN4         A           ; Line no. to ref. list
+24  RJ    IX          IX1
+25  RJ    WT          WT1         ; Writing block on tape
+26  MJ    0           SJ
+27  0     0           0
+CA SJ30
+
+IA NQ
+0   RJ    UZ          UZ1         ; Error reference
+1   MJ    0           JK4
+2   TP    VN4         JK43        ; Line no. to print-out
+3   MJ    0           JK10
+4   RJ    UZ          UZ1         ; Reference error routine
+5   MJ    0           JK14
+6   EJ    CN1         NQ4         ; Is symbol a space period?
+7   RP    20007       NQ11        ; Is symbol TO, SENTEN, STATEM, LINE NUMBER, NO., SENT.?
+10  EJ    CN5         NQ14
+11  TP    SY5         A           ; Is 7 > no. of chars.?
+12  TJ    CN4         SJ13
+13  MJ    0           NQ
+14  MJ    0           30000
+CA NQ15
+
+IA JK
+0   TP    VN1         JK26        ; Line no. to print-out space
+1   TP    JK20        UP3         ; Sentence _______
+2   RJ    UP2         UP
+3   MJ    0           30000
+4   RJ    JK3         JK          ; Sentence _______ is not in correct form
+5   TP    JK21        UP3
+6   RJ    UP2         UP
+7   MJ    0           SJ
+10  RJ    JK3         JK          ; Sentence _______ has been interpreted to mean - Jump to sentence ___
+11  TP    JK22        UP3
+12  RJ    UP2         UP
+13  MJ    0           SJ23
+14  RJ    JK3         JK          ; Sentence _______ has no line number following jump
+15  TP    JK23        UP3
+16  RJ    UP2         UP
+17  MJ    0           SJ
+20  0     JK24        3
+21  40    JK27        4
+22  40    JK33        12
+23  40    JK45        6
+24  65    30506       63050       ; S E N T E N
+25  26    30017       77777       ; C E delta
+26  0     0           0
+27  01    34650       15051       ; delta I S delta N O
+30  66    01345       00126       ; T delta I N delta C
+31  51    54543       02666       ; O R R E C T
+32  01    31515       44722       ; delta F O R M .
+33  01    33246       50125       ; delta H A S delta B
+34  30    30500       13450       ; E E N delta I N
+35  66    30545       25430       ; T E R P R E T
+36  66    30270       16651       ; E D delta T O delta
+37  01    47302       45002       ; delta M E A N -
+40  02    44674       75201       ; - J U M P delta
+41  66    51016       53050       ; T O delta S E N
+42  66    30502       63001       ; T E N C E delta
+43  0     0           0
+44  01    22777       77777       ; delta .
+45  01    33246       50150       ; delta H A S delta N
+46  51    01463       45030       ; O delta L I N E
+47  01    50674       72530       ; delta N U M B E
+50  54    01315       14646       ; R delta F O L L
+51  51    71345       03201       ; O W I N G delta
+52  44    67475       22277       ; J U M P .
+CA JK53
+
+IA CN
+0   0     0           6
+1   01    22777       77777       ; delta .
+2   0     0           1
+3   0     0           0
+4   0     0           7
+5   66    51777       77777       ; T O
+6   65    30506       63050       ; S E N T E N
+7   65    66246       63047       ; S T A T E M
+10  46    34503       07777       ; L I N E
+11  50    67472       53054       ; N U M B E R
+12  50    51227       77777       ; N O .
+13  65    30506       62277       ; S E N T .
+CA CN14
+
+END.

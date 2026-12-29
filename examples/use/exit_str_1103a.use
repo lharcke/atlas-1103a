@@ -1,0 +1,56 @@
+# 1961 UNICODE Exit String-Out Translator (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section III.3.b, pp. 792-793
+
+RE SW4400
+RE SX4416
+
+# String-Out Subroutines & Working Regions (PX 1790 pp. 350-433)
+RE SY00510
+RE WA00537
+RE UP00421
+RE TS01134
+RE WL03507
+RE SS02120
+RE VD03460
+RE CT00714
+
+IA SW
+0   RJ    SY          SY1         ; Get next symbol
+1   EJ    SX          SW5         ; = delta . ?
+2   RJ    WA          WA1         ; No; get heading &
+3   TP    SX1         UP3         ; Print out error sentence
+4   RJ    UP2         UP
+5   TP    TS4         Q           ; Yes;
+6   QJ    SW12        SW7         ; Op of TS4 = 40? (Within Subprogram?)
+7   RJ    WA          WA1         ; No; get heading &
+10  TP    SX12        UP3         ; Print out alarm sentence
+11  RJ    UP2         UP
+12  TV    TS4         WL4         ; Yes, call word -> WL4
+13  RJ    SS          SS1         ; Output to tape
+14  TP    SX11        VD1         ; Indicator to VD1 that an Exit has been found in last pseudo op.
+15  MJ    0           CT          ; Exit
+CA SW16
+
+IA SX
+0   01    22777       77777       ; delta .
+1   40    SX2         6
+2   65    67523       05431       ; S U P E R F
+3   46    67516       76501       ; L U O U S delta
+4   65    73472       55146       ; S Y M B O L
+5   01    34500       13072       ; delta I N delta E X
+6   34    66016       53050       ; I T delta S E N
+7   66    30502       63022       ; T E N C E .
+10  77    0           0           ; mask
+11  40    0           0
+12  40    SX13        10
+13  30    72346       60165       ; E X I T delta S
+14  30    50663       05026       ; E N T E N C
+15  30    01505       16601       ; E delta N O T delta
+16  24    46465       17130       ; A L L O W E
+17  27    01516       76665       ; D delta O U T S
+20  34    27300       16567       ; I D E delta S U
+21  25    01525       45132       ; B delta P R O G
+22  54    24472       27777       ; R A M .
+CA SX23
+
+END.

@@ -1,0 +1,48 @@
+# 1961 UNICODE Start String-Out Translator (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section III.3.b, pp. 794-795
+
+RE SU4400
+
+# String-Out Subroutines & Working Regions (PX 1790 pp. 350-433)
+RE VD03460
+RE WL03507
+RE XJ00570
+RE VB03450
+RE SY00510
+RE WA00537
+RE UP00421
+RE SS02120
+RE CT00714
+
+IA SU
+0   RA    VD          SU17        ; Increase VD by 1
+1   SP    WL2         0           ; WL2 = EQUATN ?
+2   EJ    SU20        SU4
+3   MJ    0           SU5         ; No; do not increase VB4
+4   RJ    XJ          XJ1         ; Yes; increase VB4
+5   TP    SU21        WL2         ; START -> WL2
+6   TP    SU22        A           ; Call word + (VB4) -> WL3
+7   AT    VB4         WL3
+10  RJ    SY          SY1         ; Get next symbol
+11  EJ    SU23        SU15        ; = delta . ?
+12  RJ    WA          WA1         ; No; error
+13  TP    SU24        UP3         ; Print-out
+14  RJ    UP2         UP
+15  RJ    SS          SS1         ; String-out -> tape
+16  MJ    0           CT          ; Exit
+17  0     0           1
+20  30    53672       46650       ; E Q U A T N
+21  65    66245       46677       ; S T A R T delta
+22  0     0           27000       ; C/W
+23  01    22777       77777       ; delta .
+24  40    SU25        7
+25  65    67523       05431       ; S U P E R F
+26  46    67516       76501       ; L U O U S delta
+27  65    73472       55146       ; S Y M B O L
+30  01    34500       16566       ; delta I N delta S T
+31  24    54660       16530       ; A R T delta S E
+32  50    66305       02630       ; N T E N C E
+33  22    77777       77777       ; .
+CA SU34
+
+END.

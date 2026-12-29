@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm stpaulasm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1 stpaulasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
+.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
 
 all: atlas $(TOOLS)
 
@@ -449,6 +449,23 @@ test-unicode-vary: all
 	@rm -f vs_test.lst
 	@echo "1961 UNICODE VARY Translation Routine (PX 1790 pp. 724-772) test passed!"
 
+test-unicode-ctrl: all
+	@rm -f rt_test.lst sj_test.lst sv_test.lst tv_test.lst sw_test.lst su_test.lst
+	./stpaulasm examples/use/resume_str_1103a.use -b 4400 -o rt_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	./stpaulasm examples/use/jump_str_1103a.use -b 4700 -o sj_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	./stpaulasm examples/use/stop_str_1103a.use -b 4400 -o sv_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	./stpaulasm examples/use/eot_str_1103a.use -b 4400 -o tv_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	./stpaulasm examples/use/exit_str_1103a.use -b 4400 -o sw_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	./stpaulasm examples/use/start_str_1103a.use -b 4400 -o su_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	grep -q "04400  45 00000 00714" rt_test.lst
+	grep -q "04700  45 00000 00714" sj_test.lst
+	grep -q "04400  37 00510 00511" sv_test.lst
+	grep -q "04400  45 00000 77010" tv_test.lst
+	grep -q "04400  37 00510 00511" sw_test.lst
+	grep -q "04400  21 03460 04417" su_test.lst
+	@rm -f rt_test.lst sj_test.lst sv_test.lst tv_test.lst sw_test.lst su_test.lst
+	@echo "1961 UNICODE Resume/Jump/Stop/End-of-Tape/Exit/Start String-Out (PX 1790 pp. 773-795) test passed!"
+
 test-u1519-ch1: all
 	@rm -f md tw u1519_ch1.uasm u1519_ch1.lst u1519_ch1_1.out u1519_ch1_2.out u1519_ch1_3.out
 	printf "      SETL  40000B      40000B\nSTART TP    VAL         37777B\n      TP    37777B      OUTA\n      RP    30002B      L+2\n      TP    27777B      31777B\n      TP    Q           OUTQ\n      RP    10002B      L+2\n      TP    VAL         33777B\n      MS                START\nVAL   B     123456654321\nOUTA  B     000000000000\nOUTQ  B     000000000000\n      END         START\n" > u1519_ch1.uasm
@@ -489,7 +506,7 @@ test-u1519-ch3: all
 	@echo "U-1519 Chapter 3 Master Clear, Print-Fault, and MCT-Fault test passed!"
 
 
-test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
+test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
 	./as2md cpu_diag.txt >/dev/null
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	@echo "CPU diagnostic routine (cpu_diag.txt) test passed!"

@@ -1,0 +1,31 @@
+# 1961 UNICODE Stop String-Out Translator (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section III.3.b, pp. 781-782
+
+RE SV4400
+
+# String-Out Subroutines & Working Regions (PX 1790 pp. 350-433)
+RE SY00510
+RE WA00537
+RE UP00421
+RE SS02120
+RE CT00714
+
+IA SV
+0   RJ    SY          SY1         ; Get next symbol
+1   EJ    SV7         SV5         ; = delta . ?
+2   RJ    WA          WA1         ; No-error Print-out
+3   TP    SV10        UP3
+4   RJ    UP2         UP
+5   RJ    SS          SS1         ; Yes - string-out -> tape
+6   MJ    0           CT
+7   01    22777       77777       ; delta .
+10  40    SV11        6
+11  65    67523       05431       ; S U P E R F
+12  46    67516       76501       ; L U O U S delta
+13  65    73472       55146       ; S Y M B O L
+14  01    34500       16566       ; delta I N delta S T
+15  51    52016       53050       ; O P delta S E N
+16  66    30502       63022       ; T E N C E .
+CA SV17
+
+END.

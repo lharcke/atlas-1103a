@@ -1,5 +1,11 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/resume_str_1103a.use, examples/use/jump_str_1103a.use,
+	examples/use/stop_str_1103a.use, examples/use/eot_str_1103a.use,
+	examples/use/exit_str_1103a.use, examples/use/start_str_1103a.use,
+	Makefile, examples/README: Transcribe Resume, Jump, Stop, End-of-Tape,
+	Exit, and Start String-Out translators (PX 1790 Vol. II pp. 773-795)
+	and add make test-unicode-ctrl.
 	* examples/use/vary_str_1103a.use, Makefile, examples/README:
 	Transcribe VARY Translation Routine (4400-7001, PX 1790 Vol. II
 	pp. 724-772, including WX indicator builder, VARY File, Variable List,
