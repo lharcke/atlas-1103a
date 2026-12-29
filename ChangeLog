@@ -1,5 +1,10 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* README.md: Document the standalone St. Paul RECO / UNICODE
+	  regional assembler (stpaulasm) alongside u1103asm.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* stpaulasm.c, stpaulasm.1, docs/stpaulasm.pdf: Implement a standalone
 	  native C two-pass assembler for the Remington Rand Univac St. Paul
 	  Regional Coding (RECO) and PX 1790 UNICODE regional dialect, with
