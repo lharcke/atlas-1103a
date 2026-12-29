@@ -1,0 +1,1583 @@
+# 1961 UNICODE VARY Translation Routine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section III.3.b, pp. 724-772
+
+RE MC4400
+RE LV4566
+RE VV4635
+RE FV4650
+RE BV4663
+RE CV4704
+RE GV4725
+RE HV5040
+RE JV5117
+RE WV5151
+RE DV5214
+RE PV5243
+RE IV5310
+RE SV5362
+RE VZ5417
+RE UV5433
+RE TV5465
+RE EV5506
+RE VT5521
+RE PL5553
+RE ID5613
+RE IM5743
+RE IN6057
+RE IO6107
+RE IQ6136
+RE IR6265
+RE ZA6277
+RE ZB6314
+RE ZC6330
+RE ZD6347
+RE ZE6364
+RE ZF6401
+RE ZG6423
+RE ZH6437
+RE ZI6455
+RE ZJ6500
+RE ZK6521
+RE ZL6533
+RE ZM6551
+RE VP6573
+RE VQ6633
+RE VS6647
+RE NV6655
+RE IS6711
+RE ZZ6714
+RE SC6726
+RE IF6727
+RE XV6730
+RE XU6735
+RE ZN6760
+
+# String-Out Subroutines & Working Regions (PX 1790 pp. 350-433)
+RE CT00714
+RE VN03507
+RE SY00510
+RE SZ00524
+RE LN02037
+RE WL03507
+RE IX02100
+RE SS02120
+RE RH00603
+RE TS01134
+RE TA01000
+RE TK01050
+RE TE02663
+RE TF00500
+RE VL03400
+RE RD00657
+RE RS02350
+RE RB00637
+RE GG02370
+RE GW02370
+RE WA00537
+RE UP00421
+RE UZ03067
+RE WB00537
+RE VF03300
+RE VI03275
+RE WC00720
+
+IA MC
+0   MJ    0           CT          ; Master Control for Vary Translator
+1   MJ    0           XV          ; Jump out for correction; then process
+2   RJ    VV          VV1         ; Test duplication of variable
+3   RJ    FV          FV1         ; First value region or 'a'
+4   TP    SY11        Q           ; Test for digit or decimal pt.
+5   QJ    MC6         MC12
+6   RJ    HV          HV1         ; Constant branch (a)
+7   RJ    JV          JV1
+10  RJ    WV          WV1
+11  MJ    0           MC13
+12  RJ    GV          GV1         ; Variable branch
+13  RA    PL10        PL2         ; Increase CTR+1 -> CTR
+14  RJ    BV          BV1         ; Increment region or "b"
+15  TP    SY11        Q
+16  QJ    MC17        MC23
+17  RJ    HV          HV1         ; Constant branch (b)
+20  RJ    JV          JV1
+21  RJ    WV          WV1
+22  MJ    0           MC24
+23  RJ    GV          GV1         ; Variable branch
+24  RA    PL10        PL2
+25  RJ    CV          CV1         ; Bound phase or "c"
+26  TP    SY11        Q
+27  QJ    MC30        MC34
+30  RJ    HV          HV1         ; Constant branch (c)
+31  RJ    JV          JV1
+32  RJ    WV          WV1
+33  MJ    0           MC35
+34  RJ    GV          GV1         ; Variable branch
+35  RJ    DV          DV1         ; Build Variable File
+36  RJ    PV          PV1         ; Build preface region to indicator
+37  RJ    IV          IV1         ; Build indicator
+40  RJ    SV          SV1         ; Mover region
+41  TP    PL33        A           ; Possible WITH or SENTEN
+42  EJ    MC154       MC47        ; Test WITH
+43  EJ    MC152       ZL1         ; Test delta . (Incomplete sentence)
+44  EJ    MC153       MC54        ; Test SENTEN
+45  RJ    SY          SY1         ; Get next symbol
+46  MJ    0           MC42        ; Go back & test for (WITH, delta ., SENTEN)
+47  RA    WL4         PL1
+50  TJ    MC155       MC52        ; Test no. of WITH words <= 17_8
+51  MJ    0           ZI1
+52  RJ    VZ          VZ1         ; Presetting region
+53  MJ    0           MC1         ; Continue processing modifiers
+54  RJ    SY          SY1         ; Get next symbol which should be digit
+55  TP    SY11        Q           ; Is it digit? No -> Error
+56  QJ    MC57        ZJ1
+57  TP    SY2         LN4
+60  RJ    LN2         LN          ; Put line number in proper form
+61  TP    LN3         WL5         ; Line number -> string-out
+62  TP    LN3         A           ; Put line number in IZ list
+63  RJ    IX          IX1
+64  RJ    SY          SY1
+65  EJ    MC146       MC70        ; Test THRU
+66  EJ    MC147       MC70        ; Test THROUGH
+67  MJ    0           MC157       ; Jump out to Test delta .
+70  RJ    SY          SY1         ; Look for sentence number
+71  EJ    MC153       MC70        ; Test SENTENCE
+72  TP    SY11        Q           ; Test sentence number
+73  QJ    MC74        ZJ1
+74  TP    SY2         LN4         ; Put line number in proper form
+75  RJ    LN2         LN
+76  MJ    0           MC163       ; -> TP LN3 WL6 insert
+77  RJ    IX          IX1         ; Put line no. in IZ list
+100 MJ    0           MC102
+101 TP    WL5         WL6         ; THRU - THROUGH, not detected
+102 RJ    SY          SY1
+103 EJ    MC152       MC136       ; Test "delta ."
+104 EJ    MC151       MC122       ; Test "TO"
+105 EJ    MC150       MC107       ; Test RESUME
+106 MJ    0           XU10        ; Jump for correction
+107 RJ    SY          SY1
+110 EJ    MC153       MC107       ; Test SENTENCE
+111 TP    SY11        Q           ; Test for digit
+112 QJ    MC113       ZJ1
+113 TP    SY2         LN4         ; RESUME: Process line number
+114 RJ    LN2         LN
+115 TP    LN3         WL7         ; Line number -> string-out
+116 TP    LN3         A           ; Line number -> list IZ
+117 RJ    IX          IX1
+120 TP    PL4         WL10
+121 MJ    0           MC133       ; Jump to test for delta .
+122 RJ    SY          SY1
+123 EJ    MC153       MC122       ; Test SENTENCE
+124 TP    SY11        Q           ; Test for digit
+125 QJ    MC126       ZJ1
+126 TP    SY2         LN4         ; Process line number
+127 RJ    LN2         LN
+130 TP    LN3         WL7         ; Line number -> string-out
+131 TP    LN3         A           ; Line number -> list IZ
+132 RJ    IX          IX1
+133 RJ    SY          SY1
+134 EJ    MC152       MC136       ; Test delta .
+135 MJ    0           ZK1
+136 RJ    VP          VP1         ; Build Vary File
+137 RJ    VZ          VZ1         ; Presetting region
+140 TV    SV11        PL30        ; WLn+1 -> A
+141 TP    PL30        A           ; WLn+1 - WL = n
+142 ST    MC156       A
+143 AT    PL          WL          ; Put no. of words in string-out -> WL
+144 RJ    SS          SS1
+145 MJ    0           MC
+146 66    33546       77777       ; THRU
+147 66    33545       16732       ; THROUGH
+150 54    30656       74730       ; RESUME
+151 66    51777       77777       ; TO
+152 01    22777       77777       ; delta .
+153 65    30506       63050       ; SENTENCE
+154 71    34663       37777       ; WITH
+155 0     0           20          ; (20)_8
+156 0     0           WL
+157 EJ    MC152       MC161       ; Test delta .
+160 MJ    0           MC101
+161 TP    WL5         WL6
+162 MJ    0           MC136
+163 TP    LN3         WL6
+164 TP    LN3         A
+165 MJ    0           MC77
+CA MC166
+
+IA LV
+0   MJ    0           30000       ; Process alpha Region
+1   RJ    SY          SY1
+2   TP    SY7         Q           ; Test for 1st character, a letter
+3   QJ    LV4         ZA1
+4   TP    SY2         VT20        ; alpha -> Temp alpha
+5   RJ    RH          RH1         ; Test variable type symbol
+6   RJ    TS          TS1         ; Search DP list
+7   MJ    0           LV23        ; Not in list return
+10  TP    TS3         A           ; Test 62777 < CW <= 66777
+11  TJ    LV45        ZA1
+12  TJ    LV46        LV14
+13  MJ    0           ZA1
+14  TP    TS3         SV22        ; C/W -> Temp 12
+15  TP    TS4         Q           ; Test for Pseudo op
+16  QJ    LV17        LV
+17  TP    SY10        Q           ; Test for fixed or fltpt.
+20  QJ    LV          LV21
+21  RA    SV22        PL4         ; Op. portion of Temp 12 to 40
+22  MJ    0           LV
+23  RJ    TA          TA1         ; Search Combination List
+24  MJ    0           LV33        ; Not in list return
+25  TP    TA4         A           ; Test 62777 < C/W <= 66777
+26  TJ    LV45        ZA1
+27  TJ    LV46        LV31
+30  MJ    0           ZA1
+31  TP    TA4         SV22        ; C/W of symbol in list -> Temp 12
+32  MJ    0           LV
+33  TP    SY10        Q           ; Test for fixed or fltpt.
+34  QJ    LV35        LV40
+35  RJ    TK          TK1         ; Sequence number -> A
+36  AT    PL14        SV22        ; Fixed pt.; 64000 C/W -> Temp 12
+37  MJ    0           LV42
+40  RJ    TK          TK1         ; Sequence number -> A
+41  AT    PL15        SV22        ; 65000 C/W -> Temp 12
+42  TJ    LV45        ZA1
+43  TJ    LV46        XU          ; Jump out for correction
+44  MJ    0           ZA1
+45  0     0           63000
+46  0     0           67000
+CA LV47
+
+IA VV
+0   MJ    0           30000       ; Search Variable List "VL" for Modifiers Previously Mentioned
+1   SP    VL          0           ; VLn+1 -> A
+2   SS    VV11        0           ; -VL1 = n = # words - 1
+3   SA    VV12        0           ; Add J value
+4   TU    A           VV6
+5   SP    VT20        0           ; Variable -> A
+6   RP    30000       VV          ; Search list VL
+7   EJ    VL1         ZM1
+10  MJ    0           VV
+11  0     VL1         0
+12  0     20000       0
+CA VV13
+
+IA FV
+0   MJ    0           30000       ; First Value "a" Region
+1   TP    SY10        PL31        ; Set Temp 1 indicator for fixed or floating point
+2   RJ    SY          SY1
+3   EJ    PL16        FV5         ; Test (-)
+4   MJ    0           FV7
+5   TP    PL4         PL23        ; L(40,0,0) -> flag 3
+6   MJ    0           FV2
+7   EJ    PL13        FV11        ; Test (|)
+10  MJ    0           FV          ; Exit to Control (MC)
+11  RA    SV23        PL4         ; Set Op. of Temp 13 to '40'
+12  MJ    0           FV2
+CA FV13
+
+IA BV
+0   MJ    0           30000       ; Increment Region "b": Exit
+1   RJ    SY          SY1
+2   TP    PL33        A           ; Temp 3 in { ( } -> A
+3   EJ    PL17        BV10        ; Test ( ( )
+4   TP    SY2         A
+5   EJ    PL17        BV7         ; Test ( ( )
+6   MJ    0           ZB1         ; Error print and exit
+7   RJ    SY          SY1
+10  TP    SY2         A           ; Test (|)
+11  EJ    PL13        BV13
+12  MJ    0           BV15
+13  RA    SV24        PL4         ; Set Op. of Temp 14 to '40'
+14  MJ    0           BV7
+15  EJ    PL16        BV17        ; Test for (-)
+16  MJ    0           BV
+17  TP    PL4         PL23        ; Set Op. of flag 3 to '40' minus ind.
+20  MJ    0           BV7
+CA BV21
+
+IA CV
+0   MJ    0           30000       ; Bound Phase or Region "c"
+1   RJ    SY          SY1         ; Pick up )
+2   TP    PL33        A           ; Temp 3 in { ) } -> A
+3   EJ    PL20        CV10        ; Test ( ) )
+4   TP    SY2         A
+5   EJ    PL20        CV7         ; Test ( ) )
+6   MJ    0           ZB1         ; Error print and exit
+7   RJ    SY          SY1
+10  TP    SY2         A           ; Test (|)
+11  EJ    PL13        CV13
+12  MJ    0           CV15
+13  RA    SV25        PL4         ; Set Op. of Temp 15 to "40"
+14  MJ    0           CV7
+15  EJ    PL16        CV17        ; Test for (-)
+16  MJ    0           CV
+17  TP    PL4         PL23        ; Set Op. of flag 3 to "40" minus ind.
+20  MJ    0           CV7
+CA CV21
+
+IA GV
+0   MJ    0           30000       ; Variable Branch
+1   TP    PL4         PL22        ; Set flag 2 for VT to '40'
+2   TP    PL31        A           ; Temp 1 = SY10 alpha -> A
+3   EJ    SY10        GV56        ; Test consistency of fixed or fltpt.
+4   MJ    0           ZC1         ; Error print
+5   RJ    TS          TS1         ; Search DP list
+6   MJ    0           GV13        ; Not in list - go search CB
+7   RA    GV10        PL10
+10  RA    SV23        TS3         ; C/W -> Temp (13,14,15)
+11  TP    GV46        GV10        ; Preset GV10
+12  MJ    0           XU21        ; Go to build table
+13  RJ    TA          TA1         ; Search CB list
+14  MJ    0           GV21        ; Not in list - go assign C/W
+15  RA    GV16        PL10
+16  RA    SV23        TA4         ; C/W -> Temp (13,14,15)
+17  TP    GV47        GV16        ; Preset GV16
+20  MJ    0           XU21        ; Go to build table
+21  TP    PL31        Q           ; Temp 1 = SY10 alpha -> Q
+22  QJ    GV23        GV34        ; Test for fixed or fltpt. variable
+23  RA    GV27        PL10        ; Modifiers (Fxd. pt.)
+24  RA    GV31        PL10
+25  RJ    TK          TK1         ; Obtain proper sequence # -> A
+26  TP    A           PL30        ; A -> Temp T
+27  RA    SV23        PL30        ; Preset GV27
+30  TP    GV50        GV27
+31  RA    SV23        GV54        ; Temp (13,14,15) + 64000
+32  TP    GV51        GV31        ; Preset GV31
+33  MJ    0           GV44        ; Go build table
+34  RA    GV40        PL10        ; Modifiers (Fl. pt.)
+35  RA    GV42        PL10
+36  RJ    TK          TK1
+37  TP    A           PL30
+40  RA    SV23        PL30        ; Preset GV40
+41  TP    GV50        GV40
+42  RA    SV23        GV55        ; Temp (13,14,15) + 65000
+43  TP    GV52        GV42        ; Preset GV42
+44  RJ    VT          XU13        ; Build table, but make correction first
+45  MJ    0           GV76
+46  RA    SV23        TS3         ; Presetters
+47  RA    SV23        TA4
+50  RA    SV23        PL30
+51  RA    SV23        GV54
+52  RA    SV23        GV55
+53  0     0           0
+54  0     0           64000
+55  0     0           65000
+56  TP    PL23        Q           ; Flag 3 -> Q (minus sign indicator)
+57  QJ    GV60        GV62
+60  TP    PL          PL23        ; Reset flag 3 to 0
+61  MJ    0           ZD1         ; Error print
+62  TP    SY7         Q           ; Test
+63  QJ    GV64        ZA1         ; Error for first character a letter
+64  RJ    RH          RH1         ; Test for variable type symbol
+65  MJ    0           GV5
+66  RA    GV67        PL10
+67  TP    SV23        Q
+70  TP    GV75        GV67
+71  QJ    GV72        GV          ; Test for opening absolute value sign
+72  RJ    SY          SY1         ; Detected
+73  EJ    PL13        GV          ; Test for closing absolute value sign
+74  MJ    0           ZE1         ; Error print; inconsistent use of absolute
+75  TP    SV23        Q           ; Presetter
+76  RA    GV77        PL10
+77  TP    SV23        A
+100 TP    GV106       GV77
+101 MJ    0           GV107
+102 TJ    GV105       GV66
+103 MJ    0           ZA1
+104 0     0           63000
+105 0     0           67000
+106 TP    SV23        A
+107 TP    UV31        Q           ; L(0,77777,77777) -> Q
+110 QT    A           A
+111 TJ    GV104       ZA1
+112 MJ    0           GV102
+CA GV113
+
+IA GV
+0   MJ    0           30000       ; Variable Branch
+1   TP    PL4         PL22        ; Set flag 2 for VT to '40'
+2   TP    PL31        A           ; Temp 1 = SY10 alpha -> A
+3   EJ    SY10        GV56        ; Test consistency of fixed or fltpt.
+4   MJ    0           ZC1         ; Error print
+5   RJ    TS          TS1         ; Search DP list
+6   MJ    0           GV13        ; Not in list - go search CB
+7   RA    GV10        PL10
+10  RA    SV23        TS3         ; C/W -> Temp (13,14,15)
+11  TP    GV46        GV10        ; Preset GV10
+12  MJ    0           XU21        ; Go to build table
+13  RJ    TA          TA1         ; Search CB list
+14  MJ    0           GV21        ; Not in list - go assign C/W
+15  RA    GV16        PL10
+16  RA    SV23        TA4         ; C/W -> Temp (13,14,15)
+17  TP    GV47        GV16        ; Preset GV16
+20  MJ    0           XU21        ; Go to build table
+21  TP    PL31        Q           ; Temp 1 = SY10 alpha -> Q
+22  QJ    GV23        GV34        ; Test for fixed or fltpt. variable
+23  RA    GV27        PL10        ; Modifiers (Fxd. pt.)
+24  RA    GV31        PL10
+25  RJ    TK          TK1         ; Obtain proper sequence # -> A
+26  TP    A           PL30        ; A -> Temp T
+27  RA    SV23        PL30        ; Preset GV27
+30  TP    GV50        GV27
+31  RA    SV23        GV54        ; Temp (13,14,15) + 64000
+32  TP    GV51        GV31        ; Preset GV31
+33  MJ    0           GV44        ; Go build table
+34  RA    GV40        PL10        ; Modifiers (Fl. pt.)
+35  RA    GV42        PL10
+36  RJ    TK          TK1
+37  TP    A           PL30
+40  RA    SV23        PL30        ; Preset GV40
+41  TP    GV50        GV40
+42  RA    SV23        GV55        ; Temp (13,14,15) + 65000
+43  TP    GV52        GV42        ; Preset GV42
+44  RJ    VT          XU13        ; Build table, but make correction first
+45  MJ    0           GV76
+46  RA    SV23        TS3         ; Presetters
+47  RA    SV23        TA4
+50  RA    SV23        PL30
+51  RA    SV23        GV54
+52  RA    SV23        GV55
+53  0     0           0
+54  0     0           64000
+55  0     0           65000
+56  TP    PL23        Q           ; Flag 3 -> Q (minus sign indicator)
+57  QJ    GV60        GV62
+60  TP    PL          PL23        ; Reset flag 3 to 0
+61  MJ    0           ZD1         ; Error print
+62  TP    SY7         Q           ; Test
+63  QJ    GV64        ZA1         ; Error for first character a letter
+64  RJ    RH          RH1         ; Test for variable type symbol
+65  MJ    0           GV5
+66  RA    GV67        PL10
+67  TP    SV23        Q
+70  TP    GV75        GV67
+71  QJ    GV72        GV          ; Test for opening absolute value sign
+72  RJ    SY          SY1         ; Detected
+73  EJ    PL13        GV          ; Test for closing absolute value sign
+74  MJ    0           ZE1         ; Error print; inconsistent use of absolute
+75  TP    SV23        Q           ; Presetter
+76  RA    GV77        PL10
+77  TP    SV23        A
+100 TP    GV106       GV77
+101 MJ    0           GV107
+102 TJ    GV105       GV66
+103 MJ    0           ZA1
+104 0     0           63000
+105 0     0           67000
+106 TP    SV23        A
+107 TP    UV31        Q           ; L(0,77777,77777) -> Q
+110 QT    A           A
+111 TJ    GV104       ZA1
+112 MJ    0           GV102
+CA GV113
+
+IA HV
+0   MJ    0           30000       ; Constant Branch
+1   RJ    SY          SY1         ; Senten: 1
+2   RP    30011       HV4         ; Save this information
+3   TP    SZ2         ZZ2
+4   EJ    PL13        HV6         ; Test (|) (absolute sign)
+5   MJ    0           HV17        ; No (|) detected
+6   RJ    SY          SY1         ; (|) detected
+7   MJ    0           HV45
+10  EJ    PL6         TV1         ; Test (E) -> set up routine
+11  RA    HV12        PL10
+12  TP    SV23        Q           ; Preset HV12
+13  TP    HV41        HV12
+14  QJ    HV16        HV15
+15  MJ    0           ZE1         ; Error print and exit
+16  MJ    0           HV          ; Go to JV via MC
+17  EJ    PL17        HV22        ; Test ( ( )
+20  EJ    PL20        HV22        ; Test ( ) )
+21  MJ    0           HV42        ; Jump out for correction
+22  TP    SY2         PL33        ; ( ( ) or ( ) ) -> Temp 3
+23  MJ    0           HV          ; Go to JV via MC
+24  TP    PL31        Q           ; Temp 1 -> Q
+25  QJ    HV26        HV55        ; Test fixed or floating point
+26  MJ    0           ZC1         ; Error print and exit
+27  EJ    PL7         UV1         ; Test (*) -> set up routine
+30  EJ    PL6         TV1         ; Test (E) -> set up routine
+31  MJ    0           ZF1         ; Error print and exit
+32  RP    30011       HV34
+33  TP    ZZ2         SY2
+34  RJ    RB          RB1
+35  RJ    IQ          IQ1
+36  TP    IQ2         PL30        ; Send value to temp T
+37  RA    HV          PL1         ; Set up for return to WV
+40  MJ    0           HV
+41  TP    SV23        Q           ; Presetter for HV12
+42  EJ    MC154       HV22        ; Test WITH
+43  EJ    MC153       HV22        ; Test SENTEN
+44  MJ    0           HV50
+45  TP    SY2         PL33
+46  EJ    PL7         UV1         ; Test (*) -> set up routine
+47  MJ    0           HV10
+50  RA    HV51        PL10        ; No presetter
+51  TP    SV23        Q           ; Test for previous mention of absolute value sign
+52  TP    HV54        HV51
+53  QJ    ZE1         HV24
+54  TP    SV23        Q
+55  TP    SY2         A
+56  MJ    0           HV27
+CA HV57
+
+IA JV
+0   MJ    0           30000       ; Fixed or Floating Point Constant Branch
+1   RP    30011       JV3
+2   TP    ZZ2         SY2
+3   TP    PL31        Q           ; Fixed or fltpt. indicator -> Q
+4   QJ    JV5         JV17
+5   RJ    RD          RD1         ; Fixed-pt. test
+6   TP    SY2         RS4         ; XS-3 to octal conversion
+7   RJ    RS2         RS
+10  TP    PL23        Q           ; Test flag 3 for (-) indication
+11  QJ    JV12        JV15
+12  TN    RS3         PL30        ; Negative value -> Temp T
+13  TP    PL          PL23        ; 0 -> flag 3
+14  MJ    0           JV          ; Exit to WV via MC
+15  TP    RS3         PL30        ; Positive value -> Temp T
+16  MJ    0           JV          ; Exit to WV via MC
+17  RJ    RB          RB1         ; Floating Pt.
+20  TP    SY2         GG4
+21  TP    SY3         GG5
+22  RJ    GG2         GG
+23  TP    PL23        Q
+24  QJ    JV25        JV30
+25  TN    GG3         PL30        ; Negative value -> Temp T
+26  TP    PL          PL23
+27  MJ    0           JV          ; Exit to WV via MC
+30  TP    GG3         PL30        ; Positive value -> Temp T
+31  MJ    0           JV          ; Exit to WV via MC
+CA JV32
+
+IA WV
+0   MJ    0           30000       ; Exit for Constant Branch
+1   RA    WV2         PL10
+2   TP    SV23        Q           ; Set up for (|) detection
+3   TP    WV36        WV2
+4   QJ    WV5         WV7
+5   TM    PL30        PL34        ; Magnitude of constant -> Temp 4
+6   MJ    0           WV10
+7   TP    PL30        PL34        ; Constant -> Temp 4
+10  RJ    VT          VT1         ; Set up reference table
+11  TP    PL34        A
+12  RJ    GW          GW1         ; Search and assign C/W from constant pool
+13  RA    WV14        PL10
+14  RA    SV23        Q           ; C/W -> Temp 13
+15  TP    WV37        WV14
+16  TP    A           Q
+17  QJ    WV20        WV          ; Test for '40' indicator
+20  TP    WV35        Q           ; L(3777....) -> Q
+21  RA    WV22        PL10
+22  QT    SV23        PL30        ; Mask C/W -> Temp T
+23  TP    WV40        WV22
+24  TP    PL10        Q           ; Shift counter PL10 to V
+25  LQ    Q           25
+26  RA    WV27        Q
+27  TP    PL          SV23        ; Clear cell (set Op. to 0)
+30  TP    WV41        WV27
+31  RA    WV32        PL10
+32  RA    SV23        PL30        ; C/W -> Temp 13
+33  TP    WV42        WV32
+34  MJ    0           WV
+35  37    77777       77777
+36  TP    SV23        Q
+37  RA    SV23        Q
+40  QT    SV23        PL30
+41  TP    PL          SV23
+42  RA    SV23        PL30
+CA WV43
+
+IA DV
+0   MJ    0           30000       ; Build Variable List
+1   TV    VL          DV2         ; Counter -> DV2v
+2   TP    VT20        30000       ; alpha -> VLn ; n >= 1
+3   RA    VL          PL3         ; Increase counter VL by (0,1,1)
+4   TP    VT25        Q           ; Test "b" for variable
+5   QJ    DV12        DV6
+6   TV    VL          DV7
+7   TP    PL          30000       ; No variable.: 0 -> VL list
+10  RA    VL          PL3         ; Increase Counter VL by (0,1,1) to test "c"
+11  MJ    0           DV15
+12  TV    VL          DV13
+13  TP    VT22        30000       ; Insert variable in list
+14  RA    VL          PL3         ; Increase counter VL by (0,1,1)
+15  TP    VT26        Q           ; Test "c" for variable
+16  QJ    DV23        DV17
+17  TV    VL          DV20
+20  TP    PL          30000       ; No variable.: 0 -> VL list
+21  RA    VL          PL3
+22  MJ    0           DV          ; To preface region PV via MC
+23  TV    VL          DV24
+24  TP    VT23        30000       ; Insert variable in list
+25  RA    VL          PL3
+26  MJ    0           DV          ; Exit to preface region PV via MC
+CA DV27
+
+IA PV
+0   MJ    0           30000       ; Preface for Indicator Region
+1   TP    VT24        Q           ; Test 2: a' -> Q
+2   QJ    PV21        PV3         ; PV21 = 1
+3   TP    VT25        Q           ; b' -> Q
+4   QJ    PV21        PV5         ; PV21 = 1
+5   TP    VT26        Q           ; c' -> Q
+6   QJ    PV21        PV7         ; PV21 = 1
+7   TP    VT22        A           ; Test b = 0
+10  ZJ    PV11        ZH1         ; Error print infinite loop designed
+11  TP    VT21        A           ; a -> A
+12  ST    VT23        A           ; a - c -> A
+13  ZJ    PV14        PV
+14  SJ    PV15        PV17        ; 0 -> A
+15  TP    VT22        A           ; Test b > 0; if not, error print, Infinite loop designed
+16  SJ    ZH1         PV
+17  TP    VT22        A           ; Test b < 0
+20  SJ    PV          ZH1         ; Error print, infinite loop designed
+21  TP    VT24        Q           ; a' -> Q
+22  QJ    PV35        PV23        ; Go to test 4
+23  TP    VT26        Q           ; c' -> Q
+24  QJ    PV35        PV25
+25  TP    VT23        A           ; c' -> A
+26  ST    VT21        A           ; c - a -> A
+27  ZJ    PV30        PV
+30  SJ    PV31        PV33        ; Test c - a > 0
+31  TP    SV24        Q           ; Test Temp 14 in b for absolute value
+32  QJ    ZH1         PV33        ; Error print, infinite loop
+33  MJ    0           PV
+34  0     0           0
+35  TP    VT25        Q           ; Test 4: Test b', if variable, then exit
+36  QJ    PV          PV37
+37  TP    VT24        Q
+40  QJ    PV43        PV41
+41  TP    VT26        Q
+42  QJ    PV43        PV
+43  TP    VT22        A           ; Test b = 0. If so, error print, infinite loop designed
+44  ZJ    PV          ZH1
+CA PV45
+
+IA IV
+0   MJ    0           30000       ; Build Indicator WX
+1   TP    VT25        Q           ; Test b'
+2   QJ    IV3         IV4
+3   RA    SV21        IV47        ; 1 -> B5
+4   TP    VT24        Q           ; Test a'
+5   QJ    IV6         IV10
+6   RA    SV21        IV46        ; 1 -> B4
+7   MJ    0           IV12
+10  TP    VT26        Q           ; Test c'
+11  QJ    IV6         IV50
+12  TP    SV21        Q           ; Constant: Test bit 5 = 1
+13  LQ    Q           20
+14  QJ    IV22        IV15
+15  TP    IV42        A           ; Test b > 0
+16  TJ    VT22        IV22
+17  TP    VT22        Q           ; Test b < 0
+20  QJ    IV21        IV22
+21  RA    SV21        IV45        ; 1 -> B3
+22  TP    SV21        Q           ; Test bit 4 = 1
+23  LQ    Q           21
+24  QJ    IV          IV25
+25  TP    VT23        A           ; Test c - a = 0
+26  ST    VT21        A
+27  ZJ    IV32        IV30
+30  RA    SV21        IV44        ; 1 -> B2
+31  MJ    0           IV
+32  TP    SV21        Q           ; Test bit 4 = 1
+33  LQ    Q           21
+34  QJ    IV          IV35
+35  TP    VT23        A           ; Test c - a > 0
+36  ST    VT21        A
+37  SJ    IV40        IV
+40  RA    SV21        IV43        ; 1 -> B1
+41  MJ    0           IV
+42  0     0           0
+43  0     1           0
+44  0     2           0
+45  0     4           0
+46  0     10          0
+47  0     20          0
+50  TP    SV21        A
+51  ZJ    IV12        IV
+CA IV52
+
+IA SV
+0   MJ    0           30000       ; Mover Region
+1   TP    SV22        A           ; (OP, 0, C/W) -> A
+2   LA    A           17          ; (OP, 0, C/W) -> (0, C/W, 0) -> A
+3   TU    A           SV22        ; (OP, C/W, C/W) -> Temp 12
+4   RA    SV1         PL2
+5   RA    SV3         PL1
+6   IJ    SV16        SV1         ; Reset SV16
+7   TP    SV26        SV1
+10  TP    SV27        SV3
+11  TP    SV21        WL11        ; Move Temp -> WL
+12  RA    SV11        PL3
+13  IJ    SV17        SV11
+14  TU    SV20        SV11
+15  MJ    0           SV30
+16  0     0           3           ; Index
+17  0     0           4           ; Index
+20  0     SV21        0
+21  0     0           0           ; Temp 11
+22  0     0           0           ; Temp 12
+23  0     0           0           ; Temp 13
+24  0     0           0           ; Temp 14
+25  0     0           0           ; Temp 15
+26  TP    SV22        A
+27  TU    A           SV22
+30  TP    SV33        SV16        ; Reset Index
+31  TP    SV34        SV17
+32  MJ    0           SV
+33  0     0           3
+34  0     0           4
+CA SV35
+
+IA VZ
+0   MJ    0           30000       ; Presetter Region for Re-entry to LV
+1   TP    PL          PL10        ; 0 -> CTR
+2   TP    PL          PL11        ; 0 -> CTR1
+3   RP    10003       VZ5         ; 0 -> flags
+4   TP    PL          PL21
+5   RP    10007       VZ7         ; 0 -> storage
+6   TP    PL          VT20
+7   RP    10005       VZ11        ; 0 -> Temps 11 - 15
+10  TP    PL          SV21
+11  RP    10006       VZ13
+12  TP    PL          PL30
+13  MJ    0           VZ
+CA VZ14
+
+IA UV
+0   MJ    0           EV1         ; Subroutine for Detection of Asterisk*: Jump to Exit
+1   RJ    SY          SY1
+2   EJ    PL25        UV4         ; Test for XS-3 '10'
+3   MJ    0           ZG1         ; Error print
+4   RJ    SY          SY1
+5   EJ    PL5         TV1         ; Test for XS-3 POW
+6   TP    SY13        Q           ; Test for superscript
+7   QJ    UV10        UV21
+10  RJ    SY          SY1
+11  TP    SZ2         A           ; Test for superscript (-)
+12  EJ    UV31        UV21
+13  TP    SZ2         IN2         ; No superscript (-)
+14  RJ    IN          IN1
+15  TP    IN2         RS4
+16  RJ    RS2         RS
+17  TP    RS3         IQ3
+20  MJ    0           UV
+21  TP    SY2         IN2
+22  RJ    IN          IN1
+23  TP    IN2         RS4
+24  RJ    RS2         RS
+25  TN    TS3         IQ3
+26  MJ    0           UV
+27  TP    PL26        RS4         ; XS-3 (1) -> RS4
+30  MJ    0           UV16
+31  00    77777       77777       ; Superscript (-)
+CA UV32
+
+IA TV
+0   MJ    0           EV1         ; Subroutine for Detection of "E": Exit
+1   RJ    SY          SY1
+2   EJ    PL16        TV13        ; Test (-)
+3   EJ    PL36        TV5         ; Test (+)
+4   MJ    0           TV6
+5   RJ    SY          SY1
+6   RJ    RD          RD1         ; Check fixed pt. constant
+7   TP    SY2         RS4         ; Decimal to octal conversion
+10  RJ    RS2         RS
+11  TP    RS3         IQ3
+12  MJ    0           TV
+13  RJ    SY          SY1
+14  RJ    RD          RD1         ; Check fixed pt. constant
+15  TP    SY2         RS4         ; Decimal to octal conversion
+16  RJ    RS2         RS
+17  TN    RS3         IQ3
+20  MJ    0           TV
+CA TV21
+
+IA EV
+0   MJ    0           HV32        ; Exit for Scientific Notation Set-up Routine
+1   TP    ZZ2         GG4
+2   TP    ZZ3         GG5
+3   RJ    GG2         GG
+4   TP    PL23        Q           ; Test flag 3
+5   QJ    EV6         EV11
+6   TP    PL          PL23        ; Reset flag 3
+7   TN    GG3         IQ2
+10  MJ    0           EV
+11  TP    GG3         IQ2
+12  MJ    0           EV
+CA EV13
+
+IA VT
+0   MJ    0           30000       ; Set Up Reference Table Used by VL, "WX", and Preface: Exit
+1   RA    PL11        PL1         ; Entrance. CTR1 + 1 -> CTR1
+2   TP    PL22        Q           ; Flag 2 -> Q
+3   QJ    VT10        VT4         ; Test for variable (-)
+4   RA    VT5         PL11        ; Constant
+5   TP    PL34        VT20        ; VT20 = Beginning of table
+6   TP    VT27        VT5         ; Preset VT5
+7   MJ    0           VT16
+10  RA    VT11        PL11        ; Variable
+11  TP    PL4         VT23        ; L(40,0,0) -> Table
+12  TP    VT30        VT11        ; Preset VT11
+13  RA    VT14        PL11
+14  TP    SY2         VT20        ; Symbol -> Table
+15  TP    VT31        VT14        ; Preset VT14
+16  TP    PL          PL22        ; Reset flag 2 to 0
+17  MJ    0           VT
+20  0     0           0           ; Table: alpha, the variable
+21  0     0           0           ; a, the lower limit
+22  0     0           0           ; b, the incrementing value
+23  0     0           0           ; c, the upper limit
+24  0     0           0           ; a' (-) indicates Variable
+25  0     0           0           ; b'
+26  0     0           0           ; c'
+27  TP    PL34        VT20
+30  TP    PL4         VT23
+31  TP    SY2         VT20
+CA VT32
+
+IA PL
+0   0     0           0           ; Constant Pool
+1   0     0           1
+2   0     1           0
+3   0     1           1
+4   40    0           0
+5   52    77777       77777       ; POW
+6   30    77777       77777       ; E
+7   56    77777       77777       ; *
+10  0     0           0           ; CTR: Slot for Temp 11 - Temp 15
+11  0     0           0           ; CTR1: Slot for (a) - (c) ; (a') - (c')
+12  0     0           0
+13  42    77777       77777       ; |
+14  0     0           64000
+15  0     0           65000
+16  02    77777       77777       ; - lower case minus
+17  17    77777       77777       ; (
+20  43    77777       77777       ; )
+21  0     0           0           ; Flag 1
+22  0     0           0           ; Flag 2
+23  0     0           0           ; Flag 3
+24  0     0           0
+25  04    03777       77777       ; X-S3 10
+26  04    77777       77777       ; 1
+27  0     0           0
+30  0     0           0           ; Temp T
+31  0     0           0           ; Temp 1
+32  0     0           0           ; Temp 2
+33  0     0           0           ; Temp 3
+34  0     0           0           ; Temp 4
+35  0     0           0
+36  63    77777       77777       ; + lower case plus
+37  77    77777       77777
+CA PL40
+
+IA XU
+0   TP    XU6         TF          ; Put C/W and XS-3 symbol in CB list for variable alpha
+1   TP    SY2         TF1
+2   TP    A           TF2
+3   TP    XU7         TF3
+4   RJ    TE          TE1
+5   MJ    0           LV
+6   0     3           3
+7   0     0           0
+10  RJ    SY          SY1
+11  EJ    MC152       ZN1
+12  MJ    0           MC104
+13  TP    XU17        XU5         ; Put C/W and XS-3 symbol in CB list for a, b, and c
+14  MJ    0           XU
+15  TP    XU20        XU5
+16  MJ    0           VT1
+17  MJ    0           XU15
+20  MJ    0           LV
+21  RJ    VT          VT1         ; Builds table
+22  MJ    0           GV45
+CA XU23
+
+IA ZA
+0   MJ    0           ID3         ; Error Prints: _____ is not a variable symbol.
+1   RJ    WA          WA1
+2   TP    SY2         ZA6
+3   TP    ZA14        UP3
+4   RJ    UP2         UP
+5   MJ    0           ZA
+6   77    77777       77777
+7   01    34650       15051       ; delta I S delta N O
+10  66    01240       17024       ; T delta A delta V A
+11  54    34242       54630       ; R I A B L E
+12  01    65734       72551       ; delta S Y M B O
+13  46    22777       77777       ; L .
+14  40    ZA6         6
+CA ZA15
+
+IA ZB
+0   MJ    0           ID3         ; Format error i.e., no parenthesis.
+1   RJ    WA          WA1
+2   TP    ZB13        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZB
+5   31    51544       72466       ; F O R M A T
+6   01    30545       45154       ; delta E R R O R
+7   01    34223       02201       ; delta I . E . delta
+10  50    51015       22454       ; N O delta P A R
+11  30    50663       33065       ; E N T H E S
+12  34    65227       77777       ; I S .
+13  40    ZB5         6
+CA ZB14
+
+IA ZC
+0   MJ    0           ID3         ; Inconsistent use of fixed or floating point operands.
+1   RJ    WA          WA1
+2   TP    ZC16        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZC
+5   34    50265       15065       ; I N C O N S
+6   34    65663       05066       ; I S T E N T
+7   01    67653       00151       ; delta U S E delta O
+10  31    01313       47230       ; F delta F I X E
+11  27    01515       40131       ; D delta O R delta F
+12  46    51246       63450       ; L O A T I N
+13  32    01525       13450       ; G delta P O I N
+14  66    01515       23054       ; T delta O P E R
+15  24    50276       52277       ; A N D S .
+16  40    ZC5         11
+CA ZC17
+
+IA ZD
+0   MJ    0           ID3         ; Minus sign illegal prefix to variable.
+1   RJ    WA          WA1
+2   TP    ZD14        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZD
+5   47    34506       76501       ; M I N U S delta
+6   65    34325       00134       ; S I G N delta I
+7   46    46303       22446       ; L L E G A L
+10  01    52543       03134       ; delta P R E F I
+11  72    01665       10170       ; X delta T O delta V
+12  24    54342       42546       ; A R I A B L
+13  30    22777       77777       ; E .
+14  40    ZD5         7
+CA ZD15
+
+IA ZE
+0   MJ    0           ID3         ; Inconsistent use of absolute value signs.
+1   RJ    WA          WA1
+2   TP    ZE14        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZE
+5   34    50265       15065       ; I N C O N S
+6   34    65663       05066       ; I S T E N T
+7   01    67653       00151       ; delta U S E delta O
+10  31    01242       56551       ; F delta A B S O
+11  46    67663       00170       ; L U T E delta V
+12  24    46673       00165       ; A L U E delta S
+13  34    32506       52277       ; I G N S .
+14  40    ZE5         7
+CA ZE15
+
+IA ZF
+0   MJ    0           ID3         ; _____ type symbol is illegal in scientific notation format.
+1   RJ    WA          WA1
+2   TP    SY2         ZF6
+3   TP    ZF21        UP3
+4   RJ    UP2         UP
+5   MJ    0           ZF
+6   77    77777       77777
+7   01    66735       23001       ; delta T Y P E delta
+10  65    73472       55146       ; S Y M B O L
+11  01    34650       13446       ; delta I S delta I L
+12  46    30322       44601       ; L E G A L delta
+13  34    50016       52634       ; I N delta S C I
+14  30    50663       43134       ; E N T I F I
+15  26    01505       16624       ; C delta N O T A
+16  66    34515       00101       ; T I O N delta delta
+17  01    01010       10131       ; delta delta delta delta delta F
+20  51    54472       46622       ; O R M A T .
+21  40    ZF6         13
+CA ZF22
+
+IA ZG
+0   MJ    0           ID3         ; Illegal scientific notation format.
+1   RJ    WA          WA1
+2   TP    ZG13        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZG
+5   34    46463       03224       ; I L L E G A
+6   46    01652       63430       ; L delta S C I E
+7   50    66343       13426       ; N T I F I C
+10  01    50516       62466       ; delta N O T A T
+11  34    51500       13151       ; I O N delta F O
+12  54    47246       62277       ; R M A T .
+13  40    ZG5         6
+CA ZG14
+
+IA ZH
+0   MJ    0           ID3         ; Change modifiers to eliminate infinite loop.
+1   RJ    WA          WA1
+2   TP    ZH15        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZH
+5   26    33245       03230       ; C H A N G E
+6   01    47512       73431       ; delta M O D I F
+7   34    30546       50166       ; I E R S delta T
+10  51    01304       63447       ; O delta E L I M
+11  34    50246       63001       ; I N A T E delta
+12  34    50313       45034       ; I N F I N I
+13  66    30014       65151       ; T E delta L O O
+14  52    22777       77777       ; P .
+15  40    ZH5         10
+CA ZH16
+
+IA ZI
+0   MJ    0           MC          ; The number of modifier components exceed 15. Rest of sentence not checked.
+1   RJ    WA          WA1
+2   TP    ZI22        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZI
+5   66    33300       15067       ; T H E delta N U
+6   47    25305       40151       ; M B E R delta O
+7   31    01475       12734       ; F delta M O D I
+10  31    34305       40126       ; F I E R delta C
+11  51    47525       15030       ; O M P O N E
+12  50    66650       13072       ; N T S delta E X
+13  26    30302       70104       ; C E E D delta 1
+14  10    22015       43065       ; 5 . delta R E S
+15  66    01513       10165       ; T delta O F delta S
+16  30    50663       05026       ; E N T E N C
+17  30    01505       16601       ; E delta N O T delta
+20  26    33302       64530       ; C H E C K E
+21  27    22777       77777       ; D .
+22  40    ZI5         15
+CA ZI23
+
+IA ZJ
+0   MJ    0           MC          ; Misspelling or no referenced sentence.
+1   RJ    WA          WA1
+2   TP    ZJ20        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZJ
+5   47    34656       55230       ; M I S S P E
+6   46    46345       03201       ; L L I N G delta
+7   51    54015       05101       ; O R delta N O delta
+10  54    30313       05430       ; R E F E R E
+11  50    26302       70165       ; N C E D delta S
+12  30    50663       05026       ; E N T E N C
+13  30    22777       77777       ; E .
+14  01    51310       16530       ; Unused area
+15  50    66305       02630
+16  01    50516       60126
+17  33    30264       52722
+20  40    ZJ5         7
+CA ZJ21
+
+IA ZK
+0   MJ    0           WC          ; No space period symbol.
+1   RJ    WA          WA1
+2   TP    ZK11        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZK
+5   50    51016       55224       ; N O delta S P A
+6   26    30015       23054       ; C E delta P E R
+7   34    51270       16573       ; I O D delta S Y
+10  47    25514       62277       ; M B O L .
+11  40    ZK5         4
+CA ZK12
+
+IA ZL
+0   MJ    0           MC          ; Incomplete sentence i.e., no (range) component.
+1   RJ    WA          WA1
+2   TP    ZL15        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZL
+5   34    50265       14752       ; I N C O M P
+6   46    30663       00165       ; L E T E delta S
+7   30    50663       05026       ; E N T E N C
+10  30    01342       23022       ; E delta I . E .
+11  01    50510       11754       ; delta N O delta ( R
+12  24    50323       04301       ; A N G E ) delta
+13  26    51475       25150       ; C O M P O N
+14  30    50662       27777       ; E N T .
+15  40    ZL5         10
+CA ZL16
+
+IA ZM
+0   MJ    0           ID3         ; Variable _____ must not change values within VARY loop.
+1   RJ    WA          WA1
+2   TP    VT20        ZM10
+3   TP    ZM21        UP3
+4   RJ    UP2         UP
+5   MJ    0           ZM
+6   70    24543       42425       ; V A R I A B
+7   46    30017       77777       ; L E delta
+10  01    01010       10101
+11  01    47676       56601       ; delta M U S T delta
+12  50    51660       12633       ; N O T delta C H
+13  24    50323       00170       ; A N G E delta V
+14  24    46673       06501       ; A L U E S delta
+15  71    34663       33450       ; W I T H I N
+16  01    70245       47301       ; delta V A R Y delta
+17  77    77777       77777
+20  46    51515       22277       ; L O O P .
+21  40    ZM6         13
+CA ZM22
+
+IA ZN
+0   MJ    0           MC          ; Error in transfer component.
+1   RJ    WA          WA1
+2   TP    ZN21        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZN
+5   30    54545       15401       ; E R R O R delta
+6   34    50016       65424       ; I N delta T R A
+7   50    65313       05401       ; N S F E R delta
+10  26    51475       25150       ; C O M P O N
+11  30    50660       13422       ; E N T delta I .
+12  30    22014       73465       ; E . delta M I S
+13  65    52304       64630       ; S P E L L E
+14  27    01715       15427       ; D delta W O R D
+15  01    51540       10134       ; delta O R delta I
+16  50    26515       45430       ; N C O R R E
+17  26    66013       15154       ; C T delta F O R
+20  47    24662       27777       ; M A T .
+21  40    ZN5         14
+CA ZN22
+
+IA VP
+0   MJ    0           30000       ; Build VARY File
+1   SP    VS5         0           ; Has Vary File exceeded its maximum?
+2   TJ    VF          VQ
+3   SP    WL3         0           ; No
+4   TJ    VS4         VP31        ; Is 23000 > sentence call word?
+5   TV    VI2         VP6         ; No, enter sentence number of last statement in range into Vary File
+6   TP    WL6         30000
+7   SP    VI2         0
+10  SA    VS          0
+11  TV    A           VP13        ; Insert call word and no. of WITH words in next word of Vary File
+12  SP    WL4         36
+13  AT    WL3         30000
+14  TU    VI          VP15
+15  SP    30000       0           ; Is current sentence number = sentence number in Vary File ?
+16  EJ    WL1         VQ4
+17  RA    VF          VS2         ; Increase VF by two
+20  SP    VI          0           ; (alpha) = (gamma)?
+21  EJ    VI2         VP27
+22  TU    A           VP24        ; Is sentence number at address given by (gamma) > sentence number at address given by (alpha)?
+23  TU    VI2         VP25
+24  SP    30000       0
+25  TJ    30000       VQ10
+26  TP    VI2         VI          ; No, so set (alpha) = (gamma)
+27  RA    VI2         VS1         ; Advance (gamma) by two
+30  MJ    0           VP          ; Exit
+31  TP    VF          Q           ; Is indicator set? (i.e., has there been a 22--- Vary before?)
+32  QT    VS3         A
+33  ZJ    VP5         VP34
+34  LQ    Q           25          ; No, so set u of VF0 into v of VF0
+35  QT    VS3         A
+36  TV    A           VF
+37  MJ    0           VP5
+CA VP40
+
+IA VQ
+0   RJ    WA          WA1         ; Print: TOO MANY VARY SENTENCES
+1   TP    NV          UP3
+2   RJ    UP2         UP
+3   MJ    0           VP
+4   RJ    WA          WA1         ; Print: VARY MUST NOT BE LAST IN RANGE OF VARY
+5   TP    NV7         UP3
+6   RJ    UP2         UP
+7   MJ    0           VP
+10  RJ    WA          WA1         ; Print: RANGE OF INNER VARY EXTENDS BEYOND RANGE OF OUTER VARY
+11  TP    NV21        UP3
+12  RJ    UP2         UP
+13  MJ    0           VP
+CA VQ14
+
+IA VS
+0   0     1           1
+1   0     2           2
+2   0     2           0
+3   0     0           07777
+4   0     0           230000
+5   0     20143       0           ; 144 = max. length of Vary File (excluding VF0) (50 Vary statements max)
+CA VS6
+
+IA NV
+0   40    NV1         6           ; TOO MANY VARY SENTENCES IN PROGRAM.
+1   66    51510       14724       ; T O O delta M A
+2   50    73017       02454       ; N Y delta V A R
+3   73    01653       05066       ; Y delta S E N T
+4   30    50263       06501       ; E N C E S delta
+5   34    50015       25451       ; I N delta P R O
+6   32    54244       72201       ; G R A M . delta
+7   40    NV10        11          ; VARY MUST NOT BE LAST SENTENCE IN RANGE OF ANY VARY.
+10  70    24547       30147       ; V A R Y delta M
+11  67    65660       15051       ; U S T delta N O
+12  66    01253       00146       ; T delta B E delta L
+13  24    65660       16530       ; A S T delta S E
+14  50    66305       02630       ; N T E N C E
+15  01    34500       15424       ; delta I N delta R A
+16  50    32300       15131       ; N G E delta O F
+17  01    24507       30170       ; delta A N Y delta V
+20  24    54732       27777       ; A R Y .
+21  40    NV22        12          ; RANGE OF INNER VARY EXTENDS BEYOND RANGE OF OUTER VARY.
+22  54    24503       23001       ; R A N G E delta
+23  51    31013       45050       ; O F delta I N N
+24  30    54017       02454       ; E R delta V A R
+25  73    01307       26630       ; Y delta E X T E
+26  50    27650       12530       ; N D S delta B E
+27  73    51502       70154       ; Y O N D delta R
+30  24    50323       00151       ; A N G E delta O
+31  31    01516       76630       ; F delta O U T E
+32  54    01010       10101       ; R delta delta delta delta delta
+33  70    24547       32277       ; V A R Y .
+CA NV34
+
+IA IS
+CA IS3
+
+IA ZZ
+CA ZZ12
+
+IA SC
+0   TP    SC10        UP3         ; Prints symbol occurring in sentence where analysis breaks down
+1   RJ    UP2         UP
+2   MJ    0           30000
+3   40    SY2         1
+CA SC4
+
+IA IF
+0   MJ    0           MC
+
+IA XV
+0   RJ    XV          XV3
+1   RJ    LV          LV1
+2   MJ    0           MC2
+3   RP    10005       XV1         ; Zeroizes critical part of Vary Stringout WL4 - WL10
+4   TP    PL          WL4
+CA XV5
+
+IA ID
+0   TP    SY2         ID22        ; Error Print-Out Routines (shared with IF String-Out, p. 743)
+1   RJ    WA          WA2
+2   MJ    0           30000
+3   RJ    DV          DV1         ; Build Variable List File (2-line exception per PX 1790 p. 743)
+4   MJ    0           MC40        ; Jump back to Vary Translator Control
+5   RJ    UP2         UP
+6   MJ    0           IF
+7   40    IM3         4
+10  40    ID17        4
+11  0     IM          3
+12  0     0           0
+13  RJ    ID2         ID
+14  TP    ID10        UP3
+15  RJ    UP2         UP
+16  MJ    0           30000
+17  65    73472       55146
+20  01    54304       43026
+21  66    30270       10101
+22  0     0           0
+23  TP    A           ID33        ; Sentence -- (____) Disallowable character in exponent ____
+24  AT    IM16        IM15
+25  RJ    WA          WA1
+26  TP    ID32        UP3
+27  RJ    UP2         UP
+30  TP    ID33        A
+31  MJ    0           30000
+32  40    IM7         7
+33  0     0           0
+34  RJ    WA          WA1         ; Sentence -- Incorrectly Written
+35  TP    ID41        UP3
+36  RJ    UP2         UP
+37  RJ    SC2         SC
+40  MJ    0           30000
+41  40    IM17        4
+42  RJ    WA          WA2         ; Sentence -- Scientific notation Incorrectly written
+43  TP    ID51        UP3
+44  RJ    UP2         UP
+45  TP    ID41        UP3
+46  RJ    UP2         UP
+47  RJ    UZ          UZ1
+50  MJ    0           IF
+51  40    IM23        4
+52  RJ    UZ          UZ1         ; Sentence -- Open absolute sign missing
+53  RJ    WA          WA2
+54  TP    ID57        UP3
+55  RJ    UP2         UP
+56  MJ    0           30000
+57  40    IM27        5
+60  RJ    WA          WA2
+61  TP    ID64        UP3
+62  RJ    UP2         UP
+63  MJ    0           30000
+64  40    IM34        4
+65  RJ    WB2         WB
+66  TP    VN4         IM47
+67  TP    ID72        UP3
+70  RJ    UP2         UP
+71  MJ    0           30000
+72  40    IM40        10
+73  RJ    WA          WA2
+74  TP    ID100       UP3
+75  RJ    UP2         UP
+76  RJ    UZ          UZ1
+77  MJ    0           30000
+100 40    IM50        11
+101 40    IM61        7
+102 40    IM70        5
+103 RJ    UZ          UZ1
+104 RJ    WA          WA2
+105 TP    ID102       UP3
+106 RJ    UP2         UP
+107 MJ    0           IF
+110 RJ    UZ          UZ1
+111 RJ    WA          WA2
+112 TP    ID101       UP3
+113 RJ    UP2         UP
+114 MJ    0           IF
+115 40    IM75        6
+116 RJ    WA          WA2
+117 TP    ID115       UP3
+120 RJ    UP2         UP
+121 MJ    0           30000
+122 RJ    WA          WA2
+123 RJ    UZ          UZ1
+124 TP    ID127       UP3
+125 RJ    UP2         UP
+126 MJ    0           IF
+127 40    IM103       11
+CA ID130
+
+IA IM
+0   65    30506       63050       ; S E N T E N
+1   26    30017       77777       ; C E delta
+2   0     0           0
+3   34    50265       15065       ; I N C O N S
+4   34    65663       05066       ; I S T E N T
+5   01    65343       25001       ; delta S I G N delta
+6   26    33245       03230       ; C H A N G E
+7   01    27346       52446       ; delta D I S A L
+10  46    51712       42546       ; L O W A B L
+11  30    01263       32454       ; E delta C H A R
+12  24    26663       05477       ; A C T E R
+13  01    34500       13072       ; delta I N delta E X
+14  52    51503       05066       ; P O N E N T
+15  0     0           0
+16  77    77010       10100       ; delta delta delta
+17  01    34502       65154       ; delta I N C O R
+20  54    30266       64673       ; R E C T L Y
+21  01    71543       46666       ; delta W R I T T
+22  30    50010       17777       ; E N delta delta
+23  01    65263       43050       ; delta S C I E N
+24  66    34313       42601       ; T I F I C delta
+25  50    51662       46634       ; N O T A T I
+26  51    50777       77777       ; O N
+27  01    51523       05001       ; delta O P E N delta
+30  24    25655       14667       ; A B S O L U
+31  66    30016       53432       ; T E delta S I G
+32  50    01473       46565       ; N delta M I S S
+33  34    50327       77777       ; I N G
+34  01    01665       10165       ; delta delta T O delta S
+35  33    51674       62701       ; H O U L D delta
+36  31    51464       65171       ; F O L L O W
+37  01    44674       75277       ; delta J U M P
+40  01    25302       65147       ; delta B E C O M
+41  30    65010       16750       ; E S delta delta U N
+42  26    51502       73466       ; C O N D I T
+43  34    51502       44601       ; I O N A L delta
+44  44    67475       20166       ; J U M P delta T
+45  51    01653       05066       ; O delta S E N T
+46  30    50263       00177       ; E N C E delta
+47  0     0           0
+50  01    65522       42630       ; delta S P A C E
+51  01    01523       05434       ; delta delta P E R I
+52  51    27015       12626       ; O D delta O C C
+53  67    54650       12530       ; U R S delta B E
+54  31    51543       00165       ; F O R E delta S
+55  67    31313       42634       ; U F F I C I
+56  30    50660       12724       ; E N T delta D A
+57  66    24013       23470       ; T A delta G I V
+60  30    50777       77777       ; E N
+61  01    65306       60151       ; delta S E T delta O
+62  31    01702       45434       ; F delta V A R I
+63  24    25463       06501       ; A B L E S delta
+64  27    34313       13054       ; D I F F E R
+65  65    01315       45147       ; S delta F R O M
+66  01    34503       46634       ; delta I N I T I
+67  24    46016       53066       ; A L delta S E T
+70  01    26514       75224       ; delta C O M P A
+71  54    34655       15001       ; R I S O N delta
+72  65    73472       55146       ; S Y M B O L
+73  65    01244       72534       ; S delta A M B I
+74  32    67516       76522       ; G U O U S .
+75  01    17505       16643       ; delta ( N O T )
+76  01    34506       63054       ; delta I N T E R
+77  52    54306       63027       ; P R E T E D
+100 01    24650       11750       ; delta A S delta ( N
+101 51    66013       05367       ; O T delta E Q U
+102 24    46437       77777       ; A L )
+103 31    34723       02776       ; F I X E D -
+104 01    24502       70131       ; delta A N D delta F
+105 46    51246       63450       ; L O A T I N
+106 32    76525       13450       ; G - P O I N
+107 66    01702       44667       ; T delta V A L U
+110 30    65012       45430       ; E S delta A R E
+111 01    50516       60126       ; delta N O T delta C
+112 51    47522       45424       ; O M P A R A
+113 25    46307       77777       ; B L E
+CA IM114
+
+IA IN
+0   MJ    0           30000       ; Exit
+1   MJ    0           IN3         ; Entry
+2   0     0           0           ; Input-Output Line
+3   TP    IO2         IO1         ; Setting up index for 6 characters
+4   LQ    IN2         6           ; Masking out 1st character to A
+5   QT    IO          A
+6   EJ    IO          IN23        ; Is character equal to 77?
+7   RP    20012       IN25        ; Is character one of superior X3 decimal figures?
+10  EJ    IO3         IN11
+11  SN    Q           17          ; -n, -(j-r)
+12  SA    IN7         0           ; -n, -(j-r) + n, j = r in u position
+13  TU    A           IN15        ; (io15+r) -> in15u
+14  RA    IN15        IN27        ; X3 decimal figure representation -> Av
+15  TP    30000       A
+16  TP    IO          Q           ; Translated figure is incorporated into Input-Output line
+17  QS    A           IN2
+20  IJ    IO1         IN4         ; Index of input exhaustion
+21  MJ    0           IN          ; To exit
+22  LQ    IN2         6           ; When 1st character = 77, no further translation
+23  IJ    IO1         IN22
+24  MJ    0           IN          ; Exit
+25  RJ    ID31        ID23        ; Sentence --- (____) Disallowable character in exponent
+26  MJ    0           IN16
+27  0     IO14        0           ; Parameter
+CA IN30
+
+IA IO
+0   0     0           77          ; Storage for "IN"
+1   0     0           5
+2   0     0           5
+3   0     0           60          ; Superior 0
+4   0     0           61          ; Superior 1
+5   0     0           40          ; Superior 2
+6   0     0           20          ; Superior 3
+7   0     0           41          ; Superior 4
+10  0     0           35          ; Superior 5
+11  0     0           55          ; Superior 6
+12  0     0           75          ; Superior 7
+13  0     0           36          ; Superior 8
+14  0     0           57          ; Superior 9
+15  0     0           3           ; 0
+16  0     0           4           ; 1
+17  0     0           5           ; 2
+20  0     0           6           ; 3
+21  0     0           7           ; 4
+22  0     0           10          ; 5
+23  0     0           11          ; 6
+24  0     0           12          ; 7
+25  0     0           13          ; 8
+26  0     0           14          ; 9
+CA IO27
+
+IA IQ
+0   MJ    0           30000       ; Scientific Notation Evaluation Routine: Exit
+1   MJ    0           IQ4         ; Entry
+2   0     0           0           ; Input in fltpt. of no. to left of e or *
+3   0     0           0           ; Exponent of 10 in octal
+4   MJ    0           IQ107
+5   TP    IQ3         A           ; If exponent is zero, goes to exit
+6   ZJ    IQ7         IQ
+7   TP    IQ2         A           ; Is floating point number negative?
+10  SJ    IQ11        IQ14
+11  TM    A           IQ2         ; Changing fltpt. no. to positive and putting neg. indicator in IS2
+12  TP    IR11        IS2
+13  TP    IQ2         A
+14  TJ    IR1         IQ24        ; Is 1 > floating point input
+15  EJ    IR1         IQ30        ; Is 1 = floating point input
+16  TJ    IR          IQ30        ; Is 10 > floating point input
+17  RA    IQ3         IR2         ; Loop to reduce floating-point number to [1, 10)
+20  FD    IQ2         IR
+21  TP    Q           IQ2
+22  TP    Q           A
+23  MJ    0           IQ15
+24  RS    IQ3         IR2         ; Loop to increase floating-point number to [1, 10)
+25  FM    IQ2         IR
+26  TP    Q           IQ2
+27  MJ    0           IQ13
+30  TP    IQ3         A
+31  ZJ    IQ32        IQ45        ; Is exponent zero?
+32  SJ    IQ33        IQ51        ; Is exponent negative?
+33  TM    A           A           ; Is 39 > |exponent|
+34  TJ    IR4         IQ54
+35  EJ    IR4         IQ37        ; Is 39 = |exp.|
+36  MJ    0           IQ101       ; Output to zero. Sentence (____) abs. value too small
+37  TP    IQ2         A           ; Is (IR7) > (IQ2)? Same printout and action as above
+40  TJ    IR7         IQ101
+41  FD    IQ2         IR          ; Dividing IQ2 by 10 and storing in IQ2
+42  TP    Q           IQ2
+43  FD    IQ2         IR10        ; Dividing IQ2 by 10^38 and storing in IQ2
+44  TP    Q           IQ2
+45  TP    IS2         Q           ; Is negative value of floating point desired?
+46  QJ    IQ47        IQ
+47  TN    IQ2         IQ2         ; Making floating-point output negative
+50  MJ    0           IQ
+51  TJ    IR5         IQ54        ; Is 38 > exp.?
+52  EJ    IR5         IQ71        ; Is 38 = exp.?
+53  MJ    0           IQ75        ; Jump to error print-out section
+54  ST    IR2         IS          ; Setting up index for multiplication
+55  TP    IR          IS1         ; 10 -> IS1
+56  IJ    IS          IQ60        ; Index jump
+57  MJ    0           IQ63
+60  FM    IS1         IR          ; Multiplying 10 to power desired in floating-point
+61  TP    Q           IS1
+62  MJ    0           IQ56
+63  TP    IQ3         A           ; Is exponent negative?
+64  SJ    IQ65        IQ67
+65  FD    IQ2         IS1         ; Dividing fltpt. no. by power of 10 desired
+66  MJ    0           IQ44
+67  FM    IQ2         IS1         ; Multiplying fltpt. no. by power of 10 desired
+70  MJ    0           IQ44
+71  TP    IR6         A           ; Is (IQ2) > (IR6) ? If so, too large
+72  TJ    IQ2         IQ75
+73  FM    IQ2         IR10        ; Multiplying by 10^38
+74  MJ    0           IQ44
+75  RJ    WA          WA1         ; Sentence __(____) absolute value of number too large
+76  TP    IQ112       UP3
+77  RJ    UP2         UP
+100 MJ    0           IQ          ; Error routine referenced
+101 TP    IR3         IQ2         ; Sentence__(____) absolute value too small - given zero value
+102 RJ    WA          WA2
+103 TP    IQ113       UP3
+104 RJ    UP2         UP
+105 TP    IQ114       UP3         ; Warning only
+106 MJ    0           IQ77
+107 TP    IR3         IS2         ; Clearing IS2
+110 TP    IQ2         A           ; If floating point input is zero, goes to exit
+111 ZJ    IQ5         IQ
+112 40    IQ115       6
+113 40    IQ115       5
+114 40    IQ123       4
+115 01    01242       56551       ; delta delta A B S O
+116 46    67663       00170       ; L U T E delta V
+117 24    46673       00151       ; A L U E delta O
+120 31    01506       74725       ; F delta N U M B
+121 30    54016       65151       ; E R delta T O O
+122 01    46245       43230       ; delta L A R G E
+123 01    65472       44646       ; delta S M A L L
+124 02    02323       47030       ; - - G I V E
+125 50    01743       05451       ; N delta Z E R O
+126 01    70244       66730       ; delta V A L U E
+CA IQ127
+
+IA IR
+0   20    45000       0           ; Constants for IQ: 10
+1   20    14000       0           ; 1
+2   0     0           1
+3   0     0           0
+4   0     0           47          ; 39
+5   0     0           46          ; 38
+6   20    16634       37341       ; ~ 1.70141184
+7   20    15701       21001       ; ~ 1.46936801
+10  37    74547       32316       ; 10^38
+11  40    0           0           ; Indicator
+CA IR12
+
+END.

@@ -1,5 +1,9 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/vary_str_1103a.use, Makefile, examples/README:
+	Transcribe VARY Translation Routine (4400-7001, PX 1790 Vol. II
+	pp. 724-772, including WX indicator builder, VARY File, Variable List,
+	and all ZA-ZN/NV diagnostics) and add make test-unicode-vary.
 	* examples/use/if_str_1103a.use, Makefile, examples/README:
 	Transcribe IF String-Out Translator (4417-7031, PX 1790 Vol. II
 	pp. 646-723, including IN, IQ, IT, JF, JI, and G1-G14 diagnostics)
