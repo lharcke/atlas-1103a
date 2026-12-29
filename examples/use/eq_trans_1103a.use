@@ -1,0 +1,3517 @@
+# 1961 UNICODE Equation Translation Routine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section III.3.b, pp. 796-920
+
+# Setups & Constants (04000-04242)
+RE FR04000
+RE CA04027
+RE CG04067
+RE CH04127
+RE CI04167
+RE CK04227
+
+# Left, Right & Subroutines (04243-07773)
+RE DA04243
+RE FJ04260
+RE FK04271
+RE FL04303
+RE FM04313
+RE FN04323
+RE FP04337
+RE FU04343
+RE FV04361
+RE HC04405
+RE HF04412
+RE HG04417
+RE HH04432
+RE HK04444
+RE HL04455
+RE HM04474
+RE HN04506
+RE HQ04515
+RE HR04524
+RE HS04535
+RE HU04551
+RE HV04564
+RE HW04623
+RE HX04645
+RE HY04666
+RE HZ04673
+RE MA04702
+RE MB04717
+RE MC04724
+RE MD04753
+RE ME05001
+RE MG05032
+RE MH05046
+RE MI05067
+RE MJ05211
+RE MK05220
+RE ML05236
+RE MM05253
+RE MN05300
+RE MP05310
+RE MQ05315
+RE MS05337
+RE MT05343
+RE MU05372
+RE MV05404
+RE MW05410
+RE MX05412
+RE MY05415
+RE MZ05431
+RE NA05434
+RE NB05447
+RE NC05461
+RE ND05471
+RE NE05502
+RE NF05511
+RE NG05532
+RE NH05551
+RE NI05576
+RE NJ05621
+RE NK05626
+RE NL05645
+RE NN05652
+RE NP05670
+RE NS05676
+RE NV05715
+RE NW05733
+RE NX05740
+RE NY05745
+RE NZ05753
+RE PC05762
+RE PD06006
+RE TP06031
+RE TU06057
+RE WC06077
+RE WD06104
+RE XC06115
+RE XD06123
+RE XE06152
+RE XF06205
+RE XG06220
+RE XH06237
+RE XI06251
+RE XL06260
+RE XQ06276
+RE XR06317
+RE XT06344
+RE XV06362
+RE XW06400
+RE XY06405
+RE XZ06432
+RE YB06444
+RE YC06511
+RE YD06532
+RE YE06537
+RE YF06541
+RE YG06560
+RE YH06571
+RE YI06603
+RE YJ06611
+RE YK06623
+RE YL06644
+RE YM06673
+RE YN06705
+RE YP06723
+RE YQ06731
+RE YR06745
+RE YS06751
+RE YT06765
+RE YU07003
+RE YV07016
+RE YW07054
+RE YX07075
+RE YY07115
+RE YZ07135
+RE ZA07151
+RE ZB07163
+RE ZC07212
+RE ZD07226
+RE ZE07262
+RE ZF07271
+RE ZG07300
+RE ZH07313
+RE ZI07330
+RE ZJ07341
+RE ZK07346
+RE ZL07353
+RE ZM07364
+RE ZN07416
+RE ZQ07434
+RE ZR07452
+RE ZT07464
+RE ZV07510
+RE ZW07525
+RE ZX07556
+RE ZY07571
+RE ZZ07615
+RE KX07620
+RE KY07645
+RE VA07663
+RE VC07725
+
+# Error Text Constants (73047-74517)
+RE EF73047
+RE EG73106
+RE EH73146
+RE EI73212
+RE EJ73251
+RE EK73300
+RE EL73334
+RE EM73362
+RE EN73410
+RE EP73452
+RE ER73515
+RE EX73556
+RE GA73611
+RE GB73643
+RE GC73706
+RE GD73737
+RE GE74000
+RE GF74027
+RE GH74052
+RE GI74113
+RE GJ74151
+RE GK74202
+RE GL74225
+RE GM74255
+RE GP74306
+RE GQ74343
+RE GV74375
+RE FQ74444
+RE GY74461
+RE GZ74510
+
+# String-Out Subroutines & Working Regions (PX 1790 pp. 350-433)
+RE CT00714
+RE EW03000
+RE VD03460
+RE WB00537
+RE WL03507
+RE SY00510
+RE SZ00524
+RE TE02663
+RE TF00500
+RE WA00537
+RE UP00421
+RE TA01000
+RE TD01025
+RE TS01134
+RE TK01050
+RE VB03450
+RE RH00603
+RE VL03400
+RE RD00657
+RE RS02350
+RE GW02370
+RE RB00637
+RE GG02370
+RE SS02120
+RE CJ03677
+RE FI03700
+
+IA FR
+0   MJ    0           CT          ; Setups: Exit
+1   RP    10042       FR3         ; Clear VA
+2   TP    CA27        VA
+3   RP    10040       FR5         ; Clear VC
+4   TP    CA27        VC
+5   TP    CH15        VA15        ; = 0 2 2
+6   TP    CH31        VA23        ; = 0 0 100
+7   TP    CH22        VA24        ; = 0 1 0
+10  TP    CI31        VA40        ; = 0 0 7
+11  TP    CA3         VA1         ; = 0 0 1
+12  TP    CA3         VA2         ; = 0 0 1
+13  TP    CK1         VC10        ; = 0 VC10 VC10
+14  TP    CK2         VC20        ; = 0 VC20 VC20
+15  TP    CK3         VC30        ; = 0 VC30 VC30
+16  TP    CK4         EW3         ; EW3 = 0 WL23 WL23
+17  TP    CK5         TP4         ; TP4 = 0 WL4 WL4
+20  TP    CA27        XL2         ; Clear print ind.
+21  TP    VD          A           ; After -> FR23 / Before -> FR24
+22  ZJ    FR23        FR24
+23  TP    WB11        WL2         ; WL2 = EQUATI
+24  TP    CK6         VB3         ; VB3 = -1
+25  RP    10020       YB          ; Clear dummy list -> A
+26  TP    CA27        WL4
+CA FR27
+
+IA TU
+0   MJ    0           30000       ; Get CW from Dummy Function List: Exit
+1   MJ    0           TU4         ; Start
+2   0     0           0           ; XS3
+3   0     0           0           ; CW
+4   TP    SY2         A           ; Sym. -> A
+5   RP    20020       TU0         ; Not in list -> TU0 (Exit)
+6   EJ    WL4         TU7         ; In list
+7   SP    TU15        0           ; r -> Au
+10  SS    Q           17
+11  AT    TU16        TU14        ; WL3 + r -> TU14
+12  RA    TU0         TU17        ; Set for in list
+13  RP    30002       TU0         ; File -> output -> Exit
+14  0     0           0
+15  0     0           20020       ; JN
+16  TP    WL3         TU2
+17  0     0           1
+CA TU20
+
+IA TP
+0   MJ    0           30000       ; Send Dummy CW to Function List: Exit
+1   MJ    0           TP6         ; Start
+2   0     0           0           ; XS3
+3   0     0           0           ; CW
+4   0     WL4         WL4         ; Add. of next file in dummy list
+5   0     WL24        WL24        ; Limit add.
+6   TP    TP4         A           ; O.K. -> TP20 / No -> TP10
+7   TJ    TP5         TP20
+10  TP    VA37        Q           ; Not in CB List -> TP12 / in -> TP13
+11  QJ    TP12        TP13
+12  RJ    TE          TE1         ; Add to list
+13  RJ    WA          WA1         ; E50
+14  TP    GQ          UP3
+15  TP    VA10        GQ10
+16  RJ    UP2         UP
+17  MJ    0           FR          ; -> Exit
+20  TV    TP4         TP22        ; Set address
+21  RP    30002       TP23        ; File -> list
+22  TP    TP2         30000
+23  RA    TP4         TP25        ; Modify
+24  MJ    0           TP          ; Exit
+25  0     2           2
+CA TP26
+
+IA XL
+0   MJ    0           30000       ; Lower ( Level on Left: Exit
+1   MJ    0           XL3         ; Start
+2   0     0           0           ; Ind.
+3   RS    VA1         CA3         ; Lower ( level
+4   TJ    CA3         XL6         ; O K < 1 -> XL6
+5   MJ    0           XL          ; Exit
+6   TP    CA3         VA1         ; Set level = 1
+7   TP    XL2         Q           ; Pre. point -> exit
+10  QJ    XL          XL11        ; No -> XL11
+11  RJ    WA          WA1         ; E39
+12  TP    GI          UP3
+13  RJ    UP2         UP
+14  TP    CA24        XL2         ; Set print
+15  MJ    0           XL          ; Exit
+CA XL16
+
+IA FV
+0   MJ    0           30000       ; Delete LIB, SS, FTN: Exit
+1   TP    WC1         WC          ; Level = 1
+2   RJ    SY          SY1         ; Sym -> A
+3   EJ    WC2         FV7         ; ( -> FV7
+4   EJ    WC3         FV11        ; ) -> FV11
+5   EJ    WC4         FV17        ; delta . -> FV17
+6   MJ    0           FV2         ; Return
+7   RA    WC          WC1         ; Raise level
+10  MJ    0           FV2         ; Return
+11  RS    WC          WC1         ; Lower level
+12  ZJ    FV2         FV13        ; Level zero? no -> return
+13  RA    FV          WC1         ; Increase exit
+14  TP    CA5         A           ; Set PC with )
+15  AT    PD1         PC2
+16  MJ    0           FV
+17  TP    CA36        A           ; Set PC with doesn't matter
+20  AT    PD1         PC2
+21  RA    VA1         WC          ; Raise level
+22  RJ    DA          DA1         ; Check level
+23  MJ    0           FV          ; -> Exit
+CA FV24
+
+IA WC
+0   0     0           0           ; Level
+1   0     0           1           ; Const.
+2   17    77777       77777       ; (
+3   43    77777       77777       ; )
+4   01    22777       77777       ; delta .
+CA WC5
+
+IA WD
+0   RJ    WA          WA1         ; Superfluous Argument Error: E48
+1   TP    SZ2         GM7
+2   TP    GM          UP3
+3   RJ    UP2         UP
+4   TP    GP          UP3         ; "Args. not checked"
+5   RJ    UP2         UP
+6   RJ    FV          FV1         ; Delete FTN
+7   MJ    0           YV          ; delta . -> C2
+10  MJ    0           ZM1         ; -> C
+CA WD11
+
+IA PC
+0   MJ    0           30000       ; Pair Checker PC: Exit
+1   MJ    0           PC4         ; Start
+2   0     PD22        PD22        ; Address (left symbol)
+3   0     20          20          ; Shift count (right symbol)
+4   TU    PC2         PC5         ; Code word -> Q
+5   TP    30000       Q
+6   TV    PC3         PC7         ; Shift bit -> A
+7   SP    PD          30000
+10  QT    A           A           ; Ind. -> A
+11  ZJ    PC12        PC21        ; OK -> PC21 / No -> PC12
+12  RJ    WA          WA1         ; E52
+13  RP    30003       PC15        ; Left sym.
+14  TP    SZ2         FQ6
+15  RP    30003       PC17        ; Right sym.
+16  TP    SY2         FQ12
+17  TP    FQ          UP3
+20  RJ    UP2         UP
+21  SP    PD1         0           ; Set for next check
+22  AT    PC3         PC2
+23  MJ    0           PC          ; Exit
+CA PC24
+
+IA PD
+0   0     0           1           ; Shift bit
+1   0     PD2         PD2         ; 1st address of code words
+2   0     0           67642       ; (
+3   0     1           12035       ; ) or | (closed)
+4   0     1           12035       ; Var. or const.
+5   0     1           12034       ; Sub. Var.
+6   0     1           12034       ; FTN
+7   0     0           67642       ; , or ;
+10  0     0           47742       ; + or -
+11  0     0           67642       ; * or /
+12  0     1           11435       ; Up const.
+13  0     1           57377       ; Up -
+14  0     1           77377       ; Up /
+15  0     0           47642       ; POW
+16  0     0           67642       ; LIB
+17  0     0           67642       ; =
+20  0     1           77777       ; delta .
+21  0     0           47642       ; | (open)
+22  0     0           0           ; "Doesn't matter"
+CA PD23
+
+IA MI
+0   MJ    0           30000       ; Conversion of Upper Case XS-3 Constant to Lower Case: Exit
+1   MJ    0           MI6
+2   0     0           0           ; Output data
+3   0     0           0
+4   0     0           0           ; Input data
+5   0     0           0
+6   TP    MI121       MI104       ; Zeroize temp.
+7   TP    MI121       MI105       ; Zeroize temp.
+10  TP    MI4         MI46        ; Store input
+11  TP    MI5         MI47        ; Store input
+12  TP    MI103       MI110       ; Set Index
+13  TP    MI106       MI107       ; Set Index
+14  TP    MI111       MI25        ; Set store command
+15  LQ    MI46        00006
+16  QT    MI50        A
+17  RP    20013       MI25
+20  EJ    MI51        MI21
+21  TP    MI101       A
+22  ST    Q           MI117
+23  LA    MI117       00017       ; Convert and Store
+24  RA    MI25        MI117
+25  TP    MI64        Q
+26  QT    MI50        MI45
+27  LQ    MI104       00006
+30  RA    MI104       MI45
+31  IJ    MI107       MI14
+32  RA    MI30        MI102       ; Reset for second word
+33  RA    MI27        MI102
+34  RA    MI15        MI102
+35  IJ    MI110       MI13
+36  TP    MI104       MI2         ; Preset for second set of input data
+37  TP    MI105       MI3
+40  TP    MI111       MI25
+41  TP    MI112       MI15
+42  TP    MI113       MI30
+43  TP    MI114       MI27
+44  MJ    0           MI
+45  0     0           0
+46  0     0           0
+47  0     0           0
+50  0     0           00077       ; Upper Case
+51  0     0           00060
+52  0     0           00061
+53  0     0           00040
+54  0     0           00020
+55  0     0           00041
+56  0     0           00035
+57  0     0           00055
+60  0     0           00075
+61  0     0           00036
+62  0     0           00057
+63  0     0           00062
+64  0     0           00077
+65  0     0           00003       ; Lower Case
+66  0     0           00004
+67  0     0           00005
+70  0     0           00006
+71  0     0           00007
+72  0     0           00010
+73  0     0           00011
+74  0     0           00012
+75  0     0           00013
+76  0     0           00014
+77  0     0           00022
+100 0     0           00077       ; Lower Case
+101 0     0           20013
+102 0     00001       0
+103 0     0           00001
+104 0     0           0
+105 0     0           0
+106 0     0           00005
+107 0     0           0
+110 0     0           0
+111 TP    MI64        Q
+112 LQ    MI46        00006
+113 RA    MI104       MI45
+114 LQ    MI104       00006
+115 PR    0           MI120       ; Parameter Error
+116 MS    0           40000
+117 0     00007       0
+120 0     0           00015
+121 0     0           0
+CA MI122
+
+IA CA
+0   04    0           0           ; Constants
+1   06    0           0
+2   0     0           77777
+3   0     0           1
+4   0     0           0           ; (
+5   0     1           1           ; ) or | (closed)
+6   0     2           2           ; Variable or const.
+7   0     3           3           ; Ss. Var.
+10  0     4           4           ; FTN
+11  0     5           5           ; , or ;
+12  0     6           6           ; + or -
+13  0     7           7           ; * or /
+14  0     10          10          ; Upper Const.
+15  0     11          11          ; Upper -
+16  0     12          12          ; Upper /
+17  0     13          13          ; POW
+20  0     14          14          ; LIB
+21  0     15          15          ; BY or =
+22  0     16          16          ; delta .
+23  0     17          17          ; | (open)
+24  40    0           0
+25  0     0           64000
+26  0     3           3
+27  0     0           0           ; Zero
+30  17    77777       77777       ; ( 77 77 77 77 77
+31  0     0           65000
+32  0     0           777
+33  0     0           66000
+34  06    0           3
+35  0     0           62000
+36  0     20          20          ; O.K. for P.C.
+37  0     0           01000
+CA CA40
+
+IA CG
+0   11    11111       11111       ; Fltpt.
+1   22    22222       22222       ; Fixed pt.
+2   33    33333       33333       ; Ftn.
+3   44    44444       44444       ; Sub. var.
+4   21    77777       77777       ; , 77 77 77 77 77
+5   23    77777       77777       ; ; 77 77 77 77 77
+6   43    77777       77777       ; ) 77 77 77 77 77
+7   76    77777       77777       ; =
+10  25    73777       77777       ; BY
+11  01    22777       77777       ; delta .
+12  00    77777       77777       ; - 77 77 77 77 77
+13  15    77777       77777       ; / 77 77 77 77 77
+14  42    77777       77777       ; |
+15  0     0           50          ; =
+16  0     0           120         ; delta .
+17  0     0           77000
+20  0     0           70          ; Mask
+21  0     0           61000
+22  0     0           63000
+23  0     0           76000
+24  0     1           0           ; (
+25  0     0           00700       ; Mask
+26  0     VL1         VL1
+27  0     07777       0           ; Mask
+30  0     0           70000
+31  0     0           40000
+32  0     0           50000
+33  02    0           0
+34  0     2           0           ; )
+35  0     70000       0
+36  0     0           40          ; ,
+37  0     10000       0
+CA CG40
+
+IA CH
+0   0     CH35        0           ; Fltpt. /
+1   0     CI11        0           ; Fixed pt. /
+2   0     CI13        0           ; Fltpt. *
+3   0     CI12        0           ; Fixed pt. *
+4   0     0           75000
+5   52    51717       77777       ; POW 77 77 77
+6   63    77777       77777       ; + 77 77 77 77 77
+7   02    77777       77777       ; -
+10  56    77777       77777       ; *
+11  64    77777       77777       ; /
+12  0     0           12          ; | (closed) floating
+13  0     0           13          ; | (closed) fixed
+14  0     0           10          ; | (open) fl. and fixed
+15  0     2           2
+16  0     0           5
+17  0     VA24        0           ; Base add. for sequence for comparison
+20  0     VA31        0
+21  TP    CG34        0
+22  0     1           0
+23  0     1           1
+24  0     0           3
+25  0     0           2
+26  0     CI0         0
+27  0     VA32        0
+30  0     0           16100
+31  0     0           100
+32  0     0           77
+33  0     0           16000
+34  0     CI1         0
+35  0     0           70          ; /
+36  0     0           32          ; -
+37  0     0           00100       ; To set VC3 & POW
+CA CH40
+
+IA CI
+0   00    77777       77777       ; -
+1   20    14000       0           ; 1
+2   15    77777       77777       ; /
+3   20    24000       0           ; 2
+4   20    26000       0           ; 3
+5   0     0           13000       ; CW for 4 to 63 & -4 to -63
+6   0     0           15000       ; 2 & -2
+7   0     0           14000       ; 3 & -3
+10  0     0           17100       ; -1
+11  0     0           71          ; Fixed /
+12  0     0           61          ; Fixed *
+13  0     0           60          ; Fl. *
+14  0     0           60000
+15  0     0           10000
+16  0     0           33          ; Fixed unary -
+17  0     0           32
+20  0     0           31
+21  0     0           30
+22  0     0           21          ; Fixed +
+23  0     0           20          ; Fl. +
+24  0     3           3
+25  0     0           75000
+26  30    0           0
+27  0     0           0           ; Base add. of print list
+30  0     20000       0
+31  0     0           7           ; Mask
+32  0     VC20        VC20        ; Limits on LIB modes
+33  0     VC30        VC30
+34  0     07000       0
+35  0     CI20        0           ; Fixed -
+36  0     CI21        0           ; Fl. -
+37  0     CI22        0           ; Fixed +
+CA CI40
+
+IA CK
+0   0     CI23        0           ; Fl. +
+1   0     VC10        VC10
+2   0     VC20        VC20
+3   0     VC30        VC30
+4   0     WL23        WL23        ; Set EW3
+5   0     WL4         WL4
+6   77    77777       77776
+7   0     0           25000       ; 64,65,66xxx separate Eq.
+10  0     0           24000       ; 77xxx separate Eq.
+11  0     0           WL
+12  0     0           67000       ; Const. CW
+13  0     30000       0           ; Const.
+CA CK14
+
+IA VA
+CA VA42         ; VA 0-41: Variables for Equation Translation (PX 1790 p. 828)
+
+IA VC
+CA VC40         ; VC 0-37: Variables (cont.) (PX 1790 p. 829)
+
+IA YB
+0   TP    VD          A           ; Left-Before START-1st Symbol: After -> YW / Before -> YB2
+1   ZJ    YW          YB2
+2   RJ    TA          TA1         ; Not in CB List -> YC
+3   MJ    0           YC
+4   TP    TA4         Q
+5   QT    CG30        A           ; Lib. -> YD
+6   EJ    CG32        YD
+7   TP    TA4         EW2         ; CW -> string
+10  RJ    EW          EW1
+11  TP    TA4         Q
+12  QT    CG17        A           ; CW = 77XXX -> YB17
+13  EJ    CG17        YB17
+14  QT    CA32        A           ; 25XXX CW -> WL3
+15  AT    CK7         WL3
+16  MJ    0           YB21
+17  QT    CA32        A           ; 24XXX CW -> WL3
+20  AT    CK10        WL3
+21  TP    TA5         Q
+22  QT    CA1         A           ; No prev. Eq. -> YI
+23  ZJ    YB24        YI
+24  RJ    WA          WA1         ; E24
+25  TP    SY2         EX31
+26  TP    EX22        UP3
+27  RJ    UP2         UP
+30  TP    TA4         Q           ; CW -> A
+31  QT    CG17        A
+32  EJ    CA25        YE          ; 64XXX -> YE
+33  EJ    CA31        YH          ; 65XXX -> YH
+34  EJ    CA33        YG          ; 66XXX -> YG
+35  RJ    SY          SY1         ; Sym. -> A (77XXX)
+36  EJ    CA30        YJ          ; ( -> YJ
+37  RJ    WA          WA1         ; E18
+40  TP    SZ2         EN30
+41  TP    EN22        UP3
+42  RJ    UP2         UP
+43  TP    SY2         A           ; Sym. -> A
+44  MJ    0           YH10        ; -> A1
+CA YB45
+
+IA YH
+0   RJ    SY          SY1         ; End of Left Symbols
+1   EJ    CG7         YK          ; = -> YK
+2   RJ    WA          WA1         ; E25
+3   TP    GA          UP3
+4   RJ    UP2         UP
+5   TP    SY2         A
+6   EJ    CG11        YV          ; delta . -> C2
+7   RJ    SY          SY1         ; Sym. -> A
+10  EJ    CG7         YK          ; = -> YK
+11  MJ    0           YH6
+CA YH12
+
+IA YK
+0   RA    VA14        CA3         ; # ='s + 1
+1   TP    VA1         A
+2   EJ    CA3         YK7         ; level zero -> YK7 / no -> YK3
+3   RJ    WA          WA1         ; E47
+4   TP    GL14        UP3
+5   RJ    UP2         UP
+6   TP    CA3         VA1         ; set to ( level zero
+7   RP    10011       YK11        ; Clear all modes
+10  TP    CA27        VA3
+11  RP    10004       YK13
+12  TP    CA27        VA17
+13  TP    CA27        VA36        ; Clear #SS
+14  TP    CA21        A           ; set left of PC with =
+15  AT    PD1         PC2
+16  TP    CG15        EW2         ; CW -> list
+17  RJ    EW          EW1
+20  MJ    0           ZM1         ; -> C
+CA YK21
+
+IA YG
+0   RJ    SY          SY1         ; 66XXX: Sym -> A
+1   EJ    CA30        YG7         ; ( -> YG7
+2   RJ    WA          WA1         ; E26
+3   TP    SZ2         GA11
+4   TP    GA6         UP3
+5   RJ    UP2         UP
+6   MJ    0           FR          ; -> Exit to trans. control
+7   LQ    TA31        25
+10  MJ    0           YF4
+CA YG11
+
+IA YF
+0   RJ    SY          SY1         ; 65XXX: Sym -> A
+1   EJ    CA30        YF3         ; ( -> YF3
+2   MJ    0           YH1         ; -> A2
+3   RA    TA4         CA37        ; CW = 66XXX
+4   TP    TA31        VA41        ; Save address in VA41
+5   RA    VA41        CA3
+6   TP    VA1         VA7         ; Set Ftn. mode
+7   TP    SZ2         VA10        ; XS3 of Ftn.
+10  RA    VA1         CA3         ; Raise ( level
+11  TP    PD1         PC2         ; Set PC
+12  TP    CA26        TF          ; # words = 3
+13  TP    CA34        TF3         ; Set format
+14  TP    CG20        VA40        ; Set mask
+15  RP    30002       YX1         ; Set up to return to CB list then -> B
+16  TP    TA3         TF1
+CA YF17
+
+IA YJ
+0   TP    VA1         VA5         ; 77XXX (: Set Ss. mode
+1   TP    TA5         Q           ; #Ss. -> VA 36
+2   QT    CA2         VA36
+3   RA    VA1         CA3         ; Raise level
+4   TP    PD1         PC2         ; Set PC
+5   TP    CG24        EW2         ; CW -> list
+6   RJ    EW          EW1
+7   RS    VA36        CA3         ; #Ss. - 1
+10  TP    SZ2         VA6         ; XS3 of Ss. variable
+11  MJ    0           YX1         ; -> B
+CA YJ12
+
+IA YE
+0   TP    CA24        VA16        ; 64XXX: Set fixed equation
+1   MJ    0           YH          ; -> A2
+CA YE2
+
+IA YD
+0   RJ    WA          WA1         ; Lib. = 5XXXX: E27
+1   TP    SY2         GB5
+2   TP    GB          UP3
+3   RJ    UP2         UP
+4   MJ    0           FR          ; -> trans. control
+CA YD5
+
+IA YI
+0   RA    TA5         CA1         ; No previous Equation: Set eq.
+1   RJ    TD          TD1         ; Return to list
+2   TP    TA4         Q           ; CW -> A
+3   QT    CG17        A
+4   EJ    CA31        YF          ; 65XXX -> YF
+5   MJ    0           YB30
+CA YI6
+
+IA YC
+0   RJ    RH          RH1         ; Not in CB List: Check Var. symbol
+1   RJ    TK          TK1         ; Increase CW.
+2   AT    CK7         WL3         ; 25XXX CW -> WL3
+3   TP    SY10        Q           ; IJKLM -> YM
+4   QJ    YM          YC5
+5   RJ    SY          SY1         ; Sym -> A
+6   EJ    CA30        YN          ; ( -> YN
+7   TP    VB1         A           ; CW = 65XXX
+10  AT    CA31        EW2
+11  TP    A           TF2
+12  RJ    EW          EW1         ; CW -> list
+13  TP    CA26        TF          ; File -> CB list
+14  TP    SZ2         TF1
+15  TP    CA1         TF3
+16  RJ    TE          TE1
+17  TP    SY2         A           ; Sym -> A
+20  MJ    0           YH1         ; -> A2
+CA YC21
+
+IA YM
+0   TP    VB1         A           ; Not in CB List 1st Letter IJKLM: 64XXX
+1   AT    CA25        EW2
+2   TP    A           TF2
+3   RJ    EW0         EW1         ; CW -> list
+4   TP    CA24        VA16        ; Set fixed equation
+5   TP    SY2         TF1         ; Sym. -> TF1
+6   TP    CA26        TF0
+7   TP    CA1         TF3
+10  RJ    TE0         TE1         ; CW -> CB List
+11  MJ    0           YH          ; -> A2
+CA YM12
+
+IA YN
+0   TP    VB1         A           ; NOT IJKLM Next Sym. (: 66XXX
+1   AT    CA33        EW2
+2   TP    A           TF2
+3   RJ    EW0         EW1         ; CW -> list
+4   TP    SZ2         TF1         ; XS3 of Ftn.
+5   TP    SZ2         VA10
+6   TP    CA34        TF3         ; Store format
+7   TP    CA26        TF0
+10  TP    VA1         VA7         ; Set Ftn.
+11  RA    VA1         CA3         ; Increase level
+12  TP    PD1         PC2         ; Set P. C.
+13  TP    CA24        VA37        ; Set "not in CB List" bit
+14  TP    CG20        VA40        ; Set mask
+15  MJ    0           YX1         ; -> B
+CA YN16
+
+IA YW
+0   RJ    TS          TS1         ; Left After Start 1st symbol: Not in P. Op. list -> YP
+1   MJ    0           YP
+2   TP    TS3         EW2         ; CW -> list
+3   RJ    EW          EW1
+4   RJ    KY          KY1         ; Check Vary List
+5   TP    TS3         Q           ; XX000 -> A
+6   QT    CG17        A
+7   EJ    CG21        YQ          ; 61XXX -> YQ
+10  EJ    CG22        YR          ; 63XXX -> YR
+11  RJ    SY          SY1         ; 76YXX / Sym -> A
+12  EJ    CA30        YS          ; ( -> YS
+13  RJ    WA          WA1         ; E19
+14  TP    SZ2         EP6
+15  TP    EP          UP3
+16  RJ    UP2         UP
+17  TP    SY2         A           ; Sym -> A
+20  MJ    0           YH1         ; -> A2
+CA YW21
+
+IA YS
+0   TP    CG24        EW2         ; ( -> string
+1   RJ    EW0         EW1
+2   TP    SZ2         VA6         ; Set Ss. mode
+3   TP    VA1         VA5
+4   RA    VA1         CA3         ; Raise level
+5   TP    TS3         Q           ; Store # Ss.
+6   QT    CG25        Q
+7   LQ    Q           36
+10  TP    Q           VA36
+11  TP    PD1         PC2         ; Set P.C.
+12  RS    VA36        CA3         ; Ss. - 1
+13  MJ    0           YX1         ; -> B
+CA YS14
+
+IA YR
+0   TP    SY10        Q           ; 63XXX: 1st letter IJKLM -> YR2
+1   QJ    YR2         YH          ; No -> B
+2   TP    CA24        VA16        ; Set fixed eq.
+3   MJ    0           YH          ; -> B
+CA YR4
+
+IA YQ
+0   RJ    SY          SY1         ; 61XXX: Sym -> A
+1   EJ    CA30        YQ3         ; ( -> YQ3
+2   MJ    0           YH1         ; -> A2
+3   RJ    WA          WA1         ; E48
+4   TP    SZ2         GM7
+5   TP    GM          UP3
+6   RJ    UP2         UP
+7   TP    GP          UP3         ; "Args. not checked"
+10  RJ    UP2         UP
+11  RJ    FV          FV1         ; Delete Ftn.
+12  MJ    0           YV          ; delta . -> C2
+13  MJ    0           YH          ; -> A2
+CA YQ14
+
+IA YP
+0   RJ    TA          TA1         ; Not in P.Op. List-After START-1st Sym: Not in CB List -> YT
+1   MJ    0           YT
+2   TP    TA4         EW2         ; CW -> list
+3   RJ    EW          EW1
+4   RJ    KY          KY1         ; Check Vary List
+5   MJ    0           YU
+CA YP6
+
+IA YU
+0   TP    TA4         Q           ; Not in Vary List: X0000 -> A
+1   QT    CG30        A
+2   EJ    CG32        YD          ; 5XXXX -> YD
+3   QT    CG17        A           ; XX000 -> A
+4   EJ    CA25        YE          ; 64XXX -> YE
+5   EJ    CA31        YH          ; 65XXX -> YH
+6   EJ    CA33        YQ          ; 66XXX -> YQ
+7   TP    CG33        Q           ; 77XXX
+10  QS    CG33        TA5         ; Set Equation bit
+11  RJ    TD          TD1         ; Return to CB List
+12  MJ    0           YB35
+CA YU13
+
+IA YT
+0   RJ    TK          TK1         ; Not in CB List: Increase CW counter
+1   TP    SY10        Q           ; 1st letter IJKLM -> YT3
+2   QJ    YT3         YT14        ; No -> YT14
+3   AT    CA25        EW2         ; CW = 64XXX
+4   TP    CA24        VA16        ; Set fixed Equation
+5   TP    A           TF2         ; Build file
+6   TP    CA26        TF
+7   TP    SY2         TF1
+10  TP    CG33        TF3
+11  RJ    EW          EW1         ; CW -> list
+12  RJ    TE          TE1         ; File -> CB List
+13  MJ    0           YH          ; -> A2
+14  AT    CA31        EW2         ; CW = 65XXX
+15  MJ    0           YT5
+CA YT16
+
+IA YX
+0   RJ    PC          PC1         ; Left - Not 1st symbol: Pair Check
+1   RJ    SY          SY1         ; Sym -> A
+2   EJ    CG7         YK          ; = -> YK
+3   TP    SY7         Q           ; Var. -> YL
+4   QJ    YL          YX5
+5   EJ    CA30        YY          ; ( -> YY
+6   EJ    CG4         YZ          ; , or ; -> YZ
+7   EJ    CG5         YZ
+10  EJ    CG6         ZA          ; ) -> ZA
+11  MJ    0           KX          ; delta . -> KX -> C2
+12  TP    SY2         GC4         ; E29
+13  RJ    WA          WA1
+14  TP    GC          UP3
+15  RJ    UP2         UP
+16  TP    CA36        PC3         ; Set PC
+17  MJ    0           YX          ; -> B
+CA YX20
+
+IA ZA
+0   TP    CA5         PC3         ; Left, not 1st sym. ): Set PC
+1   RJ    XL          XL1         ; Level checker
+2   TP    VA1         A           ; No
+3   EJ    VA5         ZB          ; Leaving Ss. mode -> ZB
+4   EJ    VA7         ZC          ; Leaving Ftn. mode -> ZC
+5   TP    VA7         A           ; In Ftn. mode -> YX
+6   ZJ    YX          ZA7
+7   TP    CG34        EW2         ; CW -> list
+10  RJ    EW          EW1
+11  MJ    0           YX          ; -> B
+CA ZA12
+
+IA ZC
+0   TP    CA27        VA7         ; ) Leaving Ftn. mode: Clear Ftn. mode
+1   RJ    PC          PC1         ; -> PC
+2   TP    CG35        Q           ; # commas -> list
+3   QS    VA20        TF3
+4   TP    VA37        Q           ; "Not in CB List" bit set
+5   QJ    ZC6         ZC11        ; Not set -> ZC11
+6   RJ    TE          TE1         ; Add to CB List
+7   TP    CA27        VA37        ; Clear "not" bit
+10  MJ    0           YH          ; -> A2
+11  TV    VA41        ZC13        ; Send back to CB List
+12  RP    30003       YH          ; -> A2
+13  TP    TF1         30000
+CA ZC14
+
+IA ZB
+0   RJ    PC          PC1         ; Left )-leaving Ss. mode: Do PC
+1   TP    CA27        VA5         ; Clear Ss. mode
+2   TP    VA7         A           ; Ftn. mode / no -> ZB14
+3   ZJ    ZB4         ZB14
+4   TP    VA36        A           ; # commas = 0 -> B
+5   ZJ    ZB6         YX1
+6   RJ    WA          WA1         ; E30
+7   TP    VA6         GC20
+10  TP    GC12        UP3
+11  TP    VA10        GC27
+12  RJ    UP2         UP
+13  MJ    0           YX1         ; -> B
+14  TP    CG34        EW2         ; CW -> list
+15  RJ    EW          EW1
+16  TP    VA36        A           ; Right # commas -> ZB24
+17  ZJ    ZB20        ZB24
+20  RJ    WA          WA1         ; E40
+21  TP    VA6         GI17
+22  TP    GI12        UP3
+23  RJ    UP2         UP
+24  TP    CA27        VA17        ; Clear # Ss.
+25  TP    CA27        VA36
+26  MJ    0           YH          ; -> A2
+CA ZB27
+
+IA YZ
+0   TP    CA11        PC3         ; Left , or ;: Set PC
+1   TP    VA5         A           ; Ss. mode / no -> YZ7
+2   ZJ    YZ3         YZ7
+3   RS    VA36        CA3         ; Commas - 1
+4   TP    CG36        EW2         ; C.W. -> list
+5   RJ    EW0         EW1
+6   MJ    0           YX          ; -> B
+7   RA    VA20        CG37        ; Commas + 1
+10  TP    CK13        A           ; Too many operands -> TP10
+11  TJ    VA20        TP10
+12  LQ    VA40        3           ; Shift mask
+13  MJ    0           YX          ; -> B
+CA YZ14
+
+IA YY
+0   TP    CA4         PC3         ; Left (: Set PC
+1   RA    VA1         CA3         ; Increase level
+2   TP    VA7         A           ; Ftn. mode / Ss. mode -> YY11
+3   ZJ    YY4         YY11
+4   RJ    WA          WA1         ; E55
+5   TP    VA10        GV45
+6   TP    GV31        UP3
+7   RJ    UP2         UP
+10  MJ    0           YX          ; -> B
+11  RJ    WA          WA1         ; E54
+12  TP    VA6         GV27
+13  TP    GV15        UP3
+14  RJ    UP2         UP
+15  TP    CG24        EW2         ; CW -> list
+16  RJ    EW          EW1
+17  MJ    0           YX          ; -> B
+CA YY20
+
+IA YL
+0   RJ    RH0         RH1         ; Left-not First Symbol-Var.: Check symbol
+1   TP    CA6         PC3         ; Set PC
+2   TP    VA7         A           ; Not Ftn. mode -> ZD
+3   ZJ    YL4         ZD
+4   RJ    TA0         TA1         ; Not in CB List -> YL11
+5   MJ    0           YL11
+6   TP    TA4         Q
+7   QT    CG30        A           ; Lib. -> ZE
+10  EJ    CG32        ZE
+11  TP    VA5         A           ; Ss. mode / no -> ZF
+12  ZJ    YL13        ZF
+13  TP    SY10        Q           ; Not IJKLM / yes -> YL22
+14  QJ    YL22        YL15
+15  RJ    WA          WA1         ; E21
+16  TP    SY2         ER6
+17  TP    VA6         ER20
+20  TP    ER          UP3
+21  RJ    UP2         UP
+22  TP    SY2         TP2         ; Assign dummy CW
+23  RA    VB3         CA3
+24  AT    CA35        TP3
+25  RJ    TP          TP1         ; CW -> dummy list
+26  MJ    0           YX          ; -> B
+CA YL27
+
+IA ZF
+0   TP    SY10        Q           ; Var.-Ftn. mode-not Ss. mode: IJKLM / no -> ZG0
+1   QJ    ZF2         ZG0
+2   RJ    WA          WA1         ; E22
+3   TP    ER22        UP3
+4   TP    SY2         ER27
+5   RJ    UP2         UP
+6   MJ    0           YL22        ; Return
+CA ZF7
+
+IA ZG
+0   RJ    PC          PC1         ; Not IJKLM: PC
+1   RJ    SY          SY1         ; Symbol -> A
+2   EJ    CA30        ZH          ; ( -> ZH
+3   RA    VB3         CA3         ; 62XXX CW -> dummy list
+4   AT    CA35        TP3
+5   TP    SZ2         TP2
+6   RJ    TP0         TP1
+7   TP    VA40        Q           ; Fltpt. -> format
+10  QS    CG          TF3
+11  TP    SY2         A           ; Sym -> A
+12  MJ    0           YX2         ; -> B
+CA ZG13
+
+IA ZH
+0   RA    VB3         CA3         ; Ftn. mode-Var. (: 75XXX CW -> dummy list
+1   AT    CH4         TP3
+2   TP    SZ2         TP2
+3   RJ    TP0         TP1
+4   RA    VB3         CA3         ; Leave space for Ss.
+5   TP    PD1         PC2         ; Set PC
+6   TP    VA40        Q           ; Ss. var -> format
+7   QS    CG3         TF3
+10  TP    VA1         VA5         ; Set Ss. mode
+11  TP    SZ2         VA6
+12  TP    CA27        VA36        ; # Ss. - 1 = 0
+13  RA    VA1         CA3         ; Raise level
+14  MJ    0           YX1         ; -> B
+CA ZH15
+
+IA ZE
+0   RJ    WA          WA1         ; Lib. 5XXXX: E31
+1   TP    SY2         GD5
+2   TP    VA10        GD17
+3   TP    GD          UP3
+4   RJ    UP2         UP
+5   TP    CA36        PC3         ; Set PC "doesn't matter"
+6   MJ    0           YX          ; -> B
+CA ZE7
+
+IA ZD
+0   TP    SY10        Q           ; Left - Not 1st symbol, Not Ftn. mode, Var.: IJKLM -> ZI
+1   QJ    ZI          ZD2
+2   RJ    WA          WA1         ; E11
+3   TP    SY2         EK6
+4   TP    VA6         EK16
+5   TP    EK          UP3
+6   RJ    UP2         UP
+7   TP    VD          A           ; Before -> ZI2 / After -> ZD11
+10  ZJ    ZD11        ZI2
+11  RJ    TS          TS1         ; Not in P.Op. list -> ZD16
+12  MJ    0           ZD16
+13  TP    TS3         EW2         ; CW -> list
+14  RJ    EW          EW1
+15  MJ    0           YX          ; -> B
+16  RJ    TA          TA1         ; Not in CB list -> ZD23
+17  MJ    0           ZD23
+20  TP    TA4         EW2         ; CW -> string
+21  RJ    EW          EW1
+22  MJ    0           YX          ; -> B
+23  RJ    TK          TK1         ; Increase CW
+24  AT    CA31        EW2         ; Assign 65XXX CW
+25  TP    A           TF2         ; File -> CB list
+26  TP    CA26        TF
+27  TP    SY2         TF1
+30  TP    CA27        TF3
+31  RJ    TE          TE1
+32  RJ    EW          EW1         ; CW -> list
+33  MJ    0           YX          ; -> B
+CA ZD34
+
+IA ZI
+0   TP    VD          A           ; 1st Letter IJKLM: Before START / No -> ZJ
+1   ZJ    ZJ          ZI2
+2   RA    VB3         CA3         ; Dummy CW = 62XXX -> list
+3   AT    CA35        TP3
+4   TP    A           EW2
+5   TP    SY2         TP2
+6   RJ    TP0         TP1
+7   RJ    EW0         EW1         ; CW -> list
+10  MJ    0           YX          ; -> B
+CA ZI11
+
+IA ZJ
+0   RJ    TS0         TS1         ; After START: In P.Op. list / no -> ZK
+1   MJ    0           ZK
+2   TP    TS3         EW2         ; CW -> list
+3   RJ    EW          EW1
+4   MJ    0           YX          ; -> B
+CA ZJ5
+
+IA ZK
+0   RJ    TA0         TA1         ; Not in P.Op. list: Not in CB List -> ZL0
+1   MJ    0           ZL
+2   TP    TA4         EW2         ; CW -> list
+3   RJ    EW          EW1
+4   MJ    0           YX          ; -> B
+CA ZK5
+
+IA ZL
+0   RJ    TK          TK1         ; Not in CB List: Assign 64XXX CW
+1   AT    CA25        EW2
+2   TP    A           TF2         ; New file -> CB list
+3   TP    CA26        TF
+4   TP    SY2         TF1
+5   TP    CA27        TF3
+6   RJ    TE          TE1
+7   RJ    EW          EW1         ; CW -> list
+10  MJ    0           YX          ; -> B
+CA ZL11
+
+IA DA
+0   MJ    0           30000       ; Level Checking Sub.: Exit
+1   MJ    0           DA3         ; Start
+2   0     0           40          ; 32_10
+3   TP    VA1         A           ; | level + ( level -> A
+4   AT    VA2         A
+5   TJ    DA2         DA          ; O.K. -> exit
+6   TP    VC5         Q           ; Prev. print -> exit
+7   QJ    DA          DA10
+10  RJ    WA          WA1         ; E57
+11  TP    GY12        UP3
+12  RJ    UP2         UP
+13  TP    CA24        VC5         ; Set ind.
+14  MJ    0           DA          ; Exit
+CA DA15
+
+IA KX
+0   EJ    CG11        YV          ; Inserted in region YX with jump at YX11 = MJ 0 KX: delta . -> C2
+1   TP    SY11        Q           ; Const. / no -> YX12
+2   QJ    KX3         YX12
+3   TP    SY13        Q           ; Superscript -> YX12
+4   QJ    YX12        KX5
+5   TP    VD          A           ; After / before -> KX20
+6   ZJ    KX7         KX20
+7   RJ    RD          RD1         ; Check fixed pt. const.
+10  TP    SY2         RS4         ; Convert to octal
+11  RJ    RS2         RS
+12  TP    RS3         A           ; Assign CW
+13  RJ    GW          GW1
+14  TP    Q           EW2         ; CW -> list
+15  RJ    EW          EW1
+16  TP    CA6         PC3         ; Set PC
+17  MJ    0           YX          ; -> B
+20  RJ    WA          WA1         ; E58
+21  TP    GZ          UP3
+22  RJ    UP2         UP
+23  TP    CA36        PC3         ; Set PC with doesn't matter.
+24  MJ    0           YX          ; -> B
+CA KX25
+
+IA KY
+0   MJ    0           30000       ; Check Vary List
+1   TP    VL          A           ; Set up N of RP
+2   ST    CG26        A
+3   TP    CG27        Q
+4   QS    A           KY6
+5   TP    SY2         A           ; Sym -> A
+6   RP    20000       KY          ; Not in Vary List -> exit
+7   EJ    VL1         KY10
+10  RJ    WA          WA1         ; E28
+11  TP    SY2         GB26
+12  TP    SY2         GB40
+13  TP    GB22        UP3
+14  RJ    UP2         UP
+15  MJ    0           KY          ; Exit
+CA KY16
+
+IA ZM
+0   RJ    PC          PC1         ; Equation Translation Right: Pair check
+1   RJ    SY          SY1         ; Symbol -> A
+2   EJ    CA30        ZN          ; ( -> ZN
+3   EJ    CG6         ZQ          ; ) -> ZQ
+4   EJ    CH5         ZR          ; POW -> ZR
+5   TP    SY7         Q           ; Var. -> ZT / no -> ZM7
+6   QJ    ZT          ZM7
+7   TP    SY13        Q           ; Superscript -> D2 / no -> ZM11
+10  QJ    MC          ZM11
+11  TP    SY11        Q           ; Constant -> ZV / No -> ZM13
+12  QJ    ZV          ZM13
+13  EJ    CG4         ZW          ; , or ; -> ZW
+14  EJ    CG5         ZW
+15  EJ    CH6         ZX          ; + -> ZX
+16  EJ    CH7         ZY          ; - -> ZY
+17  EJ    CH10        ZZ          ; * -> ZZ
+20  EJ    CH11        MA          ; / -> MA
+21  EJ    CG14        MD          ; | -> MD
+22  EJ    CG11        YV          ; delta . -> C2
+23  EJ    CG7         MB          ; = -> MB
+24  RJ    WA          WA1         ; E42
+25  TP    SY2         GJ16
+26  TP    GJ12        UP3
+27  RJ    UP2         UP
+30  TP    CA36        PC3         ; Set PC
+31  MJ    0           ZM          ; -> C
+CA ZM32
+
+IA MB
+0   RA    VA14        CA3         ; Right =: # ='s + 1
+1   TP    CA21        PC3         ; Set PC
+2   TP    CG15        EW2         ; CW -> list
+3   RJ    EW0         EW1
+4   MJ    0           ZM          ; -> C
+CA MB5
+
+IA MD
+0   TP    SZ2         A           ; Right Absolute Value | open
+1   EJ    CG7         MD17        ; = -> open |
+2   RP    20005       MD6         ; + POW - * / -> MD17
+3   EJ    CH5         MD17
+4   0     0           0
+5   0     0           0
+6   EJ    CA30        MD17        ; ( -> open |
+7   EJ    CG4         MD17        ; , -> open |
+10  EJ    CG5         MD17        ; ; -> open |
+11  TP    EW2         Q
+12  QT    CG30        A           ; Lib. -> open
+13  EJ    CG32        MD17
+14  TP    Q           A           ; | open -> open
+15  EJ    CH14        MD17
+16  MJ    0           ME          ; Closed -> ME
+17  TP    CA23        PC3         ; Set PC with open
+20  TP    CH14        EW2         ; CW -> string
+21  RJ    EW          EW1
+22  TP    CA27        VA3         ; Clear ( level raisers
+23  RA    VA4         CA3         ; | level raisers + 1
+24  RA    VA2         CA3         ; Raise | level
+25  MJ    0           ZM          ; -> C
+CA MD26
+
+IA ME
+0   TP    CA5         PC3         ; Absolute Value | (Closed): Set PC
+1   RS    VA2         CA3         ; Lower level
+2   TJ    CA3         ME4         ; Level too low -> ME4
+3   MJ    0           ME10        ; OK -> ME10
+4   TP    CA3         VA2         ; Set level = |
+5   RJ    WA          WA1         ; E53
+6   TP    GV          UP3
+7   RJ    UP2         UP
+10  TP    VA3         A           ; ( Raisers = 0 -> ME15
+11  ZJ    ME12        ME15
+12  RJ    WA          WA1         ; E38
+13  TP    GH24        UP3
+14  RJ    UP2         UP
+15  TP    VA4         A           ; 1 > | Level raisers -> ME20
+16  TJ    CA3         ME20
+17  RS    VA4         CA3         ; Raisers - 1
+20  TP    VA5         A           ; Ss. mode / no -> ME25
+21  ZJ    ME22        ME25
+22  TP    CH13        EW2         ; Fixed CW -> list
+23  RJ    EW          EW1
+24  MJ    0           ZM          ; -> C
+25  TP    VA16        Q           ; Fixed Eq. -> ME22
+26  QJ    ME22        ME27
+27  TP    CH12        EW2         ; Floating CW -> list
+30  MJ    0           ME23
+CA ME31
+
+IA MA
+0   TU    CH0         MA12        ; Right /: Set for /
+1   TU    CH1         MA5
+2   TP    CA13        PC3         ; Set P.C.
+3   TP    VA5         A           ; Ss. mode / no -> MA10
+4   ZJ    MA5         MA10
+5   TP    30000       EW2         ; Fixed CW -> list
+6   RJ    EW0         EW1
+7   MJ    0           ZM          ; -> C
+10  TP    VA16        Q           ; Fixed eq. -> MA5
+11  QJ    MA5         MA12
+12  TP    30000       EW2         ; Fl. C.W. -> list
+13  RJ    EW0         EW1
+14  MJ    0           ZM          ; -> C
+CA MA15
+
+IA ZZ
+0   TU    CH2         MA12        ; Right *: Fltpt. *
+1   TU    CH3         MA5         ; Fixed Pt. *
+2   MJ    0           MA2         ; -> / sequence
+CA ZZ3
+
+IA ZY
+0   TP    CA12        PC3         ; Right - (minus): Set P.C.
+1   TP    EW2         Q           ; Last CW -> Q
+2   QT    CG30        A           ; Var. / Const. / Spec. CW -> MY0
+3   EJ    CG30        MY
+4   EJ    CI14        MY
+5   EJ    CI15        MY
+6   TP    Q           A
+7   EJ    CH12        MY          ; | (closed) -> MY0
+10  EJ    CH13        MY
+11  EJ    CG34        MY          ; ) -> MY0
+12  TP    VA5         A           ; Unary -: Ss. mode -> ZY16
+13  ZJ    ZY16        ZY14
+14  TP    VA16        Q           ; Fixed eq. / no -> ZY21
+15  QJ    ZY16        ZY21
+16  TP    CI16        EW2         ; Fixed unary - -> string
+17  RJ    EW0         EW1
+20  MJ    0           ZM          ; -> C
+21  TP    CI17        EW2         ; Floating unary - -> string
+22  RJ    EW0         EW1
+23  MJ    0           ZM          ; -> C
+CA ZY24
+
+IA MY
+0   TU    CI35        MY6         ; Binary - (minus) or + (plus): Set for -
+1   TU    CI36        MY11
+2   TP    VA5         A           ; Ss. mode -> MY6
+3   ZJ    MY6         MY4
+4   TP    VA16        Q           ; Fixed eq. / no -> MY11
+5   QJ    MY6         MY11
+6   TP    30000       EW2         ; Fixed +- -> string
+7   RJ    EW0         EW1
+10  MJ    0           ZM          ; -> C
+11  TP    30000       EW2         ; Floating +- -> string
+12  RJ    EW0         EW1
+13  MJ    0           ZM          ; -> C
+CA MY14
+
+IA ZX
+0   TP    CA12        PC3         ; Right +: Set PC
+1   TP    EW2         Q           ; Last CW -> Q
+2   QT    CG30        A           ; Var., Const. or Spec. CW -> MZ0
+3   EJ    CG30        MZ0
+4   EJ    CI14        MZ0
+5   EJ    CI15        MZ0
+6   TP    Q           A
+7   EJ    CH12        MZ0         ; | (closed) -> MZ0
+10  EJ    CH13        MZ0
+11  EJ    CG34        MZ0         ; ) -> MZ0
+12  MJ    0           ZM          ; Unary + -> C
+CA ZX13
+
+IA MZ
+0   TU    CI37        MY6         ; Binary +: Set for +
+1   TU    CK0         MY11
+2   MJ    0           MY2
+CA MZ3
+
+IA ZW
+0   TP    CA11        PC3         ; Right , or ;: Set PC
+1   TP    VA5         A           ; Ss. mode / no -> ZW7
+2   ZJ    ZW3         ZW7
+3   RS    VA36        CA3         ; # commas - 1
+4   TP    CG36        EW2         ; CW -> list
+5   RJ    EW          EW1
+6   MJ    0           ZM          ; -> C
+7   TP    VC10        A           ; Lib. mode / no -> ZW25
+10  EJ    CK1         ZW25
+11  TU    VC10        ZW12        ; Right level -> ZW22
+12  TP    30000       A
+13  AT    CA3         A
+14  EJ    VA1         ZW22        ; No -> ZW15
+15  RJ    WA          WA1         ; E56
+16  TU    VC30        ZW17
+17  TP    30000       GY10
+20  TP    GY          UP3
+21  RJ    UP2         UP
+22  TU    VC20        ZW23        ; # commas - 1
+23  RS    30000       CA3
+24  MJ    0           ZW4
+25  RJ    WA          WA1         ; E43
+26  TP    GJ24        UP3
+27  RJ    UP2         UP
+30  MJ    0           ZW4
+CA ZW31
+
+IA ZV
+0   TP    CA6         PC3         ; Right-Constant: Set PC
+1   TP    VA5         A           ; Ss. mode -> ZV5
+2   ZJ    ZV5         ZV3
+3   TP    VA16        Q           ; Fixed eq. / no -> XC0
+4   QJ    ZV5         XC0
+5   RJ    RD          RD1         ; Check const.
+6   TP    SY2         RS4         ; Convert to fixed point
+7   RJ    RS2         RS0
+10  TP    RS3         A           ; Assign CW
+11  RJ    GW0         GW1
+12  TP    Q           EW2         ; CW -> string-out
+13  RJ    EW0         EW1
+14  MJ    0           ZM          ; -> C
+CA ZV15
+
+IA XC
+0   RJ    RB0         RB1         ; Floating Point Constant: Check const.
+1   TP    SY2         GG4         ; Convert to fltpt.
+2   TP    SY3         GG5
+3   RJ    GG2         GG0
+4   TP    GG3         A           ; Const. -> A
+5   MJ    0           ZV11
+CA XC6
+
+IA MC
+0   RP    10010       MC2         ; 1st Superscript Symbol: Clear variables
+1   TP    CA27        VC
+2   TP    CH31        VA23        ; Set POW sequence
+3   TP    CH22        VA24
+4   TP    CA3         VA22        ; Set count = 1
+5   TP    CH15        VA15        ; Set seq.
+6   TP    VA5         A           ; Ss. mode / no -> MC17
+7   ZJ    MC10        MC17
+10  RJ    WA          WA1         ; E32
+11  TP    VA6         GD37
+12  TP    SY2         GD26
+13  TP    SY3         GD27
+14  TP    GD21        UP3
+15  RJ    UP2         UP
+16  MJ    0           MK
+17  TP    VA16        Q           ; Fixed eq.
+20  QJ    MC21        MK
+21  RJ    WA          WA1         ; E33
+22  TP    SY2         GE5
+23  TP    SY3         GE6
+24  TP    GE          UP3
+25  RJ    UP2         UP
+26  MJ    0           MK
+CA MC27
+
+IA MH
+0   RJ    PC          PC1         ; Sequence Loop: P.C.
+1   RJ    SY          SY1         ; Sym. -> A
+2   TP    SY13        Q           ; Superscript / no -> MJ
+3   QJ    MH4         MJ
+4   RA    VA22        CA3         ; Count symbols
+5   TJ    CH16        MK          ; 5 > # sym. -> MK / no -> MH6
+6   RJ    WA          WA1         ; E34
+7   TP    GE16        UP3
+10  RJ    UP2         UP
+11  RJ    SY          SY1         ; Sym. -> A
+12  TP    SY13        Q           ; Superscript / No -> MH14
+13  QJ    MH11        MH14
+14  TP    CA36        A           ; Set PC with "doesn't matter"
+15  AT    PD1         PC2
+16  TP    CG34        EW2         ; CW = )
+17  TP    SY2         A           ; Sym. -> A
+20  MJ    0           ZM2         ; -> C
+CA MH21
+
+IA MJ
+0   TP    CH17        A           ; # Sym <= 4: Not superscript
+1   AT    CH21        A           ; ) -> Sequence
+2   AT    VA22        A
+3   AT    CA3         MJ4
+4   0     30000       30000       ; TP CG34 VA+
+5   TP    VC          Q           ; Dec. pt. in seq. -> ML / no -> MM
+6   QJ    ML          MM
+CA MJ7
+
+IA ML
+0   SP    VA22        17          ; Dec. pt. in seq., i.e., not spec. case
+1   SA    VA22        0           ; # sym in seq. -> A -> VA15
+2   AT    CA26        VA15
+3   AT    EW3         A           ; Add. -> A
+4   TJ    CJ10        MN          ; Fit in list -> MN / no -> ML5
+5   TP    EW4         Q           ; Prev. print -> ML12 / no -> ML7
+6   QJ    ML12        ML7
+7   RJ    WA          WA1         ; F16
+10  TP    FI          UP3
+11  RJ    UP2         UP
+12  TP    CJ10        EW3         ; Set limit
+13  TP    CA24        EW4         ; Set ind.
+14  MJ    0           MH16
+CA ML15
+
+IA MN
+0   TV    EW3         MN5         ; Seq. Fits in List: Fix address
+1   RA    MN5         CA3
+2   TP    CG27        Q           ; Set n of repeat
+3   QS    VA15        MN4
+4   RP    30000       MN6
+5   TP    VA23        30000       ; Seq. -> list
+6   RA    EW3         VA15        ; Set address.
+7   MJ    0           MH16
+CA MN10
+
+IA MM
+0   TP    VA32        A           ; Possible Special Case: - -> MM4
+1   EJ    CI0         MM4
+2   TP    CA27        VC3         ; Clear VC3
+3   MJ    0           MM5
+4   TP    CH37        VC3         ; Set VC3 for -
+5   TP    VA22        A           ; # symbols = 3 -> MGO / No -> MM7
+6   EJ    CH24        MG
+7   EJ    CA3         MP          ; = 1 -> MPO
+10  EJ    CH25        MQ          ; = 2 -> MQO
+11  TU    CH26        MM14        ; Set loop addresses
+12  TU    CH27        MM15
+13  TP    CH24        VC1         ; Set index
+14  TP    30000       A           ; - 1/2 -> A
+15  EJ    30000       MM17        ; = -> MM17 / != -> MLO
+16  MJ    0           ML0
+17  RA    MM14        CH22        ; Modify
+20  RA    MM15        CH22
+21  IJ    VC1         MM14        ; Return
+22  TP    CH30        EW2         ; 16100 -> CW of - 1/2 -> list
+23  RJ    EW0         EW1
+24  MJ    0           MH17        ; -> C
+CA MM25
+
+IA MQ
+0   TP    VA32        A           ; Two Symbols in Sequence: - -> MQ3
+1   EJ    CI          MQ3
+2   MJ    0           ML          ; No -> ML
+3   TP    VA33        A
+4   EJ    CI1         MX          ; Next sym. = 1 -> MX
+5   EJ    CI3         MS          ; = 2 -> MS
+6   EJ    CI4         MV          ; = 3 -> MV
+7   TP    SZ11        Q           ; Constant / No -> ML
+10  QJ    MQ11        ML
+11  TP    MI2         RS4         ; Convert to octal
+12  RJ    RS2         RS
+13  TP    CH32        A           ; # > 77 -> MW / no -> MQ15
+14  TJ    RS3         MW
+15  SP    RS3         0           ; 130xx / 131xx -> list
+16  SA    VC3         0
+17  AT    CI5         EW2
+20  RJ    EW          EW1
+21  MJ    0           MH16
+CA MQ22
+
+IA MG
+0   TU    CH34        MG3         ; # symbols in sequence = 3: Set loop addresses
+1   TU    CH27        MG4
+2   TP    CH25        VC1         ; Set index = 2
+3   TP    30000       A           ; 1/2 -> A
+4   EJ    30000       MG6         ; = Special case -> MG6
+5   MJ    0           ML          ; != -> ML
+6   RA    MG3         CH22        ; Modify addresses
+7   RA    MG4         CH22
+10  IJ    VC1         MG3
+11  TP    CH33        EW2         ; CW -> list
+12  RJ    EW          EW1
+13  MJ    0           MH17        ; -> C
+CA MG14
+
+IA MP
+0   TP    VA32        A           ; # symbols = 1
+1   EJ    CI1         MH16        ; = 1 -> C
+2   EJ    CI3         MS          ; = 2 -> MS
+3   EJ    CI4         MV          ; = 3 -> MV
+4   MJ    0           MQ7         ; -> MQ7
+CA MP5
+
+IA MK
+0   TP    SY11        Q           ; Superscript Symbol: Constant -> MTO / no -> MK2
+1   QJ    MT0         MK2
+2   TP    SY2         A           ; - -> MU
+3   EJ    CG12        MU
+4   TP    CA16        PC3         ; No (assume /) / Set PC
+5   TP    VA22        A           ; / -> sequence
+6   AT    CH17        A
+7   TV    A           MK10
+10  TP    CH35        30000
+11  TP    VA22        A           ; / -> special sequence
+12  AT    CH20        A
+13  TV    A           MK14
+14  TP    SY2         30000
+15  MJ    0           MH          ; -> get next symbol of sequence
+CA MK16
+
+IA MU
+0   TP    CA15        PC3         ; Superscript -: Set PC
+1   TP    VA22        A           ; - -> sequence
+2   AT    CH17        A
+3   TV    A           MU4
+4   TP    CH36        30000
+5   TP    VA22        A           ; - -> special sequence
+6   AT    CH20        A
+7   TV    A           MU10
+10  TP    SY2         30000
+11  MJ    0           MH          ; -> return
+CA MU12
+
+IA MT
+0   TP    CA14        PC3         ; Superscript Up Constant: Set PC
+1   RJ    RB          RB1         ; Check constant
+2   TP    SY2         MI4         ; Lower constant
+3   TP    SY3         MI5
+4   RJ    MI          MI1
+5   TP    MI2         GG4         ; Convert to floating point
+6   TP    MI3         GG5
+7   RJ    GG2         GG
+10  TP    GG3         A           ; Assign CW
+11  RJ    GW          GW1
+12  TP    Q           VC2         ; Store CW
+13  TP    VA22        A           ; CW -> sequence
+14  AT    CH17        A
+15  TV    A           MT16
+16  TP    VC2         30000
+17  TP    VA22        A           ; Fltpt. const. -> Special sequence
+20  AT    CH20        A
+21  TV    A           MT22
+22  TP    GG3         30000
+23  TP    SY6         A           ; Pt. in sequence / no -> MH
+24  ZJ    MT25        MH
+25  TP    CA24        VC          ; Set ind.
+26  MJ    0           MH          ; -> return
+CA MT27
+
+IA MS
+0   TP    VC3         A           ; Constant = 2
+1   AT    CI6         EW2         ; CW -> list
+2   RJ    EW          EW1
+3   MJ    0           MH17
+CA MS4
+
+IA MV
+0   TP    VC3         A           ; Constant = 3
+1   AT    CI7         EW2         ; CW -> list
+2   RJ    EW          EW1
+3   MJ    0           MH17        ; -> C
+CA MV4
+
+IA MX
+0   TP    CI10        EW2         ; Constant = 1: CW -> list
+1   RJ    EW          EW1
+2   MJ    0           MH17        ; -> C
+CA MX3
+
+IA MW
+0   RA    VA23        CA3         ; | Const. | > 77: Change POW to 101
+1   MJ    0           ML
+CA MW2
+
+IA ZR
+0   TP    CH37        EW2         ; Right POW: CW -> string
+1   RJ    EW0         EW1
+2   TP    CA17        PC3         ; Set PC
+3   TP    VA5         A           ; Ss. mode / no -> NY
+4   ZJ    ZR5         NY
+5   RJ    WA          WA1         ; E35
+6   TP    VA6         GF10
+7   TP    GF          UP3
+10  RJ    UP2         UP
+11  MJ    0           ZM          ; -> C
+CA ZR12
+
+IA NY
+0   TP    VA16        Q           ; Not Ss. mode: Floating pt. eq. -> ZM / No -> NY2
+1   QJ    NY2         ZM
+2   RJ    WA          WA1         ; E36
+3   TP    GF12        UP3
+4   RJ    UP2         UP
+5   MJ    0           ZM          ; -> C
+CA NY6
+
+IA ZQ
+0   TP    CA5         PC3         ; Right ): Set PC
+1   TP    CG34        EW2         ; CW -> string
+2   RJ    EW0         EW1
+3   TP    VA4         A           ; Last raiser | -> FP / no -> ZQ5
+4   ZJ    FP          ZQ5
+5   TP    VA3         A           ; ( raisers = 0 -> ZQ10 / No -> ZQ7
+6   ZJ    ZQ7         ZQ10
+7   RS    VA3         CA3         ; ( raisers - 1
+10  RS    VA1         CA3         ; Lower level
+11  TJ    CA3         FL0         ; Too low -> FLO
+12  EJ    VA5         FM          ; Leaving Ss. mode -> FMO
+13  TU    VC10        ZQ14        ; Leaving Lib. -> FNO
+14  EJ    30000       FN
+15  MJ    0           ZM          ; -> C
+CA ZQ16
+
+IA FN
+0   TU    VC20        FN1         ; Leaving Lib.: # commas correct -> FN10 / No -> FN3
+1   TP    30000       A
+2   ZJ    FN3         FN10
+3   RJ    WA          WA1         ; E37
+4   TU    VC30        FN5
+5   TP    30000       GH13
+6   TP    GH          UP3
+7   RJ    UP2         UP
+10  RS    VC10        CH23        ; Take Lib. off list
+11  RS    VC20        CH23
+12  RS    VC30        CH23
+13  MJ    0           ZM          ; -> C
+CA FN14
+
+IA FM
+0   TP    CA27        VA5         ; Leaving Ss. mode: Clear Ss. mode
+1   TP    VA36        A           ; # Ss. correct -> C / No -> FM3
+2   ZJ    FM3         ZM
+3   RJ    WA          WA1         ; E40
+4   TP    VA6         GI17
+5   TP    GI12        UP3
+6   RJ    UP2         UP
+7   MJ    0           ZM          ; -> C
+CA FM10
+
+IA FL
+0   TP    CA3         VA1         ; Level too Low: Set level = 0
+1   TP    VA          Q           ; Previous point -> ZM / No -> FL3
+2   QJ    ZM          FL3
+3   RJ    WA          WA1         ; E39
+4   TP    GI          UP3
+5   RJ    UP2         UP
+6   TP    CA24        VA          ; Set point
+7   MJ    0           ZM          ; -> C
+CA FL10
+
+IA FP
+0   RJ    WA          WA1         ; Interlocking ( and |: E38
+1   TP    GH24        UP3
+2   RJ    UP2         UP
+3   MJ    0           ZQ10        ; -> ) Section
+CA FP4
+
+IA ZN
+0   TP    CA4         PC3         ; Right (: Set PC
+1   TP    CG24        EW2         ; CW -> string
+2   RJ    EW          EW1
+3   TP    VA5         A           ; Not Ss. mode -> ZN11 / Ss. mode -> ZN5
+4   ZJ    ZN5         ZN11
+5   RJ    WA          WA1         ; E41
+6   TP    VA6         GJ10
+7   TP    GJ          UP3
+10  RJ    UP2         UP
+11  TP    CA27        VA4         ; Clear | level raisers
+12  RA    VA3         CA3         ; Raise level
+13  RA    VA1         CA3
+14  MJ    0           ZM          ; -> C
+CA ZN15
+
+IA ZT
+0   TP    VD          A           ; Right - Var. - Before: Before -> ZT2 / After -> XD = F
+1   ZJ    XD          ZT2
+2   RJ    TU          TU1         ; Not in Ftn. list -> XE / In -> ZT4
+3   MJ    0           XE
+4   TP    TU3         EW2         ; CW -> string
+5   RJ    EW          EW1
+6   TP    VA5         A           ; Ss. mode / no -> XF
+7   ZJ    ZT10        XF
+10  TP    TU3         Q           ; CW -> A
+11  QT    CG17        A
+12  EJ    CI25        XG          ; 75xxx -> XG / no -> ZT13
+13  TP    SY10        Q           ; Assume 62xxx / IJKLM -> ZT22 / no -> ZT15
+14  QJ    ZT22        ZT15
+15  RJ    WA          WA1         ; E21
+16  TP    SY2         ER6
+17  TP    VA6         ER20
+20  TP    ER          UP3
+21  RJ    UP2         UP
+22  TP    CA6         PC3         ; Set PC
+23  MJ    0           ZM          ; -> C
+CA ZT24
+
+IA XG
+0   TP    CA7         PC3         ; Right - In Ftn. list Ss. mode 75xxx: -> PC
+1   RJ    PC          PC1
+2   RJ    WA          WA1         ; E20
+3   TP    SY2         EP30
+4   TP    VA6         EP41
+5   TP    EP22        UP3
+6   RJ    UP2         UP
+7   RJ    SY          SY1         ; Sym -> A
+10  EJ    CA30        XG12        ; ( -> XG12 / no -> XG11
+11  MJ    0           ZM3         ; -> C
+12  TP    GP17        UP3         ; "Ss. not checked"
+13  RJ    UP2         UP
+14  RJ    FV          FV1         ; delete Ss.
+15  MJ    0           YV          ; delta . -> C2
+16  MJ    0           ZM1         ; -> C
+CA XG17
+
+IA XF
+0   TP    TU3         Q           ; Not Ss. mode-in Ftn. list: xx000 -> A
+1   QT    CG17        A
+2   EJ    CI25        XH          ; 75xxx -> XH / no -> XF3
+3   TP    SY10        Q           ; IJKLM / no -> XF11
+4   QJ    XF5         XF11
+5   RJ    WA          WA1         ; E22
+6   TP    SY2         ER27
+7   TP    ER22        UP3
+10  RJ    UP2         UP
+11  TP    CA6         PC3         ; Set PC
+12  MJ    0           ZM          ; -> C
+CA XF13
+
+IA XH
+0   TP    CA7         PC3         ; 75xxx: Do PC
+1   RJ    PC          PC1
+2   RJ    SY          SY1         ; Sym -> A
+3   EJ    CA30        XI          ; ( -> XI / no -> XH4
+4   RJ    WA          WA1         ; E23
+5   TP    SZ2         EX6
+6   TP    EX          UP3
+7   RJ    UP2         UP
+10  TP    SY2         A           ; Sym -> A
+11  MJ    0           ZM3         ; -> C
+CA XH12
+
+IA XI
+0   TP    CA4         PC3         ; 75xxx (: Set PC
+1   TP    VA1         VA5         ; Set Ss. mode
+2   TP    SZ2         VA6
+3   TP    CA27        VA36        ; Clear # commas
+4   TP    CG24        EW2         ; CW -> list
+5   RJ    EW          EW1
+6   MJ    0           ZN11        ; -> ( -> C
+CA XI7
+
+IA XE
+0   RJ    TA          TA1         ; Right-Before-Var. Not in Ftn. list: Not in CB List -> XQ
+1   MJ    0           XQ
+2   TP    TA4         EW2         ; CW -> list
+3   RJ    EW          EW1
+4   TP    CA6         PC3         ; Set PC
+5   TP    VA16        Q           ; Not fixed eq. -> XR / Fixed -> XE7
+6   QJ    XE7         XR
+7   TP    TA4         Q
+10  QT    CG17        A
+11  EJ    CG17        XT          ; 77xxx -> XT
+12  EJ    CA33        XV          ; 66xxx -> XV
+13  EJ    CA31        XW          ; 65xxx -> XW
+14  EJ    CA25        ZM          ; 64xxx -> C
+15  TP    CA20        PC3         ; 5xxxx / Do PC
+16  RJ    PC          PC1
+17  RJ    WA          WA1         ; E13
+20  TP    SY2         EL4
+21  TP    EL          UP3
+22  RJ    UP2         UP
+23  RJ    SY          SY1         ; Sym -> A
+24  EJ    CA30        XE26        ; ( -> XE26 / No -> C
+25  MJ    0           ZM3
+26  TP    GP          UP3         ; "Args not checked"
+27  RJ    UP2         UP
+30  RJ    FV          FV1         ; Delete LIB
+31  MJ    0           YV          ; delta . -> C2
+32  MJ    0           ZM1         ; -> C
+CA XE33
+
+IA XW
+0   RJ    WA          WA1         ; 65xxx: E14
+1   TP    SY2         EL17
+2   TP    EL12        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZM          ; -> C
+CA XW5
+
+IA XV
+0   TP    CA10        PC3         ; 66xxx: Do PC
+1   RJ    PC          PC1
+2   RJ    WA          WA1         ; E15
+3   TP    SY2         EM3
+4   TP    EM          UP3
+5   RJ    UP2         UP
+6   RJ    SY          SY1         ; Sym -> A
+7   EJ    CA30        XV11        ; ( -> XV11 / no -> XV10
+10  MJ    0           ZM3         ; -> C
+11  TP    GP          UP3         ; "Args not checked"
+12  RJ    UP2         UP
+13  RJ    FV          FV1         ; Delete Ftn.
+14  MJ    0           YV          ; delta . -> C2
+15  MJ    0           ZM1         ; -> C
+CA XV16
+
+IA XT
+0   TP    CA7         PC3         ; 77xxx: Do PC
+1   RJ    PC          PC1
+2   RJ    WA          WA1         ; E16
+3   TP    SY2         EM17
+4   TP    EM11        UP3
+5   RJ    UP2         UP
+6   RJ    SY          SY1         ; Sym -> A
+7   EJ    CA30        XT11        ; ( -> XT11 / No -> C
+10  MJ    0           ZM3
+11  TP    GP17        UP3         ; "Ss. not checked"
+12  RJ    UP2         UP
+13  RJ    FV          FV1         ; Delete Ss.
+14  MJ    0           YV          ; delta . -> C2
+15  MJ    0           ZM1         ; -> C
+CA XT16
+
+IA XR
+0   TP    VA5         A           ; Var. Before - In CB List Floating Point Equation: Ss. mode -> XY
+1   ZJ    XY          XR2         ; No -> XR2
+2   TP    TA4         Q           ; xx000 -> A
+3   QT    CG17        A
+4   EJ    CG17        XZ          ; 77xxx -> XZ
+5   EJ    CA33        HC          ; 66xxx -> HC
+6   EJ    CA31        ZM          ; 65xxx -> C
+7   EJ    CA25        HF          ; 64xxx -> HF
+10  TP    CA20        PC3         ; 5xxxx / pair check
+11  RJ    PC          PC1
+12  TP    TA4         Q           ; # operands = 1 -> C / No -> XR15
+13  QT    CI31        VA13
+14  TJ    CH25        ZM1
+15  RJ    SY          SY1         ; Sym -> A
+16  EJ    CA30        HG          ; ( -> HG / no -> XR17
+17  TP    SZ2         EN5         ; E17
+20  RJ    WA          WA1
+21  TP    EN          UP3
+22  RJ    UP2         UP
+23  TP    SY2         A           ; Sym -> A
+24  MJ    0           ZM2         ; -> C
+CA XR25
+
+IA HG
+0   TP    VA1         VA12        ; Lib. (: Set Lib.
+1   RA    VC20        CH23        ; Room for Lib. -> HH / No -> HG3
+2   TJ    CI33        HH
+3   RS    VC20        CH23        ; Add. - 1
+4   RJ    WA          WA1         ; E49
+5   TP    SZ2         GM25
+6   TP    GM11        UP3
+7   RJ    UP2         UP
+10  RJ    FV          FV1         ; Delete Lib. args
+11  MJ    0           YV          ; delta . -> C2
+12  MJ    0           ZM1         ; -> C
+CA HG13
+
+IA HH
+0   TV    A           HH2         ; Room for Lib.: # commas -> list
+1   TP    VA13        A
+2   ST    CA3         30000
+3   RA    VC10        CH23
+4   TV    A           HH5         ; Lib. level -> list
+5   TP    VA12        30000
+6   RA    VC30        CH23
+7   TV    A           HH10        ; XS3 of Lib. -> list
+10  TP    SZ2         30000
+11  MJ    0           ZN          ; -> ( section
+CA HH12
+
+IA HF
+0   RJ    WA          WA1         ; 64xxx: E12
+1   TP    SY2         EK25
+2   TP    EK20        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZM          ; -> C
+CA HF5
+
+IA HC
+0   TP    CA10        PC3         ; Floating Pt. Eq. Right 66xxx: Pair check
+1   RJ    PC          PC1
+2   RJ    SY          SY1         ; Sym -> A
+3   EJ    CA30        WD          ; ( -> WD / no -> HC4
+4   MJ    0           ZM3         ; -> C
+CA HC5
+
+IA XZ
+0   TP    CA7         PC3         ; 77xxx: Pair check
+1   RJ    PC          PC1
+2   RJ    SY          SY1         ; Sym -> A
+3   EJ    CA30        HK          ; ( -> HK / no -> XZ4
+4   RJ    WA          WA1         ; E18
+5   TP    SZ2         EN30
+6   TP    EN22        UP3
+7   RJ    UP2         UP
+10  TP    SY2         A           ; Sym -> A
+11  MJ    0           ZM3         ; -> C
+CA XZ12
+
+IA HK
+0   TP    VA1         VA5         ; 77xxx (: Set Ss. mode
+1   TP    TA5         Q           ; Ss. - 1 -> VA36
+2   QT    CA2         A
+3   ST    CA3         VA36
+4   TP    SZ2         VA6         ; Store XS3 of variable
+5   TP    CA4         PC3         ; Set PC
+6   TP    CG24        EW2         ; ( -> list
+7   RJ    EW          EW1
+10  MJ    0           ZN11        ; -> ( -> C
+CA HK11
+
+IA XY
+0   TP    TA4         Q           ; Ss. mode - Right - In CB List: xx000 -> A
+1   QT    CG17        A
+2   EJ    CG17        HL          ; 77xxx -> HL
+3   EJ    CA33        HM          ; 66xxx -> HM
+4   EJ    CA31        HN          ; 65xxx -> HN
+5   EJ    CA25        ZM          ; 64xxx -> C
+6   TP    CA20        PC3         ; 5xxxx / Do pair check
+7   RJ    PC          PC1
+10  RJ    WA          WA1         ; E9
+11  TP    SY2         EJ4
+12  TP    VA6         EJ13
+13  TP    EJ          UP3
+14  RJ    UP2         UP
+15  RJ    SY          SY1         ; Sym -> A
+16  EJ    CA30        XY20        ; ( -> XY20 / no -> XY17
+17  MJ    0           ZM3         ; -> C
+20  TP    GP25        UP3         ; "Args not checked"
+21  RJ    UP2         UP
+22  RJ    FV          FV1         ; Delete Lib.
+23  MJ    0           YV          ; -> C2
+24  MJ    0           ZM1         ; -> C
+CA XY25
+
+IA HN
+0   TP    CA6         PC3         ; 65xxx: Set PC
+1   RJ    WA          WA1         ; E21
+2   TP    SY2         ER6
+3   TP    VA6         ER20
+4   TP    ER          UP3
+5   RJ    UP2         UP
+6   MJ    0           ZM          ; -> C
+CA HN7
+
+IA HM
+0   TP    CA10        PC3         ; 66xxx: Do PC
+1   RJ    PC          PC1
+2   RJ    WA          WA1         ; E10
+3   TP    SY2         EJ20
+4   TP    VA6         EJ25
+5   TP    EJ15        UP3
+6   RJ    UP2         UP
+7   RJ    SY          SY1         ; Sym -> A
+10  EJ    CA30        WD          ; ( -> WD / no -> HM11
+11  MJ    0           ZM3         ; -> C
+CA HM12
+
+IA HL
+0   TP    CA7         PC3         ; 77xxx: Do PC
+1   RJ    PC          PC1
+2   RJ    WA          WA1         ; E8
+3   TP    SY2         EI26
+4   TP    VA6         EI35
+5   TP    EI20        UP3
+6   RJ    UP2         UP
+7   RJ    SY          SY1         ; Sym -> A
+10  EJ    CA30        HL12        ; ( -> HL12 / no -> HL11
+11  MJ    0           ZM3         ; -> C
+12  TP    GP17        UP3         ; "Ss. not checked"
+13  RJ    UP2         UP
+14  RJ    FV          FV1         ; Delete Ss.
+15  MJ    0           YV          ; delta . -> C2
+16  MJ    0           ZM1         ; -> C
+CA HL17
+
+IA XQ
+0   RJ    RH          RH1         ; Variable Right - Before Not in Ftn. or CB Lists: Check symbol
+1   TP    CA27        TF3         ; Set to add to CB List
+2   TP    CA26        TF
+3   TP    SY2         TF1
+4   TP    VA16        Q           ; Fixed -> HQ / No -> XQ6
+5   QJ    HQ          XQ6
+6   TP    VA5         A           ; Not Ss. -> HR / Ss. -> XQ10
+7   ZJ    XQ10        HR
+10  TP    SY10        Q           ; Not IJKLM -> HS / Yes -> XQ12
+11  QJ    XQ12        HS
+12  RJ    TK          TK1         ; CW = 64xxx
+13  AT    CA25        TF2
+14  TP    A           EW2         ; CW -> list
+15  RJ    EW          EW1
+16  RJ    TE          TE1         ; File -> CB List
+17  TP    CA6         PC3         ; Set PC
+20  MJ    0           ZM          ; -> C
+CA XQ21
+
+IA HS
+0   RJ    WA          WA1         ; Not IJKLM: E11
+1   TP    SY2         EK6
+2   TP    VA6         EK16
+3   TP    EK          UP3
+4   RJ    UP2         UP
+5   RJ    TK          TK1         ; Assign 65xxx CW
+6   AT    CA31        EW2
+7   TP    A           TF2
+10  RJ    EW          EW1         ; CW -> list
+11  RJ    TE          TE1         ; file -> CB List
+12  TP    CA6         PC3         ; Set PC
+13  MJ    0           ZM          ; -> C
+CA HS14
+
+IA HR
+0   TP    CA6         PC3         ; Not Ss. Mode: Set PC
+1   TP    SY10        Q           ; IJKLM -> HU / No -> HR3
+2   QJ    HU          HR3
+3   RJ    TK          TK1         ; 65xxx CW
+4   AT    CA31        TF2
+5   TP    A           EW2         ; CW -> list
+6   RJ    EW          EW1
+7   RJ    TE          TE1         ; File -> CB List
+10  MJ    0           ZM          ; -> C
+CA HR11
+
+IA HU
+0   RJ    WA          WA1         ; IJKLM: E12
+1   TP    SY2         ER25
+2   TP    EK20        UP3
+3   RJ    UP2         UP
+4   RJ    TK          TK1         ; Assign 64xxx CW
+5   AT    CA25        TF2
+6   TP    A           EW2         ; CW -> list
+7   RJ    EW          EW1
+10  RJ    TE          TE1         ; File -> CB List
+11  TP    CA6         PC3         ; Set PC
+12  MJ    0           ZM          ; -> C
+CA HU13
+
+IA HQ
+0   TP    SY10        Q           ; Fixed Equation: IJKLM -> XQ11 / No -> HQ2
+1   QJ    XQ11        HQ2
+2   RJ    WA          WA1         ; E14
+3   TP    SY2         EL17
+4   TP    EL12        UP3
+5   RJ    UP2         UP
+6   MJ    0           HS5         ; -> 65xxx CW
+CA HQ7
+
+IA XD
+0   RJ    TS          TS1         ; Right-After-Var. In P.Op. List: Not in P.Op. list -> HV / In -> XD2
+1   MJ    0           HV
+2   TP    TS3         EW2         ; CW -> string
+3   RJ    EW          EW1
+4   TP    CA6         PC3         ; Set PC
+5   TP    VA16        Q           ; Fixed eq. -> HW / No -> XD7
+6   QJ    HW          XD7
+7   TP    VA5         A           ; Ss. mode -> HX / No -> XD11
+10  ZJ    HX          XD11
+11  TP    TS3         Q           ; xx000 -> A
+12  QT    CG17        A
+13  EJ    CG21        HY          ; 61xxx -> HY
+14  EJ    CG22        HZ          ; 63xxx -> HZ
+15  TP    CA7         PC3         ; 76Yxx / Do PC
+16  RJ    PC          PC1
+17  RJ    SY          SY1         ; Sym -> A
+20  EJ    CA30        NA          ; ( -> NA / no -> XD21
+21  RJ    WA          WA1         ; E19
+22  TP    SZ2         EP6
+23  TP    EP          UP3
+24  RJ    UP2         UP
+25  TP    SY2         A           ; Sym -> A
+26  MJ    0           ZM3         ; -> C
+CA XD27
+
+IA NA
+0   TP    TS3         Q           ; 76Yxx (: #Ss. -> Q
+1   QT    CG25        Q
+2   LQ    Q           36
+3   TP    Q           A           ; # commas -> VA36
+4   ST    CA3         VA36
+5   TP    VA1         VA5         ; Set Ss. mode
+6   TP    SZ2         VA6
+7   TP    CG24        EW2         ; ( CW -> list
+10  RJ    EW          EW1
+11  TP    CA4         PC3         ; Set PC
+12  MJ    0           ZN11        ; -> ( -> C
+CA NA13
+
+IA HZ
+0   TP    SY10        Q           ; 63xxx: IJKLM / no -> HZ2
+1   QJ    HZ2         ZM
+2   RJ    WA          WA1         ; E7
+3   TP    SY2         EI5
+4   TP    EI          UP3
+5   RJ    UP2         UP
+6   MJ    0           ZM          ; -> C
+CA HZ7
+
+IA HY
+0   TP    CA10        PC3         ; 61xxx: Do PC
+1   RJ    PC          PC1
+2   RJ    SY          SY1         ; Sym -> A
+3   EJ    CA30        WD          ; ( -> WD / no -> HY4
+4   MJ    0           ZM3         ; -> C
+CA HY5
+
+IA HX
+0   TP    TS3         Q           ; SS Mode: xx000 -> A
+1   QT    CG17        A
+2   EJ    CG21        NB          ; 61xxx -> NB
+3   EJ    CG22        NC          ; 63xxx -> NC
+4   TP    CA7         PC3         ; 76Yxx / Do PC
+5   RJ    PC          PC1
+6   RJ    WA          WA1         ; E5
+7   TP    SY2         EH6
+10  TP    VA6         EH20
+11  TP    EH          UP3
+12  RJ    UP2         UP
+13  RJ    SY          SY1         ; Sym -> A
+14  EJ    CA30        HX16        ; ( -> HX16 / no -> HX15
+15  MJ    0           ZM3         ; -> C
+16  RJ    FV          FV1         ; Delete SS
+17  MJ    0           YV          ; delta -> C2
+20  MJ    0           ZM1         ; -> C
+CA HX21
+
+IA HW
+0   TP    TS3         Q           ; Fixed Equation: xx000 -> A
+1   QT    CG17        A
+2   EJ    CG21        ND          ; 61xxx -> ND
+3   EJ    CG22        NE          ; 63xxx -> NE
+4   TP    CA7         PC3         ; 76Yxx / Do PC
+5   RJ    PC          PC1
+6   RJ    WA          WA1         ; E2
+7   TP    SY2         EF24
+10  TP    EF16        UP3
+11  RJ    UP2         UP
+12  RJ    SY          SY1         ; Sym -> A
+13  EJ    CA30        HW15        ; ( -> HW15 / no -> HW14
+14  MJ    0           ZM3         ; -> C
+15  TP    GP10        UP3         ; "Ss. not checked"
+16  RJ    UP2         UP
+17  RJ    FV          FV1         ; Delete Ss.
+20  MJ    0           YV          ; delta . -> C2
+21  MJ    0           ZM1         ; -> C
+CA HW22
+
+IA ND
+0   TP    CA10        PC3         ; 61xxx: Do PC
+1   RJ    PC          PC1
+2   RJ    WA          WA1         ; E1
+3   TP    SY2         EF4
+4   TP    EF          UP3
+5   RJ    UP2         UP
+6   RJ    SY          SY1         ; Sym -> A
+7   EJ    CA30        WD          ; ( -> WD / no -> ND10
+10  MJ    0           ZM3         ; -> C
+CA ND11
+
+IA NE
+0   TP    SY10        Q           ; 63xxx: IJKLM -> C / no -> NE2
+1   QJ    ZM          NE2
+2   RJ    WA          WA1         ; E3
+3   TP    SY2         EG6
+4   TP    EG          UP3
+5   RJ    UP2         UP
+6   MJ    0           ZM          ; -> C
+CA NE7
+
+IA NC
+0   TP    SY10        Q           ; SS Mode 63xxx: IJKLM -> C / No -> NC2
+1   QJ    ZM          NC2
+2   RJ    WA          WA1         ; E6
+3   TP    SY2         EH30
+4   TP    VA6         EH42
+5   TP    EH22        UP3
+6   RJ    UP2         UP
+7   MJ    0           ZM          ; -> C
+CA NC10
+
+IA NB
+0   TP    CA10        PC3         ; 61xxx: Do PC
+1   RJ    PC          PC1
+2   RJ    WA          WA1         ; E4
+3   TP    SY2         EG24
+4   TP    VA6         EG36
+5   TP    EG20        UP3
+6   RJ    UP2         UP
+7   RJ    SY          SY1         ; Sym -> A
+10  EJ    CA30        WD          ; ( -> WD / no -> NB11
+11  MJ    0           ZM3         ; -> C
+CA NB12
+
+IA HV
+0   RJ    TA          TA1         ; Right, After, Var. Not in Pseudo Op. List: Not in CB List -> NF / in -> HV2
+1   MJ    0           NF
+2   TP    TA4         Q           ; 4xxxx -> FU
+3   QT    CG30        A
+4   EJ    CG31        FU          ; No -> HV5
+5   TP    TA4         EW2         ; CW -> list
+6   RJ    EW          EW1
+7   TP    CA6         PC3         ; Set PC
+10  TP    VA16        Q           ; Fixed -> NG / Floating -> HV12
+11  QJ    NG          HV12
+12  TP    VA5         A           ; Ss. mode -> NH / No -> HV14
+13  ZJ    NH          HV14
+14  TP    TA4         Q           ; CW -> A
+15  QT    CG17        A
+16  EJ    CG17        NI          ; 77xxx -> NI
+17  EJ    CA25        NJ          ; 64xxx -> NJ
+20  EJ    CA31        ZM          ; 65xxx -> C
+21  EJ    CA33        NL          ; 66xxx -> NL
+22  TP    CA20        PC3         ; 5xxxx / Do PC
+23  RJ    PC          PC1
+24  TP    TA4         Q           ; CW -> A -> VA13
+25  QT    CI31        VA13
+26  TJ    CH25        ZM1         ; # operands = 1 -> C / no -> HV27
+27  RJ    SY          SY1         ; Sym. -> A
+30  EJ    CA30        HG          ; ( -> HG / no -> HV31
+31  RJ    WA          WA1         ; E17
+32  TP    SZ2         EN5
+33  TP    EN          UP3
+34  RJ    UP2         UP
+35  TP    SY2         A           ; Sym. -> A
+36  MJ    0           ZM3         ; -> C
+CA HV37
+
+IA NL
+0   TP    CA10        PC3         ; 66xxx: Pair check
+1   RJ    PC          PC1
+2   RJ    SY          SY1         ; Sym -> A
+3   EJ    CA30        WD          ; ( -> WD / no -> NL4
+4   MJ    0           ZM3         ; -> C
+CA NL5
+
+IA NJ
+0   RJ    WA          WA1         ; 64xxx: E12
+1   TP    SY2         EK25
+2   TP    EK20        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZM          ; -> C
+CA NJ5
+
+IA NI
+0   TP    CA7         PC3         ; 77xxx: Do PC
+1   RJ    PC          PC1
+2   RJ    SY          SY1         ; Sym. -> A
+3   EJ    CA30        NI12        ; ( -> NI12 / no -> NI4
+4   RJ    WA          WA1         ; E18
+5   TP    SZ2         EN30
+6   TP    EN22        UP3
+7   RJ    UP2         UP
+10  TP    SY2         A           ; Sym -> A
+11  MJ    0           ZM3         ; -> C
+12  TP    VA1         VA5         ; Set Ss. mode
+13  TP    SZ2         VA6
+14  TP    TA5         Q           ; Ss. - 1 -> storage
+15  QT    CA2         A
+16  ST    CA3         VA36
+17  TP    CG24        EW2         ; ( -> list
+20  RJ    EW          EW1
+21  TP    CA4         PC3         ; Set PC
+22  MJ    0           ZN11        ; -> ( section -> C
+CA NI23
+
+IA NH
+0   TP    TA4         Q           ; Ss. Mode: xx000 -> A
+1   QT    CG17        A
+2   EJ    CG17        NK          ; 77xxx -> NK
+3   EJ    CA25        ZM          ; 64xxx -> C
+4   EJ    CA31        NP          ; 65xxx -> NP
+5   EJ    CA33        NS          ; 66xxx -> NS
+6   TP    CA20        PC3         ; 5xxxx / Do PC
+7   RJ    PC          PC1
+10  RJ    WA          WA1         ; E9
+11  TP    SY2         EJ4
+12  TP    VA6         EJ13
+13  TP    EJ          UP3
+14  RJ    UP2         UP
+15  RJ    SY          SY1         ; Sym. -> A
+16  EJ    CA30        NH20        ; ( -> NH20 / no -> NH17
+17  MJ    0           ZM3         ; -> C
+20  TP    GP25        UP3         ; "Args not checked"
+21  RJ    UP2         UP
+22  RJ    FV          FV1         ; Delete Lib.
+23  MJ    0           YV          ; delta -> YV
+24  MJ    0           ZM1         ; -> C
+CA NH25
+
+IA NS
+0   TP    CA10        PC3         ; 66xxx: Do pair check
+1   RJ    PC          PC1
+2   RJ    WA          WA1         ; E10
+3   TP    SY2         EJ20
+4   TP    VA6         EJ25
+5   TP    EJ15        UP3
+6   RJ    UP2         UP
+7   RJ    SY          SY1         ; Sym -> A
+10  EJ    CA30        NS12        ; ( -> NS12 / no -> NS11
+11  MJ    0           ZM3         ; -> C
+12  TP    GP          UP3         ; "Args not checked"
+13  RJ    UP2         UP
+14  RJ    FV          FV1         ; Delete arguments
+15  MJ    0           YV          ; delta . -> C2
+16  MJ    0           ZM1         ; -> C
+CA NS17
+
+IA NP
+0   RJ    WA          WA1         ; 65xxx: E11
+1   TP    SY2         EK6
+2   TP    VA6         EK16
+3   TP    EK          UP3
+4   RJ    UP2         UP
+5   MJ    0           ZM          ; -> C
+CA NP6
+
+IA NK
+0   TP    CA7         PC3         ; 77xxx: Do PC
+1   RJ    PC          PC1
+2   RJ    WA          WA1         ; E8
+3   TP    SY2         EI26
+4   TP    VA6         EI35
+5   TP    EI20        UP3
+6   RJ    UP2         UP
+7   RJ    SY          SY1         ; Sym -> A
+10  EJ    CA30        NK12        ; ( -> NK12 / no -> NK11
+11  MJ    0           ZM3         ; -> C
+12  TP    GP17        UP3         ; "Ss. not checked"
+13  RJ    UP2         UP
+14  RJ    FV          FV1         ; Delete Ss.
+15  MJ    0           YV          ; delta . -> C2
+16  MJ    0           ZM1         ; -> C
+CA NK17
+
+IA NG
+0   TP    TA4         Q           ; Fixed Equation: xx000 -> A
+1   QT    CG17        A
+2   EJ    CG17        NN          ; 77xxx -> NN
+3   EJ    CA33        NV          ; 66xxx -> NV
+4   EJ    CA31        NW          ; 65xxx -> NW
+5   EJ    CA25        ZM          ; 64xxx -> C
+6   TP    CA20        PC3         ; 5xxxx / Do PC
+7   RJ    PC          PC1
+10  RJ    WA          WA1         ; E13
+11  TP    SY2         EL4
+12  TP    EL          UP3
+13  RJ    UP2         UP
+14  RJ    SY          SY1         ; Sym -> A
+15  EJ    CA30        NX          ; ( -> NX / no -> NG16
+16  MJ    0           ZM3         ; -> C
+CA NG17
+
+IA NX
+0   TP    GP          UP3         ; 5xxxx (: "Args not checked"
+1   RJ    UP2         UP
+2   RJ    FV          FV1         ; Delete Lib.
+3   MJ    0           YV          ; delta . -> C2
+4   MJ    0           ZM1         ; -> C
+CA NX5
+
+IA NW
+0   RJ    WA          WA1         ; 65xxx: E14
+1   TP    SY2         EL17
+2   TP    EL12        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZM          ; -> C
+CA NW5
+
+IA NV
+0   TP    CA10        PC3         ; 66xxx: Do PC
+1   RJ    PC          PC1
+2   RJ    WA          WA1         ; E15
+3   TP    SY2         EM3
+4   TP    EM          UP3
+5   RJ    UP2         UP
+6   RJ    SY          SY1         ; Sym -> A
+7   EJ    CA30        NV11        ; ( -> NV11 / no -> NV10
+10  MJ    0           ZM3         ; -> C
+11  TP    GP          UP3         ; "Args not checked"
+12  RJ    UP2         UP
+13  RJ    FV          FV1         ; Delete args
+14  MJ    0           YV          ; -> C2
+15  MJ    0           ZM1         ; -> C
+CA NV16
+
+IA NN
+0   TP    CA7         PC3         ; 77xxx: Do PC
+1   RJ    PC          PC1
+2   RJ    WA          WA1         ; E16
+3   TP    SY2         EM17
+4   TP    EM11        UP3
+5   RJ    UP2         UP
+6   RJ    SY          SY1         ; Sym. -> A
+7   EJ    CA30        NN11        ; ( -> NN11 / no -> NN10
+10  MJ    0           ZM3         ; -> C
+11  TP    GP17        UP3         ; "Ss. not checked"
+12  RJ    UP2         UP
+13  RJ    FV          FV1         ; Delete Ss.
+14  MJ    0           YV          ; delta . -> C2
+15  MJ    0           ZM1         ; -> C
+CA NN16
+
+IA FU
+0   TP    CA6         PC3         ; Right, After, Not in P.Op. list 4xxxx: Do PC
+1   RJ    PC          PC1
+2   RJ    WA          WA1         ; E51
+3   TP    SY2         GQ27
+4   TP    GQ21        UP3
+5   RJ    UP2         UP
+6   RJ    SY          SY1         ; Sym. -> A
+7   EJ    CA30        FU11        ; ( -> FU11 / no -> FU10
+10  MJ    0           ZM3         ; -> C
+11  TP    GP26        UP3         ; "Operands not checked"
+12  RJ    UP2         UP
+13  RJ    FV          FV1         ; Delete operands
+14  MJ    0           YV          ; delta . -> C2
+15  MJ    0           ZM1         ; -> C
+CA FU16
+
+IA NF
+0   RJ    RH          RH1         ; Var. - Right - After Not in P.Op. List, Not in CB List: Check Var. sym.
+1   TP    CA26        TF          ; Set to add to CB List
+2   TP    SY2         TF1
+3   TP    CA27        TF3
+4   TP    CA6         PC3         ; Set PC
+5   TP    VA16        Q           ; Fixed eq. -> NZ / No -> NF7
+6   QJ    NZ          NF7
+7   TP    VA5         A           ; Ss. mode -> FJ / No -> NF11
+10  ZJ    FJ          NF11
+11  TP    SY10        Q           ; IJKLM -> FK / No -> NF13
+12  QJ    FK          NF13
+13  RJ    TK          TK1         ; Increase CW
+14  AT    CA31        EW2         ; 65xxx CW -> list
+15  RJ    EW          EW1
+16  TP    EW2         TF2         ; -> CB List
+17  RJ    TE          TE1
+20  MJ    0           ZM          ; -> C
+CA NF21
+
+IA FK
+0   RJ    WA          WA1         ; Not SS mode - IJKLM: E12
+1   TP    SY2         EK25
+2   TP    EK20        UP3
+3   RJ    UP2         UP
+4   RJ    TK          TK1         ; Increase CW counter
+5   AT    CA25        EW2         ; 64xxx CW -> list
+6   TP    A           TF2
+7   RJ    EW          EW1
+10  RJ    TE          TE1         ; CW -> CB list
+11  MJ    0           ZM          ; -> C
+CA FK12
+
+IA FJ
+0   TP    SY10        Q           ; Ss. Mode: IJKLM -> FK4 / No -> FJ2
+1   QJ    FK4         FJ2
+2   RJ    WA          WA1         ; E11
+3   TP    SY2         EK6
+4   TP    EK          UP3
+5   RJ    UP2         UP
+6   MJ    0           NF13
+7   TP    VA6         EK16
+10  MJ    0           FJ2
+CA FJ11
+
+IA NZ
+0   TP    SY10        Q           ; Fixed Equation: IJKLM -> FK4 / No -> NZ2
+1   QJ    FK4         NZ2
+2   RJ    WA          WA1         ; E14
+3   TP    SY2         EL17
+4   TP    EL12        UP3
+5   RJ    UP2         UP
+6   MJ    0           NF13
+CA NZ7
+
+IA YV
+0   TP    CG16        EW2         ; delta .: C.W. -> list
+1   RJ    EW          EW1
+2   TP    VA7         A           ; Ftn. / no -> YV7
+3   ZJ    YV4         YV7
+4   TP    VA37        Q           ; Not in CB List / in -> YV7
+5   QJ    YV6         YV7
+6   RJ    TE          TE1         ; Add to list
+7   TP    VA14        A           ; # ='s = 1 -> YV14 / no -> YV11
+10  EJ    CA3         YV14
+11  RJ    WA          WA1         ; E44
+12  TP    GK          UP3
+13  RJ    UP2         UP
+14  TP    VA1         A           ; On ( level zero -> YV21 / No -> YV16
+15  EJ    CA3         YV21
+16  RJ    WA          WA1         ; E45
+17  TP    GK10        UP3
+20  RJ    UP2         UP
+21  TP    VA2         A           ; On | level zero -> YV26 / No -> YV23
+22  EJ    CA3         YV26
+23  RJ    WA          WA1         ; E46
+24  TP    GL          UP3
+25  RJ    UP2         UP
+26  TP    CA22        PC3         ; -> PC
+27  RJ    PC          PC1
+30  TP    EW3         Q           ; Word count -> WL
+31  QT    CA2         A
+32  ST    CK11        A
+33  AT    CA3         WL
+34  RJ    SS          SS1         ; Send S.O. to tape
+35  MJ    0           FR          ; Exit -> Control
+CA YV36
+
+IA EF
+0   40    EF1         15          ; E1: Function symbol, ____, (sub program dummy) in fixed point equation.
+1   31    67502       66634
+2   51    50016       57347
+3   25    51462       10177
+4   0     0           0
+5   01    21011       76567
+6   25    01525       45132
+7   54    24470       12767
+10  47    47734       30134
+11  50    01010       10101
+12  01    31347       23027
+13  01    52513       45066
+14  01    30536       72466
+15  34    51502       27777
+16  40    EF17        20          ; E2: Subscripted variable symbol, ____, (sub program dummy) in fixed point equation.
+17  65    67256       52654
+20  34    52663       02701
+21  70    24543       42425
+22  46    30016       57347
+23  25    51462       10177
+24  0     0           0
+25  01    21011       76567
+26  25    01010       10101
+27  01    01010       10101
+30  01    52545       13254
+31  24    47012       76747
+32  47    73430       13450
+33  01    31347       23027
+34  01    52513       45066
+35  01    30536       72466
+36  34    51502       27777
+CA EF37
+
+IA EG
+0   40    EG1         17          ; E3: Floating point variable, ____, (sub program dummy) used in fixed point equation.
+1   31    46512       46634
+2   50    32015       25134
+3   50    66017       02454
+4   34    24254       63021
+5   01    77777       77777
+6   0     0           0
+7   01    21011       76567
+10  25    01525       45132
+11  54    24470       10101
+12  01    01010       10127
+13  67    47477       34301
+14  34    50013       13472
+15  30    27015       25034
+16  50    66013       05367
+17  24    66345       15022
+20  40    EG21        17          ; E4: Function symbol, ____, (sub program dummy) among subscripts of ____.
+21  31    67502       66634
+22  51    50016       57347
+23  25    51462       10177
+24  0     0           0
+25  01    21011       76567
+26  25    01525       45132
+27  54    24470       12767
+30  47    47734       30101
+31  01    01010       10101
+32  01    24475       15032
+33  01    65672       56526
+34  54    34526       66501
+35  51    31017       77777
+36  0     0           0
+37  22    77777       77777
+CA EG40
+
+IA EH
+0   40    EH1         21          ; E5: Subscripted variable symbol, ____, (sub program dummy) among subscripts of ____.
+1   65    67256       52654
+2   34    52663       02701
+3   70    24543       42425
+4   46    30016       57347
+5   25    51462       10177
+6   0     0           0
+7   01    21011       76567
+10  25    01010       10101
+11  01    01010       10101
+12  01    52545       13254
+13  24    47012       76747
+14  47    73430       12447
+15  51    50320       16567
+16  25    65265       43452
+17  66    65015       13101
+20  0     0           0
+21  22    77777       77777
+22  40    EH23        21          ; E6: Floating point variable, ____, (sub program dummy) among subscripts of ____.
+23  31    46512       46634
+24  50    32015       25134
+25  50    66017       02454
+26  34    24254       63021
+27  01    77777       77777
+30  0     0           0
+31  01    21011       76567
+32  25    01525       45132
+33  54    24470       10101
+34  01    01010       10127
+35  67    47477       34301
+36  24    47515       03201
+37  65    67256       52654
+40  34    52666       50151
+41  31    01777       77777
+42  0     0           0
+43  22    77777       77777
+CA EH44
+
+IA EI
+0   40    EI1         17          ; E7: Fixed point variable, ____, (sub program dummy) in floating pt. equation.
+1   31    34723       02701
+2   52    51345       06601
+3   70    24543       42425
+4   46    30210       17777
+5   0     0           0
+6   01    21011       76567
+7   25    01525       45132
+10  54    24470       10101
+11  01    01010       10101
+12  01    01276       74747
+13  73    43013       45001
+14  31    46512       46634
+15  50    32015       25134
+16  50    66013       05367
+17  24    66345       15022
+20  40    EI21        16          ; E8: Subscripted variable symbol, ____, among subscripts of ____.
+21  65    67256       52654
+22  34    52663       02701
+23  70    24543       42425
+24  46    30016       57347
+25  25    51462       10177
+26  0     0           0
+27  01    21012       44751
+30  50    32010       10101
+31  01    01010       10101
+32  01    65672       56526
+33  54    34526       66501
+34  51    31017       77777
+35  0     0           0
+36  22    77777       77777
+CA EI37
+
+IA EJ
+0   40    EJ1         14          ; E9: Library routine, ____, among subscripts of ____.
+1   46    34255       46766
+2   73    01545       16766
+3   34    50302       10177
+4   0     0           0
+5   01    21012       44751
+6   50    32016       56725
+7   65    26543       45266
+10  65    01513       10101
+11  01    01010       10101
+12  01    01017       77777
+13  0     0           0
+14  22    77777       77777
+15  40    EJ16        11          ; E10: Function, ____, among subscripts of ____.
+16  31    67502       66634
+17  51    50210       17777
+20  0     0           0
+21  01    21012       44751
+22  50    32016       56725
+23  65    26543       45266
+24  65    01513       10177
+25  0     0           0
+26  22    77777       77777
+CA EJ27
+
+IA EK
+0   40    EK1         17          ; E11: Floating point variable, ____, among subscripts of ____.
+1   31    46512       46634
+2   50    32015       25134
+3   50    66017       02454
+4   34    24254       63021
+5   01    77777       77777
+6   0     0           0
+7   01    21012       44751
+10  50    32010       10101
+11  01    01010       10101
+12  01    01010       10165
+13  67    25652       65434
+14  52    66650       15131
+15  01    77777       77777
+16  0     0           0
+17  22    77777       77777
+20  40    EK21        13          ; E12: Fixed point variable, ____, in floating point equation.
+21  31    34723       02701
+22  52    51345       06601
+23  70    24543       42425
+24  46    30210       17777
+25  0     0           0
+26  01    21013       45001
+27  31    46512       46634
+30  50    32015       25134
+31  50    66010       10101
+32  01    01305       36724
+33  66    34515       02277
+CA EK34
+
+IA EL
+0   40    EL1         11          ; E13: Library routine, ____, in fixed point equation.
+1   46    34255       42454
+2   73    01545       16766
+3   34    50302       10177
+4   0     0           0
+5   21    01345       00131
+6   34    72302       70152
+7   51    34506       60130
+10  53    67246       63451
+11  50    22777       77777
+12  40    EL13        13          ; E14: Floating point symbol, in fixed point equation.
+13  31    46512       46634
+14  50    32015       25134
+15  50    66016       57347
+16  25    51462       10177
+17  0     0           0
+20  01    21013       45001
+21  31    34723       02701
+22  52    51345       06601
+23  01    01010       10101
+24  01    30536       72466
+25  34    51502       27777
+CA EL26
+
+IA EM
+0   40    EM1         10          ; E15: Function, ____, in fixed point equation.
+1   31    67502       66634
+2   51    50210       17777
+3   0     0           0
+4   01    21013       45001
+5   31    34723       02701
+6   52    51345       06601
+7   30    53672       46634
+10  51    50227       77777
+11  40    EM12        14          ; E16: Subscripted variable symbol, ____, in fixed point equation.
+12  65    67256       52654
+13  34    52663       02701
+14  70    24543       42425
+15  46    30016       57347
+16  25    51462       10177
+17  0     0           0
+20  01    21013       45001
+21  31    34723       02701
+22  01    01010       10101
+23  01    52513       45066
+24  01    30536       72466
+25  34    51502       27777
+CA EM26
+
+IA EN
+0   40    EN1         21          ; E17: Library routine symbol, ____, with more than one argument, not followed by open parenthesis.
+1   46    34255       42454
+2   73    01545       16766
+3   34    50300       16573
+4   47    24514       62101
+5   0     0           0
+6   01    21017       13466
+7   33    01475       15430
+10  01    66332       45001
+11  01    01010       10101
+12  51    50300       12454
+13  32    67473       05066
+14  21    01505       16601
+15  31    51464       65171
+16  30    27012       57301
+17  51    52305       00152
+20  24    54305       06633
+21  30    65346       52277
+22  40    EN23        17          ; E18: Subscripted variable symbol, ____, not followed by an open parenthesis.
+23  65    67256       52654
+24  34    52663       02701
+25  70    24543       42425
+26  46    30016       57347
+27  25    51462       10177
+30  0     0           0
+31  01    21015       05166
+32  01    01010       10101
+33  01    01010       10101
+34  01    31514       64651
+35  71    30270       12573
+36  01    24500       15152
+37  30    50015       22454
+40  30    50663       33065
+41  34    65227       77777
+CA EN42
+
+IA EP
+0   40    EP1         21          ; E19: Subscripted variable symbol, ____, (sub program dummy) not followed by an open parenthesis.
+1   65    67256       52654
+2   34    52663       02701
+3   70    24543       42425
+4   46    30016       57347
+5   25    51462       10177
+6   0     0           0
+7   21    01176       56725
+10  01    52545       13254
+11  24    47010       10101
+12  01    27674       74773
+13  43    01505       16601
+14  31    51464       65171
+15  30    27012       57301
+16  24    50015       15230
+17  50    01522       45430
+20  50    66333       06534
+21  65    22777       77777
+22  40    EP23        20          ; E20: Subscripted variable symbol, ____, (function dummy) among subscripts of ____.
+23  65    67256       62654
+24  34    52663       02701
+25  70    24543       42425
+26  46    30016       57347
+27  25    51462       10177
+30  0     0           0
+31  01    21011       73167
+32  50    26663       45150
+33  01    01010       10101
+34  01    27674       74773
+35  43    01244       75150
+36  32    01656       72565
+37  26    54345       26665
+40  01    51310       17777
+41  0     0           0
+42  22    77777       77777
+CA EP43
+
+IA ER
+0   40    ER1         21          ; E21: Floating point variable, ____, (function dummy) among subscripts of ____.
+1   31    46512       46634
+2   50    32015       25134
+3   50    66017       02454
+4   34    24254       63021
+5   01    77777       77777
+6   0     0           0
+7   01    21011       73167
+10  50    26663       45150
+11  01    01010       10101
+12  01    01010       10127
+13  67    47477       34301
+14  24    47515       03201
+15  65    67256       52654
+16  34    52666       50151
+17  31    01777       77777
+20  0     0           0
+21  22    77777       77777
+22  40    ER23        16          ; E22: Fixed point variable, ____, (function dummy) in floating point equation.
+23  31    34723       02701
+24  52    51345       06601
+25  70    24543       42425
+26  46    30210       17777
+27  0     0           0
+30  01    21011       73167
+31  50    26663       45150
+32  01    27674       74773
+33  43    01010       10101
+34  01    01345       00131
+35  46    51246       63450
+36  32    01525       13450
+37  66    01305       36724
+40  66    34515       02277
+CA ER41
+
+IA EX
+0   40    EX1         21          ; E23: Subscripted variable symbol, ____, (function dummy) not followed by an open parenthesis.
+1   65    67256       52654
+2   34    52663       02701
+3   70    24543       42425
+4   46    30016       57347
+5   25    51462       10177
+6   0     0           0
+7   01    21011       73167
+10  50    26663       45150
+11  01    01010       10101
+12  01    27674       74773
+13  43    01505       16601
+14  31    51464       65171
+15  30    27012       57301
+16  24    50015       15230
+17  30    01522       45430
+20  50    66333       06534
+21  65    22777       77777
+22  40    EX23        10          ; E24: More than one separate equation for ____.
+23  47    51543       00166
+24  33    24500       15150
+25  30    01653       05224
+26  54    24663       00130
+27  53    67246       63451
+30  50    01315       15401
+31  0     0           0
+32  22    77777       77777
+CA EX33
+
+IA GA
+0   40    GA1         5           ; E25: Superfluous symbols on left.
+1   65    67523       05431
+2   46    67516       76501
+3   65    73472       55146
+4   65    01515       00146
+5   30    31662       27777
+6   40    GA7         23          ; E26: Function, ____, on left, not followed by an open parenthesis. Rest of this sentence not checked.
+7   31    67502       66634
+10  51    50210       17777
+11  0     0           0
+12  01    21015       15001
+13  46    30316       62101
+14  50    51660       13151
+15  46    46517       13027
+16  01    25730       12450
+17  01    01010       10101
+20  01    01515       23050
+21  01    52245       43050
+22  66    33306       53465
+23  22    01015       43065
+24  66    01513       10166
+25  33    34650       16530
+26  50    66305       02630
+27  01    50516       60126
+30  33    30264       53027
+31  22    77777       77777
+CA GA32
+
+IA GB
+0   40    GB1         21          ; E27: Library routine symbol, ____, is first symbol of sentence. Rest of sentence not checked.
+1   46    34255       42454
+2   73    01545       16766
+3   34    50300       16573
+4   47    25514       62101
+5   0     0           0
+6   01    21013       46501
+7   31    34546       56601
+10  65    73472       55146
+11  01    01010       10101
+12  51    31016       53050
+13  66    30502       63022
+14  01    01543       06566
+15  01    51310       16633
+16  34    65016       53050
+17  66    30502       63001
+20  50    51660       12633
+21  30    26453       02722
+22  40    GB23        20          ; E28: An Equation for ____ in the range of a VARY sentence in which ____ appears.
+23  24    50013       05367
+24  24    66345       15001
+25  31    51540       17777
+26  0     0           0
+27  01    34500       16633
+30  30    01542       45032
+31  30    01513       10124
+32  01    70245       47301
+33  01    01010       10101
+34  01    01653       05066
+35  30    50263       00134
+36  50    01713       33426
+37  33    01777       77777
+40  0     0           0
+41  01    24525       23024
+42  54    65227       77777
+CA GB43
+
+IA GC
+0   40    GC1         11          ; E29: Illegal symbol (____) for left of equation.
+1   34    46463       03224
+2   46    01657       34725
+3   51    46011       70101
+4   0     0           0
+5   01    01170       13151
+6   54    01463       03166
+7   01    51310       13053
+10  67    24663       45150
+11  22    77777       77777
+12  40    GC13        16          ; E30: More than one subscript on ____, an argument of the function ____.
+13  47    51543       00166
+14  33    24500       15150
+15  30    01656       72565
+16  26    54345       26601
+17  51    50017       77777
+20  0     0           0
+21  21    01245       00124
+22  54    32674       73050
+23  66    01513       10101
+24  01    01016       63330
+25  01    31675       02666
+26  34    51500       17777
+27  0     0           0
+30  22    77777       77777
+CA GC31
+
+IA GD
+0   40    GD1         20          ; E31: Library routine symbol, ____, on left, among arguments of the function ____.
+1   46    34255       42454
+2   73    01545       16766
+3   34    50300       16573
+4   47    25514       62101
+5   0     0           0
+6   01    21015       15001
+7   46    30316       62101
+10  24    47515       03201
+11  01    01010       10101
+12  24    54326       74730
+13  50    66650       15131
+14  01    66333       00131
+15  67    50266       63451
+16  50    01777       77777
+17  0     0           0
+20  22    77777       77777
+21  40    GD22        17          ; E32: Superscript symbol, ____, among subscripts of ____.
+22  65    67523       05465
+23  26    54345       26601
+24  65    73472       55146
+25  21    01777       77777
+26  0     0           0
+27  0     0           0
+30  01    21012       44751
+31  50    32010       10101
+32  01    01010       10101
+33  01    01010       10101
+34  01    01010       16567
+35  25    65265       43452
+36  66    65015       13101
+37  0     0           0
+40  22    77777       77777
+CA GD41
+
+IA GE
+0   40    GE1         15          ; E33: Superscript symbol, ____, in fixed point equation.
+1   65    67523       05465
+2   26    54345       26601
+3   65    73472       55146
+4   21    01777       77777
+5   0     0           0
+6   0     0           0
+7   01    21013       45001
+10  31    34723       02701
+11  52    51345       06601
+12  01    01010       10101
+13  01    01010       13053
+14  67    24663       45150
+15  22    77777       77777
+16  40    GE17        10          ; E34: More than four superscript symbols in sequence.
+17  47    51543       00166
+20  33    24500       10701
+21  65    67523       05465
+22  26    54345       26601
+23  65    73472       55146
+24  65    01345       00165
+25  30    53673       05026
+26  30    22777       77777
+CA GE27
+
+IA GF
+0   40    GF1         11          ; E35: POW operation symbol among subscripts of ____.
+1   52    51710       15152
+2   30    54246       63451
+3   50    01657       34725
+4   51    46012       44751
+5   50    32016       56725
+6   65    26543       45266
+7   65    01513       10177
+10  0     0           0
+11  22    77777       77777
+12  40    GF13        10          ; E36: POW operation symbol in fixed point equation.
+13  52    51710       15152
+14  30    54246       63451
+15  50    01657       34725
+16  51    46013       45001
+17  31    34723       02701
+20  52    51345       06601
+21  30    53672       46634
+22  51    50227       77777
+CA GF23
+
+IA GH
+0   40    GH1         23          ; E37: Number of library routine operands (by comma count) not equal to number listed for this routine.
+1   50    67472       53054
+2   01    51310       15152
+3   30    54245       02765
+4   01    17257       30126
+5   51    47472       40126
+6   51    67506       64301
+7   31    51540       14634
+10  25    54245       47301
+11  01    54516       76634
+12  50    30017       77777
+13  0     0           0
+14  01    34650       15051
+15  66    01305       36724
+16  46    01665       10150
+17  67    47253       05401
+20  46    34656       63027
+21  01    31515       40166
+22  33    34650       15451
+23  67    66345       03022
+24  40    GH25        14          ; E38: Interlocking parenthesis and absolute value signs. ( | ) |
+25  34    50663       05446
+26  51    26453       45032
+27  01    52245       43050
+30  66    33306       53065
+31  01    24502       70124
+32  25    65514       66766
+33  30    01702       44667
+34  30    01010       10101
+35  01    65343       25065
+36  22    01011       70101
+37  42    01014       30101
+40  42    77777       77777
+CA GH41
+
+IA GI
+0   40    GI1         11          ; E39: Closed parenthesis appears with no corresponding open.
+1   26    46516       53027
+2   01    52245       43050
+3   66    33306       53465
+4   01    24525       23024
+5   54    65017       13466
+6   33    01505       10126
+7   51    54543       06552
+10  51    50273       45032
+11  01    51523       05022
+12  40    GI13        23          ; E40: Number of subscripts on ____ (by comma count) is not equal to number obtained from dimension sentence.
+13  50    67472       53054
+14  01    51310       16567
+15  25    65265       43452
+16  66    65015       15001
+17  0     0           0
+20  01    17257       30126
+21  51    47472       40126
+22  51    67506       64301
+23  01    01010       10101
+24  34    65015       05166
+25  01    30536       72446
+26  01    66510       15067
+27  47    25305       40151
+30  25    66243       45030
+31  27    01315       45147
+32  01    27344       73050
+33  65    34515       00165
+34  30    50663       05026
+35  30    22777       77777
+CA GI36
+
+IA GJ
+0   40    GJ1         11          ; E41: Open parenthesis among subscripts of ____.
+1   51    52305       00152
+2   24    54305       06633
+3   30    65346       50124
+4   47    51503       20165
+5   67    25652       65434
+6   52    66650       15131
+7   01    77777       77777
+10  0     0           0
+11  22    77777       77777
+12  40    GJ13        11          ; E42: Illegal symbol, ____, for right of equation.
+13  34    46463       03224
+14  46    01657       34725
+15  51    46210       17777
+16  0     0           0
+17  01    21013       15154
+20  01    54343       23366
+21  01    51310       13053
+22  67    24663       45150
+23  22    77777       77777
+24  40    GJ25        4           ; E43: Incorrect use of comma.
+25  34    50265       15454
+26  30    26660       16765
+27  30    01513       10126
+30  51    47472       42277
+CA GJ31
+
+IA GK
+0   40    GK1         7           ; E44: Number of equals signs not equal to one.
+1   50    67472       53054
+2   01    51310       13053
+3   67    24466       50165
+4   34    32506       50150
+5   51    66013       05367
+6   24    46016       65101
+7   51    50302       27777
+10  40    GK11        6           ; E45: Some open parentheses not closed.
+11  65    51473       00151
+12  52    30500       15224
+13  54    30506       63330
+14  65    30650       15051
+15  66    01264       65165
+16  30    27227       77777
+CA GK17
+
+IA GL
+0   40    GL1         13          ; E46: Number of open absolute value signs not equal to number of closed.
+1   50    67472       53054
+2   01    51310       15152
+3   30    50012       42565
+4   51    46676       63001
+5   70    24466       73001
+6   65    34325       06501
+7   50    51660       13053
+10  67    24460       16651
+11  01    50674       72530
+12  54    01513       10126
+13  46    51653       02722
+14  40    GL15        13          ; E47: Number of open parentheses on left not equal to number of closed.
+15  50    67472       53054
+16  01    51310       15152
+17  30    50015       22454
+20  30    50663       33065
+21  30    65210       15150
+22  01    46303       16621
+23  01    50516       60130
+24  53    67244       60166
+25  51    50674       72530
+26  54    01513       10126
+27  46    51653       02722
+CA GL30
+
+IA GM
+0   40    GM1         10          ; E48: Superfluous arguments on function ____.
+1   65    67523       05431
+2   46    67516       76501
+3   24    54326       74730
+4   50    66650       15150
+5   01    31675       02666
+6   34    51500       17777
+7   0     0           0
+10  22    77777       77777
+11  40    GM12        17          ; E49: Within arguments of more than 7 library routines. Arguments of ____ not checked.
+12  71    34663       33450
+13  01    24543       26747
+14  30    50666       50151
+15  31    01475       15430
+16  01    66332       45001
+17  12    01463       42554
+20  24    54730       15451
+21  67    66345       03065
+22  22    24543       26747
+23  30    50666       50151
+24  31    01777       77777
+25  0     0           0
+26  01    50516       60126
+27  33    30264       53027
+30  22    77777       77777
+CA GM31
+
+IA GP
+0   40    GP1         7           ; Suffixes of error prints: Arguments not checked.
+1   01    01010       10101
+2   01    01010       10101
+3   01    01010       10101
+4   01    01245       43267
+5   47    30506       66501
+6   50    51660       12633
+7   30    26453       02722
+10  40    GP11        6           ; Subscripts not checked.
+11  01    01656       72565
+12  26    54345       26665
+13  01    50516       60101
+14  01    01010       10101
+15  26    33302       64530
+16  27    22777       77777
+17  40    GP20        5           ; Subscripts not checked. (after E20, E8, E16)
+20  01    01656       72565
+21  26    54345       26665
+22  01    50516       60126
+23  33    30264       53027
+24  22    77777       77777
+25  40    GP4         4
+26  40    GP27        6           ; Operands not checked. (after E51)
+27  01    01010       10101
+30  01    01010       10151
+31  52    30542       45027
+32  65    01505       16601
+33  26    33302       64430
+34  27    22777       77777
+CA GP35
+
+IA GQ
+0   40    GQ1         20          ; E50: Too many dummy arguments on function ____. Rest of this sentence not checked.
+1   66    51510       14724
+2   50    73012       76747
+3   47    73012       45432
+4   67    47305       06665
+5   01    51500       13167
+6   50    26663       45150
+7   01    77777       77777
+10  0     0           0
+11  22    01010       10101
+12  01    01010       10154
+13  30    65660       15131
+14  01    66333       46501
+15  65    30506       63050
+16  26    30015       05166
+17  01    26333       02645
+20  30    27227       77777
+21  40    GQ22        10          ; E51: Pseudo operation symbol, ____, on right.
+22  52    65306       72751
+23  01    51523       05424
+24  66    34515       00165
+25  73    47255       14621
+26  01    77777       77777
+27  0     0           0
+30  01    21015       15001
+31  54    34323       36622
+CA GQ32
+
+IA FQ
+0   40    FQ1         14          ; E52: Incorrect symbol sequence. sym sym
+1   34    50265       15454
+2   30    26660       16573
+3   47    25514       60165
+4   30    53673       05026
+5   30    22010       10101
+6   0     0           0
+7   0     0           0
+10  0     0           0
+11  01    01777       77777
+12  0     0           0
+13  0     0           0
+14  0     0           0
+CA FQ15
+
+IA GV
+0   40    GV1         14          ; E53: Closed absolute value appears with no corresponding open.
+1   26    46516       53027
+2   01    24256       55146
+3   67    66300       17024
+4   46    67300       12452
+5   52    30245       46501
+6   71    34663       30150
+7   51    01010       10101
+10  01    01010       10101
+11  01    01010       12651
+12  54    54306       55251
+13  50    27345       03201
+14  51    52305       02277
+15  40    GV16        13          ; E54: Open parenthesis, on left, among subscripts of ____.
+16  51    52305       00152
+17  24    54305       06633
+20  30    65346       52101
+21  51    50014       63031
+22  66    21012       44751
+23  50    32016       56725
+24  65    26543       45266
+25  65    01513       10101
+26  01    01777       77777
+27  0     0           0
+30  22    77777       77777
+31  40    GV32        15          ; E55: Incorrect use of open parenthesis on left among arguments of ____.
+32  34    50265       15454
+33  30    26660       16765
+34  30    01513       10151
+35  52    30500       15224
+36  54    30506       63330
+37  65    34650       15150
+40  01    46303       16601
+41  24    47515       03201
+42  01    01245       43267
+43  47    30506       66501
+44  51    31017       77777
+45  0     0           0
+46  22    77777       77777
+CA GV47
+
+IA GY
+0   40    GY1         11          ; E56: Incorrect use of comma among arguments of ____.
+1   34    50265       15454
+2   30    26660       16765
+3   30    01513       10126
+4   51    47472       40124
+5   47    51503       20124
+6   54    32674       73050
+7   66    65015       13101
+10  0     0           0
+11  22    77777       77777
+12  40    GY13        14          ; E57: More than 29 unclosed open parentheses and/or absolute value signs.
+13  47    51543       00166
+14  33    24500       10514
+15  01    67502       64651
+16  65    30270       15152
+17  30    50015       22454
+20  30    50663       33065
+21  30    65012       45027
+22  64    51540       10101
+23  01    01242       56551
+24  46    67663       00170
+25  24    46673       00165
+26  34    32506       52227
+CA GY27
+
+IA GZ
+0   40    GZ1         7           ; E58: Constant illegal on left, before start.
+1   26    51506       56624
+2   50    66013       44646
+3   30    32244       60151
+4   50    01463       03166
+5   21    01253       03151
+6   54    30016       56624
+7   54    66227       77777
+CA GZ10
+
+END.

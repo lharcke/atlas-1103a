@@ -1,5 +1,9 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/eq_trans_1103a.use, Makefile, examples/README:
+	Transcribe Equation Translation Routine (148 regions, PX 1790 Vol. II
+	pp. 796-920, including Symbol Pair Checker PC/PD, upper-to-lower XS3
+	converter MI, and all E1-E58 diagnostics) and add make test-unicode-eq.
 	* examples/use/resume_str_1103a.use, examples/use/jump_str_1103a.use,
 	examples/use/stop_str_1103a.use, examples/use/eot_str_1103a.use,
 	examples/use/exit_str_1103a.use, examples/use/start_str_1103a.use,
