@@ -443,23 +443,23 @@ test-u1519-ch3: all
 
 
 test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
-	./as2md cpu_diag.txt
+	./as2md cpu_diag.txt >/dev/null
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap
-	./as2md uniservo_test.txt
+	./as2md uniservo_test.txt >/dev/null
 	printf "mt 1 uniservo_test\npak 40000\nstart\nquit\n" | ./atlas | grep -Eq "ok.?MSjv"
 	rm -f uniservo_test.tap
 	rm -f multiblock.tap
-	./as2md multiblock_test.txt
+	./as2md multiblock_test.txt >/dev/null
 	printf "mt 1 multiblock\npak 40000\nstart\nquit\n" | ./atlas | grep -Eq "ok.?MSjv"
 	rm -f multiblock.tap
 	rm -f tapemark.tap
 	python3 -c 'import struct; f=open("tapemark.tap","wb"); f.write(struct.pack("<HHBB",720,0,0xa0,0)+b"\x09"*720); f.write(struct.pack("<HHBB",0,720,0x40,0)); f.write(struct.pack("<HHBB",720,0,0xa0,0)+b"\x12"*720); f.close()'
-	./as2md tapemark_test.txt
+	./as2md tapemark_test.txt >/dev/null
 	printf "mt 1 tapemark\npak 40000\nstart\nquit\n" | ./atlas | grep -Eq "ok.?MSjv"
 	rm -f tapemark.tap
 	rm -f ptr ptp md
-	./as2md papertape_diag.txt
+	./as2md papertape_diag.txt >/dev/null
 	printf "pak 40000\nstart\nquit\n" | ./atlas | grep -q "P T TEST"
 	cp ptp ptr
 	printf "pak 40000\nbp 00000\nstart\nbp 00000\npak 00100\nstart\nquit\n" | ./atlas | grep -Eq "OK.*MSjv"
