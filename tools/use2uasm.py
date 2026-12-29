@@ -123,10 +123,12 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000, drum_load_oct=None):
             cur_idx = int(parts[0], 8)
             parts = parts[1:]
         cand = f"{cur_reg}{cur_idx:o}" if (cur_reg and cur_idx > 0) else (cur_reg or "")
-        if cur_idx > 0 and cand and cand in ca_labels:
+        if cand and (cand in emitted_syms or (cur_idx > 0 and cand in ca_labels)):
             tag = ""
         else:
             tag = cand
+            if tag:
+                emitted_syms.add(tag)
         if exec_reg and exec_reg in reg_bases:
             etag = f"{exec_reg}{cur_idx:o}" if cur_idx > 0 else exec_reg
             eaddr = reg_bases[exec_reg] + cur_idx
