@@ -1338,9 +1338,9 @@ IA II
 CA II12
 
 IA TJ
-CA TJ30
+CA TJ30         ; TJ 0-27: Space to build up pseudo operation for Comb. List
 
 IA JD
-CA JD36
+CA JD62         ; JD 0-61: Temporaries Compute String-out (PX 1790 p. 501)
 
 END.
