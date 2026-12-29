@@ -1,0 +1,177 @@
+# 1961 UNICODE Read String-Out Translator (1103A)
+# Remington Rand Univac PX 1790 Vol. I, Section III.3.b, pp. 502-506
+
+RE RG4400
+RE EO4474
+RE EP4520
+RE EQ4543
+RE ER4564
+
+# String-Out Subroutines & Working Regions (PX 1790 pp. 350-433)
+RE CT00714
+RE SY00510
+RE WL03507
+RE TA01000
+RE TD01020
+RE LN02037
+RE IX02100
+RE SS02120
+RE WA00537
+RE UP00421
+
+IA RG
+0   MJ    0           CT          ; Exit to String-Out Control
+1   RJ    SY          SY1         ; Get next symbol
+2   TP    EP10        WL4         ; Clearing 5th line of output
+3   EJ    RG57        RG33        ; Is symbol an IF?
+4   EJ    RG60        RG1         ; Comma test
+5   EJ    RG61        RG46        ; Space period test
+6   RJ    TA          TA1         ; Get file from Combination List
+7   MJ    0           EP1         ; Error return from TA
+10  MJ    0           RG20
+11  EJ    RG61        EO1         ; Is symbol a space period?
+12  TP    SY11        Q           ; Is symbol a constant?
+13  QJ    RG42        RG33
+14  RJ    SY          SY1         ; Deleting loop: delta . test
+15  EJ    RG61        RG
+16  EJ    RG63        RG1         ; Closed parenthesis test
+17  MJ    0           RG14
+20  TP    TA4         Q           ; Call word to q
+21  QT    RG64        A           ; Mask (0 0 XX000)
+22  TJ    RG65        EP1         ; Test for "77 ---" Type
+23  TP    RG66        Q           ; Put 1 in 30 bit
+24  QS    RG66        TA5
+25  RJ    TD          TD1         ; Send file back to Combination List
+26  TP    TA3         WL6
+27  RA    RG26        RG67
+30  RJ    SY          SY1
+31  EJ    RG62        ER1         ; Open parenthesis detection gives alarm
+32  MJ    0           RG2
+33  RJ    SY          SY1         ; Begin IF rout.
+34  EJ    RG70        RG36        ; Is symbol "SENTEN"?
+35  MJ    0           RG11
+36  RJ    SY          SY1
+37  TP    SY11        Q           ; Is symbol a constant?
+40  QJ    RG42        RG41
+41  MJ    0           EO1
+42  TP    SY2         LN4         ; Line number put in standard form and put in output
+43  RJ    LN2         LN
+44  TP    LN3         WL4
+45  RJ    IX          IX1         ; Line number put in referenced-line number list
+46  TP    RG26        A           ; TP TA3 [WL6] to A
+47  SS    RG71        0           ; - TP TA3 WL6
+50  ZJ    RG51        EQ1
+51  TP    A           WL5         ; Variable count
+52  AT    RG72        WL
+53  TP    RG73        Q           ; Put read indicator into 12
+54  QS    Q           12
+55  RJ    SS          SS1         ; Exit procedure
+56  MJ    0           RG
+57  34    31777       77777       ; IF
+60  21    77777       77777       ; ,
+61  01    22777       77777       ; delta .
+62  17    77777       77777       ; (
+63  43    77777       77777       ; )
+64  0     0           77000
+65  0     0           76777
+66  1     0           0           ; 1 in 30 bit
+67  0     0           1
+70  65    30506       63050       ; SENTEN
+71  TP    TA3         WL6
+72  0     0           6
+73  0     2           0
+CA RG74
+
+IA EP
+0   MJ    0           RG30
+1   TP    SY2         EP10        ; Set-ups variable for print-out
+2   RJ    WA          WA1         ; Print-out: Sentence ______ (Read)
+3   TP    EP22        UP3
+4   RJ    UP2         UP
+5   MJ    0           EP
+6   70    24543       42425       ; V A R I A B
+7   46    30017       77777       ; L E delta
+10  0     0           0
+11  01    50516       60147       ; delta N O T delta M
+12  30    50663       45150       ; E N T I O N
+13  30    27013       45001       ; E D delta I N delta
+14  66    33300       11727       ; T H E delta ( D
+15  34    47305       06534       ; I M E N S I
+16  51    50430       10101       ; O N ) delta delta delta
+17  01    01010       10101       ; delta delta delta delta delta delta
+20  01    65662       46630       ; delta S T A T E
+21  47    30506       62277       ; M E N T . delta
+22  40    EP6         14
+CA EP23
+
+IA EQ
+0   MJ    0           RG55
+1   RJ    WA          WA1
+2   TP    EQ20        UP3
+3   RJ    UP2         UP
+4   MJ    0           EQ
+5   50    51016       56725       ; N O delta S U B
+6   65    26543       45266       ; S C R I P T
+7   30    27017       02454       ; E D delta V A R
+10  34    24254       63001       ; I A B L E delta
+11  47    30506       63451       ; M E N T I O
+12  50    30270       13450       ; N E D delta I N
+13  01    66333       00117       ; delta T H E delta (
+14  54    30242       74301       ; R E A D ) delta
+15  01    01010       10165       ; delta delta delta delta delta S
+16  66    24663       04730       ; T A T E M E
+17  50    66227       77777       ; N T .
+20  40    EQ5         13
+CA EQ21
+
+IA ER
+0   MJ    0           RG14
+1   RJ    WA          WA1
+2   TP    ER27        UP3
+3   RJ    UP2         UP
+4   MJ    0           ER
+5   65    67256       52654       ; S U B S C R
+6   34    52663       02701       ; I P T E D delta
+7   70    24543       42425       ; V A R I A B
+10  46    30650       12454       ; L E S delta A R
+11  30    01505       16601       ; E delta N O T delta
+12  24    46465       17130       ; A L L O W E
+13  27    01665       10133       ; D delta T O delta H
+14  70    30024       10101       ; A V E delta delta delta
+15  01    01010       10152       ; delta delta delta delta delta P
+16  24    54305       06633       ; A R E N T H
+17  30    66342       62446       ; E T I C A L
+20  01    30725       25430       ; delta E X P R E
+21  65    65345       15065       ; S S I O N S
+22  01    34500       16633       ; delta I N delta T H
+23  30    01175       43024       ; E delta ( R E A
+24  27    43016       56624       ; D ) delta S T A
+25  66    30473       05066       ; T E M E N T
+26  22    77777       77777       ; .
+27  40    ER5         22
+CA ER30
+
+IA EO
+0   MJ    0           RG51
+1   RJ    WA          WA1
+2   TP    EO23        UP3
+3   RJ    UP2         UP
+4   MJ    0           EO
+5   67    65345       03201       ; U S I N G delta
+6   66    33300       17151       ; T H E delta W O
+7   54    27013       43101       ; R D delta I F delta
+10  34    47524       63430       ; I M P L I E
+11  65    01543       03130       ; S delta R E F E
+12  54    30502       63450       ; R E N C I N
+13  32    01240       14634       ; G delta A delta L I
+14  50    30015       06747       ; N E delta N U M
+15  25    30542       10125       ; B E R , delta B
+16  67    66016       63330       ; U T delta T H E
+17  01    50674       72530       ; delta N U M B E
+20  54    01712       46501       ; R delta W A S delta
+21  51    47346       66630       ; O M I T T E
+22  27    22777       77777       ; D .
+23  40    EO5         16
+CA EO24
+
+END.

@@ -1,0 +1,802 @@
+# 1961 UNICODE Type String-Out Translator (1103A)
+# Remington Rand Univac PX 1790 Vol. I, Section III.3.b, pp. 507-537
+
+RE MG4400
+RE MH4512
+RE MI4577
+RE MJ4631
+RE MK4656
+RE ML4671
+RE MB4713
+RE MC4773
+RE MF5034
+RE YY5162
+RE YB5175
+RE YC5215
+RE YD5227
+RE YE5244
+RE YF5263
+RE YG5273
+RE YH5312
+RE YI5330
+RE YJ5355
+RE YK5370
+RE YL5406
+RE YM5424
+RE YN5442
+RE YO5464
+RE YP5504
+RE YQ5517
+RE YR5531
+RE YS5552
+RE YT5571
+RE YZ5603
+RE ME5614
+RE MM6140
+RE MN6240
+
+# String-Out Subroutines & Working Regions (PX 1790 pp. 350-425)
+RE CT00714
+RE TF00500
+RE EW03000
+RE SY00510
+RE SZ00524
+RE TA01000
+RE RH00603
+RE TK01050
+RE TE02663
+RE RD00657
+RE RS02350
+RE TS01134
+RE GW02370
+RE WL03507
+RE WT03100
+RE UZ03067
+RE UP00421
+
+IA MG
+0   MJ    0           CT          ; Exit
+1   TP    MC36        EW3         ; Set EW3
+2   RP    10025       MG102       ; Clear temporaries and go to check for delta . in start
+3   TP    MC12        ME
+4   MJ    0           MG6         ; Come from MG104 "before get next symbol"
+5   0     0           0           ; Free (first RJ SY SY1 see in patch, MG102)
+6   RJ    SY          SY1         ; Get next symbol for SY (later -> SZ)
+7   EJ    MC1         MB          ; Is next symbol delta . (the end point)?
+10  TP    MC13        A           ; Put "40 0 0" -> A
+11  EJ    SZ7         MG105       ; Is first digit a letter?
+12  EJ    SZ11        MG105       ; Is first digit a number or decimal point?
+13  TP    MC12        ME16        ; Non-Alpha-Numeric: Clear word index
+14  TP    SZ2         A           ; Put XS3 code at hand -> A
+15  EJ    MC3         MG24        ; Is it , ?
+16  EJ    MC5         MG34        ; Is it ( ?
+17  EJ    MC4         MG40        ; Is it ) ?
+20  EJ    MC2         MG62        ; Is it ; ?
+21  EJ    MC34        MG64        ; Is it neg. sign upper case?
+22  EJ    MC35        MG64        ; Is it neg. sign lower case?
+23  MJ    0           MF15        ; Illegal non-alpha-numeric symbol in type command
+24  TP    MC26        ME13        ; Comma: Fill string-out for comma
+25  RJ    MB37        MB34
+26  TP    SY2         A           ; Put next symbol -> A
+27  EJ    MC2         MF20        ; Is it ; ?
+30  EJ    MC3         MF20        ; Is it , ?
+31  EJ    MC4         MF20        ; Is it ) ?
+32  EJ    MC5         MF103       ; Is it ( ?
+33  MJ    0           MG4         ; Go to "before get next"
+34  TP    MC          ME13        ; First Par: Fill string-out for (
+35  RJ    MB37        MB34
+36  RA    ME17        MC14        ; Adv. Level Meter by 1
+37  MJ    0           MG26        ; Do the same error tests as comma
+40  TP    MC30        ME13        ; Last Par: Fill string-out for )
+41  RJ    MB37        MB34
+42  RS    ME17        MC14        ; Reduce Level Meter by 1
+43  SJ    MG60        MG44        ; Is Level Meter >= 0?
+44  TP    MC12        A           ; Yes, put zero -> A
+45  TJ    ME20        MG53        ; Are we inside subscr. var.?
+46  TJ    ME21        MG50        ; No: are we inside function?
+47  MJ    0           MG4         ; No: jump to get next symbol
+50  RS    ME21        MC14        ; Subtr. 1 from "inside funct" index
+51  TP    SY2         A           ; Jump to one more error test
+52  MJ    0           MG32
+53  TP    MC12        ME20        ; Clear index "inside subscr. var."
+54  RS    ME22        ME23        ; Subtr. "counted # of subscr." - "stored # of subscr."
+55  ZJ    MG56        MG51        ; Is counted no. of var. of subscr. var. OK?
+56  TP    MC12        ME22        ; Clear counter of subscripts
+57  MJ    0           MF26        ; Jump to alarm 5 (no. of subscripts not correct)
+60  RP    10003       MF24        ; Come from MG43: Level Meter neg; clear Level Meter
+61  TP    MC12        ME17
+62  TP    MC3         SZ2         ; Semicolon: sneak XS3 code of comma in SZ2
+63  MJ    0           MG24
+64  TP    MC13        A           ; Negative: Put "40 0 0" -> A
+65  TJ    SY11        MF15        ; Is next symbol not starting with decimal pt. or digit?
+66  EJ    SY12        MF15        ; Contains next symbol a letter?
+67  TP    MC14        A           ; Are we inside subscr. var.?
+70  EJ    ME20        MF77
+71  TV    MC6         MH4         ; Set jump for neg. no.
+72  MJ    0           MG4         ; Jump to "before get next"
+73  RA    ME22        MC14        ; Adv. no. of subscr. (No more used?)
+74  MJ    0           MF77        ; Jump to alarm 1A
+75  TV    MC10        MH4         ; NEC: Restore jump to NUMBER
+76  SP    MC30        25          ; Blend neg. sign (lower case) in XS3 code
+77  SA    SZ2         36
+100 LT    0           SZ2
+101 MJ    0           MJ          ; Jump to NUMBER handling
+102 RJ    SY          SY1         ; patch for case that sentence starts with delta .
+103 EJ    MC1         MF123
+104 MJ    0           MG4
+105 TP    SZ2         A           ; patch for case "AND" instead of comma
+106 EJ    MC33        MG110
+107 MJ    0           MH
+110 TP    MC3         SZ2         ; Yes, sneak comma in SZ2
+111 MJ    0           MG13
+CA MG112
+
+IA MH
+0   TP    MC12        A           ; Alpha-Numeric: Put zero -> A
+1   TJ    ME16        MB10        ; Is word ind. > zero? When yes, warning alarm 1
+2   TP    MC14        ME16        ; Put 1 in word index
+3   TP    MC12        A           ; Clear A
+4   EJ    SZ12        MJ          ; Has symbol no letter?
+5   EJ    SZ7         MB43        ; With letter: is first character not a letter?
+6   RJ    MB21        MB15        ; Write SZ2-14 -> SY2-14 and save SY2 in ME
+7   RJ    TA          TA1         ; Is symbol at hand in Combination List?
+10  MJ    0           MI          ; No
+11  RJ    MB33        MB30        ; In Comb. List: Yes, put CW and XS3 code in string-out
+12  RJ    MB24        MB22        ; Write SY2-14 back in its place
+13  TP    MC22        Q           ; Mask for call word symbol -> Q
+14  QT    TA4         ME13        ; Call word symbol -> ME13 and A
+15  EJ    MC17        MH42        ; Was symbol in Comb. List subscript? 64
+16  EJ    MC20        MH35        ; Was symbol in Comb. List single val. variable? 65
+17  EJ    MC21        MH52        ; Was symbol in Comb. List function? 66
+20  EJ    MC22        MH25        ; Was symbol in Comb. List subscripted variable? 77
+21  TP    MC31        Q           ; Was symbol in Comb. List pseudo op? 40
+22  QT    TA4         ME13
+23  EJ    MC37        MF42
+24  MJ    0           MF45        ; Subvar 2: Was symbol in Comb. List Library Routine?
+25  TP    MC5         A           ; Is next symbol ( ?
+26  EJ    ME          MH30
+27  MJ    0           MF50        ; No, go to alarm
+30  TP    MC14        ME20        ; Put 1 in "inside subscr. var."
+31  TP    MC23        Q           ; Put no. of subscr. in storage
+32  QT    TA5         ME23
+33  TP    TA3         ME24        ; Put XS3 code of subscr. var. in storage
+34  MJ    0           MG4         ; Go to "bef. get next"
+35  TP    MC12        A           ; Sinvalf 2: Are we inside subscr. var.?
+36  TJ    ME20        MH63
+37  TP    MC5         A           ; No: is next symbol ( ?
+40  EJ    ME          MF53
+41  MJ    0           MG4         ; No: go to "bef. get next"
+42  TP    MC5         A           ; Subscript 2: Is next symbol ( ?
+43  EJ    ME          MF56
+44  TP    MC12        A           ; Are we inside subscr. var.?
+45  TJ    ME20        MH50
+46  TJ    ME21        MF61        ; No: are we inside funct.?
+47  MJ    0           MG4         ; No: go to get next symbol
+50  RA    ME22        MC14        ; Subscript 2A: Adv. counter of subscr. by 1
+51  MJ    0           MG4         ; Go to "before get next"
+52  TP    MC12        A           ; Function 2: Are we not inside subscr. var.?
+53  EJ    ME20        MH56
+54  RA    ME22        MC14        ; We are inside: adv. counter of subscr. by 1
+55  MJ    0           MF64        ; Go to alarm 20
+56  TP    MC5         A           ; We are not inside: is next symbol ( ?
+57  EJ    ME          MH61
+60  MJ    0           MG4         ; Go to "before get next"
+61  TP    MC14        ME21        ; Set "inside funct" to 1
+62  MJ    0           MF12        ; Go to warning alarm 2
+63  RA    ME22        MC14        ; Adv. counter of subscr.
+64  MJ    0           MF37        ; Go to alarm 11 or 14
+CA MH65
+
+IA MI
+0   TP    MC5         A           ; Not in List: Is next symbol ( ? yes: go to alarm 10
+1   EJ    ME          MF34
+2   TP    MC12        A           ; No: is first letter not I,J,K,L,M?
+3   EJ    SZ10        MI23
+4   TJ    ME20        MI21        ; First letter I,J,K,L,M: Are we inside subscr. var.?
+5   TJ    ME21        MF115       ; Not inside sub. var.: are we inside function? Yes, go to alarm 17
+6   RJ    RH          RH1         ; No, check format
+7   RJ    TK          TK1         ; Get CW no. for 64, 65, 66 type
+10  AT    MC17        ME13        ; Add 64 to it and store formed CW in ME13
+11  RJ    MB37        MB34        ; Fill string-out, etc.
+12  TP    MC27        TF          ; Add new file to Combination List (0 3 0)
+13  TP    SZ2         TF1         ; XS3 code
+14  TP    ME13        TF2         ; CW
+15  TP    MC12        TF3         ; zero
+16  RJ    TE          TE1
+17  RJ    MB24        MB22        ; Write SY2-14 back in its place
+20  MJ    0           MG4         ; Go to "before get next"
+21  RA    ME22        MC14        ; Adv. counter for subscripts
+22  MJ    0           MI6         ; Go to set subscr. in string-out and Comb. List
+23  EJ    ME20        MI26        ; Sinvalf 1: Are we not inside subscr. var.?
+24  RA    ME22        MC14        ; We are inside: adv. counter for subscr.
+25  MJ    0           MF117       ; Jump to alarm
+26  RJ    RH          RH1         ; Check format
+27  RJ    TK          TK1         ; Get CW No. for 64, 65, 66
+30  AT    MC20        ME13        ; Add 65--- and store formed CW in ME13
+31  MJ    0           MI11        ; Go to set single val. funct. in String-out and Comb. List
+CA MI32
+
+IA MJ
+0   TP    MC5         A           ; Number: Is next symbol ( ? Yes, go to alarm 21
+1   EJ    SY2         MF67
+2   TP    MC12        A           ; Is level = 0? Yes, go to alarm 22
+3   EJ    ME17        MF73
+4   RJ    MB21        MB15        ; No: store SZ2-14 -> SY2-14 WORK-WORK12
+5   TP    MC12        A           ; Are we not inside subscr. var.?
+6   EJ    ME20        MJ23
+7   RA    ME22        MC14        ; We are inside sub. var.: add 1 to counter of subscripts
+10  MJ    0           MJ12        ; Jump to over-next instr.
+11  0     0           0           ; Free
+12  RJ    RD          RD1         ; Check format of fixed point constant
+13  TP    SZ2         RS4         ; Convert XS3 decimal no. to fixed pt. octal no.
+14  RJ    RS2         RS
+15  TP    TS3         A           ; Assign constant CW
+16  RJ    GW          GW1
+17  TP    Q           ME13        ; Put CW and XS3 code in string-out and adv.
+20  RJ    MB37        MB34
+21  RJ    MB24        MB22        ; Write SY2-14 back
+22  MJ    0           MG4         ; Go to "before get next"
+23  TP    MC16        ME13        ; Stated: Assign 75--- CW for funct. subscr.
+24  MJ    0           MJ20
+CA MJ25
+
+IA MK
+0   RA    ME17        MC14        ; Bef. Go To End: Adv. Level Meter
+1   TP    MC32        ME13        ; Go To End: Write delta . in string-out
+2   TP    SY2         SZ2
+3   RJ    MB37        MB34
+4   TP    MC12        A           ; Is Level Meter = 0?
+5   TJ    ME17        MF121       ; No, go to alarm 4
+6   RS    EW3         MC40        ; END
+7   AT    MC14        A
+10  TV    A           WL          ; Send string-out to tape
+11  RJ    WT          WT1
+12  MJ    0           MG          ; Exit
+CA MK13
+
+IA ML
+0   RJ    MB24        MB22        ; Bef. Extra: Restore SY2-14
+1   TP    MC12        ME15        ; Put zero in "extra Level Meter"
+2   RJ    SY          SY1         ; Extra: Get next symbol
+3   TP    SZ2         A           ; Is symbol at hand (?
+4   EJ    MC5         ML11
+5   EJ    MC4         ML13        ; Is symbol at hand ) ?
+6   TP    SY2         A           ; Is next symbol delta . ?
+7   EJ    MC1         MK
+10  MJ    0           ML2
+11  RA    ME15        MC14        ; NOCH: Adv. extra Level Meter
+12  MJ    0           ML2
+13  TP    MC14        A           ; MEHR: Is extra Level Meter > 1 ?
+14  TJ    ME15        ML20
+15  TP    SY2         A           ; Is next symbol delta . ?
+16  EJ    MC1         MK1
+17  MJ    0           MG4         ; Go to "bef. get next"
+20  RS    ME15        MC14        ; Most: Reduce extra Level Meter by 1
+21  MJ    0           ML2
+CA ML22
+
+IA MB
+0   TV    ML16        MG4         ; Subroutines: Put "JUMP to EXIT" in place "bef. get next"
+1   MJ    0           MG10        ; Back to routine
+2   TP    30000       EW2         ; CW
+3   TP    30000       ME14        ; XS3 symbol
+4   RJ    EW          EW1         ; Place CW and XS3 code in string-out and adv. addresses
+5   TP    ME14        EW2
+6   RJ    EW          EW1
+7   MJ    0           30000
+10  RJ    MB54        MF          ; Warning 1: Go to print warning alarm and put comma
+11  TU    MC25        MB2
+12  TU    MG30        MB3
+13  RJ    MB7         MB2
+14  MJ    0           MH2
+15  RP    30013       MB17        ; Write "get next symbol" SZ2-14 -> SY2-14 and save SY2-14 in ME0-12
+16  TP    SY2         ME
+17  RP    30013       MB21
+20  TP    SZ2         SY2
+21  MJ    0           30000
+22  RP    30013       MB24        ; Write SY2-14 back
+23  TP    ME          SY2
+24  MJ    0           30000
+25  TP    MC5         A           ; Is next symbol (? when no, go to get next symbol
+26  ST    SY2         A
+27  ZJ    MG4         ML1
+30  TU    MC10        MB2         ; Place CW and XS3 code in string-out when found in Comb. List
+31  TU    MC11        MB3
+32  RJ    MB7         MB2
+33  MJ    0           30000
+34  TU    MC6         MB2         ; Place CW and XS3 code in string-out when CW placed in ME13
+35  TU    MC7         MB3
+36  RJ    MB7         MB2
+37  MJ    0           30000
+40  0     0           0           ; Free
+41  0     0           0
+42  0     0           0
+43  TP    MC5         A           ; Alpha-numeric symbol with first char. digit
+44  EJ    SY2         MF105
+45  MJ    0           MF31
+46  RJ    UZ          UZ1         ; Error count
+47  TP    YZ1         UP3         ; heading printed
+50  TP    WL1         YZ4
+51  RJ    UP2         UP
+52  TP    30000       UP3         ; Error print text printed
+53  RJ    UP2         UP
+54  RJ    MB54        MB55        ; Exit for RJ used
+55  MJ    0           MG4         ; Normal exit
+56  TP    YZ          UP3         ; Entry for warnings
+57  MJ    0           MB50
+CA MB60
+
+IA MC
+0   0     1           0           ; Constants: u adv. and CW for (
+1   01    22777       77777       ; XS3 code of delta .
+2   23    77777       77777       ; XS3 code of ;
+3   21    77777       77777       ; XS3 code of ,
+4   43    77777       77777       ; XS3 code of )
+5   17    77777       77777       ; XS3 code of (
+6   0     ME13        MG75        ; For symbols with CW in ME13
+7   0     SZ2         MG4
+10  0     TA4         MJ          ; For symbols found in Comb. List
+11  0     TA3         0
+12  0     0           0           ; Zero
+13  40    0           0           ; Indicator
+14  0     0           1           ; One
+15  0     0           2           ; Two
+16  0     0           75000       ; For Dummy CW
+17  0     0           64000       ; For CW fixed point variable
+20  0     0           65000       ; For CW single val.
+21  0     0           66000       ; For CW function
+22  0     0           77000       ; For CW and mask
+23  0     0           77777       ; Mask
+24  0     77777       0           ; Mask
+25  0     MC26        0           ; Address of CW for comma
+26  0     0           40          ; CW for comma
+27  0     3           0           ; For adv. u
+30  0     2           0           ; For adv. u and CW last par.
+31  0     0           70000       ; Mask for pseudo op
+32  0     0           120         ; CW for delta .
+33  24    50277       77777       ; "and"
+34  02    77777       77777       ; "---" XS3 lower case
+35  0     77777       77777       ; "---" XS3 upper case
+36  0     WL3         WL3         ; Constant for EW3
+37  0     0           40000
+40  0     WL          WL
+CA MC41
+
+IA MF
+0   TP    SZ2         YY10        ; Alarm Entries and Exits: Warning alarm 1
+1   TP    SZ3         YY11
+2   TU    YY          MB52
+3   MJ    0           MB56
+4   0     0           0           ; Free
+5   0     0           0
+6   0     0           0
+7   0     0           0
+10  0     0           0
+11  0     0           0
+12  TP    SZ2         YB6         ; Warning alarm 2
+13  TU    YB          MB52
+14  MJ    0           MB56
+15  TP    SZ2         YC4         ; Alarm 1
+16  TU    YC          MB52
+17  MJ    0           MB46
+20  TP    SZ2         YE5         ; Alarm 3
+21  TP    SY2         YE7
+22  TU    YE          MB52
+23  MJ    0           MB46
+24  TU    YF          MB52        ; Alarm 4
+25  MJ    0           MB46
+26  TP    ME24        YG6         ; Alarm 5
+27  TU    YG          MB52
+30  MJ    0           MB46
+31  TP    SZ2         YH6         ; Alarm 6
+32  TU    YH          MB52
+33  MJ    0           MB46
+34  TP    SZ2         YI2         ; Alarm 10
+35  TU    YI          MB52
+36  MJ    0           MF113
+37  TP    SZ2         YJ6         ; Alarm 11
+40  TU    YJ          MB52
+41  MJ    0           MB46
+42  TP    SZ2         YK6         ; Alarm 12
+43  TU    YK          MB52
+44  MJ    0           MF111
+45  TP    SZ2         YM6         ; Alarm 14 = 12A
+46  TU    YM          MB52
+47  MJ    0           MF111
+50  TP    SZ2         YL10        ; Alarm 13
+51  TU    YL          MB52
+52  MJ    0           MB46
+53  TP    SZ2         YN6         ; Alarm 15
+54  TU    YN          MB52
+55  MJ    0           MF107
+56  TP    SZ2         YO4         ; Alarm 16
+57  TU    YO          MB52
+60  MJ    0           MF107
+61  TP    SZ2         YP4         ; Alarm 17
+62  TU    YP          MB52
+63  MJ    0           MB46
+64  TP    SZ2         YQ5         ; Alarm 20
+65  TU    YQ          MB52
+66  MJ    0           MB46
+67  TP    SZ2         YR4         ; Alarm 21
+70  TP    SZ3         YR5
+71  TU    YR          MB52
+72  MJ    0           MF107
+73  TP    SZ2         YS4         ; Alarm 22
+74  TP    SZ3         YS5
+75  TU    YS          MB52
+76  MJ    0           MB46
+77  TP    SZ2         YT6         ; Alarm 23 = 1A
+100 TP    SY2         YT7
+101 TU    YT          MB52
+102 MJ    0           MB46
+103 RJ    MB54        MF20        ; Alarm old 2 = 3A
+104 MJ    0           ML1
+105 TP    SZ2         YH6         ; Alarm 6A
+106 TU    YH          MB52
+107 RJ    MB54        MB46
+110 MJ    0           ML1
+111 RJ    MB54        MB46
+112 MJ    0           MB25
+113 RJ    MB54        MB46
+114 MJ    0           ML
+115 RJ    MB54        MF61        ; Alarm 17
+116 MJ    0           MI17
+117 RJ    MB54        MF37        ; Alarm 11
+120 MJ    0           MI17
+121 RJ    MB54        MF24
+122 MJ    0           MG
+123 TU    YD          MB52        ; Alarm 2 (first symbol delta .)
+124 RJ    MB54        MB46
+125 MJ    0           MG
+CA MF126
+
+IA YY
+0   0     YY1         0
+1   40    YY2         11
+2   26    51474       72401       ; Warning Alarm 1: Comma assumed preceding symbol [ ]
+3   24    65656       74730
+4   27    01525       43026
+5   30    27345       03201
+6   77    77777       77777
+7   77    77777       77777
+10  0     0           0           ; SZ2
+11  0     0           0           ; SZ3
+12  01    22777       77777
+CA YY13
+
+IA YB
+0   0     YB1         0
+1   40    YB2         16
+2   66    73523       02701       ; Warning Alarm 2: Typed value of function [ ] may not correspond
+3   70    24466       73001
+4   51    31013       16750
+5   26    66345       15001
+6   0     0           0           ; SZ2
+7   01    47247       30150
+10  51    66010       10101
+11  01    01010       10101
+12  01    01010       10126
+13  51    54543       06552
+14  51    50270       16651
+15  01    65662       46630
+16  27    01245       43267
+17  47    30506       66522
+CA YB20
+
+IA YC
+0   0     YC1         0
+1   40    YC2         10
+2   65    73472       55146       ; Alarm 1: Symbol [ ] illegal in type sentence
+3   01    77777       77777
+4   0     0           0           ; SZ2
+5   01    34464       63032
+6   24    46013       45001
+7   66    73523       00165
+10  30    50663       05026
+11  30    22777       77777
+CA YC12
+
+IA YD
+0   0     YD1         0
+1   40    YD2         13
+2   31    34546       56601       ; Alarm 2: First symbol space point. Sentence not further checked
+3   65    73472       55146
+4   01    65522       42630
+5   01    52513       45066
+6   22    01653       05066
+7   30    50263       00150
+10  51    66013       16754
+11  66    33305       40101
+12  01    01010       10101
+13  01    01010       12633
+14  30    26453       02722
+CA YD15
+
+IA YE
+0   0     YE1         0
+1   40    YE2         15
+2   24    27442       42630       ; Alarm 3: Adjacent symbols [ ] [ ] meaningless in type sentence
+3   50    66016       57347
+4   25    51466       50177
+5   0     0           0           ; SZ2
+6   01    77777       77777
+7   0     0           0           ; SY2
+10  01    47302       45034
+11  50    32463       06565
+12  01    34500       16673
+13  52    30010       10101
+14  01    01010       10101
+15  01    01016       53050
+16  66    30502       63022
+CA YE17
+
+IA YF
+0   0     YF1         0
+1   40    YF2         6
+2   52    24543       05066       ; Alarm 4: Parentheses not correctly placed
+3   33    30653       06501
+4   50    51660       12651
+5   54    54302       66646
+6   73    01524       62426
+7   30    27227       77777
+CA YF10
+
+IA YG
+0   0     YG1         0
+1   40    YG2         15
+2   65    67256       52654       ; Alarm 5: Subscripted variable [ ] has incorrect number of subscripts
+3   34    52663       02701
+4   70    24543       42425
+5   46    30017       77777
+6   0     0           0           ; ME24
+7   01    33246       50134
+10  50    26515       45430
+11  26    66015       06747
+12  25    30540       10101
+13  01    01010       10101
+14  01    01010       15131
+15  01    65672       56526
+16  54    34526       66522
+CA YG17
+
+IA YH
+0   0     YH1         0
+1   40    YH2         14
+2   24    46523       32450       ; Alarm 6: Alpha-numeric symbol [ ] has digit as first character
+3   67    47305       43426
+4   01    65734       72551
+5   46    01777       77777
+6   0     0           0           ; SZ2
+7   01    33246       50127
+10  34    32346       60124
+11  65    01313       45465
+12  66    01010       10101
+13  01    01010       10101
+14  01    01263       32454
+15  24    26663       05422
+CA YH16
+
+IA YI
+0   0     YI1         0
+1   40    YI2         23
+2   0     0           0           ; SZ2
+3   01    24525       23024       ; Alarm 10: [ ] Appears as function or subscripted variable...
+4   54    65012       46501
+5   24    01316       75026
+6   66    34515       00151
+7   54    01656       72565
+10  26    54345       26630
+11  27    01010       10101
+12  01    01010       10101
+13  01    01010       10101
+14  01    70245       43424
+15  25    46302       10125
+16  67    66013       46501
+17  50    51660       15254
+20  30    70345       16765
+21  46    73014       73050
+22  66    34515       03027
+23  01    34500       15254
+24  51    25463       04722
+CA YI25
+
+IA YJ
+0   0     YJ1         0
+1   40    YJ2         11
+2   31    46512       46634       ; Alarm 11 = Alarm 14: Floating point variable [ ] used as subscript
+3   50    32015       25134
+4   50    66017       02454
+5   34    24254       63001
+6   0     0           0           ; SZ2
+7   01    67653       02701
+10  24    65016       56725
+11  65    26543       45266
+12  22    77777       77777
+CA YJ13
+
+IA YK
+0   0     YK1         0
+1   40    YK2         14
+2   52    65306       72751       ; Alarm 12: Pseudo operation symbol [ ] illegal in type sentence
+3   01    51523       05424
+4   66    34515       00165
+5   73    47255       14601
+6   0     0           0           ; SZ2
+7   01    34464       63022
+10  24    46013       45001
+11  66    73523       00101
+12  01    01010       10101
+13  01    01010       10101
+14  01    01016       53050
+15  66    30502       63022
+CA YK16
+
+IA YL
+0   0     YL1         0
+1   40    YL2         14
+2   65    67256       52654       ; Alarm 13: Subscripts of subscripted variable [ ] are missing
+3   34    52666       50151
+4   31    01656       72565
+5   26    54345       26630
+6   27    01702       45434
+7   24    25463       00177
+10  0     0           0           ; SZ2
+11  01    24543       00101
+12  01    01010       10101
+13  01    01010       10101
+14  01    01010       14734
+15  65    65345       03222
+CA YL16
+
+IA YM
+0   0     YM1         0
+1   40    YM2         14
+2   46    34255       42454       ; Alarm 14 = 12A: Library Routine symbol [ ] illegal in type sentence
+3   73    01545       16766
+4   34    50300       16573
+5   47    25514       60177
+6   0     0           0           ; SZ2
+7   01    34464       63032
+10  24    46013       45001
+11  66    73523       00101
+12  01    01010       10101
+13  01    01010       10101
+14  01    01016       53050
+15  66    30502       63022
+CA YM16
+
+IA YN
+0   0     YN1         0
+1   40    YN2         20
+2   31    46512       46634       ; Alarm 15: Floating point variable [ ] used as function or subscr.
+3   50    32015       25134
+4   50    66017       02454
+5   34    24254       63001
+6   0     0           0           ; SZ2
+7   01    67653       02701
+10  24    65013       16750
+11  26    66345       15001
+12  01    01010       10101
+13  01    01010       10101
+14  65    73472       55146
+15  01    51540       12465
+16  01    65672       56526
+17  54    34526       63027
+20  01    70246       43424
+21  25    46302       27777
+CA YN22
+
+IA YO
+0   0     YO1         0
+1   40    YO2         16
+2   65    67256       52654       ; Alarm 16: Subscript [ ] appears as function or subscr. var.
+3   34    52660       17777
+4   0     0           0           ; SZ2
+5   01    24525       23024
+6   54    65012       46501
+7   31    67502       66634
+10  51    50015       15401
+11  01    01010       10101
+12  01    01010       10101
+13  01    01010       10101
+14  65    67256       52654
+15  34    52663       02701
+16  70    24543       42425
+17  46    30227       77777
+CA YO20
+
+IA YP
+0   0     YP1         0
+1   40    YP2         11
+2   65    67256       52654       ; Alarm 17: Subscript [ ] used as argument of a function
+3   34    52660       17777
+4   0     0           0           ; SZ2
+5   01    67653       02701
+6   24    65012       45432
+7   67    47305       06601
+10  51    31012       40131
+11  67    50266       63451
+12  50    22777       77777
+CA YP13
+
+IA YQ
+0   0     YQ1         0
+1   40    YQ2         10
+2   31    67502       66634       ; Alarm 20: Function symbol [ ] appears as subscript
+3   51    50016       57347
+4   25    51460       17777
+5   0     0           0           ; SZ2
+6   01    24525       23024
+7   54    65012       46501
+10  65    67256       52654
+11  34    52662       27777
+CA YQ12
+
+IA YR
+0   0     YR1         0
+1   40    YR2         17
+2   26    51506       56624       ; Alarm 21: Constant [ ] appears as function or subscr. var.
+3   50    66017       77777
+4   0     0           0           ; SZ2
+5   0     0           0           ; SZ3
+6   01    24525       23024
+7   54    65012       46501
+10  31    67502       66634
+11  51    50015       15401
+12  01    01010       10101
+13  01    01010       10101
+14  01    01010       10101
+15  01    01016       56725
+16  65    26543       45266
+17  30    27017       02454
+20  34    24254       63022
+CA YR21
+
+IA YS
+0   0     YS1         0
+1   40    YS2         15
+2   26    51506       56624       ; Alarm 22: Constant [ ] appears as variable to be typed
+3   50    66017       77777
+4   0     0           0           ; SZ2
+5   0     0           0           ; SZ3
+6   01    24525       23024
+7   54    65012       46501
+10  70    24543       42425
+11  46    30016       65101
+12  25    30010       10101
+13  01    01010       10101
+14  01    01010       10101
+15  01    01010       10101
+16  66    73523       02722
+CA YS17
+
+IA YT
+0   0     YT1         0
+1   40    YT2         10
+2   50    30322       46634       ; Alarm 23 = 1A: Negative subscript [ ] illegal
+3   70    30016       56725
+4   65    26543       45266
+5   01    77777       77777
+6   0     0           0           ; SZ2
+7   01    34464       63032
+10  01    24525       23024
+11  24    46227       77777
+CA YT12
+
+IA YZ
+0   0     YZ2         7           ; Headings for Warnings and Alarms
+1   0     YZ2         5
+2   65    30506       63050       ; Sentence no.
+3   26    30010       17777
+4   0     0           0
+5   01    01011       76673       ; (Type) delta delta
+6   52    30430       10177
+7   71    24545       03450       ; Warning, delta delta
+10  32    21010       17777
+CA YZ11
+
+IA ME
+CA ME25         ; ME 0-24: Temporaries Type String-out (PX 1790 p. 537)
+
+END.
