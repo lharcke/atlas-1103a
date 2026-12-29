@@ -432,7 +432,7 @@ int main(int argc, char *argv[]) {
     fclose(in);
 
     char cur_reg[16] = "", exec_reg[16] = "";
-    uint32_t cur_base = default_base, cur_idx = 0;
+    uint32_t cur_base = default_base, cur_idx = 0, ia_off = 0;
     int in_region = 0;
 
     for (int i = 0; i < num_lines; i++) {
@@ -455,7 +455,7 @@ int main(int argc, char *argv[]) {
                 Region *r = find_region(cur_reg);
                 if (!r) { add_region(cur_reg, cur_base, sl->line_no); r = find_region(cur_reg); }
                 r->defined_ia = 1;
-                cur_base = r->base; cur_idx = roff; in_region = 1; exec_reg[0] = '\0';
+                cur_base = r->base; ia_off = roff; cur_idx = roff; in_region = 1; exec_reg[0] = '\0';
                 if (sl->ntok >= 3 && find_region(sl->tok[2])) {
                     strncpy(exec_reg, sl->tok[2], sizeof(exec_reg) - 1);
                     find_region(exec_reg)->defined_ia = 1;
@@ -500,7 +500,7 @@ int main(int argc, char *argv[]) {
         if (strcmp(sl->tok[0], "END") == 0 || strcmp(sl->tok[0], "END.") == 0) break;
         if (strcmp(sl->tok[0], "START") == 0) continue;
         if (in_region && is_octal_str(sl->tok[0]) && sl->ntok >= 2)
-            cur_idx = (uint32_t)strtoul(sl->tok[0], NULL, 8);
+            cur_idx = ia_off + (uint32_t)strtoul(sl->tok[0], NULL, 8);
         if (in_region) {
             uint32_t addr = (cur_base + cur_idx) & ADDR_MASK;
             char lbl[24];
@@ -552,7 +552,7 @@ int main(int argc, char *argv[]) {
                 strncpy(cur_reg, rname, sizeof(cur_reg) - 1);
                 Region *r = find_region(cur_reg);
                 if (r) cur_base = r->base;
-                cur_idx = roff; in_region = 1;
+                ia_off = roff; cur_idx = roff; in_region = 1;
             }
             fprintf(lst, "%s\n", sl->raw);
             continue;
@@ -571,7 +571,7 @@ int main(int argc, char *argv[]) {
 
         int p_idx = 0;
         if (in_region && is_octal_str(sl->tok[0]) && sl->ntok >= 2) {
-            cur_idx = (uint32_t)strtoul(sl->tok[0], NULL, 8);
+            cur_idx = ia_off + (uint32_t)strtoul(sl->tok[0], NULL, 8);
             p_idx = 1;
         }
 

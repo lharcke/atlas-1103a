@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm stpaulasm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1 stpaulasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
+.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
 
 all: atlas $(TOOLS)
 
@@ -160,13 +160,20 @@ test-cpu-section4: all
 	@rm -f md tw sec4_test.uasm sec4_test.lst sec4_test.out
 	@echo "Paprotny Section IV CPU edge-case regression test passed!"
 
+test-use2uasm: all
+	@rm -f sb_u2u.uasm sb_u2u.lst
+	python3 tools/use2uasm.py examples/use/sentinel_blocks_1103a.use 7230 > sb_u2u.uasm
+	echo "      END" >> sb_u2u.uasm
+	./u1103asm sb_u2u.uasm 2>&1 | { ! grep -q "Warning"; }
+	grep -q "ZZ    MJ    0B          ZZ6                                                            07230  45 00000 07236" sb_u2u.lst
+	@rm -f sb_u2u.uasm sb_u2u.lst
+	@echo "St. Paul USE -> u1103asm converter (tools/use2uasm.py) regression test passed!"
+
 test-unicode-th: all
-	@rm -f md tw th_test.tap th_test.out th_harness.uasm th_body.uasm th_full.uasm th_full.lst
-	python3 tools/use2uasm.py examples/use/tape_handler_1103a.use 40600 > th_body.uasm
-	printf "      SETL  40000B      40000B\nSTART RP    30170B      L+3\n      TP    WBUF        01000B\n      B     000000000000\n      TP    PWRITE      TH3\n      CALL  TH\n      TP    PREW        TH3\n      CALL  TH\n      TP    PREADF      TH3\n      CALL  TH\n      TP    PREADB      TH3\n      CALL  TH\n      MS                START\nPWRITEB     700010101000\nPREW  B     100000100000\nPREADFB     500010101200\nPREADBB     600010101600\nWBUF  RSRV  120         120\n" > th_harness.uasm
-	cat th_harness.uasm th_body.uasm > th_full.uasm
-	echo "      END         START" >> th_full.uasm
-	./u1103asm th_full.uasm -d md >/dev/null
+	@rm -f md tw th_test.tap th_test.out th_harness.use th_harness.lst th_body.lst
+	./stpaulasm examples/use/tape_handler_1103a.use -b 40600 -D IA=00000 -d md -o th_body.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	printf "RE ST40000\nIA ST\n0   RP    30170       ST3\n1   TP    ST20        01000\n2   00    00000       00000\n3   TP    ST14        40603\n4   RJ    40602       40600\n5   TP    ST15        40603\n6   RJ    40602       40600\n7   TP    ST16        40603\n10  RJ    40602       40600\n11  TP    ST17        40603\n12  RJ    40602       40600\n13  MS    0           ST\n14  70    00101       01000\n15  10    00001       00000\n16  50    00101       01200\n17  60    00101       01600\nCA ST20\nEND.\n" > th_harness.use
+	./stpaulasm th_harness.use -b 40000 -d md -o th_harness.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	python3 -c 'import struct; d=list(struct.unpack("<16384Q", open("md","rb").read())); w=0o40020-0o40000; d[w]=0o112233445566; d[w+119]=0o665544332211; open("md","wb").write(struct.pack("<16384Q",*d))'
 	printf "mt 1 th_test\npak 40000\nstart\nshow 01200\nshow 01367\nshow 01600\nshow 01411\nquit\n" | ./atlas > th_test.out
 	grep -q "MSjv: manually selective stop j = 0" th_test.out
@@ -174,14 +181,12 @@ test-unicode-th: all
 	grep -q "01367   66 55443 32211" th_test.out
 	grep -q "01600   66 55443 32211" th_test.out
 	grep -q "01411   11 22334 45566" th_test.out
-	@rm -f md tw th_test.tap th_test.out th_harness.uasm th_body.uasm th_full.uasm th_full.lst
+	@rm -f md tw th_test.tap th_test.out th_harness.use th_harness.lst th_body.lst
 	@echo "1961 UNICODE 1103A Tape Handler (PX 1790 pp. 396-405) regression test passed!"
 
 test-unicode-monitor: all
-	@rm -f md tw mon_sys.tap mon_bad.tap mon_out1.txt mon_out2.txt mon_cs.uasm mon_cs.lst
-	python3 tools/use2uasm.py examples/use/comp_service_1103a.use 77000 > mon_cs.uasm
-	echo "      END" >> mon_cs.uasm
-	./u1103asm mon_cs.uasm -d md >/dev/null
+	@rm -f md tw mon_sys.tap mon_bad.tap mon_out1.txt mon_out2.txt mon_cs.lst
+	./stpaulasm examples/use/comp_service_1103a.use -b 77000 -D IA=77000 -d md -o mon_cs.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	python3 -c 'import struct; open("mon_bad.tap","wb").write(struct.pack("<HHBB",720,0,0xa0,0)+bytes(720))'
 	printf "mt 1 mon_bad\npak 77000\nstart\nquit\n" | ./atlas > mon_out1.txt
 	grep -q "MOUNT UNICODE SYSTEM TAPE" tw
@@ -190,33 +195,27 @@ test-unicode-monitor: all
 	python3 -c 'import struct; w=[0]*120; w[0]=0o450000007236; w[1]=0o450000007243; w[2]=0o675034265127; w[3]=0o307765736566; w[4]=0o304777662452; w[5]=0o307777777777; w[6]=0o560000000000; open("mon_sys.tap","wb").write(struct.pack("<HHBB",720,0,0xa0,0)+bytes((x>>s)&0o77 for x in w for s in (30,24,18,12,6,0)))'
 	printf "mt 1 mon_sys\npak 77000\nstart\nquit\n" | ./atlas > mon_out2.txt
 	grep -q "MSjv: manually selective stop j = 0" mon_out2.txt
-	@rm -f md tw mon_sys.tap mon_bad.tap mon_out1.txt mon_out2.txt mon_cs.uasm mon_cs.lst
+	@rm -f md tw mon_sys.tap mon_bad.tap mon_out1.txt mon_out2.txt mon_cs.lst
 	@echo "1961 UNICODE Compilation Service Routines (PX 1790 pp. 18-32) boot & sentinel test passed!"
 
 test-unicode-loader: all
-	@rm -f md tw obj_bad.tap obj_good.tap obj_out1.txt obj_out2.txt obj_ldr.uasm obj_ldr.lst
-	python3 tools/use2uasm.py examples/use/obj_loader_1103a.use 77300 > obj_ldr.uasm
-	echo "      END" >> obj_ldr.uasm
-	./u1103asm obj_ldr.uasm -d md >/dev/null
+	@rm -f md tw obj_bad.tap obj_good.tap obj_out1.txt obj_out2.txt obj_ldr.lst
+	./stpaulasm examples/use/obj_loader_1103a.use -b 77300 -D IA=77300 -d md -o obj_ldr.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	python3 -c 'import struct; open("obj_bad.tap","wb").write(struct.pack("<HHBB",720,0,0xa0,0)+bytes(720))'
-	printf "mt 1 obj_bad\npak 77300\nstart\nquit\n" | ./atlas > obj_out1.txt
+	printf "mt 1 obj_bad\n00000 450000000000\npak 77300\nstart\nquit\n" | ./atlas > obj_out1.txt
 	grep -q "MOUNT UNICODE OBJECT PROGRAM" tw
 	@rm -f tw
 	python3 -c 'import struct; w1=[0]*120; w1[20:24]=[0o675034265127,0o300151254430,0o266601525451,0o325424472201]; w2=[0]*120; w2[0]=0o000000502000; w2[1]=0o110200332000; w2[2]=0o210200402003; w2[3]=0o560000002000; w2[4]=0o000000000012; w2[5]=0o000000000005; w3=[0]*120; w3[0]=0o000000002000; f=open("obj_good.tap","wb"); [f.write(struct.pack("<HHBB",720,0,0xa0,0)+bytes((x>>s)&0o77 for x in blk for s in (30,24,18,12,6,0))) for blk in (w1,w2,w3)]; f.close()'
-	printf "mt 1 obj_good\npak 77300\nstart\nshow 02004\nquit\n" | ./atlas > obj_out2.txt
+	printf "mt 1 obj_good\n00000 450000000000\npak 77300\nstart\nshow 02004\nquit\n" | ./atlas > obj_out2.txt
 	grep -q "MSjv: manually selective stop j = 0" obj_out2.txt
 	grep -q "02004   00 00000 00017" obj_out2.txt
-	@rm -f md tw obj_bad.tap obj_good.tap obj_out1.txt obj_out2.txt obj_ldr.uasm obj_ldr.lst
+	@rm -f md tw obj_bad.tap obj_good.tap obj_out1.txt obj_out2.txt obj_ldr.lst
 	@echo "1961 UNICODE 1103A Object Program Loader (PX 1790 pp. 35-40) test passed!"
 
 test-unicode-systape: all
-	@rm -f md tw rw_tape.uasm rw_tape.lst sys_tape.uasm sys_tape.lst sys_rw.tap sys_rw.out sys_master.tap sys_master.out sys_mon.uasm sys_mon.lst sys_boot.out
-	python3 tools/use2uasm.py examples/use/rw_tape_1103a.use 41000 > rw_tape.uasm
-	echo "      END" >> rw_tape.uasm
-	./u1103asm rw_tape.uasm -d md >/dev/null
-	python3 tools/use2uasm.py examples/use/sys_tape_1103a.use 40200 > sys_tape.uasm
-	echo "      END" >> sys_tape.uasm
-	./u1103asm sys_tape.uasm -d md >/dev/null
+	@rm -f md tw rw_tape.lst sys_tape.lst sys_rw.tap sys_rw.out sys_master.tap sys_master.out sys_mon.lst sys_boot.out
+	./stpaulasm examples/use/rw_tape_1103a.use -b 41000 -D IA=41000 -d md -o rw_tape.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	./stpaulasm examples/use/sys_tape_1103a.use -b 40200 -D IA=40200 -d md -o sys_tape.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	python3 -c 'import struct; d=list(struct.unpack("<16384Q", open("md","rb").read())); d[0]=0o560000040000; open("md","wb").write(struct.pack("<16384Q",*d))'
 	printf "mt 1 sys_rw\n02000 123456654321\n02017 765432123456\nq 400200002017\npak 41000\nstart\nquit\n" | ./atlas >/dev/null
 	printf "mt 1 sys_rw\n02000 000000000000\n02017 000000000000\nq 000200002017\npak 41152\nstart\nshow 02000\nshow 02017\nquit\n" | ./atlas > sys_rw.out
@@ -224,139 +223,121 @@ test-unicode-systape: all
 	grep -q "02017   76 54321 23456" sys_rw.out
 	printf "mt 1 sys_master\n07230 675034265127\n07231 307765736566\n07232 304777662452\n07233 307777777777\npak 40200\nstart\npak 40000\nstart\nquit\n" | ./atlas > sys_master.out
 	grep -q "1" tw && grep -q "2" tw
-	python3 tools/use2uasm.py examples/use/comp_service_1103a.use 77000 > sys_mon.uasm
-	echo "      END" >> sys_mon.uasm
-	./u1103asm sys_mon.uasm -d md >/dev/null
+	./stpaulasm examples/use/comp_service_1103a.use -b 77000 -D IA=77000 -d md -o sys_mon.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	printf "mt 1 sys_master\npak 77000\nstart\nquit\n" | ./atlas > sys_boot.out
 	grep -q "MSjv: manually selective stop j = 0" sys_boot.out
-	@rm -f md tw rw_tape.uasm rw_tape.lst sys_tape.uasm sys_tape.lst sys_rw.tap sys_rw.out sys_master.tap sys_master.out sys_mon.uasm sys_mon.lst sys_boot.out
+	@rm -f md tw rw_tape.lst sys_tape.lst sys_rw.tap sys_rw.out sys_master.tap sys_master.out sys_mon.lst sys_boot.out
 	@echo "1961 UNICODE System Tape Package (PX 1790 pp. 123-150) test passed!"
 
 test-unicode-sentinels: all
-	@rm -f sb_test.uasm sb_test.lst
-	python3 tools/use2uasm.py examples/use/sentinel_blocks_1103a.use 7230 > sb_test.uasm
-	echo "      END" >> sb_test.uasm
-	./u1103asm sb_test.uasm 2>&1 | { ! grep -q "Warning"; }
-	grep -q "ZZ    MJ    0B          ZZ6                                                            07230  45 00000 07236" sb_test.lst
-	grep -q "CC    00    0B          0B                                                             07267  00 00000 00000" sb_test.lst
-	grep -q "CE    00    0B          0B                                                             07344  00 00000 00000" sb_test.lst
-	grep -q "ZU    TP    CC5         TH3                                                            07407  11 07274 00024" sb_test.lst
-	grep -q "ZW    RS    CE          CC13                                                           07437  23 07344 07302" sb_test.lst
-	grep -q "ZX    MJ    0B          30000B                                                         07444  45 00000 30000" sb_test.lst
-	grep -q "ZY    TP    CC15        TN                                                             07474  11 07304 00020" sb_test.lst
-	grep -q "ZC    MJ    0B          30000B                                                         07534  45 00000 30000" sb_test.lst
-	@rm -f sb_test.uasm sb_test.lst
+	@rm -f sb_test.lst
+	./stpaulasm examples/use/sentinel_blocks_1103a.use -b 7230 -o sb_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	grep -q "07230  45 00000 07236" sb_test.lst
+	grep -q "07267  00 00000 00000" sb_test.lst
+	grep -q "07344  00 00000 00000" sb_test.lst
+	grep -q "07407  11 07274 00024" sb_test.lst
+	grep -q "07437  23 07344 07302" sb_test.lst
+	grep -q "07444  45 00000 30000" sb_test.lst
+	grep -q "07474  11 07304 00020" sb_test.lst
+	grep -q "07534  45 00000 30000" sb_test.lst
+	@rm -f sb_test.lst
 	@echo "1961 UNICODE System Tape Sentinel Blocks (PX 1790 pp. 203-213) test passed!"
 
 test-unicode-merge: all
-	@rm -f tm_test.uasm tm_test.lst
-	python3 tools/use2uasm.py examples/use/tape_merge_1103a.use 35 > tm_test.uasm
-	echo "      END" >> tm_test.uasm
-	./u1103asm tm_test.uasm 2>&1 | { ! grep -q "Warning"; }
-	grep -q "RQ    RJ    PZ2         PZ                                                             00035  37 03073 03071" tm_test.lst
-	grep -q "MG    EF    0B          VF3                                                            00543  17 00000 00530" tm_test.lst
-	grep -q "SV    TP    CX40        UP3                                                            01310  11 00272 02656" tm_test.lst
-	grep -q "WX    EF    0B          VF3                                                            02005  17 00000 00530" tm_test.lst
-	grep -q "CD    00    CD1         4B                                                             02575  00 02576 00004" tm_test.lst
-	grep -q "PZ    MJ    20000B      RQ1                                                            03071  45 20000 00036" tm_test.lst
-	@rm -f tm_test.uasm tm_test.lst
+	@rm -f tm_test.lst
+	./stpaulasm examples/use/tape_merge_1103a.use -b 35 -o tm_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	grep -q "00035  37 03073 03071" tm_test.lst
+	grep -q "00543  17 00000 00530" tm_test.lst
+	grep -q "01310  11 00272 02656" tm_test.lst
+	grep -q "02005  17 00000 00530" tm_test.lst
+	grep -q "02575  00 02576 00004" tm_test.lst
+	grep -q "03071  45 20000 00036" tm_test.lst
+	@rm -f tm_test.lst
 	@echo "1961 UNICODE Tape Merge Routine (PX 1790 pp. 217-287) test passed!"
 
 test-unicode-printtext: all
-	@rm -f md tw pt_harness.uasm pt_body.uasm pt_full.uasm pt_full.lst
-	printf "      SETL  40600B      40600B\nSTART RP    30116B      L+2\n      TP    40421B      00421B\n      TP    PAR         UP3\n      RJ    UP2         UP\n      MS                START\nPAR   00    MSG         4\nMSG   B     713046265147\n      B     300166510167\n      B     503426512730\n      B     227777777777\n" > pt_harness.uasm
-	python3 tools/use2uasm.py examples/use/print_text_1103a.use 421 --drum-load 40421 > pt_body.uasm
-	cat pt_harness.uasm pt_body.uasm > pt_full.uasm
-	echo "      END         START" >> pt_full.uasm
-	./u1103asm pt_full.uasm -d md 2>&1 | { ! grep -q "Warning"; }
+	@rm -f md tw pt_harness.use pt_harness.lst pt_body.lst
+	./stpaulasm examples/use/print_text_1103a.use -b 421 --drum-load 40421 -d md -o pt_body.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	printf "RE ST40600\nIA ST\n0   RP    30116       ST2\n1   TP    40421       00421\n2   TP    ST5         00424\n3   RJ    00423       00421\n4   MS    0           ST\n5   00    ST6         4\n6   71    30462       65147\n7   30    01665       10167\n10  50    34265       12730\n11  22    77777       77777\nCA ST12\nEND.\n" > pt_harness.use
+	./stpaulasm pt_harness.use -b 40600 -d md -o pt_harness.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	printf "00000 450000000000\npak 40600\nstart\nquit\n" | ./atlas >/dev/null
 	grep -q "WELCOME TO UNICODE." tw
-	@rm -f md tw pt_harness.uasm pt_body.uasm pt_full.uasm pt_full.lst
+	@rm -f md tw pt_harness.use pt_harness.lst pt_body.lst
 	@echo "1961 UNICODE Print Text (UP/FC, PX 1790 pp. 383-384, 426-427) test passed!"
 
 test-unicode-conv: all
-	@rm -f md tw tc_harness.uasm tc_rs.uasm tc_gg.uasm tc_full.uasm tc_full.lst
-	printf "      SETL  40600B      40600B\nSTART RP    30055B      L+2\n      TP    42350B      02350B\n      RP    30170B      L+2\n      TP    41134B      01134B\n      RP    30017B      L+2\n      TP    40657B      00657B\n      TP    INRS        RS4\n      RJ    RS2         RS\n      TP    RS3         OUTRS\n      TP    INGG1       GG4\n      TP    INGG2       GG5\n      RJ    GG2         GG\n      TP    GG3         OUTGG\n      MS                START\nINRS  B     040510010101\nINGG1 B     040522100101\nINGG2 B     010101010101\nOUTRS B     000000000000\nOUTGG B     000000000000\n" > tc_harness.uasm
-	python3 tools/use2uasm.py examples/use/trans_conv_1103a.use 2350 --drum-load 42350 > tc_rs.uasm
-	cat tc_harness.uasm tc_rs.uasm > tc_full.uasm
-	echo "      END         START" >> tc_full.uasm
-	./u1103asm tc_full.uasm -d md 2>&1 | { ! grep -q "Warning"; }
-	printf "pak 40600\nstart\nshow 40621\nshow 40622\nquit\n" | ./atlas > tc_full.lst
-	grep -q "40621   00 00000 00175" tc_full.lst
-	grep -q "40622   20 46200 00000" tc_full.lst
-	@rm -f md tw tc_harness.uasm tc_rs.uasm tc_gg.uasm tc_full.uasm tc_full.lst
+	@rm -f md tw tc_harness.use tc_harness.lst tc_rs.lst
+	./stpaulasm examples/use/trans_conv_1103a.use -b 2350 --drum-load 42350 -d md -o tc_rs.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	printf "RE ST40600\nIA ST\n0   RP    30055       ST2\n1   TP    42350       02350\n2   RP    30170       ST4\n3   TP    41134       01134\n4   RP    30017       ST6\n5   TP    40657       00657\n6   TP    ST16        02354\n7   RJ    02352       02350\n10  TP    02353       ST21\n11  TP    ST17        01140\n12  TP    ST20        01141\n13  RJ    01136       01134\n14  TP    01137       ST22\n15  MS    0           ST\n16  04    05100       10101\n17  04    05221       00101\n20  01    01010       10101\n21  00    00000       00000\n22  00    00000       00000\nCA ST23\nEND.\n" > tc_harness.use
+	./stpaulasm tc_harness.use -b 40600 -d md -o tc_harness.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	printf "pak 40600\nstart\nshow 40621\nshow 40622\nquit\n" | ./atlas > tc_harness.lst
+	grep -q "40621   00 00000 00175" tc_harness.lst
+	grep -q "40622   20 46200 00000" tc_harness.lst
+	@rm -f md tw tc_harness.use tc_harness.lst tc_rs.lst
 	@echo "1961 UNICODE Excess-3 Conversion (RS/GG/GW, PX 1790 pp. 417-422) test passed!"
 
 test-unicode-linenum: all
-	@rm -f md tw ln_harness.uasm ln_body.uasm ln_full.uasm ln_full.lst
-	printf "      SETL  40600B      40600B\nSTART RP    30152B      L+2\n      TP    42037B      02037B\n      RP    30016B      L+2\n      TP    42221B      02221B\n      RP    30025B      L+2\n      TP    43033B      03033B\n      RP    30004B      L+2\n      TP    43203B      03203B\n      TP    IN1         LN4\n      RJ    LN2         LN1\n      TP    LN3         OUT1\n      TP    IN2         LN4\n      RJ    LN2         LN1\n      TP    LN3         OUT2\n      MS                START\nIN1   B     030506220703\nIN2   B     170104010143\nOUT1  B     000000000000\nOUT2  B     000000000000\n" > ln_harness.uasm
-	python3 tools/use2uasm.py examples/use/line_num_1103a.use 2037 --drum-load 42037 > ln_body.uasm
-	cat ln_harness.uasm ln_body.uasm > ln_full.uasm
-	echo "      END         START" >> ln_full.uasm
-	./u1103asm ln_full.uasm -d md 2>&1 | { ! grep -q "Warning"; }
-	printf "pak 40600\nstart\nshow 40621\nshow 40622\nquit\n" | ./atlas > ln_full.lst
-	grep -q "40621   01 05062 20701" ln_full.lst
-	grep -q "40622   01 01042 20101" ln_full.lst
-	@rm -f md tw ln_harness.uasm ln_body.uasm ln_full.uasm ln_full.lst
+	@rm -f md tw ln_harness.use ln_harness.lst ln_body.lst
+	./stpaulasm examples/use/line_num_1103a.use -b 2037 --drum-load 42037 -d md -o ln_body.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	printf "RE ST40600\nIA ST\n0   RP    30152       ST2\n1   TP    42037       02037\n2   RP    30016       ST4\n3   TP    42221       02221\n4   RP    30025       ST6\n5   TP    43033       03033\n6   RP    30004       ST10\n7   TP    43203       03203\n10  TP    ST17        02043\n11  RJ    02041       02040\n12  TP    02042       ST21\n13  TP    ST20        02043\n14  RJ    02041       02040\n15  TP    02042       ST22\n16  MS    0           ST\n17  03    05062       20703\n20  17    01040       10143\n21  00    00000       00000\n22  00    00000       00000\nCA ST23\nEND.\n" > ln_harness.use
+	./stpaulasm ln_harness.use -b 40600 -d md -o ln_harness.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	printf "pak 40600\nstart\nshow 40621\nshow 40622\nquit\n" | ./atlas > ln_harness.lst
+	grep -q "40621   01 05062 20701" ln_harness.lst
+	grep -q "40622   01 01042 20101" ln_harness.lst
+	@rm -f md tw ln_harness.use ln_harness.lst ln_body.lst
 	@echo "1961 UNICODE Line Number Processor (LN, PX 1790 pp. 428-433) test passed!"
 
 test-unicode-transsubs: all
-	@rm -f ts_test.uasm ts_test.lst
-	python3 tools/use2uasm.py examples/use/trans_subs_1103a.use 714 > ts_test.uasm
-	echo "      END" >> ts_test.uasm
-	./u1103asm ts_test.uasm > ts_err.txt 2>&1 && ! grep -E "Error|Warning" ts_err.txt && rm -f ts_err.txt
-	grep -q "WA    MJ    0B          30000B                                                         00537  45 00000 30000" ts_test.lst
-	grep -q "SY    MJ    0B          30000B                                                         00603  45 00000 30000" ts_test.lst
-	grep -q "CT    TP    WL2         A                                                              00714  11 03511 32000" ts_test.lst
-	grep -q "GS    MJ    0B          30000B                                                         01324  45 00000 30000" ts_test.lst
-	grep -q "GN    MJ    0B          30000B                                                         01411  45 00000 30000" ts_test.lst
-	grep -q "TA    MJ    0B          30000B                                                         02063  45 00000 30000" ts_test.lst
-	grep -q "UZ    MJ    0B          30000B                                                         02310  45 00000 30000" ts_test.lst
-	grep -q "VI    00    VF1         VF1                                                            02673  00 03737 03737" ts_test.lst
-	@rm -f ts_test.uasm ts_test.lst
+	@rm -f ts_test.lst
+	./stpaulasm examples/use/trans_subs_1103a.use -b 714 -o ts_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	grep -q "00537  45 00000 30000" ts_test.lst
+	grep -q "00603  45 00000 30000" ts_test.lst
+	grep -q "00714  11 03511 32000" ts_test.lst
+	grep -q "01324  45 00000 30000" ts_test.lst
+	grep -q "01411  45 00000 30000" ts_test.lst
+	grep -q "02063  45 00000 30000" ts_test.lst
+	grep -q "02310  45 00000 30000" ts_test.lst
+	grep -q "02673  00 03737 03737" ts_test.lst
+	@rm -f ts_test.lst
 	@echo "1961 UNICODE Resident Translation Subroutines (PX 1790 pp. 355-425) test passed!"
 
 test-unicode-transsetup: all
-	@rm -f tsu_test.uasm tsu_test.lst tsu_err.txt
-	python3 tools/use2uasm.py examples/use/trans_setup_1103a.use 7230 > tsu_test.uasm
-	echo "      END" >> tsu_test.uasm
-	./u1103asm tsu_test.uasm > tsu_err.txt 2>&1 && ! grep -E "Error|Warning" tsu_err.txt && rm -f tsu_err.txt
-	grep -q "ZZ    MJ    0B          ZZ6                                                            07230  45 00000 07236" tsu_test.lst
-	grep -q "CE    50    00105B      7331B                                                          07270  50 00105 07331" tsu_test.lst
-	grep -q "ZY    RJ    TH2         TH                                                             07331  37 00023 00021" tsu_test.lst
-	grep -q "ZC    50    00105B      50333B                                                         07375  50 00105 50333" tsu_test.lst
-	@rm -f tsu_test.uasm tsu_test.lst
+	@rm -f tsu_test.lst
+	./stpaulasm examples/use/trans_setup_1103a.use -b 7230 -o tsu_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	grep -q "07230  45 00000 07236" tsu_test.lst
+	grep -q "07270  50 00105 07331" tsu_test.lst
+	grep -q "07331  37 00023 00021" tsu_test.lst
+	grep -q "07375  50 00105 50333" tsu_test.lst
+	@rm -f tsu_test.lst
 	@echo "1961 UNICODE Setup Translation Phase (PX 1790 pp. 350-354) test passed!"
 
 test-unicode-transerrors: all
-	@rm -f te_test.uasm te_test.lst te_err.txt
-	python3 tools/use2uasm.py examples/use/trans_errors_1103a.use 50333 > te_test.uasm
-	echo "      END" >> te_test.uasm
-	./u1103asm te_test.uasm > te_err.txt 2>&1 && ! grep -E "Error|Warning" te_err.txt && rm -f te_err.txt
-	grep -q "FA    00    FA1         24B                                                            50333  00 50334 00024" te_test.lst
-	grep -q "FB    40    FB1         14B                                                            50411  40 50412 00014" te_test.lst
-	grep -q "FD    00    FD1         15B                                                            50451  00 50452 00015" te_test.lst
-	grep -q "FE    40    FE1         16B                                                            50515  40 50516 00016" te_test.lst
-	grep -q "FF    40    FF1         11B                                                            50555  40 50556 00011" te_test.lst
-	grep -q "FG    40    FG1         10B                                                            50605  40 50606 00010" te_test.lst
-	grep -q "FH    40    FH1         10B                                                            50634  40 50635 00010" te_test.lst
-	grep -q "FI    40    FI1         3B                                                             50703  40 50704 00003" te_test.lst
-	grep -q "NO    00    NO1         7B                                                             50732  00 50733 00007" te_test.lst
-	@rm -f te_test.uasm te_test.lst
+	@rm -f te_test.lst
+	./stpaulasm examples/use/trans_errors_1103a.use -b 50333 -o te_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	grep -q "50333  00 50334 00024" te_test.lst
+	grep -q "50411  40 50412 00014" te_test.lst
+	grep -q "50451  00 50452 00015" te_test.lst
+	grep -q "50515  40 50516 00016" te_test.lst
+	grep -q "50555  40 50556 00011" te_test.lst
+	grep -q "50605  40 50606 00010" te_test.lst
+	grep -q "50634  40 50635 00010" te_test.lst
+	grep -q "50703  40 50704 00003" te_test.lst
+	grep -q "50732  00 50733 00007" te_test.lst
+	@rm -f te_test.lst
 	@echo "1961 UNICODE Drum Error Text Tables (FA-NO, PX 1790 pp. 406-413) test passed!"
 
 test-unicode-service44600: all
-	@rm -f md tw svc_test.lst svc_err.txt svc_run.uasm svc_run.lst svc_run.out
+	@rm -f md tw svc_test.lst svc_err.txt svc_run.use svc_run.lst svc_run.out
 	./stpaulasm examples/use/service_44600_1103a.use -d md -o svc_test.lst > svc_err.txt 2>&1
 	! grep -E "Error|Warning" svc_err.txt
-	printf "      SETL  40600B      40600B\nSTART TP    ADDRW       A\n      TP    VALW        Q\n      RJ    44636B      44604B\n      TP    ADDRW       A\n      TP    ZERO        Q\n      RJ    44636B      44603B\n      TP    Q           OUTQ\n      TP    PMQ         Q\n      TP    PMCNT       A\n      RJ    44636B      44613B\n      MS                START\nADDRW B     000000002000\nVALW  B     123456654321\nZERO  B     000000000000\nOUTQ  B     000000000000\nPMQ   B     010200002010\nPMCNT B     000000000002\n      END         START\n" > svc_run.uasm
-	./u1103asm svc_run.uasm -d md >/dev/null
+	printf "RE ST40600\nIA ST\n0   TP    ST13        A\n1   TP    ST14        Q\n2   RJ    44636       44604\n3   TP    ST13        A\n4   TP    ST15        Q\n5   RJ    44636       44603\n6   TP    Q           ST16\n7   TP    ST17        Q\n10  TP    ST20        A\n11  RJ    44636       44613\n12  MS    0           ST\n13  00    00000       02000\n14  12    34566       54321\n15  00    00000       00000\n16  00    00000       00000\n17  01    02000       02010\n20  00    00000       00002\nCA ST21\nEND.\n" > svc_run.use
+	./stpaulasm svc_run.use -b 40600 -d md -o svc_run.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	printf "02000 111111111111\n02010 111111111111\n02001 222222222222\n02011 333333333333\npak 40600\nstart\nshow 02000\nshow 40616\nquit\n" | ./atlas > svc_run.out
 	grep -q "MSjv: manually selective stop j = 0" svc_run.out
 	grep -q "02000   12 34566 54321" svc_run.out
 	grep -q "40616   12 34566 54321" svc_run.out
 	grep -q "0200102011" tw
-	@rm -f md tw svc_test.lst svc_err.txt svc_run.uasm svc_run.lst svc_run.out
+	@rm -f md tw svc_test.lst svc_err.txt svc_run.use svc_run.lst svc_run.out
 	@echo "1961 UNICODE Reconstructed Console Service Routines (44600-45525) test passed!"
 
 test-u1519-ch1: all
@@ -399,7 +380,7 @@ test-u1519-ch3: all
 	@echo "U-1519 Chapter 3 Master Clear, Print-Fault, and MCT-Fault test passed!"
 
 
-test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
+test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap
