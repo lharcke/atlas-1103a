@@ -1,415 +1,442 @@
-      RE    PX 1790 VOL. I SEC. III.3.A.(10)(B)-(Z), (AF)-(AI), (AM)
-      RE    UNICODE RESIDENT TRANSLATION SUBROUTINES (PP. 355-385, 414-416, 423-425)
-      RE    TH21
-      RE    GT21
-      RE    GT230
-      RE    UP421
-      RE    RS2350
-      RE    GG1134
-      RE    GW1457
-      RE    LN2037
-      RE    FA50333
-      RE    FB50411
-      RE    FD50451
-      RE    FE50515
-      RE    FF50555
-      RE    FG50605
-      RE    FH50634
-      RE    FI50703
-      RE    NO50732
-      RE    WA537
-      RE    WB563
-      RE    SY603
-      RE    CC630
-      RE    CF657
-      RE    CJ676
-      RE    CT714
-      RE    ZO752
-      RE    HA756
-      RE    UA1017
-      RE    HB1025
-      RE    FW1035
-      RE    KB1074
-      RE    FX1120
-      RE    GG1134
-      RE    GS1324
-      RE    GR1362
-      RE    GX1371
-      RE    GU1374
-      RE    GN1411
-      RE    KA1464
-      RE    DG1526
-      RE    XM1533
-      RE    UD1550
-      RE    UM1555
-      RE    LL1557
-      RE    RL1566
-      RE    RU1616
-      RE    BS1635
-      RE    FS1662
-      RE    DS1711
-      RE    KK1720
-      RE    TD2025
-      RE    TE2034
-      RE    TG2053
-      RE    TA2063
-      RE    TB2154
-      RE    TS2171
-      RE    VB2214
-      RE    VD2221
-      RE    EW2225
-      RE    TK2247
-      RE    XJ2267
-      RE    UZ2310
-      RE    RB2332
-      RE    RD2361
-      RE    RH2407
-      RE    RA2440
-      RE    RW2456
-      RE    OT2500
-      RE    TN2510
-      RE    UB2511
-      RE    WT2531
-      RE    IX2547
-      RE    VE2617
-      RE    VG2637
-      RE    VH2666
-      RE    VI2673
-      RE    SZ2700
-      RE    TF2730
-      RE    UW513
-      RE    VL3735
-      RE    VF3736
-      RE    BF3317
-      RE    WL3507
-      RE    VN3737
-      RE    OR4000
-      RE    OQ4400
-      RE    OS4566
-      RE    OU4700
-      RE    IZ20455
-      RE    DP20132
-      RE    CB40101
-      RE    CL46101
-      RE    OA51075
-      RE    OC52670
-      RE    OD54007
-      RE    OE55210
-      RE    OF56370
-      RE    OG60160
-      RE    OH61602
-      RE    OI64473
-      RE    OJ64715
-      RE    OK65650
-      RE    OL66022
-      RE    OM66410
-      RE    ON66700
-      RE    OO67222
-      RE    OP74530
-      RE    CP51075
-      RE    RE52670
-      RE    TL54007
-      RE    LM55210
-      RE    PS56370
-      RE    KP60160
-      RE    VY61602
-      RE    RV64473
-      RE    SJ64715
-      RE    SP65650
-      RE    EU66022
-      RE    EZ66410
-      RE    ST66700
-      RE    YA67222
-      RE    HE74530
-      IA    CT
-0     TP    WL2         A           PRINT -> CT6
-1     EJ    KB10        CT6         NO
+# 1961 UNICODE Resident Translation Subroutines (1103A)
+# Remington Rand Univac PX 1790 Vol. I, Sec. III.3.a.(8) & (10)(b)-(ai), pp. 318-320, 355-416
+
+# Region Map (PX 1790 Vol. I, pp. 318-320)
+RE TN20
+RE GT21
+RE TH21
+RE UP421
+RE UQ443
+RE US453
+RE UW513
+RE WA537
+RE WB563
+RE BS603
+RE CC630
+RE CF657
+RE CJ676
+RE CT714
+RE DG752
+RE DR757
+RE DS1001
+RE EW1010
+RE FS1032
+RE FW1061
+RE FX1120
+RE GG1134
+RE GN1324
+RE GR1377
+RE GS1406
+RE GU1444
+RE GW1457
+RE GX1475
+RE HA1500
+RE HB1541
+RE IX1552
+RE KA1622
+RE KB1664
+RE KK1723
+RE LL2030
+RE LN2037
+RE MR2052
+RE OT2146
+RE RA2156
+RE RB2172
+RE RC2221
+RE RD2237
+RE RH2265
+RE RL2316
+RE RS2350
+RE RU2425
+RE RW2444
+RE SY2466
+RE SZ2530
+RE TA2546
+RE TB2637
+RE TD2654
+RE TE2663
+RE TF2702
+RE TG2732
+RE TK2742
+RE TS2762
+RE UA3005
+RE UB3013
+RE UC3033
+RE UD3060
+RE UM3065
+RE UZ3067
+RE VB3111
+RE VD3116
+RE VE3122
+RE VG3142
+RE VH3171
+RE VI3176
+RE WS3203
+RE WT3207
+RE SS3207
+RE XJ3225
+RE XM3246
+RE ZO3263
+RE ZS3267
+RE BF3317
+RE VN3507
+RE WL3507
+RE FC40001
+RE CB40101
+RE CL46101
+RE VF47101
+RE IZ47246
+RE JN47722
+RE WR50023
+RE DP50046
+RE VL50200
+RE FA50333
+RE FB50407
+RE FD50447
+RE FE50513
+RE FF50545
+RE FG50575
+RE FH50624
+RE FI50673
+RE NO50722
+RE PA50752
+RE CD51007
+RE OA32253
+RE OC30223
+RE OD31220
+RE OE33753
+RE OF30250
+RE OG32423
+RE OH32444
+RE OI30067
+RE OJ30144
+RE OK30030
+RE OL30225
+RE OM30052
+RE ON30045
+RE OO33663
+RE OP31050
+RE OQ4400
+RE OR4000
+RE OS4566
+RE OU4700
+RE CP51075
+RE RE53350
+RE TL53573
+RE LM55013
+RE PS60766
+RE KP61236
+RE VY63661
+RE RV66325
+RE SJ66414
+RE SP66560
+RE EU66610
+RE EZ67035
+RE ST67107
+RE YA67154
+RE HE74530
+
+IA CT
+0     TP    WL2         A           ; PRINT -> CT6
+1     EJ    KB10        CT6         ; NO
 2     TP    SY2         A
-3     EJ    KK55        CT6         SP. -> CT6 NO
-4     RJ    SY          SY1         SYM -> A
+3     EJ    KK55        CT6         ; delta . -> CT6 NO
+4     RJ    SY          SY1         ; Sym -> A
 5     MJ    0           CT3
-6     RJ    GS          GS1         GET SENT. 1
-7     RJ    SY          SY1         SYM -> A
-10    EJ    KB          ZO          DIMENS -> ZO
-11    TP    VD          A           AFTER START -> HA
-12    ZJ    HA          CT13        BEFORE
-13    TP    SY2         A           SYM -> A
-14    TP    KB27        WL2         WL2 = EQUATN
-15    TP    SY7         Q           VAR. TYPE NO -> UA
+6     RJ    GS          GS1         ; Get sent. 1
+7     RJ    SY          SY1         ; Sym -> A
+10    EJ    KB          ZO          ; DIMENS -> ZO
+11    TP    VD          A           ; After START -> HA
+12    ZJ    HA          CT13        ; Before
+13    TP    SY2         A           ; Sym -> A
+14    TP    KB27        WL2         ; WL2 = EQUATN
+15    TP    SY7         Q           ; Var. type no -> UA
 16    QJ    CT17        UA
-17    EJ    KB1         FW30        START -> FW30 NO
+17    EJ    KB1         FW30        ; START -> FW30 no
 20    RP    20023       CT22
 21    EJ    KB          CT24
 22    RP    20004       HA33
-23    EJ    KB33        CT24        KEY WORD NO -> HA33
+23    EJ    KB33        CT24        ; Key word no -> HA33
 24    RJ    UZ          UZ1
-25    TP    WL1         FA3         F1
+25    TP    WL1         FA3         ; F1
 26    TP    SY2         FA13
 27    TP    FA          UP3
 30    RJ    UP2         UP
-31    TP    SY2         A           SYM -> A
-32    EJ    KB16        FW24        END -> FW24 NO
-33    MJ    0           CT2         RETURN
-34    RP    30004       FW24        END HEADING -> STRING
+31    TP    SY2         A           ; Sym -> A
+32    EJ    KB16        FW24        ; END -> FW24 no
+33    MJ    0           CT2         ; Return
+34    RP    30004       FW24        ; END heading -> string
 35    TP    KA20        WL
-      CA    CT36
-      IA    ZO
-0     RJ    WA          WA1         F20
+CA CT36
+
+IA ZO
+0     RJ    WA          WA1         ; F20
 1     TP    NO10        UP3
 2     RJ    UP2         UP
-3     MJ    0           CT2         -> CONTROL
-      CA    ZO4
-      IA    HA
-0     RJ    XJ          XJ1         STM'T CW + 1
-1     TP    SY7         Q           VAR, P.O., LIB NO -> UA
+3     MJ    0           CT2         ; -> Control
+CA ZO4
+
+IA HA
+0     RJ    XJ          XJ1         ; Stm't CW + 1
+1     TP    SY7         Q           ; VAR, P.O., LIB no -> UA
 2     QJ    HA3         UA
-3     TP    SY2         A           SYM -> A -> HEADING
+3     TP    SY2         A           ; Sym -> A -> heading
 4     TP    A           WL2
-5     EJ    KB2         HB          VARY -> HB
-6     TP    VB4         A           STM'T CW COUNT -> A
-7     TP    TS4         Q           IN P.O. NO -> HA14
+5     EJ    KB2         HB          ; VARY -> HB
+6     TP    VB4         A           ; Stm't CW count -> A
+7     TP    TS4         Q           ; In P.O. no -> HA14
 10    QJ    HA11        HA13
-11    AT    KB25        WL3         CW = 22XXX
-12    MJ    0           HA14        SKIP HA13
-13    AT    KB24        WL3         CW = 27XXX
-14    RJ    VE          VE1         ROUTINE A
-15    TP    SY2         A           SYM -> A
-16    EJ    KB3         FW          COMPUTE
-17    EJ    KB4         FW2         READ
-20    EJ    KB6         FW4         TYPE
-21    EJ    KB7         FW6         LIST
-22    EJ    KB10        FW10        PRINT
-23    EJ    KB11        FW12        IF
-24    EJ    KB12        FW14        REPLACE
-25    EJ    KB13        FW16        RESUME
-26    EJ    KB14        FW20        JUMP
-27    EJ    KB15        FW22        STOP
-30    EJ    KB16        FW24        END
-31    EJ    KB17        FW26        EXIT
-32    EJ    KB1         FW30        START
-33    RJ    TA          TA1         CHECK CB LIST
-34    MJ    0           FW32        NOT IN CB LIST -> EQ. IN
-35    TP    TA4         Q           C.W. -> A
+11    AT    KB25        WL3         ; CW = 22XXX
+12    MJ    0           HA14        ; Skip HA13
+13    AT    KB24        WL3         ; CW = 27XXX
+14    RJ    VE          VE1         ; Routine A
+15    TP    SY2         A           ; Sym -> A
+16    EJ    KB3         FW          ; Compute
+17    EJ    KB4         FW2         ; Read
+20    EJ    KB6         FW4         ; Type
+21    EJ    KB7         FW6         ; List
+22    EJ    KB10        FW10        ; Print
+23    EJ    KB11        FW12        ; If
+24    EJ    KB12        FW14        ; Replace
+25    EJ    KB13        FW16        ; Resume
+26    EJ    KB14        FW20        ; Jump
+27    EJ    KB15        FW22        ; Stop
+30    EJ    KB16        FW24        ; End
+31    EJ    KB17        FW26        ; Exit
+32    EJ    KB1         FW30        ; START
+33    RJ    TA          TA1         ; Check CB list
+34    MJ    0           FW32        ; Not in CB list -> Eq. in
+35    TP    TA4         Q           ; C.W. -> A
 36    QT    KB30        A
-37    EJ    KB31        FW34        P.O. -> HEADING TRANSLATOR
-40    MJ    0           FW32        NO EQ.
-      CA    HA41
-      IA    UA
-0     RJ    UZ          UZ1         NOT VARIABLE TYPE SYMBOL
+37    EJ    KB31        FW34        ; P.O. -> heading translator
+40    MJ    0           FW32        ; no Eq.
+CA HA41
+
+IA UA
+0     RJ    UZ          UZ1         ; Not variable type symbol
 1     TP    WL1         FA30
-2     TP    SY2         FA34        F2
+2     TP    SY2         FA34        ; F2
 3     TP    FA25        UP3
 4     RJ    UP2         UP
-5     MJ    0           CT2         -> CONTROL
-      CA    UA6
-      IA    HB
-0     TP    VB4         A
-1     TP    TS4         Q           IN P.O. - HB3
-2     QJ    HB3         HB5         NO -> HB5
-3     AT    KB25        WL3         CW = 22XXX
+5     MJ    0           CT2         ; -> Control
+CA UA6
+
+IA HB
+0     TP    VB4         A           ; Vary
+1     TP    TS4         Q           ; In P.O. - HB3
+2     QJ    HB3         HB5         ; No -> HB5
+3     AT    KB25        WL3         ; CW = 22XXX
 4     MJ    0           HB6
-5     AT    KB26        WL3         CW = 26XXX
-6     RJ    VE          VE1         ROUT A.
-7     MJ    0           FW14        -> VARY
-      CA    HB10
-      IA    FW
-0     RP    OA          OQ1         COMPUTE
+5     AT    KB26        WL3         ; CW = 26XXX
+6     RJ    VE          VE1         ; Rout A.
+7     MJ    0           FW14        ; -> Vary
+CA HB10
+
+IA FW
+0     RP    OA          OQ1         ; Compute
 1     TP    CP          OQ
-2     RP    OC          OQ1         READ
+2     RP    OC          OQ1         ; Read
 3     TP    RE          OQ
-4     RP    OD          OQ1         TYPE
+4     RP    OD          OQ1         ; Type
 5     TP    TL          OQ
-6     RP    OE          OR1         LIST
+6     RP    OE          OR1         ; List
 7     TP    LM          OR
-10    RP    OF          OQ1         PRINT
+10    RP    OF          OQ1         ; Print
 11    TP    PS          OQ
-12    RP    OG          OS          IF
+12    RP    OG          OS          ; If
 13    TP    KP          OQ17
-14    RP    OH          OQ1         VARY
+14    RP    OH          OQ1         ; Vary
 15    TP    VY          OQ
-16    RP    OI          OQ1         RESUME
+16    RP    OI          OQ1         ; Resume
 17    TP    RV          OQ
-20    RP    OJ          OU1         JUMP
+20    RP    OJ          OU1         ; Jump
 21    TP    SJ          OU
-22    RP    OK          OQ          STOP
+22    RP    OK          OQ          ; Stop
 23    TP    SP          OQ
-24    RP    OL          OQ1         END
+24    RP    OL          OQ1         ; End
 25    TP    EU          OQ
-26    RP    OM          OQ          EXIT
+26    RP    OM          OQ          ; Exit
 27    TP    EZ          OQ
-30    RP    ON          OQ          START
+30    RP    ON          OQ          ; Start
 31    TP    ST          OQ
-32    RP    OO          OR1         EQUATION
+32    RP    OO          OR1         ; Equation
 33    TP    YA          OR
 34    MJ    0           FW35
-35    RP    OP          OQ1         PSEUDO OP. HEADING
+35    RP    OP          OQ1         ; Pseudo op. heading
 36    TP    HE          OQ
-      CA    FW37
-      IA    KB
-0     27    34473       05065       D I M E N S
-1     65    66245       46677       S T A R T
-2     70    24547       37777       V A R Y
-3     26    51475       26766       C O M P U T
-4     54    30242       77777       R E A D
-5     46    34656       67777       L I S T
-6     66    73523       07777       T Y P E
-7     46    34656       67777       L I S T
-10    52    54345       06677       P R I N T
-11    34    31777       77777       I F
-12    46    34656       67777       L I S T
-13    54    30656       74730       R E S U M E
-14    44    67475       27777       J U M P
-15    65    66515       27777       S T O P
-16    30    50277       77777       E N D
-17    30    72346       67777       E X I T
-20    52    51717       77777       P O W
-21    52    51717       77777       P O W
-22    50    51667       77777       N O T
+CA FW37
+
+IA KB
+0     27    34473       05065       ; D I M E N S
+1     65    66245       46677       ; S T A R T
+2     70    24547       37777       ; V A R Y
+3     26    51475       26766       ; C O M P U T
+4     54    30242       77777       ; R E A D
+5     46    34656       67777       ; L I S T
+6     66    73523       07777       ; T Y P E
+7     46    34656       67777       ; L I S T
+10    52    54345       06677       ; P R I N T
+11    34    31777       77777       ; I F
+12    46    34656       67777       ; L I S T
+13    54    30656       74730       ; R E S U M E
+14    44    67475       27777       ; J U M P
+15    65    66515       27777       ; S T O P
+16    30    50277       77777       ; E N D
+17    30    72346       67777       ; E X I T
+20    52    51717       77777       ; P O W
+21    52    51717       77777       ; P O W
+22    50    51667       77777       ; N O T
 23    0     0           1
 24    0     0           27000
 25    0     0           22000
 26    0     0           26000
-27    30    53672       46650       E Q U A T N
+27    30    53672       46650       ; E Q U A T N
 30    0     0           70000
 31    0     0           40000
 32    40    0           0
-33    66    24523       07777       T A P E
-34    71    34663       37777       W I T H
-35    66    33305       07777       T H E N
-36    24    50277       77777       A N D
-      CA    KB37
-      IA    GS
-0     MJ    0           30000
-1     TP    KA12        UZ3         CLEAR NO. ERRORS/SENTENCE
+33    66    24523       07777       ; T A P E
+34    71    34663       37777       ; W I T H
+35    66    33305       07777       ; T H E N
+36    24    50277       77777       ; A N D
+CA KB37
+
+IA GS
+0     MJ    0           (30000)
+1     TP    KA12        UZ3         ; Clear no. errors/sentence
 2     TP    GN2         A
-3     RP    20006       GS7         NOT SPECIAL CASE -> GS7
-4     EJ    KA34        GS5         SPECIAL CASE BEG. OF BLOCKETTE
-5     RA    GN2         KA31        ADDRESS + 1
+3     RP    20006       GS7         ; Not special case -> GS7
+4     EJ    KA34        GS5         ; Special case beg. of blockette
+5     RA    GN2         KA31        ; Address + 1
 6     MJ    0           GS15
-7     TP    KA15        A           IN LAST BLKETTE -> GR
-10    TJ    GN2         GR          NO
-11    SP    GN6         17          ADDRESS IN GN2 -> 2ND WORD OF BLKETTE
-12    AT    VD3         GS13        TP KA1 + GN2
+7     TP    KA15        A           ; In last blkette -> GR
+10    TJ    GN2         GR          ; No
+11    SP    GN6         17          ; Address in GN2 -> 2nd word of blkette.
+12    AT    VD3         GS13        ; TP KA1 + GN2
 13    0     0           0
-14    RA    GN6         KA16        BLKETTE COUNT + 1
-15    TP    KA12        GN3         CLEAR SHIFT
-16    TP    KA13        GN5         CHAR. COUNT = 6
-17    TU    GN2         GS21        LINE NO. -> A
+14    RA    GN6         KA16        ; Blkette count + 1
+15    TP    KA12        GN3         ; Clear shift
+16    TP    KA13        GN5         ; Char. count = 6
+17    TU    GN2         GS21        ; Line no. -> A
 20    RS    GS21        KA14
-21    TP    30000       A
-22    EJ    KA7         GU          SP'S -> GU NO
-23    TP    KA17        Q           Z'S -> CT34
-24    QT    A           A
-25    EJ    KA10        CT34        NO
-26    TU    GS21        GS27        STANDARDIZE LINE NO.
-27    TP    30000       LN4
+21    TP    (30000)     A
+22    EJ    KA7         GU          ; delta's -> GU no
+23    TP    KA17        Q
+24    QT    A           A           ; Z's -> CT34
+25    EJ    KA10        CT34        ; no
+26    TU    GS21        GS27        ; Standardize line no.
+27    TP    (30000)     LN4
 30    RJ    LN2         LN1
-31    TP    KA24        WL          WORD COUNT = 4
-32    TP    LN3         WL1         LINE NO. -> WL1
-33    TP    KA12        EW4         CLEAR PRINT IND. IN EW
-34    RJ    GN          GN1         GET CHAR.
-35    MJ    0           GS          EXIT
-      CA    GS36
-      IA    GR
-0     TP    KA6         TH3         READ 1 BLK OF TAPE
+31    TP    KA24        WL          ; Word count = 4
+32    TP    LN3         WL1         ; Line no. -> WL1
+33    TP    KA12        EW4         ; Clear print ind. in EW.
+34    RJ    GN          GN1         ; Get char.
+35    MJ    0           GS          ; Exit
+CA GS36
+
+IA GR
+0     TP    KA6         TH3         ; Read 1 blk of tape.
 1     RJ    TH2         TH
-2     RA    13          KA16        COUNT BLKS
-3     RP    10004       GR5         SET GN
+2     RA    13          KA16        ; Count blks.
+3     RP    10004       GR5         ; Set GN
 4     TP    KA12        GN3
 5     TP    KA          GN2
 6     MJ    0           GS16
-      CA    GR7
-      IA    GX
-0     RA    GU2         KA14        CHECK 19(10) WORDS FOR SP'S
+CA GR7
+
+IA GX
+0     RA    GU2         KA14        ; delta's within line: Check 19_10 words for delta's
 1     IJ    VD2         GU2
-2     MJ    0           GS2         -> GET NEXT SENTENCE
-      CA    GX3
-      IA    GU
-0     TP    KA33        VD2         SET INDEX
-1     TU    GN2         GU2         SP'S -> GX
-2     TP    30000       A
-3     EJ    KA7         GX          NO
-4     RJ    UZ          UZ1         SET ERROR
-5     TP    WL1         FH21        F14
+2     MJ    0           GS2         ; -> Get next sentence
+CA GX3
+
+IA GU
+0     TP    KA33        VD2         ; delta's as line #: Set index
+1     TU    GN2         GU2
+2     TP    (30000)     A           ; delta's -> GX
+3     EJ    KA7         GX          ; No
+4     RJ    UZ          UZ1         ; Set error
+5     TP    WL1         FH21        ; F14
 6     TP    FH11        UP3
 7     RJ    UP2         UP
-10    TP    KA7         WL1         SP'S -> LINE #
-11    TP    KA24        WL          COUNT = 4
-12    MJ    0           GS33        -> EXIT
-      CA    GU13
-      IA    GN
-0     MJ    0           30000       EXIT
+10    TP    KA7         WL1         ; delta's -> line #
+11    TP    KA24        WL          ; Count = 4
+12    MJ    0           GS33        ; -> Exit
+CA GU13
+
+IA GN
+0     MJ    0           (30000)     ; Exit
 1     MJ    0           GN7
-2     0     0           0           ADDRESS IN BUFFER
-3     0     0           0           SHIFT
-4     0     0           0           LAST CHARACTER
-5     0     0           0           CHARACTER COUNT
-6     0     0           0           BLOCKETTE COUNT
-7     TP    KA26        A           119(10) -> A
-10    TJ    GN5         GN21        CHAR. COUNT >= 120 -> GN21
-11    TP    KA32        A           35(10) -> A
-12    TJ    GN3         GN42        SHIFT >= 36(10) -> GN42
-13    RA    GN3         KA13        SHIFT + 6
-14    RA    GN5         KA16        CHAR. COUNT + 1
-15    TU    GN2         GN16        SHIFT WORD BY 6
-16    LQ    30000       6
-17    QT    KA30        GN4         CHAR. -> A -> GN4
-20    MJ    0           GN          EXIT
-21    TP    KA24        A           4 -> A
-22    TJ    GN6         GN45        BLKETTE >= 5 -> GN45
-23    RA    GN6         KA16        BLKETTE COUNT + 1
-24    RA    GN2         KA31        ADDRESS + 1
-25    TP    KA13        GN5         CHAR. COUNT = 6
-26    TP    KA12        GN3         CLEAR SHIFT
-27    TU    GN2         GN30        LINE NO. -> A
-30    TP    30000       A
-31    EJ    KA7         GN40        NO LINE NOS. -> GN40 YES
-32    RJ    WA          WA2         F17
+2     0     (0)         (0)         ; Address in buffer
+3     0     0           (0)         ; Shift
+4     0     0           (0)         ; Last character
+5     0     0           (0)         ; Character count
+6     0     0           (0)         ; Blockette count
+7     TP    KA26        A           ; 119_10 -> A
+10    TJ    GN5         GN21        ; Char. count >= 120 -> GN21
+11    TP    KA32        A           ; 35_10 -> A
+12    TJ    GN3         GN42        ; Shift >= 36_10 -> GN42
+13    RA    GN3         KA13        ; Shift + 6
+14    RA    GN5         KA16        ; Char. count + 1
+15    TU    GN2         GN16        ; Shift word by 6
+16    LQ    (30000)     6
+17    QT    KA30        GN4         ; Char. -> A -> GN4
+20    MJ    0           GN          ; Exit
+21    TP    KA24        A           ; 4 -> A
+22    TJ    GN6         GN45        ; Blkette >= 5 -> GN45
+23    RA    GN6         KA16        ; Blkette count + 1
+24    RA    GN2         KA31        ; Address + 1
+25    TP    KA13        GN5         ; Char. count = 6
+26    TP    KA12        GN3         ; Clear shift
+27    TU    GN2         GN30        ; Line no. -> A
+30    TP    (30000)     A
+31    EJ    KA7         GN40        ; No line nos. -> GN40 yes
+32    RJ    WA          WA2         ; F17
 33    TP    FI4         UP3
 34    RJ    UP2         UP
-35    TP    KA12        UZ3         CLEAR ERRORS/SENTENCE
-36    RA    UZ2         KA16        ERRORS + 1
-37    MJ    0           CT6         -> CONTROL
-40    RA    GN2         KA31        ADDRESS + 1
+35    TP    KA12        UZ3         ; Clear errors/sentence
+36    RA    UZ2         KA16        ; Errors + 1
+37    MJ    0           CT6         ; -> Control
+40    RA    GN2         KA31        ; Address + 1
 41    MJ    0           GN13
-42    TP    KA13        GN3         SHIFT = 6
-43    RA    GN2         KA31        ADDRESS + 1
-44    MJ    0           GN14        -> GET CHAR.
-45    TP    KA12        GN6         READ 1 BLK. OF RAW DATA
+42    TP    KA13        GN3         ; Shift = 6
+43    RA    GN2         KA31        ; Address + 1
+44    MJ    0           GN14        ; -> Get char.
+45    TP    KA12        GN6         ; Read 1 blk. of raw data
 46    TP    KA6         TH3
 47    RJ    TH2         TH
-50    TP    KA34        GN2         ADDRESS = 0 BF BF
-51    RA    13          KA16        COUNT BLKS
-52    MJ    0           GN25        -> RETURN
-      CA    GN53
-      IA    KA
-0     0     BF1         BF1         2ND ADDRESS OF 1ST BLOCKETTE
-1     0     BF25        BF25        2ND ADDRESS OF 2ND BLOCKETTE
-2     0     BF51        BF51        2ND ADDRESS OF 3RD BLOCKETTE
-3     0     BF75        BF75        2ND ADDRESS OF 4TH BLOCKETTE
-4     0     BF121       BF121       2ND ADDRESS OF 5TH BLOCKETTE
-5     0     BF145       BF145       2ND ADDRESS OF 6TH BLOCKETTE
-6     50    00105       BF0         READ 1 BLK. OF CORR. TAPE
-7     01    01010       10101       SP'S
-10    00    74747       47400       0 Z Z Z Z 0
+50    TP    KA34        GN2         ; Address = 0 BF BF
+51    RA    13          KA16        ; Count blks
+52    MJ    0           GN25        ; -> Return
+CA GN53
+
+IA KA
+0     0     BF1         BF1         ; 2nd address of 1st blockette
+1     0     BF25        BF25        ; 2nd address of 2nd blockette
+2     0     BF51        BF51        ; 2nd address of 3rd blockette
+3     0     BF75        BF75        ; 2nd address of 4th blockette
+4     0     BF121       BF121       ; 2nd address of 5th blockette
+5     0     BF145       BF145       ; 2nd address of 6th blockette
+6     50    00105       BF0         ; Read 1 blk. of corr. tape
+7     01    01010       10101       ; delta's
+10    00    74747       47400       ; 0 Z Z Z Z 0
 11    0     0           2
-12    0     0           0           ZERO
+12    0     0           0           ; Zero
 13    0     0           6
 14    0     1           0
 15    0     BF144       BF144
 16    0     0           1
-17    00    77777       77700       MASK
-20    0     0           4           COUNT END STRING-OUT CORR.
-21    74    74747       47474       Z'S
-22    30    50277       77777       SENTINEL END
-23    0     0           23000       C.W.
+17    00    77777       77700       ; Mask
+20    0     0           4           ; Count END string-out corr.
+21    74    74747       47474       ; Z's
+22    30    50277       77777       ; Sentinel END
+23    0     0           23000       ; C.W.
 24    0     0           4
 25    0     23          23
-26    0     0           167         119(10)
-27    0     0           44          36(10)
-30    0     0           77          MASK
+26    0     0           167         ; 119_10
+27    0     0           44          ; 36_10
+30    0     0           77          ; Mask
 31    0     1           1
-32    0     0           43          CHANGED FROM 0 BF0 BF0
+32    0     0           43
 33    0     0           22
 34    0     BF0         BF0
 35    0     BF24        BF24
@@ -417,697 +444,733 @@
 37    0     BF74        BF74
 40    0     BF120       BF120
 41    0     BF144       BF144
-      CA    KA42
-      IA    SY
-0     MJ    0           30000       EXIT
-1     MJ    0           SY15        START
-2     0     0           0           SYMBOL
+CA KA42
+
+IA SY
+0     MJ    0           (30000)     ; Exit
+1     MJ    0           SY15        ; Start
+2     0     0           0           ; Symbol
 3     0     0           0
 4     0     0           0
-5     0     0           0           NO. OF CHARACTERS
-6     0     0           0           NO. OF DECIMAL POINTS
-7     0     0           0           1ST CHAR. A LETTER
-10    0     0           0           1ST CHAR. I, J, K, L, M
-11    0     0           0           IF A CONSTANT
-12    0     0           0           IF SYMBOL CONTAINS A LETTER
-13    0     0           0           IF SYMBOL IS SUPERSCRIPT
-14    0     0           0           SPACE INDICATOR
-15    RP    30013       SY17        SYM -> SZ2
+5     0     0           0           ; No. of characters
+6     0     0           0           ; No. of decimal points
+7     0     0           0           ; 1st char. a letter
+10    0     0           0           ; 1st char. I, J, K, L, M
+11    0     0           0           ; If a constant
+12    0     0           0           ; If symbol contains a letter
+13    0     0           0           ; If symbol is superscript
+14    0     0           0           ; Space indicator
+15    RP    30013       SY17        ; Sym -> SZ2
 16    TP    SY2         SZ2
-17    RP    10013       SY21        CLEAR OUTPUT
+17    RP    10013       SY21        ; Clear output
 20    TP    KK54        SY2
-21    TP    GN4         A           CHAR. -> A
-22    RJ    DS          DS1         DELETE SPACES
-23    EJ    KK          XM          PERIOD -> XM
-24    EJ    KK1         UD          UPPER DECIMAL PT. -> UD
-25    RP    20012       SY27        UPPER DIGIT -> UD1
+21    TP    GN4         A           ; Char. -> A
+22    RJ    DS          DS1         ; Delete spaces
+23    EJ    KK          XM          ; Period -> XM
+24    EJ    KK1         UD          ; Upper decimal pt. -> UD
+25    RP    20012       SY27        ; Upper digit -> UD1
 26    EJ    KK2         UD1
-27    EJ    KK14        UM          UPPER - OR / -> UM
+27    EJ    KK14        UM          ; Upper - or / -> UM
 30    EJ    KK15        UM
-31    RP    20032       SY33        LETTER -> LL
-32    EJ    KK16        LL          NO
-33    TP    KK50        A           DIGIT -> DG
-34    TJ    GN4         DG          NO
-35    RJ    BS          BS1         BUILD SYM
-36    RJ    FS          FS1         FILL SYM
-37    RJ    GN          GN1         GET CHARACTER
-40    TP    SY2         A           SYM -> A
-41    MJ    0           SY          EXIT
-      CA    SY42
-      IA    DG
-0     TP    KK51        A           NOT A DIGIT -> RETURN
-1     TJ    GN4         SY35        YES
-2     TP    KK57        SY11        SET CONSTANT
-3     RJ    RL          RL1         GET REST OF LOWER
-4     MJ    0           SY40        EXIT
-      CA    DG5
-      IA    XM
-0     TP    SY14        Q           SP IND. SET -> XM
+31    RP    20032       SY33        ; Letter -> LL
+32    EJ    KK16        LL          ; No
+33    TP    KK50        A           ; Digit -> DG
+34    TJ    GN4         DG          ; No
+35    RJ    BS          BS1         ; Build sym
+36    RJ    FS          FS1         ; Fill sym
+37    RJ    GN          GN1         ; Get character
+40    TP    SY2         A           ; Sym -> A
+41    MJ    0           SY          ; Exit
+CA SY42
+
+IA DG
+0     TP    KK51        A           ; Not a digit -> return
+1     TJ    GN4         SY35        ; Yes
+2     TP    KK57        SY11        ; Set constant
+3     RJ    RL          RL1         ; Get rest of lower
+4     MJ    0           SY40        ; Exit
+CA DG5
+
+IA XM
+0     TP    SY14        Q           ; delta ind. set -> XM
 1     QJ    XM2         XM11
-2     TP    KK55        SY2         SP. -> OUTPUT
+2     TP    KK55        SY2         ; delta . -> output
 3     TP    KK56        SY3
 4     TP    KK56        SY4
-5     TP    KK50        SY5         REST OF OUTPUT
+5     TP    KK50        SY5         ; Rest of output
 6     TP    KK54        SY14
 7     TP    KK53        SY6
-10    MJ    0           SY40        EXIT
-11    TP    KK57        SY11        SET CONSTANT
-12    RA    SY6         KK53        PTS + 1
-13    RJ    RL          RL1         GET REST OF LOWER
-14    MJ    0           SY40        EXIT
-      CA    XM15
-      IA    UD
-0     RA    SY6         KK53        PTS + 1
-1     TP    KK57        SY11        SET CONSTANT
-2     RJ    RU          RU1         REST OF UPPER
-3     TP    KK57        SY13        SET UPPER
-4     MJ    0           SY40        EXIT
-      CA    UD5
-      IA    UM
-0     TP    KK57        SY13        SET UPPER
+10    MJ    0           SY40        ; Exit
+11    TP    KK57        SY11        ; Set constant
+12    RA    SY6         KK53        ; Pts + 1
+13    RJ    RL          RL1         ; Get rest of lower
+14    MJ    0           SY40        ; Exit
+CA XM15
+
+IA UD
+0     RA    SY6         KK53        ; Pts + 1
+1     TP    KK57        SY11        ; Set constant
+2     RJ    RU          RU1         ; Rest of upper
+3     TP    KK57        SY13        ; Set upper
+4     MJ    0           SY40        ; Exit
+CA UD5
+
+IA UM
+0     TP    KK57        SY13        ; Set upper
 1     MJ    0           SY35
-      CA    UM2
-      IA    LL
-0     TP    KK57        SY7         SET 1ST CHAR. A LETTER
-1     TP    KK57        SY12        SET LETTER
-2     RP    20005       LL5         I J K L M NO -> LL5
+CA UM2
+
+IA LL
+0     TP    KK57        SY7         ; Set 1st char. a letter
+1     TP    KK57        SY12        ; Set letter
+2     RP    20005       LL5         ; I J K L M no -> LL5
 3     EJ    KK26        LL4
-4     TP    KK57        SY10        SET IJ... BIT
-5     RJ    RL          RL1         GET REST OF LOWER
-6     MJ    0           SY40        EXIT
-      CA    LL7
-      IA    RL
-0     MJ    0           30000       EXIT
-1     RJ    BS          BS1         BUILD SYMBOL
-2     TP    KK75        A           NO. CHAR. > 17 -> RL25
-3     TJ    SY5         RL25        < 17
+4     TP    KK57        SY10        ; Set IJ...bit
+5     RJ    RL          RL1         ; Get rest of lower
+6     MJ    0           SY40        ; Exit
+CA LL7
+
+IA RL
+0     MJ    0           (30000)     ; Exit
+1     RJ    BS          BS1         ; Build symbol
+2     TP    KK75        A           ; No. char. > 17 -> RL25
+3     TJ    SY5         RL25        ; < 17
 4     RJ    GN          GN1
-5     RP    20015       RL7         UPPER CASE -> RL23
-6     EJ    KK1         RL23        NO
-7     RP    20015       RL11        OTHER SEPARATOR -> RL23
-10    EJ    KK60        RL23        NO
-11    EJ    KK          RL21        . -> RL21
-12    TP    KK51        A           14 -> A
-13    TJ    GN4         RL17        NOT A DIGIT -> RL17
-14    TP    GN4         A           3 -> A
-15    TJ    KK104       RL17        NOT A DIGIT -> RL17 DIGIT
+5     RP    20015       RL7         ; Upper case -> RL23
+6     EJ    KK1         RL23        ; No
+7     RP    20015       RL11        ; Other separator -> RL23
+10    EJ    KK60        RL23        ; No
+11    EJ    KK          RL21        ; . -> RL21
+12    TP    KK51        A           ; 14 -> A
+13    TJ    GN4         RL17        ; Not a digit -> RL17
+14    TP    GN4         A           ; 3 -> A
+15    TJ    KK104       RL17        ; Not a digit -> RL17 digit
 16    MJ    0           RL1
-17    TP    KK57        SY12        SET A LETTER
+17    TP    KK57        SY12        ; Set a letter
 20    MJ    0           RL1
-21    RA    SY6         KK53        . NO. PTS + 1
+21    RA    SY6         KK53        ; . No. Pts + 1
 22    MJ    0           RL1
-23    RJ    FS          FS1         FILL SYMBOL
-24    MJ    0           RL          EXIT
-25    RJ    GN          GN1         GET CHAR.
-26    RP    20015       RL30        SEPARATOR -> RL23
+23    RJ    FS          FS1         ; Fill symbol
+24    MJ    0           RL          ; Exit
+25    RJ    GN          GN1         ; Get char.
+26    RP    20015       RL30        ; Separator -> RL23
 27    EJ    KK1         RL23
-30    RP    20015       RL25        NO -> RL25
+30    RP    20015       RL25        ; No -> RL25
 31    EJ    KK60        RL23
-      CA    RL32
-      IA    RU
-0     MJ    0           30000       EXIT
-1     RJ    BS          BS1         BUILD SYMBOL
-2     TP    KK75        A           CHAR. COUNT > 17 -> RU12
-3     TJ    SY5         RU12        NO
-4     RJ    GN          GN1         GET CHAR.
-5     EJ    KK1         RU15        UPPER . -> RU15
-6     RP    20012       RU10        UPPER DIGIT -> RU1
+CA RL60
+
+IA RU
+0     MJ    0           (30000)     ; Exit
+1     RJ    BS          BS1         ; Build symbol
+2     TP    KK75        A           ; Char. count > 17 -> RU12
+3     TJ    SY5         RU12        ; no
+4     RJ    GN          GN1         ; Get char.
+5     EJ    KK1         RU15        ; Upper . -> RU15
+6     RP    20012       RU10        ; Upper digit -> RU1
 7     EJ    KK2         RU1
-10    RJ    FS          FS1         FILL SYMBOL
-11    MJ    0           RU          EXIT
-12    RJ    GN          GN1         GET CHAR.
+10    RJ    FS          FS1         ; Fill symbol
+11    MJ    0           RU          ; Exit
+12    RJ    GN          GN1         ; Get char.
 13    RP    20012       RU10
 14    EJ    KK1         RU12
-15    RA    SY6         KK53        PTS. + 1
+15    RA    SY6         KK53        ; Pts. + 1
 16    MJ    0           RU1
-      CA    RU17
-      IA    BS
-0     MJ    0           30000       EXIT
-1     MJ    0           BS4         START
-2     0     0           0           SHIFT
-3     0     SY2         SY2         ADDRESS OF WORD SY2 - SY4
-4     TP    SY5         A           CHAR. COUNT = 6 -> BS17
+CA RU17
+
+IA BS
+0     MJ    0           (30000)     ; Exit
+1     MJ    0           BS4         ; Start
+2     0     0           (0)         ; Shift
+3     0     SY2         SY2       ; Address of word SY2 - SY4
+4     TP    SY5         A           ; Char. count = 6 -> BS17
 5     EJ    KK76        BS17
-6     EJ    KK77        BS22        = 12(10) -> BS22
-7     TU    BS3         BS10        LEFT SHIFT BY 6
-10    LQ    30000       6
-11    TP    KK52        Q           MASK -> Q
-12    TV    BS3         BS13        CHAR. -> SYM.
-13    QS    GN4         30000
-14    RA    BS2         KK76        SHIFT + 6
-15    RA    SY5         KK53        CHAR. COUNT + 1
-16    MJ    0           BS          EXIT
-17    TP    KK100       BS3         SET FOR 2ND WORD
-20    TP    KK54        BS2         CLEAR SHIFT
-21    MJ    0           BS7         RETURN
-22    TP    KK101       BS3         SET FOR 3RD WORD
-23    TP    KK54        BS2         CLEAR SHIFT
-24    MJ    0           BS7         RETURN
-      CA    BS25
-      IA    FS
-0     MJ    0           30000       EXIT
-1     TP    BS2         A           START
-2     EJ    KK102       FS13        SHIFT = 36 -> FS13
-3     TU    BS3         FS4         SHIFT WORD BY 6
-4     LQ    30000       6
-5     TP    KK52        Q           MASK -> Q
-6     TV    BS3         FS7         77 FILL
-7     QS    KK52        30000
-10    RA    BS2         KK76        SHIFT + 6
-11    EJ    KK102       FS24        SHIFT = 36 -> FS24
-12    MJ    0           FS4         RETURN
+6     EJ    KK77        BS22        ; = 12_10 -> BS22
+7     TU    BS3         BS10        ; Left shift by 6
+10    LQ    (30000)     6
+11    TP    KK52        Q           ; Mask -> Q
+12    TV    BS3         BS13        ; Char. -> sym.
+13    QS    GN4         (30000)
+14    RA    BS2         KK76        ; Shift + 6
+15    RA    SY5         KK53        ; Char. count + 1
+16    MJ    0           BS          ; Exit
+17    TP    KK100       BS3         ; Set for 2nd word
+20    TP    KK54        BS2         ; Clear shift
+21    MJ    0           BS7         ; Return
+22    TP    KK101       BS3         ; Set for 3rd word
+23    TP    KK54        BS2         ; Clear shift
+24    MJ    0           BS7         ; Return
+CA BS25
+
+IA FS
+0     MJ    0           (30000)     ; Exit
+1     TP    BS2         A           ; Start
+2     EJ    KK102       FS13        ; Shift = 36 -> FS13
+3     TU    BS3         FS4         ; Shift word by 6
+4     LQ    (30000)     6
+5     TP    KK52        Q           ; Mask -> Q
+6     TV    BS3         FS7         ; 77 fill
+7     QS    KK52        (30000)
+10    RA    BS2         KK76        ; Shift + 6
+11    EJ    KK102       FS24        ; Shift = 36 -> FS24
+12    MJ    0           FS4         ; Return
 13    TP    BS3         A
-14    EJ    KK103       FS21        1ST WORD ->
-15    EJ    KK100       FS22        2ND WORD ->
-16    TP    KK54        BS2         CLEAR SHIFT
-17    TP    KK103       BS3         SET FOR 1ST WORD
-20    MJ    0           FS          EXIT
-21    TP    KK56        SY3         FILL 2ND WORD
-22    TP    KK56        SY4         FILL 3RD WORD
+14    EJ    KK103       FS21        ; 1st word ->
+15    EJ    KK100       FS22        ; 2nd word ->
+16    TP    KK54        BS2         ; Clear shift
+17    TP    KK103       BS3         ; Set for 1st word
+20    MJ    0           FS          ; Exit
+21    TP    KK56        SY3         ; Fill 2nd word
+22    TP    KK56        SY4         ; Fill 3rd word
 23    MJ    0           FS16
-24    TP    BS3         A           3RD WORD -> FS16
+24    TP    BS3         A           ; 3rd word -> FS16
 25    EJ    KK101       FS16
-26    MJ    0           FS14        NO -> FS14
-      CA    FS27
-      IA    DS
-0     MJ    0           30000       EXIT
-1     EJ    CJ13        DS3         SP -> DS3
-2     MJ    0           DS          NO -> EXIT
-3     TP    KK57        SY14        SET SP IND.
-4     RJ    GN          GN1         GET NEXT CHAR.
-5     EJ    KK60        DS4         SP -> GN NO
-6     MJ    0           DS          EXIT
-      CA    DS7
-      IA    KK
-0     0     0           22          .
-1     0     0           62          UPPER .
-2     0     0           60          UPPER 0
-3     0     0           61          UPPER 1
-4     0     0           40          UPPER 2
-5     0     0           20          UPPER 3
-6     0     0           41          UPPER 4
-7     0     0           35          UPPER 5
-10    0     0           55          UPPER 6
-11    0     0           75          UPPER 7
-12    0     0           36          UPPER 8
-13    0     0           57          UPPER 9
-14    0     0           00          UPPER -
-15    0     0           15          UPPER /
-16    0     0           24          A
-17    0     0           25          B
-20    0     0           26          C
-21    0     0           27          D
-22    0     0           30          E
-23    0     0           31          F
-24    0     0           32          G
-25    0     0           33          H
-26    0     0           34          I
-27    0     0           44          J
-30    0     0           45          K
-31    0     0           46          L
-32    0     0           47          M
-33    0     0           50          N
-34    0     0           51          O
-35    0     0           52          P
-36    0     0           53          Q
-37    0     0           54          R
-40    0     0           65          S
-41    0     0           66          T
-42    0     0           67          U
-43    0     0           70          V
-44    0     0           71          W
-45    0     0           72          X
-46    0     0           73          Y
-47    0     0           74          Z
-50    0     0           02          -
-51    0     0           14          9
-52    0     0           77          77 MASK
+26    MJ    0           FS14        ; No -> FS14
+CA FS27
+
+IA DS
+0     MJ    0           (30000)     ; Exit
+1     EJ    CJ13        DS3         ; delta -> DS3
+2     MJ    0           DS          ; No -> exit
+3     TP    KK57        SY14        ; Set delta ind.
+4     RJ    GN          GN1         ; Get next char.
+5     EJ    KK60        DS4         ; delta -> GN no
+6     MJ    0           DS          ; Exit
+CA DS7
+
+IA KK
+0     0     0           22          ; .
+1     0     0           62          ; Upper .
+2     0     0           60          ; Upper 0
+3     0     0           61          ; Upper 1
+4     0     0           40          ; Upper 2
+5     0     0           20          ; Upper 3
+6     0     0           41          ; Upper 4
+7     0     0           35          ; Upper 5
+10    0     0           55          ; Upper 6
+11    0     0           75          ; Upper 7
+12    0     0           36          ; Upper 8
+13    0     0           57          ; Upper 9
+14    0     0           00          ; Upper -
+15    0     0           15          ; Upper /
+16    0     0           24          ; A
+17    0     0           25          ; B
+20    0     0           26          ; C
+21    0     0           27          ; D
+22    0     0           30          ; E
+23    0     0           31          ; F
+24    0     0           32          ; G
+25    0     0           33          ; H
+26    0     0           34          ; I
+27    0     0           44          ; J
+30    0     0           45          ; K
+31    0     0           46          ; L
+32    0     0           47          ; M
+33    0     0           50          ; N
+34    0     0           51          ; O
+35    0     0           52          ; P
+36    0     0           53          ; Q
+37    0     0           54          ; R
+40    0     0           65          ; S
+41    0     0           66          ; T
+42    0     0           67          ; U
+43    0     0           70          ; V
+44    0     0           71          ; W
+45    0     0           72          ; X
+46    0     0           73          ; Y
+47    0     0           74          ; Z
+50    0     0           02
+51    0     0           14
+52    0     0           77
 53    0     0           1
 54    0     0           0
-55    01    22777       77777       SP .
+55    01    22777       77777       ; delta .
 56    77    77777       77777
 57    40    0           0
-60    0     0           01          SP
-61    0     0           63          +
-62    0     0           02          -
-63    0     0           56          *
-64    0     0           64          /
-65    0     0           23          ;
-66    0     0           21          ,
-67    0     0           42          |
-70    0     0           76          =
-71    0     0           16          >
-72    0     0           37          <
-73    0     0           17          (
-74    0     0           43          )
-75    0     0           21          17(10)
+60    0     0           01          ; delta
+61    0     0           63          ; +
+62    0     0           02          ; -
+63    0     0           56          ; *
+64    0     0           64          ; /
+65    0     0           23          ; ;
+66    0     0           21          ; ,
+67    0     0           42          ; |
+70    0     0           76          ; =
+71    0     0           16          ; >
+72    0     0           37          ; <
+73    0     0           17          ; (
+74    0     0           43          ; )
+75    0     0           21          ; 17_10
 76    0     0           6
-77    0     0           14          12(10)
+77    0     0           14          ; 12_10
 100   0     SY3         SY3
 101   0     SY4         SY4
 102   0     0           44
 103   0     SY2         SY2
 104   0     0           03
-      CA    KK105
-      IA    TD
-0     MJ    0           30000       EXIT
+CA KK105
+
+IA TD
+0     MJ    0           (30000)     ; Exit
 1     LQ    TA31        25
 2     TV    Q           TD6
 3     TP    TB6         Q
 4     QS    TA47        TD5
-5     RP    30000       TD          EXIT
-6     TP    TA2         30000       FILE -> LIST
-      CA    TD7
-      IA    TE
-0     MJ    0           30000       EXIT
-1     MJ    0           TE4         START
-2     0     30000       30000       NEXT ADD. IN CB LIST
-3     0     0           0           IND. OF PREV. POINT
-4     SP    TE2         0           INCREASE ADDRESS
+5     RP    (30000)     TD          ; Exit
+6     TP    TA2         (30000)     ; File -> list
+CA TD7
+
+IA TE
+0     MJ    0           (30000)     ; Exit
+1     MJ    0           TE4         ; Start
+2     0     (30000)     (30000)     ; Next add. in CB list
+3     0     0           0           ; Ind. of prev. point
+4     SP    TE2         0           ; Increase address
 5     SA    TF          0
-6     TJ    TB4         TG          OK -> TG NO
-7     TP    TE3         Q           PREV. PRINT -> EXIT
-10    QJ    TE          TE11        NO
+6     TJ    TB4         TG          ; OK -> TG no
+7     TP    TE3         Q           ; Prev. print -> exit
+10    QJ    TE          TE11        ; No
 11    RJ    UZ          UZ1
-12    TP    WL1         FH46        F15
+12    TP    WL1         FH46        ; F15
 13    TP    FH22        UP3
 14    RJ    UP2         UP
-15    TP    TB5         TE3         SET IND.
-16    MJ    0           TE          EXIT
-      CA    TE17
-      IA    TG
-0     TV    TE2         TG7         SET 1ST ADDRESS
-1     TP    TB6         Q           SET REPEAT
+15    TP    TB5         TE3         ; Set ind.
+16    MJ    0           TE          ; Exit
+CA TE17
+
+IA TG
+0     TV    TE2         TG7         ; Set 1st address
+1     TP    TB6         Q           ; Set repeat
 2     QS    TF          TG6
-3     TP    CB          A           SET CB FOR SEARCH
+3     TP    CB          A           ; Set CB for search
 4     QA    TF          CB
-5     RA    TE2         TF          INCREASE ADDRESS
-6     RP    30000       TE          EXIT
-7     TP    TF1         30000       SEND FILE TO LIST
-      CA    TG10
-      IA    TA
-0     MJ    0           30000       EXIT
+5     RA    TE2         TF          ; Increase address
+6     RP    (30000)     TE          ; Exit
+7     TP    TF1         (30000)     ; Send file to list
+CA TG10
+
+IA TA
+0     MJ    0           (30000)     ; Exit
 1     MJ    0           TA32
-2     CA    TA2
-      IA    TA32
-32    TU    CB          TA34        SET UP REPEAT
-33    TP    SY2         A           SYM -> A
-34    RP    20000       TA          NOT IN LIST -> EXIT
-35    EJ    CB1         TA36        IN LIST
+2     CA          TA32        ; TA2..TA31: Drum add., XS3, CW, Format etc.
+32    TU    CB          TA34        ; Set up repeat
+33    TP    SY2         A           ; Sym -> A
+34    RP    20000     TA          ; Not in list -> exit
+35    EJ    CB1         TA36        ; In list
 36    LQ    Q           17
-37    TP    CB          A           SET UP ADDRESS
+37    TP    CB          A           ; Set up address
 40    ST    Q           A
 41    AT    TB2         TA46
 42    RS    TA46        TB3
-43    TU    TA46        TA31        STORE ADDRESS
-44    RA    TA          TB1         SET EXIT FOR "IN LIST"
+43    TU    TA46        TA31        ; Store address
+44    RA    TA          TB1         ; Set exit for "in list"
 45    RP    30004       TA50
-46    0     0           0           TP CB+ TA2
-47    0     0           0           NO. WORDS IN FILE
-50    TP    TB7         TA47        NO. WORDS = 4
+46    0     0           0           ; TP CB+ TA2
+47    0     (0)         0           ; No. words in file
+50    TP    TB7         TA47        ; No. words = 4
 51    TP    TA4         Q
 52    QT    TB10        A
-53    EJ    TB10        TA57        CW = 77XXX -> TA57
+53    EJ    TB10        TA57        ; CW = 77XXX -> TA57
 54    QT    TB11        A
-55    EJ    TB12        TA64        CW = 4XXXX -> TA64
-56    MJ    0           TA          EXIT
-57    TU    TA46        TA63        77XXX
-60    RA    TA63        TB7         SET ADD. FROM CB LIST
-61    RA    TA47        TB14        COUNT + 2
-62    RP    30002       TA          -> EXIT
-63    TP    30000       TA6         2 MORE WDS -> OUTPUT
-64    TU    TA46        TA70        4XXXX
+55    EJ    TB12        TA64        ; CW = 4XXXX -> TA64
+56    MJ    0           TA          ; Exit
+57    TU    TA46        TA63        ; 77XXX
+60    RA    TA63        TB7         ; Set add. from CB list.
+61    RA    TA47        TB14        ; Count + 2
+62    RP    30002       TA          ; -> Exit
+63    TP    (30000)     TA6         ; 2 more wds -> output
+64    TU    TA46        TA70        ; 4XXXX
 65    RA    TA70        TB7
-66    RA    TA47        TB13        COUNT + 19(10)
-67    RP    30023       TA          -> EXIT
-70    TP    30000       TA6         19(10) MORE WORDS -> OUTPUT
-      CA    TA71
-      IA    TB
+66    RA    TA47        TB13        ; Count + 19_10
+67    RP    30023       TA          ; -> Exit
+70    TP    (30000)     TA6         ; 19_10 more words -> output
+CA TA71
+
+IA TB
 0     RP    0           TA23
 1     0     0           1
 2     TP    CB          TA2
 3     0     1           0
-4     0     CB6000      CB6000      MAX. OF CB LIST + 1
-5     40    0           0           IND.
-6     0     7777        0           MASK
+4     0     CB6000      CB6000      ; Max. of CB list + 1
+5     40    0           0           ; Ind.
+6     0     7777        0           ; Mask
 7     0     4           0
 10    0     0           77000
 11    0     0           70000
 12    0     0           40000
 13    0     23          0
 14    0     2           0
-      CA    TB15
-      IA    TS
-0     MJ    0           30000       EXIT
-1     MJ    0           TS5         START
-2     0     0           0           XS3
-3     0     0           0           CW
-4     0     0           0           INDICATES WITHIN P.O.
-5     TP    TS4         0           NOT IN P.O. -> EXIT
-6     QJ    TS7         TS          IN
-7     TP    SY2         A           SYM -> A
-10    RP    20132       TS          NOT IN LIST -> EXIT
-11    EJ    DP          TS12        IN
-12    SP    TS21        0
-13    SS    Q           17          R - 1 -> AU
+CA TB15
+
+IA TS
+0     MJ    0           (30000)     ; Exit
+1     MJ    0           TS5         ; Start
+2     0     0           0           ; XS3
+3     0     0           (0)         ; CW
+4     0     0           0           ; Indicates within P.O.
+5     TP    TS4         0           ; Not in P.O. -> exit
+6     QJ    TS7         TS          ; in
+7     TP    SY2         A           ; Sym -> A
+10    RP    20132       TS          ; Not in list -> exit
+11    EJ    DP          TS12        ; in
+12    SP    TS21        0           ; r - 1 -> Au
+13    SS    Q           17
 14    AT    TS22        TS17
-15    RA    TS          TS20        SET EXIT FOR IN LIST
-16    RP    30002       TS          EXIT
-17    0     0           0           FILE -> OUTPUT
+15    RA    TS          TS20        ; Set exit for in list
+16    RP    30002       TS          ; Exit
+17    0     0           0           ; File -> output
 20    0     0           1
-21    0     0           20131       J N - 1
+21    0     0           20131       ; J N - 1
 22    TP    DP          TS2
-      CA    TS23
-      IA    VB
-0     0     0           37700       NEXT P.O. C.W.
-1     77    77777       77776       NEXT 66, 65, 64 C.W.
-2     77    77777       77776       NOT USED
-3     77    77777       77776       NEXT DUMMY IN EQUATION
-4     77    77777       77776       NEXT STM'T C.W. 26, 27, 22
-      CA    VB5
-      IA    VD
-0     0     0           0           NO. OF STARTS
-1     0     0           0           EXIT INDICATOR
-2     0     0           0           INDEX
+CA TS23
+
+IA VB
+0     0     0           37700       ; Next P.O. C.W.
+1     77    77777       77776       ; Next 66, 65, 64 C.W.
+2     77    77777       77776       ; Not used
+3     77    77777       77776       ; Next Dummy in Equation
+4     77    77777       77776       ; Next stm't C.W. 26, 27, 22
+CA VB5
+
+IA VD
+0     0     0           0           ; No. of STARTS
+1     0     0           0           ; EXIT indicator
+2     0     0           0           ; Index
 3     TP    KA1         GN2
-      CA    VD4
-      IA    EW
-0     MJ    0           30000       EXIT
-1     MJ    0           EW5         START
-2     0     0           0           C.W.
-3     0     30000       30000       ADDRESS OF LAST C.W.
-4     0     0           0           IND. ONE PRINT-OUT
-5     RA    EW3         CJ7         ADD + 1
-6     TJ    CJ10        EW17        OK -> EW17 NO
-7     TP    EW4         Q           PREV. PRINT -> EW15
-10    QJ    EW15        EW11        NO
-11    RJ    WA          WA1         F16
+CA VD4
+
+IA EW
+0     MJ    0           (30000)     ; Exit
+1     MJ    0           EW5         ; Start
+2     0     0           (0)         ; C.W.
+3     0     (30000)     (30000)     ; Address of last C.W.
+4     0     0           0           ; Ind. one print-out
+5     RA    EW3         CJ7         ; Add + 1
+6     TJ    CJ10        EW17        ; OK -> EW17 no
+7     TP    EW4         Q           ; Prev. print -> EW15
+10    QJ    EW15        EW11        ; No
+11    RJ    WA          WA1         ; F16
 12    TP    FI          UP3
 13    RJ    UP2         UP
-14    TP    CJ2         EW4         SET BIT
-15    RS    EW3         CJ7         ADD - 1
-16    MJ    0           EW          EXIT
-17    TV    EW3         EW20        CW -> STRING
-20    TP    EW2         30000
-21    MJ    0           EW          EXIT
-      CA    EW22
-      IA    TK
-0     MJ    0           30000       EXIT
-1     MJ    0           TK3         START
-2     0     0           0           INDICATOR
-3     TP    VB1         A           OK -> TK16
-4     TJ    CJ3         TK16        NO
-5     TP    TK2         Q           PREV. PRINT -> EXIT
-6     QJ    TK          TK7         NO
-7     RJ    UZ          UZ1         ERROR
-10    TP    WL1         FD43        F6
+14    TP    CJ2         EW4         ; Set bit
+15    RS    EW3         CJ7         ; Add - 1
+16    MJ    0           EW          ; Exit
+17    TV    EW3         EW20        ; CW -> string
+20    TP    EW2         (30000)
+21    MJ    0           EW          ; Exit
+CA EW22
+
+IA TK
+0     MJ    0           (30000)     ; Exit
+1     MJ    0           TK3         ; Start
+2     0     0           0           ; Indicator
+3     TP    VB1         A           ; OK -> TK16
+4     TJ    CJ3         TK16        ; No
+5     TP    TK2         Q           ; Prev. Print -> exit
+6     QJ    TK          TK7         ; No
+7     RJ    UZ          UZ1         ; Error
+10    TP    WL1         FD43        ; F6
 11    TP    SY2         FD36
 12    TP    FD16        UP3
 13    RJ    UP2         UP
-14    TP    CJ2         TK2         SET IND.
-15    MJ    0           TK          -> EXIT
-16    RA    VB1         CJ1         CW + 1
-17    MJ    0           TK          EXIT
-      CA    TK20
-      IA    XJ
-0     MJ    0           30000       EXIT
-1     MJ    0           XJ4         START
-2     0     0           0           INDICATOR
-3     0     0           777         CONSTANT
-4     TP    VB4         A           OK -> XJ17
-5     TJ    XJ3         XJ17        NO
-6     TP    XJ2         Q           PREV. PRINT -> EXIT
-7     QJ    XJ          XJ10        NO
-10    RJ    UZ          UZ1         SET ERROR
-11    TP    WL1         FD15        F5
+14    TP    CJ2         TK2         ; Set ind.
+15    MJ    0           TK          ; -> exit
+16    RA    VB1         CJ1         ; CW + 1
+17    MJ    0           TK          ; Exit
+CA TK20
+
+IA XJ
+0     MJ    0           (30000)     ; Exit
+1     MJ    0           XJ4         ; Start
+2     0     0           0           ; Indicator
+3     0     0           777         ; Constant
+4     TP    VB4         A           ; OK -> XJ17
+5     TJ    XJ3         XJ17        ; No
+6     TP    XJ2         Q           ; Prev. print -> exit
+7     QJ    XJ          XJ10        ; No
+10    RJ    UZ          UZ1         ; Set error
+11    TP    WL1         FD15        ; F5
 12    TP    FD          UP3
 13    RJ    UP2         UP
-14    TP    VB4         A           CW -> A
-15    TP    CJ2         XJ2         SET IND.
-16    MJ    0           XJ          EXIT
-17    RA    VB4         CJ1         CW + 1 -> A
-20    MJ    0           XJ          EXIT
-      CA    XJ21
-      IA    WA
-0     MJ    0           30000       EXIT
-1     RJ    UZ          UZ1         SET ERROR
-2     TP    WL1         WB3         LINE NUMBER
-3     TP    WL2         A           SENTENCE TYPE -> A -> FILE
+14    TP    VB4         A           ; CW -> A
+15    TP    CJ2         XJ2         ; Set ind.
+16    MJ    0           XJ          ; Exit
+17    RA    VB4         CJ1         ; CW + 1 -> A
+20    MJ    0           XJ          ; Exit
+CA XJ21
+
+IA WA
+0     MJ    0           (30000)     ; Exit
+1     RJ    UZ          UZ1         ; Set error
+2     TP    WL1         WB3         ; Line number
+3     TP    WL2         A           ; Sentence type -> A -> file
 4     TP    A           WB5
-5     TP    WB10        WB6         FILL
-6     EJ    WB15        WA15        E Q U A T N
-7     EJ    WB11        WA16        E Q U A T I
-10    EJ    WB16        WA20        C O M P U T
-11    EJ    WB17        WA22        D I M E N S
-12    TP    WB          UP3         PRINT HEADING
+5     TP    WB10        WB6         ; Fill
+6     EJ    WB15        WA15        ; EQUATN
+7     EJ    WB11        WA16        ; EQUATI
+10    EJ    WB16        WA20        ; COMPUT
+11    EJ    WB17        WA22        ; DIMENS
+12    TP    WB          UP3         ; Print heading
 13    RJ    UP2         UP
-14    MJ    0           WA          EXIT
-15    TP    WB11        WB5         LOAD E Q U A T I
-16    TP    WB12        WB6         O N 77 77 77 77
+14    MJ    0           WA          ; Exit
+15    TP    WB11        WB5         ; Load EQUATI
+16    TP    WB12        WB6         ; ON 77 77 77 77
 17    MJ    0           WA12
-20    TP    WB13        WB6         E 77 77 77 77 77
+20    TP    WB13        WB6         ; E 77 77 77 77 77
 21    MJ    0           WA12
-22    TP    WB14        WB6         I O N 77 77 77
+22    TP    WB14        WB6         ; I O N 77 77 77
 23    MJ    0           WA12
-      CA    WA24
-      IA    WB
+CA WA24
+
+IA WB
 0     0     WB1         7
-1     65    30506       63050       S E N T E N
-2     26    30010       17777       C E SP SP 77 77
-3     0     0           0           LINE #
-4     01    01011       77777       SP SP SP ( 77 77
+1     65    30506       63050       ; S E N T E N
+2     26    30010       17777       ; C E delta delta 77 77
+3     0     0           0           ; Line #
+4     01    01011       77777       ; delta delta delta ( 77 77
 5     0     0           0
 6     0     0           0
-7     43    01017       77777       ) SP SP 77 77 77
-10    77    77777       77777       77 FILL
-11    30    53672       46634       E Q U A T I
-12    51    50777       77777       O N 77 77 77 77
-13    30    77777       77777       E 77 77 77 77 77
-14    34    51507       77777       I O N 77 77 77
-15    30    53672       46650       E Q U A T N
-16    26    51475       26766       C O M P U T
-17    27    34473       05065       D I M E N S
-      CA    WB20
-      IA    UZ
-0     MJ    0           30000       EXIT
-1     MJ    0           UZ4         START
-2     0     0           0           NO. OF ERRORS FOR ENTIRE PROJECT
-3     0     0           0           NO. OF ERRORS THIS SENTENCE
-4     RA    UZ2         CJ1         ERRORS + 1
-5     TJ    CJ14        UZ13        O.K. -> UZ13 NO
-6     RJ    RW          RW1         REWIND TAPE
-7     TP    WL1         FB37        F4
+7     43    01017       77777       ; ) delta delta 77 77 77
+10    77    77777       77777       ; 77 fill
+11    30    53672       46634       ; E Q U A T I
+12    51    50777       77777       ; O N 77 77 77 77
+13    30    77777       77777       ; E 77 77 77 77 77
+14    34    51507       77777       ; I O N 77 77 77
+15    30    53672       46650       ; E Q U A T N
+16    26    51475       26766       ; C O M P U T
+17    27    34473       05065       ; D I M E N S
+CA WB20
+
+IA UZ
+0     MJ    0           (30000)     ; Exit
+1     MJ    0           UZ4         ; Start
+2     0     0           0           ; No. of errors for entire project
+3     0     0           0           ; No. of errors this sentence
+4     RA    UZ2         CJ1         ; Errors + 1
+5     TJ    CJ14        UZ13        ; O.K. -> UZ13 no
+6     RJ    RW          RW1         ; Rewind tape
+7     TP    WL1         FB37        ; F4
 10    TP    FB15        UP3
 11    RJ    UP2         UP
-12    MS    0           UZ          STOP ON EXIT
-13    RA    UZ3         CJ1         TOO MANY ERRORS NO -> EXIT
-14    TJ    CJ15        UZ
-15    RJ    WA          WA2         F3
+12    MS    0           UZ          ; Stop on exit
+13    RA    UZ3         CJ1
+14    TJ    CJ15        UZ          ; Too many errors no -> exit
+15    RJ    WA          WA2         ; F3
 16    TP    FB          UP3
 17    RJ    UP2         UP
-20    TP    UW          UZ3         CLEAR ERRORS/SENTENCE
-21    MJ    0           CT          -> CONTROL
-      CA    UZ22
-      IA    RB
-0     MJ    0           30000       EXIT
-1     TP    SY5         A           START
-2     TJ    CJ4         RB10        NO. OF CHAR. > 12 NO -> RB10
-3     RJ    WA          WA1         F7
+20    TP    UW          UZ3         ; Clear errors/sentence
+21    MJ    0           CT          ; -> Control
+CA UZ22
+
+IA RB
+0     MJ    0           (30000)     ; Exit
+1     TP    SY5         A           ; Start
+2     TJ    CJ4         RB10        ; No. of char. > 12 no -> RB10
+3     RJ    WA          WA1         ; F7
 4     RP    30003       RB6
 5     TP    SY2         FE14
 6     TP    FE          UP3
 7     RJ    UP2         UP
-10    TP    SY6         A           NO. PTS > 1 NO -> RB17
+10    TP    SY6         A           ; No. pts > 1 no -> RB17
 11    TJ    CJ5         RB17
-12    RJ    WA          WA1         F8
+12    RJ    WA          WA1         ; F8
 13    RP    30003       RB15
 14    TP    SY2         FE27
 15    TP    FE17        UP3
 16    RJ    UP2         UP
-17    TP    SY12        Q           CONTAINS A LETTER NO -> EXIT
+17    TP    SY12        Q           ; Contains a letter no -> exit
 20    QJ    RB21        RB
-21    RJ    WA          WA1         F9
+21    RJ    WA          WA1         ; F9
 22    RP    30003       RB24
 23    TP    SY2         FF7
 24    TP    FF          UP3
 25    RJ    UP2         UP
-26    MJ    0           RB          EXIT
-      CA    RB27
-      IA    RD
-0     MJ    0           30000       EXIT
-1     TP    SY5         A           START
-2     TJ    CJ6         RD10        NO. OF CHAR. > 6 NO -> RD10
-3     RJ    WA          WA1         F10
+26    MJ    0           RB          ; Exit
+CA RB27
+
+IA RD
+0     MJ    0           (30000)     ; Exit
+1     TP    SY5         A           ; No. of char. > 6 no -> RD10
+2     TJ    CJ6         RD10
+3     RJ    WA          WA1         ; F10
 4     RP    30003       RD6
 5     TP    SY2         FF25
 6     TP    FF12        UP3
 7     RJ    UP2         UP
-10    TP    SY6         A           NO. PTS. > 0 NO -> RD16
+10    TP    SY6         A           ; No. pts. > 0 no -> RD16
 11    ZJ    RD12        RD16
-12    RJ    WA          WA1         F11
+12    RJ    WA          WA1         ; F11
 13    TP    SY2         FG10
 14    TP    FG          UP3
 15    RJ    UP2         UP
-16    TP    SY12        Q           CONTAINS LETTER NO -> EXIT
+16    TP    SY12        Q           ; Contains letter no -> exit
 17    QJ    RD20        RD
-20    RJ    WA          WA1         F9
+20    RJ    WA          WA1         ; F9
 21    RP    30003       RD23
 22    TP    SY2         FF7
 23    TP    FF          UP3
 24    RJ    UP2         UP
-25    MJ    0           RD          EXIT
-      CA    RD26
-      IA    RH
-0     MJ    0           30000       EXIT
-1     TP    SY5         A           START
-2     TJ    CJ6         RH10        NO. OF CHAR. > 6 NO -> RH10
-3     RJ    WA          WA1         F12
+25    MJ    0           RD          ; exit
+CA RD26
+
+IA RH
+0     MJ    0           (30000)     ; Exit
+1     TP    SY5         A           ; No. of char. > 6 no -> RH10
+2     TJ    CJ6         RH10
+3     RJ    WA          WA1         ; F12
 4     RP    30003       RH6
 5     TP    SY2         FG24
 6     TP    FG11        UP3
 7     RJ    UP2         UP
-10    TP    SY6         A           CONTAINS A POINT NO -> EXIT
+10    TP    SY6         A           ; Contains a point no -> exit
 11    ZJ    RH12        RH17
-12    RJ    WA          WA1         F13
+12    RJ    WA          WA1         ; F13
 13    TP    SY2         FH10
 14    TP    FH          UP3
 15    RJ    UP2         UP
-16    MJ    0           RH          EXIT
-17    TP    SY2         A           KEY WORD NO -> EXIT
+16    MJ    0           RH          ; Exit
+17    TP    SY2         A           ; Key word no -> exit
 20    RP    20023       RH22
 21    EJ    KB          RH24
 22    RP    20004       RH
 23    EJ    KB33        RH24
-24    RJ    WA          WA1         F19
+24    RJ    WA          WA1         ; F19
 25    TP    SY2         WB20
 26    TP    WB15        UP3
 27    RJ    UP2         UP
-30    MJ    0           RH          EXIT
-      CA    RH31
-      IA    CJ
-0     0     0           0           ZERO
-1     0     0           1           ONE
-2     40    0           0           INDICATOR
+30    MJ    0           RH          ; Exit
+CA RH31
+
+IA CJ
+0     0     0           0           ; Zero
+1     0     0           1           ; One
+2     40    0           0           ; Indicator
 3     0     0           777
-4     0     0           15          RC0
-5     0     0           2           RC1
-6     0     0           7           RC2
+4     0     0           15          ; RC0
+5     0     0           2           ; RC1
+6     0     0           7           ; RC2
 7     0     1           1
-10    0     WL250       WL250       LIMIT OF STRING
+10    0     WL250       WL250       ; Limit of string
 11    0     0           170
-12    71    0           WL          WRITE @0 IN & 128 LINES/IN
-13    0     0           01          SP
-14    0     0           31          ERRORS/PROG.
-15    0     0           5           ERRORS/SENTENCES
-      CA    CJ16
-      IA    RA
-0     MJ    0           30000       EXIT
-1     TP    WL1         A           LINE NO. -> A
+12    71    0           WL          ; Write @0 in & 128 lines/in
+13    0     0           01          ; delta
+14    0     0           31          ; Errors/prog.
+15    0     0           5           ; Errors/sentences
+CA CJ16
+
+IA RA
+0     MJ    0           (30000)     ; Exit
+1     TP    WL1         A           ; Line no. -> A
 2     TU    11          RA3
-3     RP    20000       RA          NOT IN LIST -> EXIT
-4     EJ    IZ          RA5         IN LIST
-5     SN    Q           17
-6     SA    11          25          11 = 0 J N N
+3     RP    20000     RA          ; Not in list -> Exit
+4     EJ    IZ          RA5         ; In list
+5     SN    Q           17          ; 11 = 0 j n n
+6     SA    11          25
 7     LT    0           A
-10    AT    RA13        RA11
-11    0     0           0           SENTENCE CW -> LIST
-12    MJ    0           RA          -> EXIT
-13    TP    WL3         IZ          CONSTANT
-      CA    RA14
-      IA    RW
-0     MJ    0           30000       EXIT
-1     MJ    0           RW10        START
-2     20    1           0           PARAMETER
-3     20    1           0           SET UP PARAMETER
-4     0     1           0           MODIFIER
-5     0     0           0           INDEX
-6     0     0           4           SET INDEX
+10    AT    RA13        RA11        ; Sentence CW -> list
+11    0     (0)         (0)
+12    MJ    0           RA          ; -> Exit
+13    TP    WL3         IZ          ; Constant
+CA RA14
+
+IA RW
+0     MJ    0           (30000)     ; Exit
+1     MJ    0           RW10        ; Start
+2     20    1           0           ; Parameter
+3     20    1           0           ; Set up parameter
+4     0     1           0           ; Modifier
+5     0     0           0           ; Index
+6     0     0           4           ; Set index
 7     0     0           2
-10    TP    RW3         RW2         SET PARAMETER
-11    TP    RW6         RW5         SET INDEX
-12    TP    TN          A           5 SERVOS -> RW15
-13    ZJ    RW14        RW15        7 SERVOS -> RW14
-14    RA    RW5         RW7         INCREASE INDEX
-15    TP    RW2         TH3         REWIND TAPES
+10    TP    RW3         RW2         ; Set parameter
+11    TP    RW6         RW5         ; Set index
+12    TP    TN          A           ; 5 servos -> RW15
+13    ZJ    RW14        RW15        ; 7 servos -> RW14
+14    RA    RW5         RW7         ; Increase index
+15    TP    RW2         TH3         ; Rewind tapes
 16    RJ    TH2         TH
-17    RA    RW2         RW4         CHANGE PARAMETER
-20    IJ    RW5         RW15        RETURN
-21    MJ    0           RW          EXIT
-      CA    RW22
-      IA    OT
-0     MJ    0           30000       EXIT
-1     MJ    10000       OT4         ENTRY. JUMP TO OT4 IF MJ1 IS SET
-2     TP    OT7         TN          PUTS ZERO INTO TN WHEN MJ1 IS NOT SET
+17    RA    RW2         RW4         ; Change parameter
+20    IJ    RW5         RW15        ; Return
+21    MJ    0           RW          ; Exit
+CA RW22
+
+IA OT
+0     MJ    0           (30000)     ; Exit
+1     MJ    10000       OT4         ; Entry. Jump to OT4 if MJ1 is set.
+2     TP    OT7         TN          ; Puts zero into TN when MJ1 is not set.
 3     MJ    0           OT
-4     TP    OT6         TN          PUTS 0 3 0 INTO TN WHEN MJ1 IS SET
+4     TP    OT6         TN          ; Puts 0 3 0 into TN when MJ1 is set.
 5     MJ    0           OT
 6     0     3           0
 7     0     0           0
-      CA    OT10
-      IA    TN
+CA OT10
+
+IA TN
 0     0     0           0
-      CA    TN1
-      IA    UB
-0     MJ    0           30000
-1     TP    TN          A           PUTS PROPER PARAMETER INTO TAPE-WRITE
-2     AT    UB17        WT13        ROUTINE FOR TAPE 3 OR TAPE 6
-3     RP    10024       UB5         PUTS 20 LINES OF Z'S INTO TITLE BLOCK
-4     TP    UB14        VN
-5     TP    UB15        VN24        STRING-OUTS GOES ON BEGINNING OF 2ND
-6     TP    UB16        VN25        BLOCKETTE OF BLOCK
-7     RP    10142       UB11        FILLING REMAINDER OF TITLE BLOCK WITH
-10    TP    UB14        VN26        LINES OF Z'S
-11    TP    WT13        GT3         WRITING TITLE BLOCK ON TAPE 3 OR TAPE 6
-12    RJ    GT2         GT
-13    MJ    0           UB          JUMP TO EXIT
+CA TN1
+
+IA UB
+0     MJ    0           (30000)
+1     TP    TN          A           ; Puts proper parameter into tape-write
+2     AT    UB17        WT13        ; routine so that String-Outs will be written
+3     RP    10024       UB5         ; either on tape 3 or tape 6.
+4     TP    UB14        VN          ; Puts 20 lines of Z's into title block
+5     TP    UB15        VN24        ; String-Outs goes on beginning of 2nd
+6     TP    UB16        VN25        ; blockette of block.
+7     RP    10142       UB11        ; Filling remainder of title block with
+10    TP    UB14        VN26        ; lines of Z's.
+11    TP    WT13        GT3         ; Writing title block on either tape 3 or
+12    RJ    GT2         GT          ; tape 6.
+13    MJ    0           UB          ; Jump to exit
 14    74    74747       47474
-15    65    66543       45032       S T R I N G
-16    02    51676       66501       - O U T S SP
+15    65    66543       45032       ; S T R I N G
+16    02    51676       66501       ; - O U T S delta
 17    71    00103       VN
-      CA    UB20
-      IA    WT
-0     MJ    0           30000
-1     TP    UZ2         A           HAS ERROR ROUTINE BEEN REFERENCED?
+CA UB20
+
+IA WT
+0     MJ    0           (30000)
+1     TP    UZ2         A           ; Has error routine been referenced?
 2     ZJ    WT          WT3
-3     TP    VN          A           NO. OF LINES TO A
-4     DV    WT14        Q           NO. OF BLOCKS TO Q
-5     ZJ    WT7         WT6         IS REMAINDER ZERO?
-6     RS    Q           WT15        IF SO, REDUCE NO. OF BLOCKS BY ONE
-7     LA    Q           25          NO. OF BLOCKS TO RT. POSITION IN A
-10    AT    WT13        GT3         ADDING STANDARD PARAMETER WITH ONE BLOCK
-11    RJ    GT2         GT          AND USING GENERALIZED TAPE HANDLER
-12    MJ    0           WT          EXIT
-13    71    00103       VN          STANDARD PARAMETER FOR GEN. TAPE HANDLER
-14    0     0           170         NO. OF LINES TO A BLOCK
+3     TP    VN          A           ; No. of lines to A
+4     DV    WT14        Q           ; No. of blocks to Q
+5     ZJ    WT7         WT6         ; Is remainder zero?
+6     RS    Q           WT15        ; If so, reduce no. of blocks by one.
+7     LA    Q           25          ; No. of blocks to rt. position in A
+10    AT    WT13        GT3         ; Adding in standard parameter with one block
+11    RJ    GT2         GT          ; and using generalized tape handler.
+12    MJ    0           WT          ; Exit
+13    71    00103       VN          ; Standard parameter for use in gen. tape handler.
+14    0     0           170         ; No. of lines to a block.
 15    0     0           1
-      CA    WT16
-      IA    IX
-0     MJ    0           30000
-1     TP    A           IX46        LINE NO. TO STORAGE
-2     TP    11          A           IS 11 <= 00 20454 00454?
+CA WT16
+
+IA IX
+0     MJ    0           (30000)
+1     TP    A           IX46        ; Line no. to storage.
+2     TP    11          A           ; Is 11 <= 00 20454 00454?
 3     TJ    IX40        IX11
-4     TP    IX46        A           IS LINE NO. IN REF. LIST?
+4     TP    IX46        A           ; Is line no. in ref. list?
 5     RP    20454       IX7
 6     EJ    IZ          IX
-7     RA    IX47        IX36        COUNTING EXCESS LINE NO. REFERRALS
+7     RA    IX47        IX36        ; Counting excess line no. referrals.
 10    MJ    0           IX
-11    TU    11          IX13        SETTING UP REPEAT FOR SEARCH OF IZ
-12    TP    IX46        A           IS LINE NO. IN REF. LIST?
-13    RP    30000       IX15
+11    TU    11          IX13        ; Setting up repeat for search of IZ according to length of IZ.
+12    TP    IX46        A           ; Is line no. in ref. list?
+13    RP    (30000)     IX15
 14    EJ    IZ          IX
-15    TV    11          IX26        NO. OF LINES N IN IZ TO V OF IX26
-16    RA    11          IX37        ADDING 0 2 2 TO 11
-17    TJ    IX40        IX25        IS 11 <= 0 20454 454?
-20    TP    IX34        UP3         ERROR PRINT-OUT: REFERENCED LINES
-21    RJ    UP2         UP          EXCEED 150
-22    RJ    UZ          UZ1         REFERRAL TO STRING-OUT ERROR ROUTINE
-23    TP    IX36        IX47        PUTTING 1 INTO EXCESS LINE-REFERRAL COUNTER
+15    TV    11          IX26        ; No. of lines n in IZ to v of IX26
+16    RA    11          IX37        ; Adding 0 2 2 to 11.
+17    TJ    IX40        IX25        ; Is 11 <= 0 20454 454?
+20    TP    IX34        UP3         ; Error Print-Out: Referenced lines
+21    RJ    UP2         UP          ; exceed 150.
+22    RJ    UZ          UZ1         ; Referral to string-out error routine
+23    TP    IX36        IX47        ; Putting 1 into excess line-referral counter
 24    MJ    0           IX
-25    RA    IX26        IX33        IZ + N -> V OF N1
-26    TP    IX46        30000       LINE NO. GOES TO NEXT LOCATION AT END OF IZ
-27    TV    IX26        IX31        SUBSEQUENT ADDRESS OF IZ LIST IS CLEARED
-30    RA    IX31        IX36
-31    TP    IX35        30000
+25    RA    IX26        IX33        ; IZ + n -> v of N1
+26    TP    IX46        (30000)     ; Line no. goes to next location at end of IZ list
+27    TV    IX26        IX31        ; Subsequent address of IZ list is
+30    RA    IX31        IX36        ; cleared.
+31    TP    IX35        (30000)
 32    MJ    0           IX
 33    0     0           IZ
 34    0     IX41        5
@@ -1115,68 +1178,82 @@
 36    0     0           1
 37    0     2           2
 40    0     20455       455
-41    54    30313       05430       R E F E R E
-42    50    26302       70146       N C E D SP L
-43    34    50306       50130       I N E S SP E
-44    72    26303       02701       X C E E D SP
-45    04    10037       77777       1 5 0 SP SP SP
+41    54    30313       05430       ; R E F E R E
+42    50    26302       70146       ; N C E D delta L
+43    34    50306       50130       ; I N E S delta E
+44    72    26303       02701       ; X C E E D delta
+45    04    10037       77777       ; 1 5 0 delta delta delta
 46    0     0           0
 47    0     00000       0
-      CA    IX50
-      IA    VE
-0     MJ    0           30000
-1     SP    VI1         0           ARE THERE ANY UNCLOSED ITEMS IN VARY FILE?
+CA IX50
+
+IA VE
+0     MJ    0           (30000)
+1     SP    VI1         0           ; Are there any unclosed items in the Vary File?
 2     EJ    VI2         VE6
-3     TU    VI          VE4         YES. IS CURRENT SENTENCE NUMBER >
-4     SP    30000       0           SENTENCE NUMBER IN LAST UNCLOSED ITEM?
-5     TJ    WL1         VG6
-6     RJ    RA          RA1         NO, SO REFERENCE ROUTINE A AND THEN EXIT
+3     TU    VI          VE4         ; Yes. Is the current sentence number >
+4     SP    (30000)     0           ; the sentence number in the last unclosed
+5     TJ    WL1         VG6         ; item of the Vary File?
+6     RJ    RA          RA1         ; No, so reference Routine A and then exit.
 7     MJ    0           VE
-10    TP    VI2         VI          (GAMMA) -> ALPHA
-11    TP    VI2         VI1         (GAMMA) -> BETA
-12    TV    VI3         VE14        INSERT CALL WORD OF CURRENT SENTENCE
-13    SP    WL3         17          INTO U-PORTION OF WORD AT (TEMP 1)
-14    TU    A           30000
-15    TU    VI3         VE16        CLOSE VARY FILE ITEM BY INSERTING JUMP
-16    RA    30000       VH3         FLAG (BIT 35) IN WORD AT (TEMP 1)
+10    TP    VI2         VI          ; (gamma) -> alpha
+11    TP    VI2         VI1         ; (gamma) -> beta
+12    TV    VI3         VE14        ; Insert call word of current sentence in-
+13    SP    WL3         17          ; to u-portion of word at address given by
+14    TU    A           (30000)     ; (temp 1)
+15    TU    VI3         VE16        ; Close Vary File item by inserting JUMP
+16    RA    (30000)     VH3         ; flag (bit 35) in word at address given by (temp 1)
 17    MJ    0           VE6
-      CA    VE20
-      IA    VG
-0     TU    VG21        VG2         INSERT CALL WORD GIVEN BY (ALPHA)+1
-1     TV    VI3         VG3         INTO U-PORTION OF WORD AT (TEMP 1)
-2     SP    30000       17
-3     TU    A           30000
-4     TU    VI3         VG5         CLOSE VARY FILE ITEM BY INSERTING RESUME
-5     RA    30000       VH4         FLAG (BITS 35,34) INTO WORD AT (TEMP 1)
-6     SP    VI          0           RECORD ADDRESS (ALPHA)+1 INTO TEMP 1
+CA VE20
+
+IA VG
+0     TU    VG21        VG2
+1     TV    VI3         VG3         ; Insert call word given by (alpha) + 1 (v
+2     SP    (30000)     17          ; portion) into u-portion of word at addr.
+3     TU    A           (30000)     ; given by (temp 1)
+4     TU    VI3         VG5         ; Close Vary File item by inserting RESUME
+5     RA    (30000)     VH4         ; flag (bits 35,34) into word given by (temp 1)
+6     SP    VI          0           ; Record address (alpha) + 1 into temp 1.
 7     AT    VH          VI3
-10    TU    A           VG11        SET INDEX TO NO. OF WITH WORDS
-11    SP    30000       0
+10    TU    A           VG11
+11    SP    (30000)     0           ; Set index to no. of WITH words.
 12    LT    6           VI4
-13    RS    VL          VH2         CLOSE LAST FILE OF VARIABLES
+13    RS    VL          VH2         ; Close last file of variables
 14    IJ    VI4         VG13
-15    RS    VI          VH1         DECREASE (ALPHA) BY TWO
-16    TJ    VI1         VE10        (BETA) > (ALPHA)?
-17    SA    VH          0           IS WORD AT ADDRESS (ALPHA)+1 FLAGGED?
-20    TU    A           VG21
-21    TP    30000       Q
+15    RS    VI          VH1         ; Decrease (alpha) by two
+16    TJ    VI1         VE10        ; (beta) > (alpha)?
+17    SA    VH          0           ; Is word at address given by (alpha) + 1
+20    TU    A           VG21        ; flagged?
+21    TP    (30000)     Q
 22    QJ    VG15        VG23
-23    TU    VI          VG24        NO. IS CURRENT SENTENCE NUMBER >
-24    SP    30000       0           SENTENCE NUMBER AT ADDRESS (ALPHA)?
-25    TJ    WL1         VG
+23    TU    VI          VG24        ; No. Is the current sentence number >
+24    SP    (30000)     0           ; the sentence number at address given
+25    TJ    WL1         VG          ; by (alpha)?
 26    MJ    0           VE12
-      CA    VG27
-      IA    VH
+CA VG27
+
+IA VH
 0     0     1           1
 1     0     2           2
 2     0     3           3
-3     40    0           0           JUMP FLAG
-4     60    0           0           RESUME FLAG
-      CA    VH5
-      IA    VI
-0     0     VF1         VF1         ALPHA
-1     0     VF1         VF1         BETA
-2     0     VF1         VF1         GAMMA
-3     0     0           0           TEMP 1
-4     0     0           0           INDEX
-      CA    VI5
+3     40    0           0           ; JUMP flag
+4     60    0           0           ; RESUME flag
+CA VH5
+
+IA VI
+0     0     VF1         VF1         ; alpha
+1     0     VF1         VF1         ; beta
+2     0     VF1         VF1         ; gamma
+3     0     0           0           ; Temp 1
+4     0     0           0           ; Index
+CA VI5
+
+IA SZ
+0     0     0           0
+CA SZ1
+
+IA TF
+0     0     0           0
+CA TF1
+
+END.

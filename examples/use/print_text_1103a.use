@@ -22,7 +22,7 @@
 15    TP    UP3         Q           PAR. -> Q
 16    QJ    US          UP17        00 -> UP17, 40 -> US
 17    TP    UW4         UW21        COUNTER = 80(10)
-20    RP    4           US          4 CR'S
+20    RP    10004       UP2         4 CR'S
 21    PR    0           UW11
       CA    UP22
       IA    UQ

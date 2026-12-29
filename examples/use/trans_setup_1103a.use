@@ -1,141 +1,198 @@
-      RE    PX 1790 VOL. I SEC. III.3.A.(10)(A) (PP. 350-354)
-      RE    UNICODE SETUP TRANSLATION PHASE (ZZ/CE/ZY/ZC, 07230-07436)
-      RE    ZZ7230
-      RE    CE7270
-      RE    ZY7331
-      RE    ZC7375
-      RE    TH21
-      RE    CT714
-      RE    OT2500
-      RE    TN2510
-      RE    UB2511
-      RE    CB40101
-      IA    ZZ
-0     MJ    0           ZZ6         ENTRANCE
+# 1961 UNICODE Setup Translation Phase (1103A)
+# Remington Rand Univac PX 1790 Vol. I, Sec. III.3.a.(10)(a), pp. 318-320, 350-354
+
+RE ZZ7230
+RE CE7270
+RE ZY7331
+RE ZC7375
+
+RE BB7116
+RE CR5075
+RE OQ4400
+RE OV37020
+RE OZ75413
+RE OY30165
+RE TI7610
+
+RE TH21
+RE GS1406
+RE SY2466
+RE WL3507
+RE SS3207
+RE VB3111
+RE TE2663
+RE CB40101
+RE GN1324
+RE BF3317
+RE EW1010
+RE TS2762
+RE UZ3067
+RE ZS3267
+RE TK2742
+RE XJ3225
+RE VD3116
+RE OT2146
+RE UB3013
+RE UP421
+RE VL50200
+RE JN47722
+RE WR50023
+RE FX1120
+RE IX1552
+RE VF47101
+RE FC40001
+RE FA50333
+
+IA ZZ
+0     MJ    0           ZZ6         ; Entrance (7230)
 1     0     0           0
 2     0     0           0
 3     0     0           0
 4     0     0           0
 5     0     0           0
-6     TP    CE34        TH3         READ NEXT BLOCK FROM UNICODE TAPE
-7     RJ    TH2         TH
-10    TP    CE35        TH3         READ NEXT BLOCK FROM UNICODE TAPE
-11    RJ    TH2         TH
-12    TP    CE36        TH3         READ NEXT BLOCK FROM UNICODE TAPE
-13    RJ    TH2         TH
-14    TP    CE37        TH3         READ NEXT BLOCK FROM UNICODE TAPE
-15    RJ    TH2         TH
-16    TP    CE          TH3         READ 2D PART OF SETUP ROUTINE INTO
-17    RJ    TH2         TH          07331 - 07516
-20    TP    CE1         TH3         READ 1ST BLOCK OF TRANSLATION ROUTINES
-21    RJ    TH2         TH          INTO 00537 - 00726
-22    TP    CE2         TH3         READ 2D BLOCK OF TRANSLATION ROUTINES
-23    RJ    TH2         TH          INTO 00727 - 01116
-24    TP    CE3         TH3         READ 3D BLOCK OF TRANSLATION ROUTINES
-25    RJ    TH2         TH          INTO 01117 - 01306
-26    TP    CE4         TH3         READ 4TH BLOCK OF TRANSLATION ROUTINES
-27    RJ    TH2         TH          INTO 01307 - 01476
-30    TP    CE5         TH3         READ 5TH BLOCK OF TRANSLATION ROUTINES
-31    RJ    TH2         TH          INTO 01477 - 01666
-32    TP    CE6         TH3         READ 6TH BLOCK OF TRANSLATION ROUTINES
-33    RJ    TH2         TH          INTO 01667 - 02056
-34    TP    CE7         TH3         READ 7TH BLOCK OF TRANSLATION ROUTINES
-35    RJ    TH2         TH          INTO 02057 - 02246
-36    TP    CE10        TH3         READ 8TH BLOCK OF TRANSLATION ROUTINES
-37    MJ    0           ZY          JUMP TO ZY
-      CA    ZZ40
-      IA    CE
-0     50    00105       7331        TH PARAMETERS FOR READING SETUP AND
-1     50    00105       537         TRANSLATION ROUTINES FROM MASTER
-2     50    00105       727         UNICODE TAPE (UNIT 1)
-3     50    00105       1117
-4     50    00105       1307
-5     50    00105       1477
-6     50    00105       1667
-7     50    00105       2057
-10    50    00105       2247
-11    50    00105       2437
-12    50    00105       2627
-13    50    00105       3017
-14    50    00105       3207
-15    50    00105       50333
-16    50    00105       50523
-17    50    00105       50713
-20    50    00105       51103
-21    50    00105       51273
-22    50    00105       51463
-23    50    00105       51653
-24    50    00105       52043
-25    50    00105       52233
-26    50    00105       52423
-27    50    00105       52613
-30    50    00105       53003
-31    50    00105       53173
-32    50    00105       53363
-33    50    00105       53553
-34    50    00105       30000
-35    50    00105       30000
-36    50    00105       30000
-37    50    00105       30000
-      CA    CE40
-      IA    ZY
-0     RJ    TH2         TH          READ 8TH BLOCK INTO 02247 - 02436
-1     TP    CE11        TH3         READ 9TH BLOCK OF TRANSLATION ROUTINES
-2     RJ    TH2         TH          INTO 02437 - 02626
-3     TP    CE12        TH3         READ 10TH BLOCK OF TRANSLATION ROUTINES
-4     RJ    TH2         TH          INTO 02627 - 03016
-5     TP    CE13        TH3         READ 11TH BLOCK OF TRANSLATION ROUTINES
-6     RJ    TH2         TH          INTO 03017 - 03206
-7     TP    CE14        TH3         READ 12TH BLOCK OF TRANSLATION ROUTINES
-10    RJ    TH2         TH          INTO 03207 - 03316
-11    TP    ZC          ZC34        INITIALIZE DRUM TRANSFER LOOP
-12    TP    ZC2         ZC35        FOR TRANSLATOR OVERLAY BLOCKS
-13    TP    ZC1         TH3         READ TRANSLATOR BLOCK INTO 50333
-14    RJ    TH2         TH
-15    RA    ZC1         ZC3         ADVANCE DRUM ADDRESS BY 170(8)
-16    IJ    ZC35        ZY13        REPEAT FOR ALL 14 BLOCKS (50333-53742)
-17    TP    ZC4         TH3         REWIND MASTER UNICODE TAPE (UNIT 1)
-20    RJ    TH2         TH
-21    TP    ZC5         TH3         REWIND CORRECTED PROGRAM TAPE (UNIT 2)
-22    RJ    TH2         TH
-23    TP    ZC6         TH3         READ FIRST BLOCK OF CORRECTED PROGRAM
-24    RJ    TH2         TH          INTO 03317 - 03506
-25    RJ    OT          OT1         CHECK MJ1 FOR TAPE 3 OR TAPE 6
-26    RJ    UB          UB1         WRITE STRING-OUTS TITLE BLOCK
-27    RP    30024       ZY31        COPY BUILT-IN LIBRARY TABLE INTO CB
-30    TP    ZC10        CB1
-31    TP    ZC7         CB          SET CB HEADER WORD (5 ENTRIES)
-32    MJ    0           CT          ENTER TRANSLATION CONTROL (CT = 00714)
-      CA    ZY33
-      IA    ZC
-0     50    00105       50333       INITIAL DRUM READ PARAMETER
-1     50    00105       50333       WORKING DRUM READ PARAMETER
-2     0     0           15          LOOP INDEX FOR 14 DRUM BLOCKS
-3     0     0           170         120-WORD BLOCK INCREMENT
-4     10    00105       30000       REWIND UNIT 1
-5     10    00205       30000       REWIND UNIT 2
-6     50    00205       3317        READ 1ST BLOCK OF UNIT 2 INTO BF (03317)
-7     00    20024       00024       CB HEADER: 20(10) WORDS IN BUILT-IN LIST
-10    65    34503       07777       S I N E SP SP (BUILTIN 1: ARCSIN/SIN)
-11    77    77777       77777
-12    77    77777       77777
-13    00    00001       50001       BUILTIN CALL WORD
-14    26    51653       45030       C O S I N E (BUILTIN 2: COS)
-15    77    77777       77777
-16    77    77777       77777
-17    00    00002       50002       BUILTIN CALL WORD
-20    24    54266       62450       A R C T A N (BUILTIN 3: ARCTAN)
-21    77    77777       77777
-22    77    77777       77777
-23    00    00003       50003       BUILTIN CALL WORD
-24    46    50777       77777       L N SP SP SP SP (BUILTIN 4: LN)
-25    77    77777       77777
-26    77    77777       77777
-27    00    00004       50004       BUILTIN CALL WORD
-30    30    72527       77777       E X P SP SP SP (BUILTIN 5: EXP)
-31    77    77777       77777
-32    77    77777       77777
-33    00    00005       50005       BUILTIN CALL WORD
-34    0     0           0           SCRATCH
-35    0     0           0           SCRATCH
-      CA    ZC36
+6     TP    CE32        BB2         ; Read in 2nd blk
+7     RJ    BB          BB1
+10    TP    CE36        CE35        ; Set index
+11    TV    CE37        ZZ7         ; Set address
+12    TP    CE3         ZC2         ; Read 30_10 of S.O. -> drum
+13    RJ    ZC          ZC1
+14    RP    OV          ZZ10
+15    TP    1           (30000)
+16    RA    ZZ7         CE40        ; Increase address
+17    IJ    CE35        ZZ4         ; Read 90_10 blks -> drum
+20    TP    CE4         ZC2         ; Last of S.O. -> drum
+21    RJ    ZC          ZC1
+22    RP    OY          ZZ16
+23    TP    1           OZ
+24    TP    CE33        BB2         ; FC -> drum
+25    RJ    BB          BB1
+26    RP    30100       ZZ22
+27    TP    TI          FC
+30    TP    CE5         ZC2         ; Read in S.O.S.
+31    RJ    ZC          ZC1
+32    TP    CE34        TH3         ; Read in dim. #1 & #2
+33    RJ    TH2         TH
+34    RJ    ZY          ZY1         ; Setup S.O.S.
+35    TP    CE6         TH3         ; Move #5 fwd 1 blk
+36    RJ    TH2         TH
+37    RJ    GS          GS1         ; Get sentence
+40    RJ    SY          SY1         ; Get sym -> A
+41    EJ    CE7         ZZ35        ; DIMENS -> ZZ35 no
+42    MJ    0           CR          ; -> Dim. #2
+43    TP    SY2         WL2         ; WL2 = DIMENS
+44    RJ    SS          SS1         ; Send S.O. -> tape
+45    MJ    0           OQ1         ; -> dim. #1
+CA ZZ46
+
+IA CE
+0     0     0           0           ; Zero
+1     0     0           1           ; One in V
+2     0     1           0           ; One in U
+3     0     1           7020        ; S.O. parameters 30_10 blks
+4     0     1           165         ; Last S.O. par.
+5     0     TH          ZS27        ; S.O.S. par.
+6     30    105         0           ; Move #5 fwd 1 blk
+7     27    34473       05065       ; D I M E N S
+10    0     0           37700       ; VB0
+11    0     20000       0
+12    77    77777       77776       ; VB1 - VB4
+13    0     CB1         CB1
+14    0     BF165       BF165
+15    01    22777       77777       ; delta .
+16    0     VL1         VL1
+17    0     CE20        12
+20    01    01010       10101       ; delta delta delta delta delta delta
+21    52    24656       50134       ; P A S S delta I
+22    22    01010       10101       ; . delta delta delta delta delta
+23    01    66542       45065       ; delta T R A N S
+24    46    24663       45150       ; L A T I O N
+25    02    02305       45451       ; - - E R R O
+26    54    01273       06630       ; R delta D E T E
+27    26    66345       15001       ; C T I O N delta
+30    24    50270       17124       ; A N D delta W A
+31    54    50345       03265       ; R N I N G S
+32    0     170         ZZ170       ; Read 2nd blk
+33    0     170         TI          ; Read in FC
+34    50    00401       OQ          ; Dim. #1 & #2 par.
+35    0     0           0           ; Index
+36    0     0           2           ; Set index
+37    0     0           FA
+40    0     0           7020
+CA CE41
+
+IA ZY
+0     MJ    0           (30000)     ; Exit
+1     TP    CE10        VB          ; Start, VB = 0 0 37700
+2     RP    10004       ZY4         ; = -1
+3     TP    CE12        VB1
+4     TP    CE13        TE2         ; TE2 = 0 CB1 CB1
+5     TP    CE11        CB          ; CB = 0 20000 0
+6     TP    CE14        GN2         ; GN2 = 0 BF165 BF165
+7     RP    10004       ZY11        ; = 0
+10    TP    CE          GN3
+11    TP    CE15        SY2         ; SY2 = delta .
+12    TP    CE          EW4         ; = 0
+13    TP    CE          TE3
+14    TP    CE          TS4
+15    TP    CE          UZ2
+16    TP    CE          UZ3
+17    TP    CE          TK2
+20    TP    CE          XJ2
+21    TP    CE          VD          ; = 0
+22    RP    10017       ZY24        ; = 0
+23    TP    CE          1
+24    RP    10005       ZY26        ; = 0 20000 0
+25    TP    CE11        5
+26    TP    CE          7           ; = 0
+27    TP    CE          VD1         ; = 0
+30    RJ    OT          OT1         ; Set up TN, write heading on tape.
+31    RJ    UB          UB1
+32    TP    CE1         13          ; No. blks = 1
+33    TP    CE17        UP3         ; Print "Pass I etc."
+34    RJ    UP2         UP
+35    TP    CE16        VL          ; VL = 0 VL1 VL1
+36    TP    CE11        JN          ; JN = 0 20000 0
+37    TP    CE11        WR          ; WR = 0 20000 0
+40    TP    CE          FX13        ; = 0
+41    TP    CE          IX47        ; = 0
+42    TP    CE11        VF          ; = 0 20000 0
+43    MJ    0           ZY
+CA ZY44
+
+IA ZC
+0     MJ    0           (30000)     ; Exit
+1     MJ    0           ZC3
+2     0     30000       30000       ; 0 1st address last address
+3     TP    ZC2         Q           ; Par. -> Q
+4     QT    ZC34        ZC35        ; Store 1st address in u
+5     LQ    Q           17          ; Last address -> Qu
+6     QT    ZC34        A
+7     ST    ZC35        A           ; Last - 1st + 1 -> Au
+10    AT    ZC37        A
+11    LQ    Q           6           ; 1st add -> Qv
+12    TV    Q           BB2         ; Set up 1st add.
+13    DV    ZC40        ZC33        ; n/170_8 -> index
+14    TP    A           ZC32        ; Store remainder
+15    TP    Q           A           ; Quotient = 0 -> ZC26
+16    ZJ    ZC17        ZC26
+17    RS    ZC33        ZC36        ; Index - 1
+20    TU    ZC40        BB2         ; No. wds = 170_8
+21    RJ    BB          BB1         ; Read blk
+22    RA    BB2         ZC31        ; Address + 170_8
+23    IJ    ZC33        ZC21        ; n blks
+24    TP    ZC32        A           ; Remainder = 0 -> exit
+25    ZJ    ZC26        ZC
+26    TU    ZC32        BB2         ; Remainder -> par.
+27    RJ    BB          BB1         ; Read remainder
+30    MJ    0           ZC          ; Exit
+31    0     0           170         ; 120_10
+32    0     0           0           ; Remainder
+33    0     0           0           ; Index
+34    0     77777       0
+35    0     (30000)     0
+36    0     0           1
+37    0     1           0
+40    0     170         0
+CA ZC41
+
+END.
