@@ -4,7 +4,7 @@
 RE EN44600
 RE RQ44640
 RE WQ44650
-RE PM44660
+RE PM46655
 RE FR45160
 RE FX45340
 
@@ -45,12 +45,13 @@ CA EN40
 
 ; Routine 9: Read to Q (44603) - loads (Av) -> Q, Av <- Av + 1
 IA RQ
-0   TU    A           RQ1         ; Set source address from Av
-1   TP    00000       Q           ; Load (Av) -> Q
-2   RA    A           RQ4         ; Advance Av by 1
-3   MJ    0           EN36        ; Common exit (or console stop)
-4   00    00000       00001
-CA RQ5
+0   TP    A           RQ5         ; Save Av
+1   SP    RQ5         17          ; Shift Av into u-field (bits 29..15)
+2   TU    A           RQ3         ; Set source u-address
+3   TP    00000       Q           ; Load (Av) -> Q
+4   MJ    0           EN36        ; Common exit (or console stop)
+5   00    00000       00000
+CA RQ6
 
 ; Routine 10: Write from Q (44604) - stores Q -> (Av), Av <- Av + 1
 IA WQ
@@ -64,47 +65,71 @@ CA WQ5
 ; Routine 11: Changed-Word Post Mortem (44613 / EN13)
 ; Q = XX YYYYY ZZZZZ (XX=0 punch PTP, XX!=0 print PR), Av = word count
 IA PM
-0   TP    Q           PM34        ; Save Q parameter word
-1   TP    A           PM35        ; Save word count N
-2   ZJ    EN36        PM3         ; Exit immediately if N == 0
-3   TU    PM34        PM11        ; YYYYY -> u of compare load
-4   TV    PM34        PM12        ; ZZZZZ -> v of EJ compare
-5   SP    PM34        36          ; XX -> A (bits 5..0)
-6   QT    PM36        PM37        ; Save XX != 0 flag
-7   TP    PM40        PM22        ; Preset output instruction to PR
-10  ZJ    PM11        PM21        ; If XX == 0, switch output to PU
-11  TP    00000       A           ; Load word at YYYYY + k
-12  EJ    00000       PM25        ; Equal to word at ZZZZZ + k?
-13  TP    PM11        A           ; Mismatch: format address in A
-14  SA    PM42        17          ; Pack (YYYYY+k) << 15
-15  AT    PM12        PM33        ; Pack ZZZZZ+k in v
-16  TP    PM43        PM32        ; 12-digit octal counter
-17  LQ    PM33        3           ; Shift next octal digit into top 3 bits
-20  QT    PM44        A           ; Mask digit 0..7
-21  MJ    0           PM22        ; (or TP PM41 PM22 for PU)
-22  PR    0           A           ; Output octal digit
-23  IJ    PM32        PM17        ; Repeat for 12 octal digits
-24  PR    0           PM45        ; Output carriage return (45)
-25  RA    PM11        PM46        ; Advance YYYYY + k
-26  RA    PM12        PM47        ; Advance ZZZZZ + k
-27  IJ    PM35        PM11        ; Decrement word count N
-30  MJ    0           EN36        ; Return via common exit EN36
-31  TP    PM41        PM22        ; Switch output instruction to PU
-32  00    00000       00000       ; Digit loop counter
-33  00    00000       00000       ; Packed mismatch addresses
-34  00    00000       00000       ; Saved Q parameter
-35  00    00000       00000       ; Saved N count
-36  00    00000       00077       ; XX mask
-37  00    00000       00000       ; XX flag
-40  PR    0           A           ; Print instruction template
-41  PU    0           A           ; Punch instruction template
-42  00    00000       00000
-43  00    00000       00013       ; 12 digits (11..0)
-44  00    00000       00007       ; Octal digit mask
-45  00    00000       00045       ; Flexowriter carriage return
-46  00    00001       00000       ; +1 to u-address
-47  00    00000       00001       ; +1 to v-address
-CA PM50
+0   TP    Q           PM46        ; Save Q parameter word
+1   TP    A           PM47        ; Save word count N
+2   ZJ    PM3         EN36        ; If N != 0 continue -> PM3, else exit -> EN36
+3   TU    PM46        PM12        ; YYYYY -> u of Q load (PM12)
+4   SP    PM46        17          ; Shift ZZZZZ (bits 14..0) left 15 bits (17b) into u
+5   TU    A           PM13        ; ZZZZZ -> u of A load (PM13)
+6   TP    PM51        PM32        ; Preset output instruction to PR
+7   TP    PM46        Q           ; Load Q parameter word
+10  QT    PM66        PM54        ; Save 00 YYYYY ZZZZZ in PM54
+11  SP    PM46        36          ; Shift XX (bits 35..30) left 30 bits (36b) into bits 5..0
+12  TP    A           Q           ; Move to Q
+13  QT    PM53        A           ; Mask XX (00..77) -> A
+14  ZJ    PM15        PM42        ; If XX != 0 jump to PM15 (PR), else PM42 (PU)
+15  TP    00000       Q           ; Load (YYYYY + k) -> Q
+16  TP    00000       A           ; Load (ZZZZZ + k) -> A
+17  EJ    PM35        PM20        ; If (A) == (Q) skip print -> PM35
+20  TP    PM54        PM64        ; Copy 00 (YYYYY+k) (ZZZZZ+k) -> PM64
+21  TP    PM56        PM55        ; 12-digit octal counter (11..0)
+22  LQ    PM64        3           ; Rotate 36-bit word in Q left 3 bits & write back to PM64
+23  QT    PM57        PM65        ; Mask digit 0..7 -> PM65
+24  RA    PM65        PM63        ; Add Flex digit table base (PM70) -> PM65
+25  TP    PM50        00100       ; Copy TP 00000 PM65 to core 00100
+26  SP    PM65        17          ; Shift table addr (v) into u-field (bits 29..15)
+27  TU    A           00100       ; Set source u-address in core 00100
+30  TP    EN36        00101       ; Seed MJ 0 30000 return jump into core 00101
+31  RJ    00101       00100       ; Execute fetch in core 00100 and return
+32  PR    0           PM65        ; Output Flexowriter octal digit from PM65
+33  IJ    PM55        PM22        ; Repeat for 12 octal digits
+34  PR    0           PM60        ; Output carriage return (45)
+35  RA    PM12        PM61        ; Advance YYYYY + k
+36  RA    PM13        PM61        ; Advance ZZZZZ + k
+37  RA    PM54        PM67        ; Advance packed YYYYY+k and ZZZZZ+k
+40  IJ    PM47        PM15        ; Decrement word count N
+41  MJ    0           EN36        ; Return via common exit EN36
+42  TP    PM52        PM32        ; Switch output instruction to PU
+43  MJ    0           PM15        ; Continue compare loop
+44  00    00000       00000       ; Padding
+45  00    00000       00000       ; Padding
+46  00    00000       00000       ; Saved Q parameter
+47  00    00000       00000       ; Saved N count
+50  TP    00000       PM65        ; Template: Fetch Flex code -> PM65
+51  PR    0           PM65        ; Print instruction template
+52  PU    0           PM65        ; Punch instruction template
+53  00    00000       00077       ; XX mask
+54  00    00000       00000       ; Running 00 (YYYYY+k) (ZZZZZ+k)
+55  00    00000       00000       ; Digit loop counter
+56  00    00000       00013       ; 12 digits (11..0)
+57  00    00000       00007       ; Octal digit mask
+60  00    00000       00045       ; Flexowriter carriage return
+61  00    00001       00000       ; +1 to u-address
+62  00    77777       00000       ; u-field mask (bits 29..15)
+63  00    00000       PM70        ; Base address of Flex digit table
+64  00    00000       00000       ; Rotating shift register
+65  00    00000       00000       ; Scratch table pointer
+66  00    77777       77777       ; 30-bit address pair mask
+67  00    00001       00001       ; +1 to both YYYYY and ZZZZZ
+70  00    00000       00037       ; Flex 0
+71  00    00000       00052       ; Flex 1
+72  00    00000       00074       ; Flex 2
+73  00    00000       00070       ; Flex 3
+74  00    00000       00064       ; Flex 4
+75  00    00000       00062       ; Flex 5
+76  00    00000       00066       ; Flex 6
+77  00    00000       00072       ; Flex 7
+CA PM100
 
 ; Routine 6: Bioctal Paper Tape Loader (44601 -> FR = 45160-45333)
 ; Relocated from Ramo-Wooldridge FRI-0 (75160-75333, Revised 10-3-55)

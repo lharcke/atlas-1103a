@@ -1,5 +1,18 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/service_44600_1103a.use: Reconstruct the 1961 UNICODE
+	  drum-resident Console Service Routines (44600-45525) omitted from
+	  PX 1790 Vol. I pp. 123-127 using Remington Rand RR-126 (Apr 1956),
+	  RR-86 Rev. FLEXIE (Aug 1956), and Ramo-Wooldridge FRI-0 (Oct 1955),
+	  providing Bioctal Paper Tape Loader (44601), Flex Paper Tape Loader
+	  (44602), Read to Q (44603), Write from Q (44604), Changed-Word Post
+	  Mortem (44613 / EN36), and High-Speed Printer Octal Dump entry (44625).
+	* examples/README, Makefile (test-unicode-service44600): Document and
+	  verify stpaulasm assembly plus live execution of Write from Q,
+	  Read to Q, and Changed-Word Post Mortem in atlas.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* stpaulasm.c, stpaulasm.1, docs/stpaulasm.pdf: Add RR-126 RECO II
 	  (1 April 1956) pseudo-operations DE (fixed-point S and 28-8
 	  biased floating-point F decimal constants), START, END., and IP<subop>
