@@ -1,5 +1,8 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/compute_str_1103a.use, Makefile, examples/README:
+	Transcribe Compute String-Out Translator (4400-6730, PX 1790 pp. 458-500,
+	including all 23 alarm and 3 warning tables) and add make test-unicode-compute.
 	* examples/use/dim1_trans_1103a.use, examples/use/dim2_trans_1103a.use,
 	Makefile, examples/README: Transcribe Dimension String-Out No. 1
 	(4400-5026, PX 1790 pp. 435-449) and Dimension No. 2 Translator

@@ -1,0 +1,1346 @@
+# 1961 UNICODE Compute String-Out Translator (1103A)
+# Remington Rand Univac PX 1790 Vol. I, Section III.3.b, pp. 458-496
+
+RE IJ4400
+RE JA4410
+RE JB5234
+RE JC5770
+RE JI6114
+RE JJ6126
+RE JK6145
+RE JL6157
+RE JM6167
+RE JO6202
+RE JP6221
+RE JQ6243
+RE JR6257
+RE JS6276
+RE JT6310
+RE JU6322
+RE JV6340
+RE JW6350
+RE JX6363
+RE JY6401
+RE JZ6413
+RE IA6426
+RE IB6446
+RE IC6466
+RE ID6506
+RE IE6527
+RE IF6565
+RE IG6603
+RE IH6551
+RE II6631
+RE IK6617
+RE TJ6643
+RE JD6673
+
+# String-Out Subroutines & Working Regions (PX 1790 pp. 350-425)
+RE CT00714
+RE TF00500
+RE SY00510
+RE SZ00524
+RE EW03000
+RE WL03507
+RE WT03100
+RE RD00657
+RE RS02350
+RE GW02370
+RE RB00700
+RE GG02410
+RE TA01000
+RE TS01134
+RE TE02663
+RE VB00750
+RE RH00603
+RE TK01050
+RE UP00421
+RE UZ03067
+RE VL03600
+
+IA IJ
+0   MJ    0           CT          ; Exit
+1   RP    10035       IJ3         ; Clear temporaries
+2   TP    JC20        JD
+3   TP    JC1         EW3         ; Set EW3
+4   RJ    SY          SY1         ; Get first symbol
+5   EJ    JC2         JA567       ; Is it AND? When yes, go to alarm 23
+6   MJ    0           JA          ; No, go to JA
+CA IJ7
+
+IA JA
+0   TP    JC14        A           ; "40 0 0" -> A
+1   EJ    SY7         JA4         ; Is first symbol alpha-numeric?
+2   EJ    SY11        JA4
+3   MJ    0           JA567       ; No: go to alarm 23
+4   RJ    SY          SY1         ; Get next symbol
+5   EJ    JC30        JA21        ; Is next symbol delta .?
+6   TP    JC14        A           ; Put "40 0 0" -> A
+7   EJ    SZ7         JA165       ; Is symbol at hand alpha-numeric?
+10  EJ    SZ11        JA165
+11  TP    JC20        JD          ; Clear word index
+12  TP    SZ2         A           ; Put XS3 code of word at hand -> A
+13  EJ    JC34        JA36        ; ,
+14  EJ    JC35        JA36        ; ;
+15  EJ    JC13        JA47        ; (
+16  EJ    JC27        JA56        ; )
+17  RP    20002       JA413       ; - (upper and lower case)
+20  EJ    JC104       JA23
+21  TV    JC61        JA160       ; Set exit for GO TO END
+22  MJ    0           JA6         ; Go to check symbol at hand
+23  TP    JC14        A           ; Has next symbol a letter?
+24  EJ    SZ12        JA612
+25  TP    JC20        A           ; Are we inside pseudo op?
+26  TJ    JD17        JA32
+27  TJ    JD16        JA612       ; Are we inside subscr. var.?
+30  TJ    JD15        JA34        ; Are we inside funct.?
+31  MJ    0           JA612       ; None of them: go to alarm 1
+32  TJ    SY6         JA34        ; Has next symbol decimal point?
+33  MJ    0           JA612       ; Go to alarm 1
+34  TV    JC5         JA246       ; Set for handl. neg. no.
+35  MJ    0           JA157       ; Go to get next symbol
+36  TP    SY2         A           ; Is next symbol (?
+37  EJ    JC13        JA417
+40  EJ    JC27        JA425       ; Is next symbol )?
+41  EJ    JC34        JA425       ; Is next symbol ;?
+42  EJ    JC35        JA425       ; Is next symbol ,?
+43  TP    JC20        A           ; Is level meter != 0?
+44  TJ    JD1         JA157
+45  RJ    JB400       JB371       ; Place zero string-out word and clear counters
+46  MJ    0           JA157       ; Go to get next string-out word
+47  RA    JD1         JC21        ; Adv. Level Meter
+50  TP    SY2         A           ; Is next symbol (?
+51  EJ    JC13        JA417
+52  EJ    JC27        JA425       ; Is next symbol )?
+53  EJ    JC34        JA425       ; Is next symbol ;?
+54  EJ    JC35        JA425       ; Is next symbol ,?
+55  MJ    0           JA401       ; Go to further checks
+56  RS    JD1         JC21        ; Reduce Level Meter
+57  SJ    JA60        JA62        ; Is Level Meter >= 0?
+60  TP    JC20        JD1         ; No Level Meter neg; clear Level Meter
+61  MJ    0           JA427       ; Go to alarm 4
+62  TP    JC20        A           ; Are we not inside subscr. var.?
+63  EJ    JD16        JA76
+64  TP    JC20        JD16        ; We are inside; clear index "inside subscr."
+65  RS    JD22        JD20        ; Subtract counted no. of subscr. from given no. in storage
+66  ZJ    JA67        JA72        ; Is no. of subscripts correct?
+67  TP    JC20        JD20        ; No, clear counter of subscr. and stored no. of subscript
+70  TP    JC20        JD22
+71  MJ    0           JA433       ; Go to alarm 5
+72  TP    JC20        JD20        ; Yes, no. of subscr. O.K.: clear counter of subscripts
+73  TP    SY2         A           ; Is next symbol (?
+74  EJ    JC13        JA417       ; Go to alarm 2
+75  MJ    0           JA43
+76  EJ    JD15        JA115       ; Are we not inside funct.?
+77  RS    JD32        JD33        ; Is set-up format of funct. = given format?
+100 ZJ    JA120       JA121
+101 EJ    JD24        JA113       ; Come from JA115. Was pseudo oper. not in Combination List?
+102 TP    JC67        Q           ; Mask out last 2 digits
+103 QT    JD31        A
+104 EJ    JD21        JB505       ; Is no. of operands in pseudo op. correct?
+105 RJ    JB414       JB411       ; Clear Level Meter and counter of elements and inside pseudo
+106 MJ    0           JA440       ; Go to alarm 6-1/2
+107 RJ    JB414       JB412       ; Clear index inside pseudo and counter of elements
+110 TP    JC20        A           ; Is Level Meter = 0?
+111 EJ    JD1         JA72
+112 MJ    0           JA576       ; Go to alarm (4), emergency exit
+113 RS    JD21        JC31        ; Come from JA101 check for no. of elements <= 20(10)
+114 SJ    JA107       JA445
+115 TJ    JD17        JA101       ; Come from JA76 Are we really in pseudo op.?
+116 MJ    0           JA576       ; When not, something wrong, emergency exit
+117 0     0           0           ; Free
+120 RJ    JB424       JA564       ; Alarm 5-1/2
+121 TP    JC20        JD15        ; Clear counter "inside funct."
+122 MJ    0           JA72
+123 RA    JD1         JC21        ; Before GO TO END
+124 RJ    JB461       JB453       ; GO TO END: Put XS3 code of delta . in string-out
+125 RJ    EW          EW1         ; after checking whether zero word was already placed
+126 TP    JC20        A           ; Is Level Meter = 0?
+127 TJ    JD1         JA451
+130 RS    EW3         JC62        ; Set no. of words in string-out in v of WLO
+131 AT    JC21        A
+132 TV    A           WL
+133 RJ    WT          WT1         ; Bring string-out to tape
+134 MJ    0           IJ          ; Jump to EXIT
+135 RJ    JB410       JB406       ; Before EXTRA: Restore SY and SZ
+136 TP    JC20        JD30        ; EXTRA: Put 0 in extra Level Meter
+137 RJ    SY          SY1         ; Get next symbol
+140 TP    SZ2         A           ; Is symbol at hand (?
+141 EJ    JC13        JA146
+142 EJ    JC27        JA150       ; Is symbol at hand )?
+143 TP    SY2         A           ; Is next symbol delta .?
+144 EJ    JC30        JA123
+145 MJ    0           JA137
+146 RA    JD30        JC21        ; Adv. extra Level Meter
+147 MJ    0           JA143       ; Go to check next symbol delta .?
+150 TP    JC21        A           ; Is extra Level Meter > 1?
+151 TJ    JD30        JA155
+152 TP    JC30        A           ; Is next symbol delta .?
+153 EJ    SY2         JA124
+154 MJ    0           JA157       ; Restore and go to get next symbol
+155 RS    JD30        JC21        ; Reduce extra Level Meter
+156 MJ    0           JA143       ; Jump to check next symbol delta .?
+157 MJ    0           JA160       ; Before "go to get next symbol"
+160 MJ    0           JA4         ; Go to get next symbol
+161 RJ    JB410       JB406       ; Restore SY and SZ
+162 MJ    0           JA160       ; Go directly to get next symbol
+163 RJ    JB410       JB406       ; Restore SY and SZ
+164 MJ    0           JA157       ; Go to "before go to get next symbol" (const for JB515)
+165 TP    SZ2         A           ; Is symbol at hand AND?
+166 EJ    JC2         JA173
+167 TP    JC20        A           ; Is word index = 0?
+170 EJ    JD          JA177
+171 EJ    JD1         JA553       ; Is Level Meter = 0? Yes; warning alarm 2
+172 MJ    0           JA546       ; Go to warning alarm 1
+173 TP    JC20        JD          ; Clear word index
+174 TP    JC20        A           ; Is Level Meter = 0?
+175 EJ    JD1         JA36
+176 MJ    0           JA561       ; Go to warning alarm 3
+177 TP    JC21        JD          ; Put 1 in word index
+200 TP    JC14        A           ; Has symbol at hand a letter?
+201 EJ    SZ12        JA261
+202 TP    SY2         A           ; Is next symbol (?
+203 EJ    JC13        JA453
+204 TP    JC20        A           ; Is level = 0?
+205 EJ    JD1         JA461
+206 EJ    JD16        JA232       ; Are we not inside subscr. var.?
+207 RA    JD20        JC21        ; Adv. counter for subscripts by 1
+210 TP    JC20        A           ; Are we not inside function?
+211 EJ    JD15        JA227
+212 TP    JC21        A           ; Is counter of subscripts > 1?
+213 TJ    JD20        JA257
+214 RJ    JB405       JB401       ; Fixed Point No.: Save SY2-14 in JD2-14 and SZ2-14 -> SY2-14
+215 RJ    RD          RD1         ; Check fixed pt. const. format
+216 TP    SZ2         RS4         ; Convert to octal (fixed point)
+217 RJ    RS2         RS
+220 TP    RS3         A           ; Get CW for const. from Const. List
+221 RJ    GW          GW1
+222 TP    Q           EW2         ; Bring CW to string-out
+223 RJ    EW          EW1
+224 MJ    0           JB222       ; Jump to possible funct. jump out
+225 RA    JD21        JC21        ; Adv. counter of elements in pseudo
+226 MJ    0           JA235
+227 TP    JC24        A           ; Is counter of subscripts > 4?
+230 TJ    JD20        JA257
+231 MJ    0           JA214
+232 EJ    JD17        JA240       ; Are we not inside pseudo?
+233 TP    JC21        A           ; Is Level Meter = 1?
+234 EJ    JD1         JA225
+235 TP    JC20        A           ; Has no. a decimal point?
+236 TJ    SZ6         JA241
+237 MJ    0           JA214
+240 TV    JC101       JB222       ; Set jump for exit out of function
+241 RJ    JB405       JB401       ; Store SY, SZ
+242 RJ    RB          RB1         ; Check format floating point constant
+243 TP    SY2         GG4         ; Convert to floating point octal
+244 TP    SY3         GG5
+245 RJ    GG2         GG
+246 RJ    JA246       JA247       ; Inserted for eventual TN GG3 GG3
+247 TP    GG3         A           ; Go to assign CW and store it
+250 MJ    0           JA221
+251 TN    GG3         A           ; Case of neg. floating point no.
+252 MJ    0           JA221
+253 RJ    JB525       JB523       ; Exit When Case 5 in Dummy List: Mask out CW code
+254 QT    JC12        A
+255 EJ    JC43        JA317       ; Is it 61? Case 5 in Dummy List
+256 MJ    0           JA502       ; No, go to alarm 13
+257 RJ    JA436       JA433       ; Case fixed pt. const. no. of subscr. > 4 / > 1
+260 MJ    0           JA160
+261 EJ    SZ7         JA263       ; Is first char. a letter?
+262 MJ    0           JA476
+263 RJ    JB405       JB401       ; Store SY -> JD and SZ -> SY
+264 TP    JC20        A           ; Is Level Meter != 0?
+265 MJ    0           JB433       ; Jump to subroutine to check whether VARY OK
+266 EJ    TS4         JA274       ; Are we not in subprogram? (TS4 = 0?)
+267 TV    JC64        JB4         ; Set jump to alarm 21 in JB4 (JA312)
+270 TV    JC73        JB2         ; Set exit in case it is in Dummy List
+271 RJ    JB5         JB          ; Get CW from Dummy List or Comb. List
+272 TV    JC63        JB4         ; Restore address JB4
+273 MJ    0           JB325       ; Case 5 in Comb. List
+274 RJ    TA          TA1         ; Get file from Comb. List
+275 MJ    0           JA302       ; Pseudo oper. not in list; go to put it in
+276 TP    JC44        Q           ; In list: Mask out first digit of CW -> A
+277 QT    TA4         A
+300 EJ    JC45        JA314       ; Is CW 4---- type (pseudo)?
+301 MJ    0           JB303       ; Case 1 in list
+302 TP    JC13        A           ; Is next symbol (?
+303 EJ    JD2         JB45        ; Go to put pseudo op. in Comb. List
+304 TP    SZ2         TF1         ; Shortcut: Pseudo op. without following parent.
+305 TP    JC111       TF
+306 TP    VB          A           ; Place CW
+307 AT    JC36        TF2
+310 RJ    TE          TE1         ; Bring list in Comb. List
+311 MJ    0           JA274       ; Go again to get list from Comb. List
+312 TV    JC63        JB4         ; Restore addr. JB4
+313 MJ    0           JA542       ; Jump to alarm 21
+314 TP    JC13        A           ; Case pseudo in list: is next symbol (?
+315 EJ    JD2         JB470
+316 MJ    0           JB262       ; Jump to handle pseudo without following parent.
+317 TP    JC13        A           ; Case CW 61 in Dummy List: is next symbol (?
+320 EJ    JD2         JA322
+321 MJ    0           JA524       ; No, go to alarm 17
+322 TP    JC23        JD32        ; Set counter of elements in funct. to 3
+323 RJ    JB153       JB145       ; Save format of given funct.
+324 TV    JC20        JB253       ; Clear shift count
+325 TP    JC21        JD15        ; Set index "inside funct." to 1
+326 TP    TS2         JD26        ; Save XS3 code
+327 TP    TS3         EW2         ; Place CW in string-out and go to get next
+330 MJ    0           JB221
+331 EJ    JD17        JA343       ; Are we not inside pseudo op?
+332 TP    JC21        A           ; Is Level Meter = 1? (only inside pseudo?)
+333 EJ    JD1         JB526
+334 EJ    JD16        JA341       ; Are we inside subscr. variable?
+335 RJ    JB5         JB3         ; Get file from Comb. List or put it in when needed
+336 MJ    0           JB317       ; Case 4 in list
+337 EJ    JD16        JA610       ; Are we not inside subscr. var.? -> alarm
+340 MJ    0           JA363       ; Go on to check for TS4
+341 RJ    JB5         JB3         ; Get file from Comb. List
+342 MJ    0           JB360       ; Case 4(64) in list
+343 EJ    JD15        JA337       ; Are we not inside funct.?
+344 EJ    JD16        JA353       ; Are we not inside subscr. var.?
+345 EJ    TS4         JA351       ; Is TS4 = 0?
+346 TV    JC65        JB2         ; Set exit for case it is in Dummy List
+347 RJ    JB5         JB          ; Get file from dummy or Comb. List
+350 MJ    0           JB352       ; Case 6(64) in list (= 2(64) case)
+351 RJ    JB5         JB3         ; Get CW from Comb. List
+352 MJ    0           JA350
+353 TV    JC101       JB222       ; Set jump-out for funct. (to JB240)
+354 TP    JC20        A           ; Put zero -> A
+355 EJ    TS4         JA361       ; Is TS4 = 0?
+356 TV    JC74        JB2         ; Set exit in case it is in Dummy List
+357 RJ    JB5         JB          ; Get CW from Dummy List or Comb. List
+360 MJ    0           JB333       ; Case 6 in Comb. List
+361 RJ    JB5         JB3         ; Get CW from Comb. List
+362 MJ    0           JB311       ; Case 2 list
+363 EJ    TS4         JA367       ; Is TS4 = 0?
+364 TV    JC66        JB2         ; Set exit to 7(63) when in Dummy List
+365 RJ    JB5         JB          ; Get CW from Dummy List or Comb. List
+366 MJ    0           JB355       ; Case 7(64) in list
+367 RJ    JB5         JB3         ; Get CW from Comb. List
+370 MJ    0           JB355       ; Case 3(64) in list
+371 TP    TS3         Q           ; Exit when case 6 in Dummy List: Mask out CW code
+372 QT    JC12        A
+373 EJ    JC42        JA376       ; Is it 76 --- ?
+374 EJ    JC11        JA407       ; Is it 63 --- ?
+375 MJ    0           JA502       ; Go to alarm 13
+376 TP    JC13        A           ; Is next symbol (?
+377 EJ    JD2         JB162
+400 MJ    0           JA520       ; Jump to alarm 16
+401 TP    JC20        A           ; Come from JA55, zero -> A
+402 TJ    JD15        JA157       ; When open parenthesis found: Am I really inside something?
+403 TJ    JD16        JA157
+404 TJ    JD17        JA157
+405 MJ    0           JA576       ; No, jump to alarm 4
+406 0     0           0           ; Free
+407 TP    JC13        A           ; Is next symbol (?
+410 EJ    JD2         JA514
+411 TP    TS3         TA4         ; Put CW from dummy result to Comb. result
+412 MJ    0           JB531
+413 TP    SZ2         JI4         ; Alarm Entries: Alarm 1
+414 TU    JI          JB420
+415 RJ    JB424       JB415
+416 MJ    0           JA160
+417 TP    SZ2         JJ5         ; Alarm 2
+420 TP    SY2         JJ7
+421 TU    JJ          JB420
+422 RJ    JB424       JB415
+423 RJ    JA423       JA424
+424 MJ    0           JA157
+425 RJ    JA423       JA417       ; Alarm 2.5 or 3
+426 MJ    0           JA43
+427 TU    JL          JB420       ; Alarm 4
+430 RJ    JB424       JB415
+431 RJ    JA431       JA432
+432 MJ    0           JA43
+433 TP    JD27        JM4         ; Alarm 5
+434 TU    JM          JB420
+435 RJ    JB424       JB415
+436 RJ    JA436       JA437
+437 MJ    0           JA43
+440 TP    JD25        IA7         ; Alarm 6-1/2 or 18.5
+441 TU    IA          JB420
+442 RJ    JB424       JB415
+443 RJ    JA443       JA444
+444 MJ    0           JA107
+445 TP    TJ1         JK5         ; Alarm 6-3/4
+446 TU    JK          JB420
+447 RJ    JB424       JB415
+450 MJ    0           JA107
+451 RJ    JA431       JA427       ; Alarm 4.5 or 7
+452 MJ    0           JA134
+453 TP    SZ2         JQ4         ; Alarm 8
+454 TP    SZ3         JQ5
+455 TU    JQ          JB420
+456 RJ    JB424       JB415
+457 TV    JC102       JA246
+460 MJ    0           JA136
+461 TP    SZ2         JR4         ; Alarm 9
+462 TP    SZ3         JR5
+463 TU    JR          JB420
+464 RJ    JB424       JB415
+465 TV    JC102       JA246
+466 MJ    0           JA157
+467 RJ    JA436       JA433       ; Alarm 5.5 or 10
+470 TV    JC102       JA246
+471 MJ    0           JA157
+472 TP    SZ2         JT6         ; Alarm 11
+473 TU    JT          JB420
+474 RJ    JB424       JB415
+475 MJ    0           30000
+476 TP    SZ2         JU6         ; Alarm 12
+477 TU    JU          JB420
+500 RJ    JB424       JB415
+501 MJ    0           JB450
+502 TP    SZ2         JV4         ; Alarm 13
+503 TU    JV          JB420
+504 RJ    JB424       JB415
+505 RJ    JA505       JA506
+506 MJ    0           JB445
+507 TP    SZ2         JW4         ; Alarm 14
+510 TU    JW          JB420
+511 RJ    JB424       JB415
+512 RJ    JA512       JA513
+513 MJ    0           JB445
+514 TP    SZ2         JX6         ; Alarm 15
+515 TU    JX          JB420
+516 RJ    JB424       JB415
+517 MJ    0           JA135
+520 TP    SZ2         JY6         ; Alarm 16
+521 TU    JY          JB420
+522 RJ    JB424       JB415
+523 MJ    0           JA163
+524 TP    SZ2         JZ7         ; Alarm 17
+525 TU    JZ          JB420
+526 RJ    JB424       JB415
+527 MJ    0           JA163
+530 TP    SZ2         IA7         ; Alarm 18
+531 MJ    0           JA441
+532 TP    SZ2         IB4         ; Alarm 19 / 19-1/2
+533 TP    JD27        IB10
+534 TU    IB          JB420
+535 MJ    0           JB415
+536 TP    SZ2         IC4         ; Alarm 20 / 20-1/2
+537 TP    JD26        IC10
+540 TU    IC          JB420
+541 MJ    0           JB415
+542 TP    SZ2         ID10        ; Alarm 21
+543 TU    ID          JB420
+544 RJ    JB424       JB415
+545 MJ    0           JB445
+546 TP    SZ2         IF6         ; Warning alarm 1
+547 TP    SZ3         IF7
+550 TU    IF          JB420
+551 RJ    JB424       JB425
+552 MJ    0           JA177
+553 TP    SZ2         IG6         ; Warning alarm 2
+554 TP    SZ3         IG7
+555 TU    IG          JB420
+556 RJ    JB424       JB425
+557 RJ    JB400       JB371
+560 MJ    0           JA177
+561 TU    IK          JB420       ; Warning alarm 3
+562 RJ    JB424       JB425
+563 MJ    0           JA36
+564 TP    JD26        JO6         ; Alarm 5-1/2
+565 TU    JO          JB420
+566 MJ    0           JB415
+567 TU    IH          JB420       ; Alarm 23
+570 RJ    JB424       JB415
+571 MJ    0           JA134
+572 TP    SZ2         JP2         ; Alarm 7 or 12-1/2
+573 TU    JP          JB420
+574 RJ    JB424       JB415
+575 MJ    0           JB443
+576 RJ    JA431       JA60        ; Alarm 6 or 4.55
+577 MJ    0           JA72
+600 TP    SZ2         JS6         ; Alarm 10 or 17-1/2
+601 TU    JS          JB420
+602 RJ    JB424       JB415
+603 MJ    0           JA163
+604 TP    SZ2         IE4         ; Alarm 22
+605 TP    JD27        IE10
+606 TU    IE          JB420
+607 MJ    0           JB415
+610 RJ    JA431       JA60        ; Alarm 4-1/10
+611 MJ    0           JA135
+612 TP    JC1         JI4         ; Alarm entr. 1 for neg. sign
+613 TP    JC123       Q
+614 SP    SY2         102
+615 QS    A           JI4
+616 MJ    0           JA414
+617 TV    JB231       JB223       ; Alarm 11 1/2
+620 TP    SZ2         JT6
+621 TU    JT          JB420
+622 RJ    JB424       JB415
+623 MJ    0           JA135
+CA JA624
+
+IA JB
+0   RJ    TS          TS1         ; Get file from Dummy List
+1   MJ    0           JB3         ; not in Dummy List
+2   MJ    0           30000       ; RJ-come-back when in Dummy List
+3   RJ    TA          TA1         ; Get file from Comb. List
+4   MJ    0           JB6         ; Not in Comb. List: have CW made
+5   MJ    0           30000       ; RJ-come-back when in Comb. List
+6   TP    JC15        Q           ; Set mask in Q
+7   TP    JC13        A           ; Is next symbol (?
+10  EJ    JD2         JA542
+11  QT    SZ2         A           ; Mask out XS3 code of first digit
+12  TP    A           A
+13  RP    20005       JB15        ; Is it I, J, K, L, M?
+14  EJ    JC116       JB24
+15  TP    JC20        A           ; Are we not inside subscr. var.?
+16  EJ    JD16        JB22
+17  RJ    JB424       JA532       ; Print alarm (subscript not starting with I, J, K, L, M)
+20  RA    JD20        JC21        ; Adv. No. of subscr.
+21  MJ    0           JA161       ; Go and get next symbol
+22  TU    JC6         JB42        ; Setting for floating point variable
+23  MJ    0           JB35
+24  TP    JC20        A           ; Var. start with I, J, K, L, or M
+25  EJ    JD16        JB30        ; are we not inside subscr. var.?
+26  MJ    0           JB34        ; We are inside subscr. var.; jump to further handling
+27  MJ    0           JB34        ; Free (instr. unused)
+30  EJ    JD15        JB34        ; We are not inside sub.: are we not inside funct.?
+31  RJ    JB422       JA536       ; Print alarm
+32  TP    JC26        TA4         ; Put "65000" in TA4 and save it as CW in string-out
+33  MJ    0           JB220
+34  TU    JC5         JB42        ; We are not inside funct.: make fixed pt. var.
+35  TP    JC111       TF          ; Put 3 in u of TF
+36  TP    SZ2         TF1         ; Put XS3 code in TF1
+37  TP    JC20        TF3         ; Clear TF3
+40  RJ    RH          RH1         ; Check for format
+41  RJ    TK          TK1         ; Get CW
+42  AT    30000       TF2         ; Add 64--- or 65--- (in u 200 or 216) -> TF2
+43  RJ    TE          TE1         ; Add new floating point or fixed point variable to Comb. List
+44  MJ    0           JB3         ; Jump to get symbol from Comb. List
+45  TP    SZ2         TJ1         ; Save XS3 repr. of pseudo op. Pseudo op not in list
+46  RA    VB          JC36        ; Make up CW
+47  TP    A           TJ2         ; Used for updating last TF address (JB77)
+50  TP    JC110       TJ          ; Put 2 in u and v of TF0
+51  TV    JC32        JA157       ; Change exit 19
+52  RJ    JB400       JB376       ; Place zero string-out word for filling later
+53  TV    EW3         JB117       ; Save addr. of string-out word for later placing it
+54  TP    JC21        JD17        ; Set index "inside pseudo"
+55  TP    JC20        JD24        ; Set index "pseudo was in list" to zero since it was not
+56  MJ    0           JA161
+57  RJ    JB57        JA160       ; Only first time: get symbol after parent.
+60  TP    JD1         A           ; Put level Meter -> A
+61  EJ    JC21        JB64        ; Level = 1 ?
+62  EJ    JC20        JB462       ; Level = 0 ?
+63  MJ    0           JA160       ; Level > 1, go to get next
+64  TP    JC14        A           ; Level is 1: put "40 0 0" -> A
+65  EJ    SZ7         JB104       ; Is symbol at hand alpha-numeric?
+66  EJ    SZ11        JB70        ; Is symbol at hand a number?
+67  MJ    0           JA160       ; For all other symbols go to get next symbol
+70  TP    JC20        A           ; Has number decimal point?
+71  TJ    SZ6         JB101
+72  TU    JC33        JB75        ; No, set addr. for format code 2 in JB75
+73  RA    JB47        JC21        ; Adv. for next TJ word
+74  TV    JB47        JB75        ; Set next TJ word address in JB75
+75  TP    30000       30000       ; Place next TJ word
+76  RA    TJ          JC107       ; Adv. counters in TJ region in u
+77  RA    TJ2         JC21        ; (adv. count of elements) in v
+100 MJ    0           JA160
+101 TU    JC32        JB75        ; No. with dec. pt; set address for format code in JB75
+102 MJ    0           JB73
+103 RJ    TA          TA1         ; Is this used?
+104 TP    JC12        Q           ; Mask out CW
+105 QT    TA4         A
+106 EJ    JC25        JB112       ; Is CW 66?
+107 EJ    JC26        JB101       ; Is CW 65?
+110 EJ    JC10        JB72        ; Is CW 64?
+111 MJ    0           JB114       ; CW 77 left
+112 TU    JC37        JB75        ; Case funct. (66)
+113 MJ    0           JB73        ; Bring TA5 in next TF address
+114 SP    TA5         36          ; Case subscr. var. (77) set up "No. of subscr. 0 4"
+115 AT    JC24        TA5         ; and store in TA5 (TA5 used for temp. storage)
+116 MJ    0           JB112
+117 TP    TF2         30000       ; Come from JB462/463 (= patch to JB62): Put CW in saved str. address
+120 RJ    TE          TE1         ; Finish up bringing pseudo op in Comb. List
+121 TV    JC6         JB57        ; Restore 120 = JB57 for next pseudo not in list
+122 TV    JC6         JA157       ; Restore exit in "bef. bef. next"
+123 TV    JC72        JB47        ; Restore JB47 to TF2 in v
+124 MJ    0           JA160
+125 TP    JC13        A           ; Next symbol (? (Subroutine for equality jump series)
+126 EJ    JD2         JB136
+127 TP    TA4         Q           ; Mask out CW ind.
+130 QT    JC12        A
+131 EJ    JC25        30000       ; 66? (No ( following)
+132 EJ    JC26        30000       ; 65?
+133 EJ    JC10        30000       ; 64?
+134 EJ    JC12        JA520       ; 77?
+135 MJ    0           JA502       ; Others?
+136 TP    TA4         Q           ; Mask out CW ind. (With ( following)
+137 QT    JC12        A
+140 EJ    JC12        30000       ; 77?
+141 EJ    JC25        30000       ; 66?
+142 EJ    JC26        JA514       ; 65?
+143 EJ    JC10        JA514       ; 64?
+144 MJ    0           JA502       ; Others?
+145 TU    TS17        JB152       ; Entry for 61 funct.
+146 RA    JB152       JC3
+147 MJ    0           JB151
+150 TU    JC37        JB152       ; Entry for 66 funct.: Store given format of function
+151 TP    JC20        JD33        ; Clear JD33
+152 TV    30000       JD33        ; Store format of funct.
+153 MJ    0           30000       ; Exit for RJ use
+154 TP    TA3         JD26        ; I: Save XS3 code in funct. XS3 code-storage (Handling 66)
+155 TP    JC23        JD32        ; Put "3" in format of elements (for format "funct.")
+156 RJ    JB153       JB150       ; Go to store given funct. format
+157 TV    JC20        JB253       ; Clear shift count for next counted element
+160 TP    JC21        JD15        ; Set "inside funct." to 1
+161 MJ    0           JB220       ; Go to save CW
+162 TP    JC21        JD16        ; II: Set inside subscr. to 1 (Handling 76X)
+163 TP    TS2         JD27        ; Save XS3 code in subscr. var. XS3 code storage
+164 TP    JC75        Q           ; Save no. of elements in v of JD22
+165 QT    TS3         JD22
+166 LQ    JD22        36
+167 MJ    0           JA327       ; Go to save CW
+170 TP    JC20        A           ; III: Are we not inside subscript var.? (Handl. subscr.)
+171 EJ    JD16        JB521
+172 RA    JD20        JC21        ; Adv. counter of subscr. by 1
+173 TJ    JC22        JB220       ; Is 2 > no. of subscripts? (maximal 1)
+174 RJ    JB424       JA604       ; Jump to alarm 22
+175 MJ    0           JA161
+176 RA    JD20        JC21        ; IV: Adv. counter of subscr. by 1
+177 TJ    JC7         JB220       ; Is 5 > no. of subscripts (max. 4)?
+200 MJ    0           JB174       ; No, jump to alarm 22 via JB174
+201 TP    TA3         JD27        ; V: Save XS3 code
+202 TP    JC21        JD16        ; Set "inside subscr." to 1
+203 TP    JC40        Q           ; Store no. of subscripts
+204 QT    TA5         JD22
+205 EJ    JC21        JB224       ; Is No. of subscr. = 1?
+206 TJ    JC24        JB232       ; Is 4 > no. of subscr.? (case 2 or 3 subscr.)
+207 MJ    0           JB235       ; Case 4 subscripts
+210 TP    JC21        JD17        ; VII: Set "inside pseudo" to 1
+211 TP    TA3         JD25        ; Save XS3 code in pseudo op XS3 code storage
+212 TP    TA4         JD31        ; Save CW code in pseudo op CW code storage
+213 TP    JC21        JD24        ; Set index "pseudo was in list"
+214 MJ    0           JB220       ; Go to save CW
+215 TP    JC20        A           ; VI: Clear A
+216 EJ    JD16        JB220       ; Are we not inside subscr. var.?
+217 MJ    0           JB176       ; Jump to IV
+220 TP    TA4         EW2         ; Save 1 CW
+221 RJ    EW          EW1         ; RJ for exit with funct. (jumps to JB240)
+222 RJ    JB222       JB223       ; and used by pseudo JB470 as exit, v rest by JA617
+223 MJ    0           JA163
+224 RJ    JB223       JB220       ; Save 2 CW's
+225 RA    JB220       JC
+226 RJ    JB223       JB220
+227 TU    JC41        JB220       ; Restore JB220
+230 TV    JC41        JB223       ; Restore JB223
+231 MJ    0           JA163
+232 RJ    JB223       JB220       ; Save 3 CW's
+233 RA    JB220       JC
+234 MJ    0           JB224
+235 RJ    JB223       JB220       ; Save 4 CW's: Form funct. format for comp. with given one
+236 RA    JB220       JC
+237 MJ    0           JB232
+240 TU    EW3         JB242       ; Come from JB222 (when funct. jump out was set)
+241 TP    JC12        Q           ; Mask out CW code of CW just placed in string-out
+242 QT    30000       A
+243 EJ    JC13        JB256       ; 77
+244 EJ    JC42        JB256       ; 76
+245 EJ    JC77        JB260       ; 67
+246 EJ    JC26        JB260       ; 65
+247 EJ    JC1         JB260       ; 63
+250 MJ    0           JB223       ; Others (ignore and go on)
+251 RA    JB253       JC23        ; Come from JB256 or JB260. Adv. shift count
+252 TP    30000       Q           ; Put 1 or 4 in Q
+253 LQ    Q           30000       ; Shift (set to 0 when funct. symbol found)
+254 RA    JD32        Q           ; Add code no. to "counter" of element in funct.
+255 MJ    0           JB223       ; Go back to exit of "save CW"
+256 TU    JC72        JB252       ; Cases 77, 76, (4)
+257 MJ    0           JB251
+260 TU    JC73        JB252       ; Cases 67, 65, 63 (1)
+261 MJ    0           JB251
+262 TP    JC67        Q           ; Come from JA316: Mask out last 2 digits for pseudo
+263 QT    TA4         A
+264 ZJ    JA530       JB220       ; When last 2 bits = 0, go to put CW in string-out
+265 TP    JC12        Q           ; Come from JB307 or JB331: Mask out first 2 bits of symbol at hand
+266 QT    TA4         A
+267 EJ    JC12        JB274       ; 77
+270 EJ    JC25        JB274       ; 66
+271 EJ    JC26        JB274       ; 65
+272 EJ    JC10        JB274       ; 64
+273 MJ    0           30000
+274 TP    JC71        Q           ; Is symbol defined by special equation?
+275 QT    TA5         A
+276 ZJ    JB273       JA507
+277 RJ    JB223       JB220       ; Come from JB141, save CW
+300 RJ    JA154       JA617       ; Give alarm concerning skipping inside parent.
+301 TV    JB302       JA154       ; Restore exit of alarm
+302 MJ    0           JA157       ; Go to EXTRA. Checks for special equations
+303 RJ    JB467       JB464       ; 1: 66, 65, 64 Not followed by (
+304 MJ    0           JB305       ; Free
+305 TV    JC52        JB140       ; 77 Followed by (
+306 TV    JC46        JB141       ; 66 Followed by (
+307 RJ    JB273       JB265       ; Check whether symbol has special equat.
+310 MJ    0           JB125
+311 TV    JC55        JB131       ; 2: 66 Not followed by (
+312 TV    JC54        JB132       ; 65 Not followed by (
+313 TV    JC50        JB133       ; 64 Not followed by (
+314 TV    JC52        JB140       ; 77 Followed by (
+315 TV    JC55        JB141       ; 66 Followed by (
+316 MJ    0           JB125
+317 TV    JC54        JB131       ; 4: 66 Not followed by (
+320 TV    JC54        JB132       ; 65 Not followed by (
+321 TV    JC53        JB133       ; 64 Not followed by (
+322 TV    JC52        JB140       ; 77 Followed by (
+323 TV    JC60        JB141       ; 66 Followed by (
+324 MJ    0           JB125
+325 RJ    JB467       JB464       ; 5: 66, 65, 64 Not followed by (
+326 MJ    0           JB327       ; Free
+327 TV    JC52        JB140       ; 77 Followed by (
+330 TV    JC46        JB141       ; 66 Followed by (
+331 RJ    JB273       JB265       ; Check whether symbol has special equat.
+332 MJ    0           JB125
+333 TV    JC55        JB131       ; 6: 66 Not followed by (
+334 TV    JC54        JB132       ; 65 Not followed by (
+335 TV    JC50        JB133       ; 64 Not followed by (
+336 TV    JC52        JB140       ; 77 Followed by (
+337 TV    JC55        JB141       ; 66 Followed by (
+340 MJ    0           JB125
+341 TP    TS3         Q           ; Case 63: Mask out (dummy) CW code (Entries for EJ series)
+342 MJ    0           JB344
+343 TP    TA4         Q           ; Case 64: Mask out CW code
+344 QT    JC12        A
+345 EJ    30000       JB347       ; 63--- or 64--- (has been set before entering here)
+346 MJ    0           JA502       ; Jump to alarm 13
+347 TP    JC13        A           ; Is next symbol (?
+350 EJ    JD2         JA514       ; Jump to alarm 15
+351 MJ    0           30000
+352 TU    JC46        JB345       ; 2(64) or 6(64)
+353 TV    JC50        JB351
+354 MJ    0           JB343
+355 TU    JC46        JB345       ; 3(64) or 7(64)
+356 TV    JC51        JB351
+357 MJ    0           JB343
+360 TU    JC46        JB345       ; 4(64)
+361 TV    JC53        JB351
+362 MJ    0           JB343
+363 TU    JC47        JB345       ; 6(63)
+364 TV    JC50        JB351
+365 MJ    0           JB503       ; Jump first to place TS3 -> TA4, then go to further handling
+366 TU    JC47        JB345       ; 7(63)
+367 TV    JC51        JB351
+370 MJ    0           JB503
+371 TU    EW3         JB373       ; Come from JA45: Place zero string-out word
+372 TP    JC20        A           ; Was last string-out word a zero?
+373 EJ    30000       JB400
+374 RP    10017       JB376       ; Clear counters and indices and storages
+375 TP    JC20        JD15
+376 TP    JC20        EW2         ; Place zero string-out word
+377 RJ    EW          EW1
+400 MJ    0           30000       ; Only used in RJ when found, or AND and Level Meter = 0
+401 RP    30013       JB403       ; Save SY, SZ
+402 TP    SY2         JD2
+403 RP    30013       JB405
+404 TP    SZ2         SY2
+405 MJ    0           30000
+406 RP    30013       JB410       ; Restore SY, SZ
+407 TP    JD2         SY2
+410 MJ    0           30000
+411 TP    JC20        JD1         ; Clear level meter
+412 TP    JC20        JD21        ; Clear counter of elements inside pseudo
+413 TP    JC20        JD17        ; Clear inside pseudo
+414 MJ    0           30000
+415 MJ    0           JB427       ; Alarm Print
+416 TP    WL1         II4
+417 RJ    UP2         UP
+420 TP    30000       UP3
+421 RJ    UP2         UP
+422 RJ    JB422       JB423       ; Exit both when funct. jump out should not be restored
+423 TV    JC100       JB222       ; Restore funct. jump out (in case it was set)
+424 MJ    0           30000       ; Exit both
+425 TP    II1         UP3         ; Entrance alarm print warning
+426 MJ    0           JB416
+427 RJ    UZ          UZ1         ; Entrance alarm print error
+430 TP    II          UP3
+431 MJ    0           JB416
+432 0     0           0           ; Free completely
+433 TJ    JD1         JA331       ; VARY check: Is Level Meter = 0?
+434 TP    JC20        JB441       ; Set RP 2(n) JB443
+435 TU    VL          JB441
+436 RS    JB441       JC56
+437 AT    JC103       JB441
+440 TP    SZ2         A           ; Put XS3 symbol at hand -> A
+441 0     0           0           ; Is it equal one in given list? (Concerning VARY)
+442 EJ    VL1         JA572       ; Yes, go to alarm 12-1/2 = 7
+443 TP    JC20        A           ; All OK, restore A to 0
+444 MJ    0           JA266       ; Go back to routine
+445 TP    JD2         A           ; Alarm exit when SY stored otherwise
+446 EJ    JC13        JA135       ; Is next symbol (? If yes, go to skip contents of parent.
+447 MJ    0           JA163
+450 TP    SY2         A           ; Alarm exit when SY not stored otherwise
+451 EJ    JC13        JA136       ; Is next symbol (? If yes, go to skip contents of parent.
+452 MJ    0           JA157
+453 TU    EW3         JB455       ; Place address of last string-out word in JB455
+454 TP    JC20        A           ; Clear A
+455 EJ    30000       JB460       ; Was last string-out word = zero? If yes, skip placing another
+456 TP    JC20        EW2         ; Place zero-string-out word
+457 RJ    EW          EW1
+460 TP    JC30        EW2         ; Put XS3 code of delta . in EW2
+461 MJ    0           30000       ; Jump back to routine
+462 RP    30030       JB117       ; Place TJ region in TF region after pseudo was built up
+463 TP    TJ          TF
+464 TV    JC106       JB131       ; Patch, come from JB303 or JB325: Setting 66, 65, 64 with no (
+465 TV    JC54        JB132
+466 TV    JC54        JB133
+467 MJ    0           30000
+470 RJ    JB222       JB210       ; Come from JA315 jump to do normal handling of pseudo
+471 TV    JC32        JA157       ; Set pseudo jump-out in JA157
+472 RP    30025       JB474       ; Store format of all possible CW + 24 operands
+473 TP    TA4         JD35
+474 RA    JB462       JC22        ; Set jump over "bring list in Comb. List"
+475 TP    JC115       Q           ; Put mask 77700 -> Q
+476 QT    TA4         TJ2         ; Set first 3 digits of CW in TJ2 (set up for format)
+477 RJ    JB124       JB56        ; Go back to routine
+500 TV    JC6         JB124       ; Rest JB124 (RJ exit)
+501 RS    JB462       JC22        ; Reset jump to bring list in Comb. List
+502 MJ    0           JA160       ; Go to get next symbol
+503 TP    TS3         TA4         ; Set dummy CW's aside for storing in string-out
+504 MJ    0           JB341
+505 TP    JC114       JB510       ; Come from JA104; preset JB510
+506 TP    JC67        Q           ; Set index for no. of operands (mask 00 00077)
+507 QT    TJ2         JD34
+510 RS    JD35        TJ2         ; Preset by JB505: Compare set up pseudo op in TJ2-25
+511 ZJ    JA440       JB512       ; Are the values equal?
+512 RA    JB510       JC107       ; Adv. to next val.
+513 IJ    JD34        JB510       ; Are all val. handled?
+514 MJ    0           JA107       ; Test OK, go on in routine
+515 TP    JC21        JD30        ; Set extra Level Meter = 1 (Special entrance EXTRA)
+516 RJ    JB410       JB406       ; Restore SY, SZ
+517 RS    JD1         JC21        ; Restore Level Meter
+520 MJ    0           JA137       ; Jump to extra
+521 RJ    JB422       JA536       ; Jump to alarm 20 for subscr. in funct.
+522 MJ    0           JB32        ; Go to set dummy 65000 in TA4
+523 TV    JC63        JB4         ; Patch for JA253; restore exit in JB4
+524 TP    TS3         Q           ; Prepare masking of CW code
+525 MJ    0           30000       ; Go back
+526 RA    JD21        JC21        ; Patch for JA333: Adv. no. of elements in pseudo
+527 TP    JC21        A           ; Put 1 -> accumulator
+530 MJ    0           JA334       ; Go back to routine
+531 TP    JC20        A           ; Patch for JB351: Clear A
+532 EJ    JD16        JB220       ; Are we not in subscr. var.? Then save CW, case 63
+533 MJ    0           JB172       ; We are in subscr. var.: handle case 63 for subscr.
+CA JB534
+
+IA JC
+0   0     1           0
+1   0     WL3         WL3
+2   24    50277       77777       ; XS3 code AND
+3   0     2           0
+4   0     3           0
+5   0     JC10        JA251
+6   0     JC26        JA160
+7   0     0           5
+10  0     0           64000
+11  0     0           63000
+12  0     0           77000
+13  17    77777       77777       ; XS3 (
+14  40    0           0
+15  77    0           0
+16  34    0           0
+17  50    0           0
+20  0     0           0           ; Zero
+21  0     0           1           ; One
+22  0     0           2
+23  0     0           3
+24  0     0           4
+25  0     0           66000
+26  0     0           65000
+27  43    77777       77777       ; XS3 )
+30  01    22777       77777       ; XS3 delta .
+31  0     0           25          ; Used by JA113
+32  0     JC21        JB57
+33  0     JC22        JB135
+34  21    77777       77777       ; XS3 ,
+35  23    77777       77777       ; XS3 ;
+36  0     0           00100
+37  0     TA5         0
+40  0     0           77777
+41  0     TA4         JA163
+42  0     0           76000
+43  0     0           61000
+44  0     0           70000
+45  0     0           40000
+46  0     JC10        JB154       ; I
+47  0     JC11        JB162       ; II
+50  0     0           JB170       ; III
+51  0     0           JB176       ; IV
+52  0     0           JB201       ; V
+53  0     0           JB215       ; VI
+54  0     0           JB220       ; Save 1 CW
+55  0     0           JA502
+56  0     VL1         0           ; For checking VARY range
+57  0     0           JB210
+60  0     0           JB277
+61  0     0           JA124
+62  0     WL          WL
+63  0     0           JB6
+64  0     0           JA312
+65  0     0           JB363
+66  0     0           JB366
+67  0     0           00077
+70  0     0           JB262
+71  04    0           0
+72  0     JC24        TJ2
+73  0     JC21        JA253
+74  0     0           JA371
+75  0     0           00700
+76  0     70000       0
+77  0     0           67000
+100 0     0           JB223
+101 0     0           JB240
+102 0     0           JA247
+103 RP    20000       JB443
+104 02    77777       77777       ; Lower case
+105 0     77777       77777       ; Upper case
+106 0     0           JA600
+107 0     1           1
+110 0     2           2
+111 0     3           3
+112 0     JC20        TE1
+113 0     JC21        0
+114 RS    JD35        TJ2
+115 0     0           77700       ; Mask
+116 34    0           0           ; Comparisons for I, J, K, L, M
+117 44    0           0
+120 45    0           0
+121 46    0           0
+122 47    0           0
+123 0     77777       77777       ; For neg. sign alarm 1
+CA JC124
+
+IA JI
+0   0     JI1         0
+1   40    JI2         10
+2   65    73472       55146       ; Alarm 1: Symbol [ ] illegal in compute sentence
+3   01    77777       77777
+4   0     0           0           ; SZ2
+5   01    34464       63032
+6   24    46013       45001
+7   26    51475       26766
+10  30    01653       05066
+11  30    50263       02201
+CA JI12
+
+IA JJ
+0   0     JJ1         0
+1   40    JJ2         15
+2   24    27442       42630       ; Alarm 2: Adjacent symbols [ ] [ ] meaningless
+3   50    66016       57347
+4   25    51466       50177
+5   0     0           0           ; SZ2
+6   01    77777       77777
+7   0     0           0           ; SY2
+10  01    47302       45034
+11  50    32463       06565
+12  01    34500       12651
+13  47    52676       63001
+14  01    01010       10101
+15  65    30506       63050
+16  26    30220       17777
+CA JJ17
+
+IA JK
+0   0     JK1         0
+1   40    JK2         10
+2   52    65306       72751       ; Alarm 3: Pseudo operation [ ] has too many elements
+3   01    51523       05424
+4   66    34515       00177
+5   0     0           0           ; TJ1
+6   01    33246       50166
+7   51    51014       72450
+10  73    01304       63047
+11  30    50666       52277
+CA JK12
+
+IA JL
+0   0     JL1         0
+1   40    JL2         6
+2   52    24543       05066       ; Alarm 4: Parentheses not properly paired
+3   33    30653       06501
+4   50    51660       15254
+5   51    52305       44673
+6   01    52243       45430
+7   27    22017       77777
+CA JL10
+
+IA JM
+0   0     JM1         0
+1   40    JM2         11
+2   70    24543       42425       ; Alarm 5: Variable [ ] has incorrect number of subscripts
+3   46    30017       77777
+4   0     0           0           ; JD27
+5   01    33246       50134
+6   50    26515       45430
+7   26    66015       06747
+10  25    30540       15131
+11  01    65672       56526
+12  54    34526       66522
+CA JM13
+
+IA JO
+0   0     JO1         0
+1   40    JO2         15
+2   24    54326       74730       ; Alarm 6: Arguments of function [ ] do not agree
+3   50    66650       15131
+4   01    31675       02666
+5   34    51500       17777
+6   0     0           0           ; JD26
+7   01    27510       15051
+10  66    01243       25430
+11  30    01713       46633
+12  01    01010       10101
+13  01    01010       10101
+14  52    54307       03451
+15  67    65016       76524
+16  32    30220       17777
+CA JO17
+
+IA JP
+0   0     JP1         0
+1   40    JP2         20
+2   0     0           0           ; SZ2
+3   01    26245       05051       ; Alarm 7: [ ] Cannot be computed here...
+4   66    01253       00126
+5   51    47526       76630
+6   27    01333       05430
+7   21    01653       45026
+10  30    01663       33001
+11  65    30506       63050
+12  26    30013       46501
+13  01    01010       10101
+14  34    50016       63330
+15  01    54245       03230
+16  01    51310       12401
+17  70    24547       30165
+20  66    24663       04730
+21  50    66227       77777
+CA JP22
+
+IA JQ
+0   0     JQ1         0
+1   40    JQ2         12
+2   26    51506       56624       ; Alarm 8: Constant [ ] is followed by open parenthesis
+3   50    66017       77777
+4   0     0           0           ; SZ2
+5   0     0           0           ; SZ3
+6   01    34650       13151
+7   46    46517       13027
+10  01    25730       15152
+11  30    50015       22454
+12  30    50663       33065
+13  34    65227       77777
+CA JQ14
+
+IA JR
+0   0     JR1         0
+1   40    JR2         15
+2   26    51506       56624       ; Alarm 9: Constant [ ] appears as variable to be computed
+3   50    66017       77777
+4   0     0           0           ; SZ2
+5   0     0           0           ; SZ3
+6   01    24525       23024
+7   54    65012       46501
+10  70    24543       42425
+11  46    30016       65101
+12  25    30010       10101
+13  01    01010       10101
+14  01    01010       10101
+15  26    51475       26766
+16  30    27220       17777
+CA JR17
+
+IA JS
+0   0     JS1         0
+1   40    JS2         10
+2   24    54326       74730       ; Alarm 10: Arguments of function [ ] do not appear
+3   50    66650       15131
+4   01    31675       02666
+5   34    51500       17777
+6   0     0           0           ; SZ2
+7   01    27510       15051
+10  66    01245       25230
+11  24    54227       77777
+CA JS12
+
+IA JT
+0   0     JT1         0
+1   40    JT2         10
+2   24    54326       74730       ; Alarm 11: Arguments of function [ ] are superfluous
+3   50    66650       15131
+4   01    31675       02666
+5   34    51500       17777
+6   0     0           0
+7   01    24543       00165
+10  67    52305       43146
+11  67    51676       52201
+CA JT12
+
+IA JU
+0   0     JU1         0
+1   40    JU2         14
+2   24    46523       32450       ; Alarm 12: Alphanumeric symbol [ ] has digit as first character
+3   67    47305       43426
+4   01    65734       72551
+5   46    01777       77777
+6   0     0           0           ; SZ2
+7   01    33246       50127
+10  34    32346       60124
+11  65    01313       45465
+12  66    01010       10101
+13  01    01010       10101
+14  26    33245       42426
+15  66    30542       27777
+CA JU16
+
+IA JV
+0   0     JV1         0
+1   40    JV2         6
+2   65    73472       55146       ; Alarm 13: Symbol [ ] incorrectly used
+3   01    77777       77777
+4   0     0           0           ; SZ2
+5   01    34502       65154
+6   54    30266       64673
+7   01    67653       02722
+CA JV10
+
+IA JW
+0   0     JW1         0
+1   40    JW2         11
+2   70    24543       42425       ; Alarm 14: Variable [ ] is not defined by an equation
+3   46    30017       77777
+4   0     0           0           ; SZ2
+5   01    34650       15051
+6   66    01273       03134
+7   50    30270       12573
+10  01    24500       13053
+11  67    24663       45150
+12  22    77777       77777
+CA JW13
+
+IA JX
+0   0     JX1         0
+1   40    JX2         14
+2   65    34503       24630       ; Alarm 15: Single valued variable [ ] is followed by open parenthesis
+3   01    70244       66730
+4   27    01702       45434
+5   24    25463       00177
+6   0     0           0           ; SZ2
+7   01    34650       13151
+10  46    46517       13027
+11  01    25730       12450
+12  01    51523       05001
+13  01    01010       10101
+14  52    24543       05066
+15  33    30653       46522
+CA JX16
+
+IA JY
+0   0     JY1         0
+1   40    JY2         10
+2   65    67256       52654       ; Alarm 16: Subscripts of variable [ ] do not appear
+3   34    52666       50151
+4   31    01702       45434
+5   24    25463       00177
+6   0     0           0           ; SZ2
+7   01    27510       15051
+10  66    01245       25230
+11  24    54227       77777
+CA JY12
+
+IA JZ
+0   0     JZ1         0
+1   40    JZ2         11
+2   24    54326       74730       ; Alarm 17: Arguments of dummy function [ ] do not appear
+3   50    66650       15131
+4   01    27674       74773
+5   01    31675       02666
+6   34    51500       17777
+7   0     0           0           ; SZ2
+10  01    27510       15051
+11  66    01245       25230
+12  24    54227       77777
+CA JZ13
+
+IA IA
+0   0     IA1         0
+1   40    IA2         16
+2   31    51544       72466       ; Alarm 18: Format of pseudo operation [ ] does not agree
+3   01    51310       15265
+4   30    67275       10151
+5   52    30542       46634
+6   51    50017       77777
+7   0     0           0           ; SZ2 for 18; JD25 for 6-1/2
+10  01    27513       06501
+11  50    51660       12432
+12  54    30300       10101
+13  01    01010       10101
+14  01    71346       63301
+15  52    54307       03451
+16  67    65016       76524
+17  32    30220       17777
+CA IA20
+
+IA IB
+0   0     IB1         0
+1   40    IB2         16
+2   65    67256       52654       ; Alarm 19: Subscript [ ] of variable [ ] is not properly written
+3   34    52660       17777
+4   0     0           0           ; SZ2
+5   01    51310       17024
+6   54    34242       54630
+7   01    77777       77777
+10  0     0           0           ; JD27
+11  01    34650       15051
+12  66    01525       45152
+13  30    54467       30101
+14  01    01010       10101
+15  01    01010       10101
+16  71    54346       66630
+17  50    22017       77777
+CA IB20
+
+IA IC
+0   0     IC1         0
+1   40    IC2         16
+2   24    54326       74730       ; Alarm 20: Argument [ ] of function [ ] appears as subscript
+3   50    66017       77777
+4   0     0           0           ; SZ2
+5   01    51310       13167
+6   50    26663       45150
+7   01    77777       77777
+10  0     0           0           ; JD26
+11  01    24525       23024
+12  54    65012       46501
+13  01    01010       10101
+14  01    01010       10101
+15  01    01010       10101
+16  65    67256       52654
+17  34    52662       27777
+CA IC20
+
+IA ID
+0   0     ID1         0
+1   40    ID2         17
+2   31    67502       66634       ; Alarm 21: Function or subscripted variable [ ] not mentioned
+3   51    50015       15401
+4   65    67256       52654
+5   34    52663       02701
+6   70    24543       42425
+7   46    30017       77777
+10  0     0           0           ; SZ2
+11  01    33246       50150
+12  51    66010       10101
+13  01    01010       10101
+14  25    30305       00152
+15  54    30703       45167
+16  65    46730       14730
+17  50    66345       15030
+20  27    22017       77777
+CA ID21
+
+IA IE
+0   0     IE1         0
+1   40    IE2         20
+2   65    67256       52654       ; Alarm 22: Subscript [ ] of variable [ ] exceeds allowed no.
+3   34    52660       17777
+4   0     0           0           ; SZ2
+5   01    51310       17024
+6   54    34242       54630
+7   01    77777       77777
+10  0     0           0           ; JD27
+11  01    30722       63030
+12  27    65012       44646
+13  51    71302       70101
+14  01    01010       10101
+15  01    01010       10101
+16  50    67472       53054
+17  01    51310       16567
+20  25    65265       43452
+21  66    65220       17777
+CA IE22
+
+IA IH
+0   0     IH1         0
+1   40    IH2         12
+2   31    34546       56601       ; Alarm 23: First symbol is wrong. Sentence is not checked further
+3   65    73472       55146
+4   01    34650       17154
+5   51    50322       20165
+6   30    50663       05026
+7   30    01505       16601
+10  31    67546       63330
+11  54    01010       10101
+12  01    01010       12633
+13  30    26453       02722
+CA IH14
+
+IA IF
+0   0     IF1         0
+1   40    IF2         14
+2   26    51474       72401       ; Warning Alarm 1: Comma assumed between [ ] and preceding symbol
+3   24    65656       74730
+4   27    01253       06671
+5   30    30500       17777
+6   0     0           0           ; SZ2
+7   0     0           0           ; SZ3
+10  01    24502       70152
+11  54    30263       02734
+12  50    32010       10101
+13  01    01010       10101
+14  01    01010       10165
+15  73    47255       14622
+CA IF16
+
+IA IG
+0   0     IG1         0
+1   40    IG2         12
+2   41    24502       74101       ; Warning Alarm 2: "And" assumed between [ ] and preceding symbol
+3   24    65656       74730
+4   27    01253       06671
+5   30    30500       17777
+6   0     0           0           ; SZ2
+7   0     0           0           ; SZ3
+10  01    24502       70152
+11  54    30263       02734
+12  50    32016       57347
+13  25    51462       20177
+CA IG14
+
+IA IK
+0   0     IK1         0
+1   40    IK2         10
+2   41    24502       74101       ; Warning Alarm 3: "And" inside parentheses replaced by comma
+3   34    50653       42730
+4   01    52245       43050
+5   66    33306       53065
+6   01    54305       24624
+7   26    30270       12573
+10  01    01010       10101
+11  26    51474       72422
+CA IK12
+
+IA II
+0   0     II2         6           ; Alarm Heading (real alarm)
+1   0     II2         10          ; Alarm Heading (warning)
+2   65    30506       63050       ; Sentence delta delta [ ] delta delta delta (compute)
+3   26    30010       17777
+4   0     0           0
+5   01    01011       72651
+6   47    52676       63043
+7   01    01777       77777
+10  71    24545       03450
+11  32    21010       17777
+CA II12
+
+IA TJ
+CA TJ30
+
+IA JD
+CA JD36
+
+END.
