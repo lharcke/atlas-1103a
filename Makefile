@@ -378,6 +378,7 @@ test-u1519-ch3: all
 	@rm -f md tw u1519_ch3_1.out u1519_ch3_2.out u1519_ch3_3.out
 	@echo "U-1519 Chapter 3 Master Clear, Print-Fault, and MCT-Fault test passed!"
 
+
 test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"

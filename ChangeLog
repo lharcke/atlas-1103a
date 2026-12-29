@@ -1,5 +1,14 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* atlas.c (repeat_cycle): Execute F1 directly at RP completion and
+	  leave PAK set to 40000/70000/60000/50000 (for j=0..3) when F1 is
+	  not a taken jump, matching PX 40 Sec. 4.f.(5) (p. 57).
+	* Makefile (test-px40-ch4): Verify LA high-v redirect (PX 40 p. 50)
+	  and RP non-jump F1 fallthrough PAK values (PX 40 p. 57).
+	* README.md: Add stpaulasm to Components, Build & Test, and License.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* README.md: Document the standalone St. Paul RECO / UNICODE
 	  regional assembler (stpaulasm) alongside u1103asm.
 
