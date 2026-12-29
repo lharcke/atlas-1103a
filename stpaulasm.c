@@ -221,7 +221,7 @@ static uint32_t eval_operand(const char *raw, uint32_t cur_addr, int pass, int l
         bval = (uint32_t)strtoul(base_tok, NULL, 8);
     } else if (base_tok[0] == 'A' && is_octal_str(base_tok + 1)) {
         bval = (uint32_t)strtoul(base_tok + 1, NULL, 8);
-    } else if (base_tok[0] == 'Q' && is_octal_str(base_tok + 1)) {
+    } else if (base_tok[0] == 'Q' && is_octal_str(base_tok + 1) && !find_region("Q")) {
         bval = 031000U + (uint32_t)strtoul(base_tok + 1, NULL, 8);
     } else {
         Symbol *s = find_sym(base_tok);

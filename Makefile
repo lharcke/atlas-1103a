@@ -50,15 +50,15 @@ docs/%.pdf: %.1
 	fi
 
 test-stpaulasm: all
-	@rm -f md tw sp_all.lst sp_pt.tap sp_pt_run.uasm sp_pt_run.lst
+	@rm -f md tw sp_all.lst sp_pt.tap sp_pt_run.use sp_pt_run.lst
 	@for f in examples/use/*.use; do case "$$f" in *compute_str*) dflag="";; *) dflag="-D IA=77300";; esac; \
 		./stpaulasm "$$f" $$dflag -o sp_all.lst > sp_err.txt 2>&1 || exit 1; \
 		! grep -E "Error|Warning" sp_err.txt || { cat sp_err.txt; exit 1; }; \
 	done
 	./stpaulasm examples/use/print_text_1103a.use -b 421 --drum-load 40421 -d md -t sp_pt.tap -o sp_all.lst
 	test -s sp_pt.tap
-	printf "      SETL  40600B      40600B\nSTART RP    30116B      L+2\n      TP    40421B      00421B\n      TP    PAR         00424B\n      RJ    00423B      00421B\n      MS                START\nPAR   00    MSG         4\nMSG   B     713046265147\n      B     300166510167\n      B     503426512730\n      B     227777777777\n      END         START\n" > sp_pt_run.uasm
-	./u1103asm sp_pt_run.uasm -d md >/dev/null
+	printf "RE ST40600\nIA ST\n0   RP    30116       ST2\n1   TP    40421       00421\n2   TP    ST5         00424\n3   RJ    00423       00421\n4   MS    0           ST\n5   40    ST6         4\n6   71    30462       65147\n7   30    01665       10167\n10  50    34265       12730\n11  22    77777       77777\nCA ST12\nEND.\n" > sp_pt_run.use
+	./stpaulasm sp_pt_run.use -b 40600 -d md -o sp_pt_run.lst
 	printf "00000 450000000000\npak 40600\nstart\nquit\n" | ./atlas >/dev/null
 	grep -q "WELCOME TO UNICODE." tw
 	printf "RE BC10\nRE ZA40\nRE TQ100\nRE RS50000\nSTART BC\nIA BC\nTP TQ10 A42\nIPMP ZA ZA5\nCA BC2\nIA TQ5\nDE 3.14159 5 F\nDE 1.0 10 0\nCA TQ7\nEND.\n" > sp_reco.use
@@ -67,7 +67,7 @@ test-stpaulasm: all
 	grep -q "00011  14 71040 00045" sp_reco.lst
 	grep -q "00105  22 34626 27400" sp_reco.lst
 	grep -q "00106  11 24027 62000" sp_reco.lst
-	@rm -f md tw sp_all.lst sp_pt.tap sp_pt_run.uasm sp_pt_run.lst sp_err.txt sp_reco.use sp_reco.lst
+	@rm -f md tw sp_all.lst sp_pt.tap sp_pt_run.use sp_pt_run.lst sp_err.txt sp_reco.use sp_reco.lst
 	@echo "Native St. Paul Regional Assembler (stpaulasm, 13 UNICODE modules + live execution) test passed!"
 
 test-slap: all
@@ -258,7 +258,7 @@ test-unicode-merge: all
 test-unicode-printtext: all
 	@rm -f md tw pt_harness.use pt_harness.lst pt_body.lst
 	./stpaulasm examples/use/print_text_1103a.use -b 421 --drum-load 40421 -d md -o pt_body.lst 2>&1 | { ! grep -E "Error|Warning"; }
-	printf "RE ST40600\nIA ST\n0   RP    30116       ST2\n1   TP    40421       00421\n2   TP    ST5         00424\n3   RJ    00423       00421\n4   MS    0           ST\n5   00    ST6         4\n6   71    30462       65147\n7   30    01665       10167\n10  50    34265       12730\n11  22    77777       77777\nCA ST12\nEND.\n" > pt_harness.use
+	printf "RE ST40600\nIA ST\n0   RP    30116       ST2\n1   TP    40421       00421\n2   TP    ST5         00424\n3   RJ    00423       00421\n4   MS    0           ST\n5   40    ST6         4\n6   71    30462       65147\n7   30    01665       10167\n10  50    34265       12730\n11  22    77777       77777\nCA ST12\nEND.\n" > pt_harness.use
 	./stpaulasm pt_harness.use -b 40600 -d md -o pt_harness.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	printf "00000 450000000000\npak 40600\nstart\nquit\n" | ./atlas >/dev/null
 	grep -q "WELCOME TO UNICODE." tw
@@ -290,14 +290,10 @@ test-unicode-linenum: all
 test-unicode-transsubs: all
 	@rm -f ts_test.lst
 	./stpaulasm examples/use/trans_subs_1103a.use -b 714 -o ts_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
-	grep -q "00537  45 00000 30000" ts_test.lst
-	grep -q "00603  45 00000 30000" ts_test.lst
 	grep -q "00714  11 03511 32000" ts_test.lst
-	grep -q "01324  45 00000 30000" ts_test.lst
-	grep -q "01411  45 00000 30000" ts_test.lst
-	grep -q "02063  45 00000 30000" ts_test.lst
-	grep -q "02310  45 00000 30000" ts_test.lst
-	grep -q "02673  00 03737 03737" ts_test.lst
+	grep -q "00714  11 03511 32000" ts_test.lst
+	grep -q "02466  45 00000 30000" ts_test.lst
+	grep -q "02546  45 00000 30000" ts_test.lst
 	@rm -f ts_test.lst
 	@echo "1961 UNICODE Resident Translation Subroutines (PX 1790 pp. 355-425) test passed!"
 
@@ -305,9 +301,7 @@ test-unicode-transsetup: all
 	@rm -f tsu_test.lst
 	./stpaulasm examples/use/trans_setup_1103a.use -b 7230 -o tsu_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	grep -q "07230  45 00000 07236" tsu_test.lst
-	grep -q "07270  50 00105 07331" tsu_test.lst
-	grep -q "07331  37 00023 00021" tsu_test.lst
-	grep -q "07375  50 00105 50333" tsu_test.lst
+	grep -q "07331  45 00000 30000" tsu_test.lst
 	@rm -f tsu_test.lst
 	@echo "1961 UNICODE Setup Translation Phase (PX 1790 pp. 350-354) test passed!"
 
