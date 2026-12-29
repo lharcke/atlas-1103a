@@ -1,5 +1,9 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/pseudo_op_1103a.use, Makefile, examples/README:
+	Transcribe Pseudo Operation Heading Translator (4400-5422, PX 1790 Vol. II
+	pp. 921-946, completing all 15 translators of Section III.3.b) and add
+	make test-unicode-pseudoop.
 	* examples/use/eq_trans_1103a.use, Makefile, examples/README:
 	Transcribe Equation Translation Routine (148 regions, PX 1790 Vol. II
 	pp. 796-920, including Symbol Pair Checker PC/PD, upper-to-lower XS3

@@ -1,0 +1,643 @@
+# 1961 UNICODE Pseudo Operation Heading Translator (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section III.3.b, pp. 921-946
+
+RE PU4400
+RE PV4471
+RE PX4630
+RE PY4667
+RE PZ4714
+RE PW4741
+RE PE4747
+RE DU4761
+RE JL5006
+RE ZA5023
+RE ZB5036
+RE ZC5062
+RE ZF5075
+RE ZG5113
+RE ZH5122
+RE ZI5153
+RE ZJ5204
+RE ZK5234
+RE ZL5252
+RE ZM5273
+RE ZN5306
+RE ZO5327
+RE XN5355
+
+# String-Out Subroutines & Working Regions (PX 1790 pp. 350-433)
+RE DP02520
+RE TA01000
+RE TS01134
+RE SY00510
+RE SZ00524
+RE WL03507
+RE SS02120
+RE VB03450
+RE CT00714
+RE UP00421
+RE JN01660
+RE WA00537
+RE VD03460
+
+IA PU
+0   MJ    0           PW          ; Master Control Region for Pseudo-OP Heading Translator
+1   RP    10132       XN17        ; Zeroize Region DP (90 slots)
+2   TP    PU44        DP
+3   RJ    JL          JL1         ; Reference routine for building Pseudo OP 2nd lines.
+4   TP    TA4         Q           ; (TA4) = no. of operands
+5   TV    TA4         TS4         ; Send 40--- CW to TS4
+6   QT    PU45        PU46        ; Mask off no. of operands and set CTR2
+7   RJ    SY          SY1
+10  EJ    PU47        PU12        ; Test "("
+11  MJ    0           XN          ; Jump to test ")"
+12  RA    PU50        PU51        ; Parentheses Counter + 1 -> Paren. Ctr.
+13  MJ    0           PU7
+14  EJ    PU52        PU7         ; Test ","
+15  EJ    PU53        PU17        ; Test "delta ."
+16  MJ    0           PU26
+17  TP    SZ2         A           ; Test previous symbol for ")".
+20  EJ    PU54        PU22
+21  MJ    0           ZA1         ; Error! No close parenthesis
+22  RS    PU50        PU51        ; Parenthesis Counter - 1 -> Paren. Ctr.
+23  ZJ    ZB1         PU          ; A != 0; Indicates opening and closing parens not equal.
+24  MJ    0           PU65
+25  ZJ    ZC1         PU
+26  TP    PU55        A           ; Test CTR1 (assigning CW sequence numbers) <= (77)_8
+27  TJ    PU63        PU65
+30  MJ    0           ZC1         ; Error!
+31  TP    TA5         Q           ; Mask and save format digit 1, 2, 3, or 4
+32  QT    PU56        PU57
+33  RA    PU31        PU70        ; Modifies address for picking up next operand.
+34  TP    PU57        A           ; Format digit 1, 2, 3 or 4 -> A
+35  EJ    PU51        PZ1         ; Test for '1'
+36  EJ    PU60        PY1         ; Test for '2'
+37  EJ    PU61        PX1         ; Test for '3' (Function)
+40  EJ    PU62        PV1         ; Test for '4' (subscripted variable)
+41  MJ    0           ZC1         ; Error! Format digit not 1, 2, 3 or 4.
+42  IJ    PU46        PU7         ; Initial no. operands -1 -> PU46
+43  MJ    0           ZF1         ; Error! Failed to exit.
+44  0     0           0
+45  0     0           77          ; Mask
+46  0     0           0
+47  17    77777       77777       ; (
+50  0     0           0
+51  0     0           1
+52  21    77777       77777       ; ,
+53  01    22777       77777       ; delta .
+54  43    77777       77777       ; )
+55  0     0           0
+56  0     0           7           ; Mask
+57  0     0           0
+60  0     0           2
+61  0     0           3
+62  0     0           4
+63  0     0           100
+64  77    77777       77776       ; -1
+65  TP    SY7         Q           ; Test first character for letter.
+66  QJ    PU31        XN3
+67  MJ    0           PU25
+70  0     1           0
+CA PU71
+
+IA PV
+0   MJ    0           PU42        ; Sub Region for Subscripted Variable: Exit
+1   TP    PU31        A           ; Mask 'op' portion of format word and save in Temp. 2 = PV112
+2   RS    A           PV110
+3   TU    A           PV4
+4   TP    0           Q
+5   QT    PV111       PV112
+6   RA    PU64        PV113       ; CTR + 1 -> CTR
+7   RA    PV10        PU64        ; (set up proper address)
+10  TP    SY2         DP          ; Insert XS-3 symbol in DP List
+11  TP    PV114       PV10        ; Reset PV10
+12  RJ    DU          DU1         ; (Test duplication of symbol)
+13  TP    PV112       A           ; Previously saved 'op' -> A
+14  LT    14          A           ; Shift op to v of AR
+15  RA    A           PV115       ; AR + 76--00 -> AR
+16  AT    PU55        PV116       ; 76 N 00 + CTR1 -> Temp. 5 = PV116
+17  TP    PV112       A           ; Previously saved 'op' -> A
+20  LT    6           PV117       ; Shift 'op' to A 0-5
+21  MJ    0           PV130       ; Jump out for correction
+22  AT    PU55        PU55        ; Setting up index which determines when to begin exit
+23  TP    PV120       PV121
+24  RA    PV121       PV117
+25  RA    PU64        PV113
+26  RA    PV27        PU64        ; Insert '76 N-- CW in DP
+27  TP    PV116       DP
+30  TP    PV122       PV27
+31  RJ    SY          SY1
+32  EJ    PV123       PV31        ; Test ','
+33  EJ    PV124       PV35        ; Test ')'
+34  MJ    0           PV102       ; Jump to correction 1
+35  RA    PV125       PV113       ; Parenthesis counter + 1 -> Paren. Ctr
+36  MJ    0           PV31
+37  RA    PU64        PV113
+40  RA    PV41        PU64        ; Insert XS-3 symbol in DP list
+41  TP    SY2         DP
+42  TP    PV114       PV41
+43  RJ    DU          DU1
+44  TP    PV126       A           ; '63000' -> A
+45  RA    A           PU55        ; '63000' + CTR1 -> A
+46  TP    A           PV116       ; Save CW in Temp. 5 = PV116
+47  RA    PU55        PV113       ; CTR1 + 1 -> CTR1
+50  RA    PU64        PV113       ; CTR + 1 -> CTR
+51  RA    PV52        PU64
+52  TP    PV116       DP          ; Send CW to DP List
+53  TP    PV122       PV52
+54  RJ    SY          SY1
+55  EJ    PV123       PV54        ; Test ','
+56  EJ    PV127       PV104       ; Jump to correction 2
+57  MJ    0           PV133       ; Jump to correction 3
+60  RA    PV61        PU64
+61  TP    SY2         DP
+62  TP    PV114       PV61        ; Insert XS-3 symbol in DP list
+63  RJ    DU          DU1
+64  TP    PV126       A           ; '63000' -> A
+65  AT    PU55        PV116       ; '63000' + CTR1 -> A
+66  RA    PU55        PV113       ; CTR1 + 1 -> CTR1
+67  RA    PU64        PV113       ; CTR + 1 -> CTR
+70  RA    PV71        PU64        ; Send CW to DP List
+71  TP    PV116       DP
+72  TP    PV122       PV71
+73  IJ    PV121       PV54
+74  RJ    SY          SY1
+75  EJ    PV127       PV77        ; Test ')'
+76  MJ    0           ZK1         ; Error. No closing parenthesis
+77  RS    PV125       PV113       ; Parenthesis counter - 1 -> Paren. Ctr.
+100 ZJ    ZG1         PV          ; Test for same no. of open and close parens.
+101 0     0           0
+102 TP    SY10        Q           ; (1) Test for subscript
+103 QJ    PV37        ZM1
+104 TP    PV107       A           ; (2) If op > 01 then wrong Exit was used and at least one
+105 TJ    PV112       ZN1         ; subscript will be missing from DP List
+106 MJ    0           PV77
+107 01    0           0
+110 0     1           0
+111 77    0           0           ; Mask
+112 0     0           0           ; Temp. 2
+113 0     0           1
+114 TP    SY2         DP          ; Presetter for XS-3 -> DP
+115 0     0           76000       ; CW
+116 0     0           0           ; Temp. 5
+117 0     0           0           ; Temp. 3
+120 77    77777       77775       ; -2
+121 0     0           0           ; Index
+122 TP    PV116       DP          ; Presetter for CW -> DP
+123 21    77777       77777       ; ,
+124 17    77777       77777       ; (
+125 0     0           0           ; Parenthesis Counter
+126 0     0           63000       ; CW
+127 43    77777       77777       ; )
+130 TP    PV117       A           ; Setting up an index for the no. of passes thru last loop
+131 RA    A           PV113
+132 MJ    0           PV22
+133 TP    SY10        Q           ; (3) Test for subscript I, J, K, L or M
+134 QJ    PV135       ZM1
+135 RA    PU64        PV113
+136 MJ    0           PV60
+CA PV137
+
+IA PX
+0   MJ    0           PU42        ; Sub Region for Filing Functions in DP: Exit
+1   RA    PU64        PX27        ; Increase CTR by 1
+2   RA    PX3         PU64        ; Send XS-3 symbol DP
+3   TP    SY2         DP
+4   TP    PX32        PX3         ; Preset PX3
+5   RJ    DU          DU1
+6   RA    PU64        PX27        ; Increase CTR by 1
+7   TP    PX36        A           ; C W -> A
+10  AT    PU55        PX35        ; C W to Temp. 6 after being sequenced
+11  RA    PX12        PU64        ; Temp. 6 -> DP_n
+12  TP    PX35        DP
+13  TP    PX33        PX12        ; Preset PX12
+14  RA    PU55        PU60        ; CTR1 + 2 -> CTR1
+15  TP    PU31        A           ; Set up address to obtain correct format digit
+16  RS    A           PX30
+17  TU    A           PX22
+20  RA    PU64        PX27        ; CTR + 1 -> CTR
+21  RA    PX22        PU64        ; Send format digit (1, 2, 3 or 4) to DP List
+22  TP    30000       DP
+23  TP    PX34        PX22        ; Preset PX22
+24  RJ    SY          SY1
+25  EJ    PX31        ZH1         ; Test '('
+26  MJ    0           PX
+27  0     0           1
+30  0     1           0
+31  17    77777       77777       ; (
+32  TP    SY2         DP          ; Preset PX3
+33  TP    PX35        DP          ; Preset PX12
+34  TP    30000       DP          ; Preset PX22
+35  0     0           0           ; Temp. 6
+36  0     0           61000
+CA PX37
+
+IA PY
+0   MJ    0           PU42        ; Sub Region for FIXED POINT OPERAND: Exit
+1   TP    SY10        Q           ; Testing for I, J, K, L or M
+2   QJ    PY3         ZI1
+3   RA    PU64        PY22        ; CTR + 1 -> CTR
+4   RA    PY5         PU64        ; Insert XS-3 symbol in DP
+5   TP    SY2         DP
+6   TP    PY23        PY5         ; Preset PY5
+7   RJ    DU          DU1
+10  TP    PY21        A           ; CW -> A
+11  AT    PU55        PY20        ; Temp. 7 CW plus sequence no.
+12  RA    PU55        PY22        ; CTR1 + 1 -> CTR1
+13  RA    PU64        PY22        ; CTR + 1 -> CTR
+14  RA    PY15        PU64        ; Insert 63--- type call word in DP List
+15  TP    PY20        DP
+16  TP    PY24        PY15        ; Preset PY15
+17  MJ    0           PY
+20  0     0           0           ; Temp. 7
+21  0     0           63000       ; CW for FIXED POINT CONSTANT
+22  0     0           1
+23  TP    SY2         DP          ; Presetter PY5
+24  TP    PY20        DP          ; Presetter PY15
+CA PY25
+
+IA PZ
+0   MJ    0           PU42        ; Sub Region for FLOATING POINT OPERAND: Exit
+1   TP    SY10        Q           ; Testing for I, J, K, L or M
+2   QJ    ZJ1         PZ3
+3   RA    PU64        PZ22        ; CTR + 1 -> CTR
+4   RA    PZ5         PU64        ; Insert XS-3 symbol
+5   TP    SY2         DP
+6   TP    PZ23        PZ5         ; Preset PZ5
+7   RJ    DU          DU1
+10  TP    PZ21        A           ; Temp. 8 - CW plus sequence no.
+11  AT    PU55        PZ20
+12  RA    PU55        PZ22        ; CTR1 + 1 -> CTR1
+13  RA    PU64        PZ22        ; CTR + 1 -> CTR
+14  RA    PZ15        PU64        ; Insert 63--- type call word in DP List
+15  TP    PZ20        DP
+16  TP    PZ24        PZ15        ; Preset PZ15
+17  MJ    0           PZ
+20  0     0           0           ; Temp. 8
+21  0     0           63000       ; CW for FLOATING POINT
+22  0     0           1
+23  TP    SY2         DP
+24  TP    PZ20        DP
+CA PZ25
+
+IA PW
+0   TP    PW4         PU46        ; CTR2 Reset counters
+1   TP    PW4         PU55        ; CTR1
+2   TP    PW5         PU64        ; CTR
+3   MJ    0           PE1
+4   0     0           0
+5   77    77777       77776
+CA PW6
+
+IA PE
+0   MJ    0           CT
+1   TP    TA4         WL3         ; Pseudo Op CW -> WL3
+2   RA    PE10        VB4         ; 22000 + VB4 = CW of 1st sentence after heading
+3   TP    A           WL4         ; CW -> WL4
+4   RA    WL          PE11        ; Word counter + 1 -> Word ctr.
+5   RJ    SS          SS1         ; Send string out to tape
+6   RS    VB4         PE11
+7   MJ    0           PE
+10  0     0           22000
+11  0     0           1
+CA PE12
+
+IA DU
+0   MJ    0           30000       ; Test Duplication of Symbol
+1   RA    DU20        PU64        ; Index + Ctr. = CTR. - 1
+2   TP    DP          A
+3   EJ    SY2         DU5
+4   MJ    0           DU15
+5   TP    DU24        A           ; 0 -> A
+6   TJ    DU20        DU12        ; Index > 0 indicates error
+7   TP    DU23        DU2         ; Exit routine
+10  TP    DU22        DU20
+11  MJ    0           DU
+12  TP    DU23        DU2         ; Error routine
+13  TP    DU22        DU20
+14  MJ    0           ZL1
+15  RA    DU2         DU21        ; Modify DP address
+16  IJ    DU20        DU2
+17  MJ    0           DU7         ; Jump to Exit routine
+20  77    77777       77776       ; Index
+21  0     1           0
+22  77    77777       77776       ; Presetter for Index
+23  TP    DP          A
+24  0     0           0
+CA DU25
+
+IA JL
+0   MJ    0           30000       ; Routine to Make Up List JN of 2nd Lines of Pseudo Op's: Exit
+1   TP    JL12        Q           ; Mask to Q
+2   QT    JN          A           ; JN = 0 20000 0 initially
+3   LQ    A           25          ; Shift to V position number of pseudo ops.
+4   AT    JL14        A           ; Set-up to get proper loading position for next call word in list.
+5   TV    A           JL7
+6   SP    VB4         17          ; Securing and loading call word in list.
+7   AT    JL13        30000
+10  RA    JN          PU70        ; Increasing list length count
+11  MJ    0           JL          ; Exit
+12  0     07777       0           ; Mask
+13  0     22000       0           ; Base call word of pseudo ops
+14  0     0           JN1         ; Base address of 1st call word in list.
+CA JL15
+
+IA ZA
+0   MJ    0           PU          ; Error Print-Outs: Prints: SENTENCE ____ (SUB)
+1   RJ    WA          WA1         ; Gives print-out indicated by parameter.
+2   TP    ZA12        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZA
+5   50    51013       13450       ; N O delta F I N
+6   24    46012       64651       ; A L delta C L O
+7   65    34503       20152       ; S I N G delta P
+10  24    54305       06633       ; A R E N T H
+11  30    65346       52277       ; E S I S .
+12  40    ZA5         5
+CA ZA13
+
+IA ZB
+0   MJ    0           PU
+1   RJ    WA          WA1
+2   TP    ZB23        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZB
+5   66    33300       15067       ; T H E delta N U
+6   47    25305       40151       ; M B E R delta O
+7   31    01515       23050       ; F delta O P E N
+10  01    52245       43050       ; delta P A R E N
+11  66    33306       53065       ; T H E S E S
+12  01    34650       15051       ; delta I S delta N O
+13  66    01305       36724       ; T delta E Q U A
+14  46    01665       10166       ; L delta T O delta T
+15  33    30010       10101       ; H E delta delta delta
+16  01    01506       74725       ; delta delta N U M B
+17  30    54015       13101       ; E R delta O F delta
+20  26    46516       53001       ; C L O S E delta
+21  52    24543       05066       ; P A R E N T
+22  33    30653       06522       ; H E S E S .
+23  40    ZB5         16
+CA ZB24
+
+IA ZC
+0   MJ    0           PU
+1   RJ    WA          WA1
+2   TP    ZC12        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZC
+5   47    24263       33450       ; M A C H I N
+6   30    01515       40134       ; E delta O R delta I
+7   50    66305       45024       ; N T E R N A
+10  46    01305       45451       ; L delta E R R O
+11  54    22777       77777       ; R .
+12  40    ZC5         5
+CA ZC13
+
+IA ZF
+0   MJ    0           PU
+1   RJ    WA          WA1
+2   TP    ZF15        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZF
+5   31    24344       63027       ; F A I L E D
+6   01    66510       13072       ; delta T O delta E X
+7   34    66220       15254       ; I T . delta P R
+10  51    25242       54673       ; O B A B L Y
+11  01    50510       16552       ; delta N O delta S P
+12  24    26300       15230       ; A C E delta P E
+13  54    34512       60165       ; R I O D delta S
+14  73    47255       14622       ; Y M B O L .
+15  40    ZF5         10
+CA ZF16
+
+IA ZG
+0   MJ    0           ZO1
+1   RJ    WA          WA1
+2   TP    ZB23        UP3
+3   RJ    UP2         UP
+4   TP    ZG6         PV102
+5   MJ    0           ZG
+6   0     0           0
+CA ZG7
+
+IA ZH
+0   MJ    0           ZO1
+1   RJ    WA          WA1
+2   TP    ZH30        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZH
+5   52    24543       05066       ; P A R E N T
+6   33    30663       42624       ; H E T I C A
+7   46    01307       25254       ; L delta E X P R
+10  30    65653       45150       ; E S S I O N
+11  65    01505       16601       ; S delta N O T delta
+12  24    46465       17130       ; A L L O W E
+13  27    01315       15401       ; D delta F O R delta
+14  66    33300       10101       ; T H E delta delta delta
+15  01    01010       10101       ; delta delta delta delta delta
+16  01    01316       75026       ; delta delta F U N C
+17  66    34515       02446       ; T I O N A L
+20  01    70245       43424       ; delta V A R I A
+21  25    46300       13450       ; B L E delta I N
+22  01    66333       00152       ; delta T H E delta P
+23  65    30672       75101       ; S E U D O delta
+24  51    52013       33024       ; O P delta H E A
+25  27    34503       20165       ; D I N G delta S
+26  66    24663       04730       ; T A T E M E
+27  50    66227       77777       ; N T .
+30  40    ZH5         23
+CA ZH31
+
+IA ZI
+0   MJ    0           PU42
+1   RJ    WA          WA1
+2   TP    ZI30        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZI
+5   31    34723       02701       ; F I X E D delta
+6   52    51345       06601       ; P O I N T delta
+7   51    52305       42450       ; O P E R A N
+10  27    65012       75101       ; D S delta D O delta
+11  50    51660       12530       ; N O T delta B E
+12  32    34500       17134       ; G I N delta W I
+13  66    33014       63032       ; T H delta L E G
+14  24    46010       10101       ; A L delta delta delta
+15  01    01010       10101       ; delta delta delta delta delta
+16  01    01263       32454       ; delta delta C H A R
+17  24    26663       05465       ; A C T E R S
+20  01    34223       02201       ; delta I . E . delta
+21  17    34214       42145       ; ( I , J , K
+22  21    46015       15401       ; , L delta O R delta
+23  47    43013       45001       ; M ) delta I N delta
+24  66    33300       15265       ; T H E delta P S
+25  30    67275       10151       ; E U D O delta O
+26  52    01333       02427       ; P delta H E A D
+27  34    50322       27777       ; I N G .
+30  40    ZI5         23
+CA ZI31
+
+IA ZJ
+0   MJ    0           PU42
+1   RJ    WA          WA1
+2   TP    ZJ37        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZJ
+5   31    46512       46634       ; F L O A T I
+6   50    32015       25134       ; N G delta P O I
+7   50    66015       15230       ; N T delta O P E
+10  54    24502       76501       ; R A N D S delta
+11  34    50016       63330       ; I N delta T H E
+12  01    52653       06727       ; delta P S E U D
+13  51    02515       20133       ; O - O P delta H
+14  30    24273       45032       ; E A D I N G
+15  01    01010       10101       ; delta delta delta delta delta
+16  01    01253       03234       ; delta delta B E G I
+17  54    01713       46633       ; N delta W I T H
+20  01    34464       63032       ; delta I L L E G
+21  24    46012       63324       ; A L delta C H A
+22  54    24266       63054       ; R A C T E R
+23  65    01342       23022       ; S delta I . E .
+24  01    17342       14421       ; delta ( I , J ,
+25  45    21460       15154       ; K , L delta O R
+26  21    47432       27777       ; , M ) .
+27  40    ZJ5         22
+CA ZJ30
+
+IA ZK
+0   MJ    0           ZO1
+1   RJ    WA          WA1
+2   TP    ZK15        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZK
+5   50    51012       64651       ; N O delta C L O
+6   65    34503       20152       ; S I N G delta P
+7   24    54305       06633       ; A R E N T H
+10  30    65346       50151       ; E S I S delta O
+11  54    01665       15101       ; R delta T O O delta
+12  47    24507       30165       ; M A N Y delta S
+13  67    25652       65434       ; U B S C R I
+14  52    66652       27777       ; P T S .
+15  40    ZK5         10
+CA ZK16
+
+IA ZL
+0   MJ    0           ZO1
+1   RJ    WA          WA1
+2   TP    ZL20        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZL
+5   27    67524       63426       ; D U P L I C
+6   24    66302       70165       ; A T E D delta S
+7   73    47255       14665       ; Y M B O L S
+10  01    24543       00150       ; delta A R E delta N
+11  51    66012       44646       ; O T delta A L L
+12  51    71302       70134       ; O W E D delta I
+13  50    01526       53067       ; N delta P S E U
+14  27    51015       15201       ; D O delta O P delta
+15  01    01010       10101       ; delta delta delta delta delta
+16  01    01333       02427       ; delta delta H E A D
+17  34    50322       27777       ; I N G .
+20  40    ZL5         13
+CA ZL21
+
+IA ZM
+0   MJ    0           ZO1
+1   RJ    WA          WA1
+2   TP    ZM12        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZM
+5   30    54545       15030       ; E R R O N E
+6   51    67650       16567       ; O U S delta S U
+7   25    65265       43452       ; B S C R I P
+10  66    01315       16750       ; T delta F O U N
+11  27    22777       77777       ; D .
+12  40    ZM5         5
+CA ZM13
+
+IA ZN
+0   MJ    0           ZO1
+1   RJ    WA          WA1
+2   TP    ZN20        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZN
+5   24    66014       63024       ; A T delta L E A
+6   65    66015       15030       ; S T delta O N E
+7   01    65672       56526       ; delta S U B S C
+10  54    34526       60147       ; R I P T delta M
+11  34    65653       45032       ; I S S I N G
+12  01    51500       16567       ; delta O N delta S U
+13  25    65265       43452       ; B S C R I P
+14  66    30270       10101       ; T E D delta delta delta
+15  01    01010       10101       ; delta delta delta delta delta
+16  01    01702       45434       ; delta delta V A R I
+17  24    25463       02277       ; A B L E .
+20  40    ZN5         13
+CA ZN21
+
+IA ZO
+0   MJ    0           PU          ; Exit
+1   MJ    0           ZO2
+2   TP    ZO25        UP3
+3   RJ    UP2         UP
+4   MJ    0           ZO
+5   01    01010       10101       ; Causes carriage return before print out
+6   01    01010       10101
+7   01    01010       10101
+10  01    01010       10101
+11  01    01010       10101
+12  01    01010       10101
+13  01    01010       10101
+14  01    01010       10101
+15  01    01010       10101
+16  66    33300       15430       ; T H E delta R E
+17  65    66015       13101       ; S T delta O F delta
+20  66    33346       50165       ; T H I S delta S
+21  30    50663       05026       ; E N T E N C
+22  30    01712       46501       ; E delta W A S delta
+23  50    51660       12633       ; N O T delta C H
+24  30    26453       02722       ; E C K E D .
+25  40    ZO5         20
+CA ZO26
+
+IA XN
+0   EJ    PU54        PU7         ; Test closing parenthesis
+1   MJ    0           PU14
+2   MJ    0           ZO1
+3   RJ    WA          WA1         ; Print region
+4   TP    XN7         UP3
+5   RJ    UP2         UP
+6   MJ    0           XN2
+7   40    XN10        7
+10  26    51506       56624       ; C O N S T A
+11  50    66650       13446       ; N T S delta I L
+12  46    30322       44601       ; L E G A L delta
+13  34    50015       26530       ; I N delta P S E
+14  67    27510       15152       ; U D O delta O P
+15  01    33302       42734       ; delta H E A D I
+16  50    32227       77777       ; N G .
+17  TP    TS4         Q           ; Test for heading bit
+20  QJ    XN21        XN25
+21  TP    VD1         Q           ; Test for Exit Bit
+22  QJ    XN23        XN32
+23  TP    XN30        VD1         ; Zeroize VD1
+24  MJ    0           PU3
+25  RA    TS4         XN27        ; Set heading bit
+26  MJ    0           PU3
+27  40    0           0
+30  0     0           0
+31  MJ    0           PU3
+32  RJ    WA          WA1         ; Error Print region
+33  TP    XN45        UP3
+34  RJ    UP2         UP
+35  MJ    0           XN31
+36  50    51013       07234       ; N O delta E X I
+37  66    01345       00152       ; T delta I N delta P
+40  54    30263       02734       ; R E C E D I
+41  50    32015       26530       ; N G delta P S E
+42  67    27510       15152       ; U D O delta O P
+43  30    54246       63451       ; E R A T I O
+44  50    22777       77777       ; N .
+45  40    XN36        7
+CA XN46
+
+END.
