@@ -1,0 +1,324 @@
+# 1961 UNICODE Dimension String-Out No. 1 (1103A)
+# Remington Rand Univac PX 1790 Vol. I, Section III.3.b, pp. 443-449
+
+RE DY4400
+RE DT4424
+RE DU4502
+RE DV4564
+RE DW4622
+RE DX4643
+RE DZ4707
+RE CR5075
+
+# Shared String-Out Subroutines & Working Regions (PX 1790 pp. 355-425)
+RE TF00500
+RE SY00510
+RE WA00537
+RE RH00603
+RE RD00657
+RE RS02350
+RE TS01134
+RE UP00421
+RE TE02663
+
+IA DV
+0   RP    10007       DV2         ; Clear TF-TF6
+1   TP    DZ          TF
+2   TP    DZ1         TF1         ; Set initial drum address
+3   TP    DZ2         TF3         ; Set initial call word
+4   RP    10003       DV6         ; Clear counters
+5   TP    DZ          DZ111
+6   TP    DZ22        TF          ; Set u & v of TF to 3
+7   RJ    DX          DX          ; Set exit A to A1
+10  RJ    DX16        DX16        ; Set exit B to B1
+11  RJ    DV17        DV14        ; Set exits C, D & E to C1, D1, & E1
+12  RJ    DY2         DY2         ; Set exit G to G1
+13  MJ    0           DW          ; Back to get next symbol
+14  TV    DW16        DW7
+15  TV    DW16        DW10
+16  TV    DW16        DW15
+17  MJ    0           30000
+20  RJ    DW15        30000       ; Set exit E to E2
+21  RJ    DU          DU          ; Set exit B to B2
+22  TV    DZ24        DW10        ; Set exit D to D1
+23  TV    DZ24        DW15        ; Set exit E to E1
+24  MJ    0           DW          ; Back to get next symbol
+25  RJ    DW15        30000       ; Set exit E to E3
+26  RJ    DX          DX          ; Set exit A to A1
+27  TV    DZ24        DW15        ; Set exit E to E1
+30  RJ    DY2         DY2         ; Set G to G1
+31  MJ    0           DW          ; Back to get next symbol
+32  RJ    DW7         30000       ; Set exit C to C2
+33  RJ    DU          DU          ; Set exit B to B2
+34  TV    DZ24        DW7         ; Set exit C to C1
+35  MJ    0           DW          ; Back to get next symbol
+CA DV36
+
+IA DY
+0   MJ    0           CR          ; Exit to Dim. String-out No. 2
+1   MJ    0           DV          ; Jump to start
+2   RJ    DW13        30000       ; Set exit G to G1
+3   RJ    WA          WA1         ; G1: Print Error heading
+4   TP    TF2         A           ; Test: Has variable name been inserted into TF2?
+5   ZJ    DY6         DY13
+6   TP    A           DZ60        ; If so, insert name of variable into print
+7   TP    DZ11        UP3         ; Print: ILLEGAL SYMBOL SEQUENCE FOR VARIABLE ---
+10  RJ    UP2         UP
+11  RJ    DT55        DT51        ; Send incomplete file to Combination List
+12  MJ    0           DY17        ; Jump to G2
+13  TP    DZ12        UP3         ; Print: ILLEGAL SYMBOL SEQUENCE
+14  RJ    UP2         UP
+15  MJ    0           DY17        ; Jump to G2
+16  RJ    DW13        30000       ; Set exit G to G2
+17  SP    DZ112       17          ; G2: Set location 6 No. of words in Dim. List to u
+20  SA    DZ117       0
+21  TU    A           6
+22  TV    DZ113       6           ; No. of call words to v
+23  MJ    0           DY          ; Jump to exit
+CA DY24
+
+IA DT
+0   TP    DZ113       A           ; Test: Have less than 512 call words been assigned?
+1   TJ    DZ20        DT6
+2   RJ    WA          WA1         ; If not, print error heading
+3   TP    DZ14        UP3         ; Print: TOO MANY VARIABLES
+4   RJ    UP2         UP
+5   MJ    0           DT25        ; Jump to subroutine exit
+6   RA    DZ113       DZ21
+7   RA    DZ112       TF
+10  TV    DZ111       TF4
+11  RJ    TE          TE1         ; Send file to combination list
+12  RA    TF1         DZ114
+13  TJ    DZ26        DT15
+14  MJ    0           DT45
+15  RJ    DU7         DU7
+16  RA    TF3         DZ21
+17  TP    DZ22        TF
+20  TP    DZ          TF2
+21  RP    10003       DT23
+22  TP    DZ          TF4
+23  TP    DZ          DZ111       ; Clear subscript counter
+24  TP    DZ          DZ114       ; Clear Temp.
+25  MJ    0           30000       ; Subroutine exit
+26  RJ    DW10        30000
+27  TP    DZ114       A           ; D2: Test: Is modulus >= 2?
+30  TJ    DZ25        DT37
+31  RJ    DT25        DT          ; If so, send file to Comb. List & set for next file
+32  RJ    DV25        DV25        ; Set exit E to E3
+33  RJ    DX          DX          ; Set exit A to A1
+34  RJ    DY16        DY16        ; Set exit G to G2
+35  TV    DX24        DW10        ; Set exit D to D1
+36  MJ    0           DW          ; Back to get next symbol
+37  TP    TF2         DZ77        ; Put name of variable into print
+40  RJ    WA          WA1         ; Print error heading
+41  TP    DZ17        UP3         ; Print: DIMENSION OF VARIABLE '---' IS LESS THAN 2
+42  RJ    UP2         UP
+43  RJ    DT55        DT51        ; Send incomplete file to Combination List
+44  MJ    0           DT32        ; Back to set new exits
+45  RJ    WA          WA1         ; Print error heading
+46  TP    DZ16        UP3         ; Print: VARIABLES REQUIRE TOO MUCH STORAGE
+47  RJ    UP2         UP
+50  MJ    0           DT15
+51  TP    DZ          TF4
+52  TP    DZ22        TF
+53  TP    DZ          DZ114
+54  RJ    DT25        DT
+55  MJ    0           30000
+CA DT56
+
+IA DU
+0   RJ    DW16        30000
+1   RJ    RD          RD1         ; B2: Check fixed pt. symbol
+2   TP    SY2         RS4         ; Convert XS3 to octal
+3   RJ    RS2         RS
+4   TP    DZ27        A           ; Test: Is no. of subscripts <= 3
+5   TJ    DZ111       DU51
+6   RA    DZ111       DZ21        ; If so, add 1 to subscript counter
+7   RJ    DU7         DU10
+10  RJ    DU7         DU14        ; Distributor for subscripts
+11  RJ    DU7         DU24
+12  RJ    DU7         DU30
+13  MJ    0           DU42
+14  LA    RS3         17          ; 8: 1st subscript to Temp. and to TF4u
+15  TP    A           DZ114
+16  TU    A           TF4
+17  RA    TF          DZ23        ; Increment TF
+20  RJ    DX16        DX16        ; Set B to B1, E to E2, D to D2
+21  RJ    DV20        DV20
+22  RJ    DT26        DT26
+23  MJ    0           DW
+24  TP    RS3         DZ115       ; 11: 2nd subscript to temp.+1 and to TF5v
+25  TV    RS3         TF5
+26  MP    DZ114       DZ115       ; (Temp.) (Temp.+1) -> A
+27  MJ    0           DU15
+30  MP    DZ114       RS3         ; 3rd subscript x temp. -> temp. and to TF4u
+31  TP    A           DZ114
+32  TU    A           TF4
+33  MP    DZ115       TS3         ; 3rd subscript x temp.1 -> temp. and to TF5v
+34  TP    A           DZ115
+35  TV    A           TF5
+36  LA    RS3         17          ; 3rd subscript to temp.+2u and TF5u
+37  TP    A           DZ116
+40  TU    A           TF5
+41  MJ    0           DU20
+42  TV    RS3         TF6         ; 4th subscript to TF6v
+43  MP    DZ115       RS3         ; (4th subscript) temp.+1 -> TF5v
+44  TV    A           TF5
+45  MP    DZ116       RS3         ; (4th subscript) temp.+2 -> TF5u
+46  TU    A           TF5
+47  MP    DZ114       TS3         ; (4th subscript) temp. -> A
+50  MJ    0           DU15
+51  TP    TF2         DZ36        ; Insert name of variable into print
+52  RJ    WA          WA1         ; Print error heading
+53  TP    DZ15        UP3         ; Print: TOO MANY SUBSCRIPTS FOR VARIABLE ---
+54  RJ    UP2         UP
+55  RJ    DT55        DT51        ; Send incomplete file to Combination List
+56  RJ    DW17        DW17        ; Set B to I2
+57  RJ    DV17        DV14        ; Set C, D, & E to I2
+60  RJ    DX          DX          ; Set exit A to A1
+61  MJ    0           DX30
+CA DU62
+
+IA DW
+0   RJ    SY          SY1         ; Get next symbol
+1   TP    SY7         Q           ; Test: Is 1st char. a letter?
+2   QJ    DW3         DW5
+3   TP    SY10        Q           ; Test: Is 1st char. I, J, K, L, or M?
+4   QJ    DW14        30000       ; Exit A
+5   TP    SY11        Q           ; Test: Is 1st char. decimal point or digit?
+6   QJ    DW16        DW7
+7   EJ    DZ3         30000       ; Exit C: Test: Is symbol (?
+10  EJ    DZ4         30000       ; Exit D: Test: Is symbol )?
+11  EJ    DZ5         DW15        ; Test: Is symbol ,?
+12  EJ    DZ6         DW15        ; Test: Is symbol ;?
+13  EJ    DZ7         30000       ; Exit G: Test: Is symbol delta.?
+14  MJ    0           DX36        ; Exit I: Illegal symbol exit
+15  MJ    0           30000       ; Exit E
+16  MJ    0           30000       ; Exit B
+17  RJ    DW16        30000       ; Set exit B to I2
+20  MJ    0           DW          ; Exit I2
+CA DW21
+
+IA DX
+0   RJ    DW4         30000       ; Set exit A to A1
+1   RJ    RH          RH1         ; A1: Check variable symbol
+2   TP    SY2         TF2         ; Put variable symbol in file
+3   RJ    DV32        DV32        ; Set exit C to C2
+4   RJ    DX16        DX16        ; Set exit B to B1
+5   RJ    DV17        DV15        ; Set exits D and E to D1 and E1
+6   RJ    DY2         DY2         ; Set exit G to G1
+7   RJ    DW4         DW          ; Set exit A to A2 & go to pick up next symbol
+10  RJ    WA          WA1         ; A2: Print error heading
+11  TP    TF2         DZ45        ; Insert name of variable into print
+12  TP    DZ10        UP3         ; Print: INFORMATION FOR VARIABLE --- IS INCOMPLETE
+13  RJ    UP2         UP
+14  RJ    DT55        DT51        ; Send incomplete file to Combination List
+15  MJ    0           DX1         ; Jump to A1
+16  RJ    DW16        30000       ; Set exit B to B1
+17  RJ    WA          WA1         ; B,C,D,E: Print error heading
+20  TP    TF2         A           ; Test: Has variable been inserted into TF2?
+21  ZJ    DX22        DX33
+22  TP    A           DZ60        ; 7A: If not, put name of variable into print
+23  TP    DZ11        UP3         ; Print: ILLEGAL SYMBOL SEQUENCE FOR VARIABLE ---
+24  RJ    UP2         UP
+25  RJ    DT55        DT51        ; Send incomplete file to Combination List
+26  RJ    DW17        DW17        ; 7: Set B to I2
+27  RJ    DV17        DV14        ; Set C, D, and E to I2
+30  RJ    DY16        DY16        ; Set G to G2
+31  RJ    DX          DX          ; Set A to A1
+32  MJ    0           DW          ; Back to get next symbol
+33  TP    DZ12        UP3         ; Print: ILLEGAL SYMBOL SEQUENCE
+34  RJ    UP2         UP
+35  MJ    0           DX26        ; Back to 7
+36  TP    SY2         DZ65        ; Insert illegal symbol into error print
+37  RJ    WA          WA1         ; Print error heading
+40  TP    DZ13        UP3         ; Print: ILLEGAL SYMBOL ---
+41  RJ    UP2         UP
+42  TP    TF2         A
+43  ZJ    DX22        DX26
+CA DX44
+
+IA DZ
+0   0     0           0
+1   0     40001       0
+2   0     0           77000
+3   17    77777       77777
+4   43    77777       77777
+5   21    77777       77777
+6   23    77777       77777
+7   01    22777       77777
+10  40    DZ40        11          ; UP parameters for alarm prints
+11  40    DZ51        11
+12  40    DZ51        4
+13  40    DZ62        5
+14  40    DZ67        4
+15  40    DZ30        10
+16  40    DZ103       6
+17  40    DZ73        10
+20  0     0           1000
+21  0     0           1
+22  0     3           3
+23  0     1           1
+24  0     0           DX17
+25  0     2           0
+26  0     77777       0
+27  0     0           3
+30  66    51510       14724       ; TOO MANY SUBSCRIPTS FOR VARIABLES ---
+31  50    73016       56725
+32  65    26543       45266
+33  65    01315       15401
+34  70    24543       42425
+35  46    30014       37777
+36  01    01010       10101
+37  17    22777       77777
+40  34    50315       15447       ; INFORMATION FOR VARIABLE --- IS INCOMPLETE
+41  24    66345       15001
+42  31    51540       17024
+43  54    34242       54630
+44  01    43777       77777
+45  01    01010       10101
+46  17    01346       50134
+47  50    26514       75246
+50  30    66302       27777
+51  34    46463       03224       ; ILLEGAL SYMBOL SEQUENCE FOR VARIABLE ---
+52  46    01657       34725
+53  51    46016       53053
+54  67    30502       63001
+55  31    51540       17024
+56  54    34242       54630
+57  01    43777       77777
+60  01    01010       10101
+61  17    22777       77777
+62  34    46463       03224
+63  46    01657       34725       ; ILLEGAL SYMBOL ---
+64  51    46014       37777
+65  01    01010       10101
+66  17    22777       77777
+67  66    51510       14724       ; TOO MANY VARIABLES
+70  50    73017       02454
+71  34    24254       63065
+72  22    77777       77777
+73  27    34473       05065       ; DIMENSION OF VARIABLE --- IS LESS THAN 2
+74  34    51500       15131
+75  01    70245       43424
+76  25    46300       14377
+77  01    01010       10101
+100 17    01346       50146
+101 30    65650       16633
+102 24    50010       52277
+103 70    24543       42425       ; VARIABLES REQUIRE TOO MUCH STORAGE
+104 46    30650       15430
+105 53    67345       43001
+106 66    51510       14767
+107 26    33016       56651
+110 54    24323       02277
+111 0     0           0           ; Subscript counter
+112 00    0           0           ; No. words in dim. list counter
+113 0     0           0           ; No. call words counter
+114 0     0           0           ; Temp.
+115 0     0           0           ; Temp. + 1
+116 0     0           0           ; Temp. + 2
+117 0     20000       0
+CA DZ120
+
+END.

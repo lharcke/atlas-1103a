@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm stpaulasm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1 stpaulasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
+.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
 
 all: atlas $(TOOLS)
 
@@ -343,6 +343,30 @@ test-unicode-service44600: all
 	@rm -f md tw ptr svc_dum.tap svc_dum.prn svc_test.lst svc_err.txt svc_run.use svc_run.lst svc_run.out
 	@echo "1961 UNICODE Console Service Routines (44600-45741, FRI-0/FLEXIE/RQ/WQ/PM/DUM) test passed!"
 
+test-unicode-dim1: all
+	@rm -f d1_test.lst
+	./stpaulasm examples/use/dim1_trans_1103a.use -b 4400 -o d1_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	grep -q "04400  45 00000 05075" d1_test.lst
+	grep -q "04424  11 05022 32000" d1_test.lst
+	grep -q "04502  37 04640 30000" d1_test.lst
+	grep -q "04564  75 10007 04566" d1_test.lst
+	grep -q "04622  37 00510 00511" d1_test.lst
+	grep -q "04643  37 04626 30000" d1_test.lst
+	grep -q "04707  00 00000 00000" d1_test.lst
+	@rm -f d1_test.lst
+	@echo "1961 UNICODE Dimension String-Out No. 1 (PX 1790 pp. 435-449) test passed!"
+
+test-unicode-dim2: all
+	@rm -f d2_test.lst
+	./stpaulasm examples/use/dim2_trans_1103a.use -b 5075 -o d2_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	grep -q "05075  11 05205 00024" d2_test.lst
+	grep -q "05131  31 05274 00000" d2_test.lst
+	grep -q "05151  31 05270 00017" d2_test.lst
+	grep -q "05177  00 00000 00000" d2_test.lst
+	grep -q "05214  00 05216 00025" d2_test.lst
+	@rm -f d2_test.lst
+	@echo "1961 UNICODE Dimension No. 2 Translator (PX 1790 pp. 450-457) test passed!"
+
 test-u1519-ch1: all
 	@rm -f md tw u1519_ch1.uasm u1519_ch1.lst u1519_ch1_1.out u1519_ch1_2.out u1519_ch1_3.out
 	printf "      SETL  40000B      40000B\nSTART TP    VAL         37777B\n      TP    37777B      OUTA\n      RP    30002B      L+2\n      TP    27777B      31777B\n      TP    Q           OUTQ\n      RP    10002B      L+2\n      TP    VAL         33777B\n      MS                START\nVAL   B     123456654321\nOUTA  B     000000000000\nOUTQ  B     000000000000\n      END         START\n" > u1519_ch1.uasm
@@ -383,7 +407,7 @@ test-u1519-ch3: all
 	@echo "U-1519 Chapter 3 Master Clear, Print-Fault, and MCT-Fault test passed!"
 
 
-test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
+test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
 	./as2md cpu_diag.txt
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	rm -f uniservo_test.tap

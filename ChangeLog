@@ -1,5 +1,10 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/dim1_trans_1103a.use, examples/use/dim2_trans_1103a.use,
+	Makefile, examples/README: Transcribe Dimension String-Out No. 1
+	(4400-5026, PX 1790 pp. 435-449) and Dimension No. 2 Translator
+	(5075-5267, PX 1790 pp. 450-457) and add make test-unicode-dim1 and
+	test-unicode-dim2 regression targets.
 	* examples/use/service_44600_1103a.use, Makefile, examples/README:
 	Transcribe and relocate Lockheed 1103A Octal Dump on Mag Tape (DUM,
 	1103A_Package.pdf pp. 110-113) into 45522-45705, wired to entry 44625

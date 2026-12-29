@@ -1,0 +1,162 @@
+# 1961 UNICODE Dimension No. 2 Translator (1103A)
+# Remington Rand Univac PX 1790 Vol. I, Section III.3.b, pp. 450-457
+
+RE CR5075
+RE CQ5131
+RE CV5151
+RE CW5177
+RE CX5214
+RE CY5270
+RE CZ5272
+RE CU46101
+
+# String-Out Subroutines Used
+RE UP421
+RE TE2663
+RE CB40101
+RE TH21
+RE WL3507
+RE CT714
+RE UZ3067
+RE TB2637
+RE FH50624
+
+IA CR
+0   TP    CW6         TH3         ; Read fixed library catalog to Buffer CZ
+1   RJ    TH2         TH
+2   TP    CZ          CY          ; Length -> temp.
+3   TU    CR27        CV25        ; Set up Transfer
+4   RJ    CV24        CV          ; Add fixed library catalog to CB list
+5   TP    CW7         TH3         ; Read standard library to Buffer CZ
+6   RJ    TH2         TH
+7   SP    CZ24        0           ; Check for delta delta L I B delta
+10  EJ    CW10        CR12
+11  MJ    0           CR14
+12  SP    CZ25        0           ; Check for delta T A P E delta
+13  EJ    CW11        CR23
+14  TP    CX1         UP3         ; MOUNT LIBRARY, etc.
+15  RJ    UP2         UP
+16  TP    CW5         TH3         ; Rewind Uniservo 2
+17  RJ    TH2         TH
+20  SP    CW          0           ; Set A = 0
+21  MS    0           CR22
+22  ZJ    CQ11        CR5         ; Library tape required?
+23  RJ    TH2         TH          ; Read block of Library tape
+24  TP    CZ          A           ; Check for L I B delta delta delta
+25  EJ    CW12        CR27
+26  MJ    0           CR31
+27  TP    CZ1         A           ; Check for C A T delta delta delta
+30  EJ    CW13        CQ
+31  TP    CX          UP3         ; LIBRARY CATALOG INCORRECT, etc.
+32  RJ    UP2         UP
+33  MJ    0           CR16
+CA CR34
+
+IA CQ
+0   SP    CZ2         0           ; Third word of block -> A
+1   ZJ    CQ2         CQ11        ; If no. of words = 0, exit
+2   TP    A           CY1
+3   TU    CR24        CV25        ; Set up transfer
+4   RJ    TH2         TH          ; Read block of Library tape
+5   SP    CW1         0           ; Is catalog longer than one block?
+6   TJ    CY1         CQ14
+7   TP    CY1         CY          ; No. words -> temp.
+10  RJ    CV24        CV          ; Transfer to CB list
+11  TP    WL2         A           ; Has there been a Dimension sentence?
+12  EJ    CW14        CT          ; If yes, jump to get next sentence
+13  MJ    0           CT13        ; If no, jump to continue present sentence
+14  RS    CY1         CW1         ; Reduce count by 170
+15  TP    CW1         CY          ; Use 170 count
+16  RJ    CV24        CV          ; Transfer to CB list
+17  MJ    0           CQ4         ; Back for next block
+CA CQ20
+
+IA CV
+0   SP    CY          17          ; Will CB List be too long?
+1   AT    CY          CY
+2   SA    TE2         0
+3   TJ    CW4         CV16
+4   TP    TE3         Q           ; Has this alarm been printed before?
+5   QJ    CV14        CV6
+6   RJ    UZ          UZ1         ; No, so add to error count and print alarm
+7   TP    CX46        UP3
+10  RJ    UP2         UP
+11  TP    CX47        UP3
+12  RJ    UP2         UP
+13  TP    TB5         TE3         ; Set so this alarm is not printed again
+14  SP    CW3         0           ; Prepare to transfer partial block
+15  ST    TE2         CY
+16  TP    CW2         Q           ; Set n of RP
+17  QS    CY          CV24
+20  SP    CB          0           ; Advance CB word counter
+21  QA    CY          CB
+22  TV    TE2         CV25        ; Set up transfer
+23  RA    TE2         CY          ; Advance CB list address counter
+24  RP    30000       30000       ; Transfer Library Catalog to CB List
+25  TP    30000       30000
+CA CV26
+
+IA CW
+0   0     0           0
+1   0     0           170
+2   0     7777        0
+3   0     CU          CU          ; 1st word of List following CB List
+4   0     CU1         CU1
+5   10    2           0           ; Rewind Uniservo 2
+6   50    101         CZ          ; Read one block of Uniservo 1
+7   50    102         CZ          ; Read one block of Uniservo 2
+10  01    01463       42501       ; delta delta L I B delta
+11  01    66245       23001       ; delta T A P E delta
+12  46    34250       10101       ; L I B delta delta delta
+13  26    24660       10101       ; C A T delta delta delta
+14  27    34473       05065       ; D I M E N S
+CA CW15
+
+IA CX
+0   0     CX2         25
+1   0     CX27        17
+2   46    34255       42454       ; L I B R A R
+3   73    01262       46624       ; Y delta C A T A
+4   46    51326       73001       ; L O G U E delta
+5   46    24253       04601       ; L A B E L delta
+6   34    50265       15454       ; I N C O R R
+7   30    26662       20101       ; E C T . delta delta
+10  47    51675       06601       ; M O U N T delta
+11  67    50342       65127       ; U N I C O D
+12  30    01463       42554       ; E delta L I B R
+13  24    54730       15150       ; A R Y delta O N
+14  01    65305       47051       ; delta S E R V O
+15  01    05220       10134       ; delta 2 . delta delta I
+16  31    01505       10101       ; F delta N O delta delta
+17  01    01463       42554       ; delta delta L I B R
+20  24    54730       13465       ; A R Y delta I S
+21  01    54305       36734       ; delta R E Q U I
+22  54    30270       16530       ; R E D delta S E
+23  66    01240       15051       ; T delta A delta N O
+24  66    01760       10322       ; T delta = delta 0 .
+25  01    01656       62454       ; delta delta S T A R
+26  66    22010       10101       ; T . delta delta delta delta
+27  47    51675       06601       ; M O U N T delta
+30  67    50342       65127       ; U N I C O D
+31  30    01463       42554       ; E delta L I B R
+32  24    54730       15150       ; A R Y delta O N
+33  01    65305       47051       ; delta S E R V O
+34  01    05220       10134       ; delta 2 . delta delta I
+35  31    01505       10146       ; F delta N O delta L
+36  34    25542       45473       ; I B R A R Y
+37  01    34650       15430       ; delta I S delta R E
+40  53    67345       43027       ; Q U I R E D
+41  01    65306       60124       ; delta S E T delta A
+42  01    50516       60176       ; delta N O T delta =
+43  01    03220       10101       ; delta 0 . delta delta delta
+44  01    01656       62454       ; delta delta S T A R
+45  66    22010       10101       ; T . delta delta delta delta
+46  0     FH23        21          ; Refers to Print-out in String-out Subs.
+47  40    CX50        4
+50  50    01463       42554       ; N delta L I B R
+51  24    54730       12624       ; A R Y delta C A
+52  66    24465       13267       ; T A L O G U
+53  30    22777       77777       ; E .
+CA CX54
+
+END.
