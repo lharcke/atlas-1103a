@@ -1,5 +1,10 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/service_44600_1103a.use, Makefile, examples/README:
+	Transcribe and relocate Lockheed 1103A Octal Dump on Mag Tape (DUM,
+	1103A_Package.pdf pp. 110-113) into 45522-45705, wired to entry 44625
+	(EN25) and verified end-to-end with Uniservo unit 2 and t2p in
+	make test-unicode-service44600.
 	* examples/use/service_44600_1103a.use: Transcribe and relocate
 	Remington Rand Univac FLEXIE (RR-86 Rev. 8/56, Central Exchange
 	Newsletter #10 pp. 443-448) into 45334-45521, wired to entry 44602
