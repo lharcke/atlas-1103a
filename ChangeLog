@@ -1,5 +1,14 @@
 2026-12-29  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* ChangeLog: Completed line-by-line audit of all 14 PX 1790 Vol. I
+	  modules in examples/use/ (comp_service, obj_loader, sys_tape,
+	  rw_tape, service_44600, sentinel_blocks, tape_merge, trans_setup,
+	  trans_subs, print_text, tape_handler, trans_errors, trans_conv,
+	  and line_num) against the April 1961 manual listings, verifying
+	  100% binary fidelity under stpaulasm.
+
+2026-12-29  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* Makefile (test-stpaulasm, test-unicode-printtext): Set bit 35 (40
 	  opcode field) in the UP print parameter word (40 ST6 4) and use
 	  stpaulasm for test-stpaulasm harness assembly so md is preserved.
