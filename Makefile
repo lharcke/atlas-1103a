@@ -327,19 +327,21 @@ test-unicode-transerrors: all
 	@echo "1961 UNICODE Drum Error Text Tables (FA-NO, PX 1790 pp. 406-413) test passed!"
 
 test-unicode-service44600: all
-	@rm -f md tw ptr svc_test.lst svc_err.txt svc_run.use svc_run.lst svc_run.out
+	@rm -f md tw ptr svc_dum.tap svc_dum.prn svc_test.lst svc_err.txt svc_run.use svc_run.lst svc_run.out
 	./stpaulasm examples/use/service_44600_1103a.use -d md -o svc_test.lst > svc_err.txt 2>&1
 	! grep -E "Error|Warning" svc_err.txt
 	python3 -c 'f={"0":0o37,"1":0o52,"2":0o74,".":0o42}; open("ptr","wb").write(bytes([f[c] for c in "000000002002..000000002002...000000000000."]+[0o100]))'
-	printf "RE ST40600\nIA ST\n0   TP    ST14        A\n1   TP    ST15        Q\n2   RJ    44636       44604\n3   TP    ST14        A\n4   TP    ST16        Q\n5   RJ    44636       44603\n6   TP    Q           ST17\n7   TP    ST20        Q\n10  TP    ST21        A\n11  RJ    44636       44613\n12  RJ    44636       44602\n13  MS    0           ST\n14  00    00000       02000\n15  12    34566       54321\n16  00    00000       00000\n17  00    00000       00000\n20  01    02000       02010\n21  00    00000       00002\nCA ST22\nEND.\n" > svc_run.use
+	printf "RE ST40600\nIA ST\n0   TP    ST24        Q\n1   RJ    44636       44625\n2   TP    ST16        A\n3   TP    ST17        Q\n4   RJ    44636       44604\n5   TP    ST16        A\n6   TP    ST20        Q\n7   RJ    44636       44603\n10  TP    Q           ST21\n11  TP    ST22        Q\n12  TP    ST23        A\n13  RJ    44636       44613\n14  RJ    44636       44602\n15  MS    0           ST\n16  00    00000       02000\n17  12    34566       54321\n20  00    00000       00000\n21  00    00000       00000\n22  01    02000       02010\n23  00    00000       00002\n24  00    02000       02004\nCA ST25\nEND.\n" > svc_run.use
 	./stpaulasm svc_run.use -b 40600 -d md -o svc_run.lst 2>&1 | { ! grep -E "Error|Warning"; }
-	printf "02000 111111111111\n02010 111111111111\n02001 222222222222\n02011 333333333333\n00000 450000000000\npak 40600\nstart\nshow 02000\nshow 40617\nquit\n" | ./atlas > svc_run.out
+	printf "mt 2 svc_dum\n02000 111111111111\n02010 111111111111\n02001 222222222222\n02011 333333333333\n00000 450000000000\npak 40600\nstart\nshow 02000\nshow 40621\nquit\n" | ./atlas > svc_run.out
 	grep -q "MSjv: manually selective stop j = 0" svc_run.out
 	grep -q "02000   12 34566 54321" svc_run.out
-	grep -q "40617   12 34566 54321" svc_run.out
+	grep -q "40621   12 34566 54321" svc_run.out
 	grep -q "0200102011" tw
-	@rm -f md tw ptr svc_test.lst svc_err.txt svc_run.use svc_run.lst svc_run.out
-	@echo "1961 UNICODE Console Service Routines (44600-45525, FLEXIE/RQ/WQ/PM) test passed!"
+	./t2p svc_dum.tap
+	test -s svc_dum.prn
+	@rm -f md tw ptr svc_dum.tap svc_dum.prn svc_test.lst svc_err.txt svc_run.use svc_run.lst svc_run.out
+	@echo "1961 UNICODE Console Service Routines (44600-45741, FRI-0/FLEXIE/RQ/WQ/PM/DUM) test passed!"
 
 test-u1519-ch1: all
 	@rm -f md tw u1519_ch1.uasm u1519_ch1.lst u1519_ch1_1.out u1519_ch1_2.out u1519_ch1_3.out

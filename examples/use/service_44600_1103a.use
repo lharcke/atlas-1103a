@@ -30,7 +30,7 @@ IA EN
 22  PS    0           0           ; 44622: Reserved
 23  PS    0           0           ; 44623: Reserved
 24  PS    0           0           ; 44624: Reserved
-25  MS    0           44625       ; 44625: High-Speed Printer Octal Dump entry
+25  MJ    0           DU          ; 44625: High-Speed Printer Octal Dump on Mag Tape (DUM)
 26  PS    0           0
 27  PS    0           0
 30  PS    0           0
@@ -512,5 +512,134 @@ IA FL
 164 MJ    0           FD5         ; FW1: Return to regular read
 165 00    00000       00000       ; FW2: Period code space
 CA FL166
+
+
+; Routine 8: High-Speed Printer Octal Dump on Mag Tape (44625 -> DU = 45522-45705)
+; Relocated from Lockheed 1103A Package (1103A_Package.pdf pp. 110-113, DUM + DKN)
+RE DU45522
+RE DM00001
+RE DK00134
+RE DG00171
+RE DC47100
+RE DB47420
+
+IA DU
+0   RP    31200       DU2         ; Save two core sections (00000..01137)
+1   TP    00001       DC
+2   RP    30160       DM          ; Copy DUM04..DKN20 (160 oct words) to core 00001..00160
+3   TP    DU4         DM
+4   SP    Q           25          ; M00: Unpack Start Address -> KN21 (21 dec)
+5   LT    DK25        0           ; M01
+6   SP    A           17          ; M02: Unpack Stop Address -> KN22 (15 dec)
+7   LT    DK26        0           ; M03
+10  RP    30500       DM6         ; M04: First section (00000..00477) -> DC
+11  11    DC          764         ; M05
+12  TP    DK25        A           ; M06: Start address
+13  ST    DM44        A           ; M07: Minus 500(8)
+14  SJ    DM11        DM17        ; M08: Core vs drum
+15  TP    DK          DM123       ; M09: Set abnormal exit
+16  TP    DK25        A           ; M10
+17  ST    DK3         A           ; M11
+20  SJ    DM21        DM15        ; M12: First or second section?
+21  RP    30543       DM17        ; M13: Replace second section
+22  11    DB          663         ; M14
+23  TP    DK1         DM123       ; M15: Set normal exit
+24  TU    DK11        DK4         ; M16: Set bump zero
+25  TP    DK26        A           ; M17: Last address
+26  ST    DK25        DK27        ; M18: Minus start
+27  SJ    DM124       DM24        ; M19: Done vs continue
+30  ST    DK5         A           ; M20: 35(10) = 43(8)
+31  SJ    DM27        DM26        ; M21: 35 or less
+32  TP    DK5         DK27        ; M22: Set index to 35
+33  RP    10170       DM31        ; M23: Spaces to block image (120 words)
+34  TP    DK6         DG1         ; M24
+35  SP    DK25        17          ; M25
+36  AT    DK4         DM44        ; M26: Set initial address
+37  TV    DK2         DM43        ; M27: Set word buffer addresses
+40  TV    DK23        DM44        ; M28
+41  TU    DK2         DM61        ; M29
+42  TV    DK24        DM65        ; M30: Set block image addresses
+43  TV    DM30        DM66        ; M31
+44  TP    DK27        DK30        ; M32: Set buffer index
+45  RA    DK12        DK30        ; M33
+46  TP    DK17        DK31        ; M34: Line index to 5
+47  TP    DK25        0           ; M35: Addr to buffer
+50  11    00000       37777       ; M36: Word to buffer
+51  RA    DM44        DK13        ; M37: Bump
+52  IJ    DK27        DM50        ; M38: Is buffer full?
+53  MJ    0           DM55        ; M39: Start conversion
+54  IJ    DK31        DM44        ; M40: Is line done?
+55  RA    DM43        DK20        ; M41: Bump buffer addresses
+56  RA    DM44        DK12        ; M42
+57  RP    00002       DM41        ; M43: Load more buffer
+60  RA    DK25        DM41        ; M44
+61  TP    DK12        DK32        ; M45: Set one-shot
+62  TV    DM60        DK31        ; M46: Set line index
+63  TN    DK15        A           ; M47: 3 to A
+64  SA    DK15        6           ; M48: +3 and shift
+65  LQ    00000       3           ; M49: Buffer word to Q
+66  QA    DK20        A           ; M50: Digit to A
+67  LQ    DK7         1           ; M51
+70  QJ    DM60        DM65        ; M52: Loop test
+71  AT    DK15        0           ; M53: AR to image
+72  LT    00000       0           ; M54: AL to image
+73  IJ    DK32        DM72        ; M55: Decimal conv or not
+74  IJ    DK30        DM110       ; M56: Test buffer index
+75  MJ    0           DM117       ; M57: Write on tape
+76  TV    DM66        DM106       ; M58: Obtain decimal addr
+77  TU    DM61        DM77        ; M59: Set addr
+100 TV    DK11        DM102       ; M60: Set shift zero
+101 TP    DK11        DK32        ; M61: Set sum zero
+102 TP    DK16        DM1         ; M62: Set index
+103 TP    00000       DM2         ; M63: Word to temp
+104 TP    DM2         A           ; M64
+105 DV    DK21        DM2         ; M65: Obtain digit
+106 SA    DK15        0           ; M66: +3 and shift
+107 AT    DK32        DK32        ; M67: Sum
+110 RA    DM102       DK31        ; M68: Shift + six
+111 IJ    DM1         DM100       ; M69
+112 TP    DK32        0           ; M70: Store
+113 MJ    0           DM70        ; M71
+114 RA    DM61        DK14        ; M72: Bump image addresses
+115 RA    DM65        DK15        ; M73
+116 RA    DM66        DK15        ; M74
+117 IJ    DK31        DM57        ; M75: Is line converted?
+120 RS    DM65        DK12        ; M76
+121 RS    DM66        DK12        ; M77
+122 MJ    0           DM55        ; M78: Convert next line
+123 EF    0           DK22        ; M79: Write one block (120 words)
+124 RP    10170       DM122       ; M80
+125 EW    20000       DG1         ; M81 (EW2 = unit 2)
+126 RA    DK25        DK20        ; M82: Bump start address
+127 MJ    0           0           ; M83: Jump (patched by M09/M15)
+130 RP    30124       DM126       ; M84: Restore core
+131 TP    DC          00001       ; M85
+132 MJ    10000       DM132       ; M86: More dumps?
+133 EF    0           DK22        ; M87: Write printer stop condition
+134 RP    00170       DM132       ; M88
+135 EW    20000       DK10        ; M89 (EW2 = unit 2)
+136 MJ    0           EN36        ; M90: Exit to service return EN36
+137 MJ    0           DM12        ; KN00: Abnormal exit
+140 MJ    0           DM21        ; KN01: Normal exit
+141 00    DK33        DK33        ; KN02: Buffer const
+142 00    00000       00434       ; KN03: Section test word
+143 11    00500       00000       ; KN04: Bump const
+144 00    00000       00043       ; KN05: 35(10) = 43(8)
+145 01    01010       10101       ; KN06: Excess-3 spaces
+146 37    77377       73777       ; KN07: Loop test mask
+147 60    60606       06060       ; KN08: Printer stop line
+150 00    00000       00000       ; KN09: Zero
+151 00    00000       00001       ; KN10: One
+152 00    00001       00001       ; KN11: U and V advance
+153 00    00001       00000       ; KN12: U advance
+154 00    00000       00003       ; KN13: 3
+155 00    00000       00004       ; KN14: 4
+156 00    00000       00005       ; KN15: 5
+157 00    00000       00007       ; KN16: 7
+160 00    00000       00012       ; KN17: 10(10) = 12(8)
+161 02    00066       20000       ; KN18: Write forward unit 2
+162 00    DK34        DK34       ; KN19: Buffer const
+163 00    DG2         00000       ; KN20: Image buffer const
+CA DU164
 
 END.
