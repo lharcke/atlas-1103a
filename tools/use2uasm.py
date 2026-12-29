@@ -41,6 +41,15 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000, drum_load_oct=None):
     reg_bases = {}
     defined_regs = set()
     ca_labels = set()
+    emitted_syms = {"IA"}
+    def emit_eqls(sym, expr, cmt=""):
+        sym = sym[:5]
+        if sym in emitted_syms:
+            return
+        emitted_syms.add(sym)
+        lhs = f"{sym:<6s}" if len(sym) < 6 else f"{sym} "
+        tail = ("                  " + cmt[:44]) if cmt else ""
+        out.append(f"{lhs}{'EQLS':6s}{expr}{tail}")
     cur_reg = None
     exec_reg = None
     cur_idx = 0
@@ -91,7 +100,7 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000, drum_load_oct=None):
                 cur_idx = int(m_res.group(2), 8)
                 for k in range(cur_idx, 0o32):
                     raddr_k = reg_bases[cur_reg] + k
-                    out.append(f"{cur_reg}{k:o}"[:6].ljust(6) + f"{'EQLS':6s}{raddr_k:05o}B")
+                    emit_eqls(f"{cur_reg}{k:o}", f"{raddr_k:05o}B")
             continue
         if parts[0] == "CA" and len(parts) >= 2:
             end_lbl = parts[1]
@@ -99,14 +108,14 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000, drum_load_oct=None):
                 ca_labels.add(end_lbl)
             if drum_load_oct is not None and cur_reg in reg_bases and reg_bases[cur_reg] < 0o40000:
                 eb = reg_bases[cur_reg] + cur_idx
-                out.append(f"{end_lbl:<6s}{'EQLS':6s}{eb:05o}B      {'':12s}{comment[:44]}")
+                emit_eqls(end_lbl, f"{eb:05o}B", comment)
             else:
-                out.append(f"{end_lbl:<6s}{'EQLS':6s}{'L':12s}{'':12s}{comment[:44]}")
+                emit_eqls(end_lbl, f"{'L':12s}", comment)
             if exec_reg and exec_reg in reg_bases:
                 eb = reg_bases[exec_reg] + cur_idx
                 em = re.match(r'^([A-Z]+)([0-7]+)$', end_lbl)
                 if em:
-                    out.append(f"{exec_reg + em.group(2):<6s}{'EQLS':6s}{eb:05o}B")
+                    emit_eqls(exec_reg + em.group(2), f"{eb:05o}B")
             cur_reg = None
             exec_reg = None
             continue
@@ -121,7 +130,7 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000, drum_load_oct=None):
         if exec_reg and exec_reg in reg_bases:
             etag = f"{exec_reg}{cur_idx:o}" if cur_idx > 0 else exec_reg
             eaddr = reg_bases[exec_reg] + cur_idx
-            out.append(f"{etag:<6s}{'EQLS':6s}{eaddr:05o}B")
+            emit_eqls(etag, f"{eaddr:05o}B")
         op = parts[0]
         if len(op) == 1 and op in "01234567":
             op = "0" + op
@@ -129,7 +138,7 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000, drum_load_oct=None):
         v = conv_operand(parts[2]) if len(parts) >= 3 else ""
         if drum_load_oct is not None and tag and cur_reg in reg_bases and reg_bases[cur_reg] < 0o40000:
             caddr = reg_bases[cur_reg] + cur_idx
-            out.append(f"{tag:<6s}{'EQLS':6s}{caddr:05o}B")
+            emit_eqls(tag, f"{caddr:05o}B")
             out.append(f"{'':6s}{op:<6s}{u:<12s}{v:<12s}{comment[:44]}")
         else:
             out.append(f"{tag:<6s}{op:<6s}{u:<12s}{v:<12s}{comment[:44]}")
@@ -145,9 +154,9 @@ def convert_use(lines, base_oct=0o40600, ia_oct=0o00000, drum_load_oct=None):
             offs = {0} | ext_refs.get(rname, set())
             for k in sorted(offs):
                 lbl = rname if k == 0 else f"{rname}{k:o}"
-                out.append(f"{lbl:<6s}{'EQLS':6s}{raddr + k:05o}B")
+                emit_eqls(lbl, f"{raddr + k:05o}B")
             if 0 in ext_refs.get(rname, set()):
-                out.append(f"{rname}0".ljust(6) + f"{'EQLS':6s}{raddr:05o}B")
+                emit_eqls(f"{rname}0", f"{raddr:05o}B")
     return "\n".join(out) + "\n"
 
 if __name__ == "__main__":
