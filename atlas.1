@@ -671,6 +671,14 @@ Companion toolchain round-trip test (c2t, t2p, u1103asm, and typewriter
 execution of twtest.uasm) plus two-pass assembly checks across all
 SLAP/USE example programs.
 
+.TP
+.B examples/use/*.use (test-stpaulasm, test-unicode-*)
+1961 Remington Rand Univac UNICODE system software and St. Paul regional
+assembly library (PX 1790, Vol. I), including the Tape Handler,
+Compilation Service monitor, Object Program Loader, System Tape Package,
+Sentinel Blocks, Tape Merge, Resident Translation Subroutines, Setup Phase,
+Drum Error Text Tables, and Console Service Routines (44600\-45525).
+
 .SH FILES
 .TP
 .B ./md
@@ -691,7 +699,9 @@ Uniservo magnetic tape reel images
 .SH SEE ALSO
 .BR c2t (1),
 .BR t2p (1),
-.BR u1103asm (1)
+.BR stpaulasm (1),
+.BR u1103asm (1),
+.BR use2uasm (1)
 .PP
 Guenther F. Paprotny,
 .I "1103A and 1105 Programming: Special Discussion of Commands and Input-Output Equipment"

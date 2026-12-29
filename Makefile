@@ -270,7 +270,7 @@ test-unicode-conv: all
 	./stpaulasm examples/use/trans_conv_1103a.use -b 2350 --drum-load 42350 -d md -o tc_rs.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	printf "RE ST40600\nIA ST\n0   RP    30055       ST2\n1   TP    42350       02350\n2   RP    30170       ST4\n3   TP    41134       01134\n4   RP    30017       ST6\n5   TP    40657       00657\n6   TP    ST16        02354\n7   RJ    02352       02350\n10  TP    02353       ST21\n11  TP    ST17        01140\n12  TP    ST20        01141\n13  RJ    01136       01134\n14  TP    01137       ST22\n15  MS    0           ST\n16  04    05100       10101\n17  04    05221       00101\n20  01    01010       10101\n21  00    00000       00000\n22  00    00000       00000\nCA ST23\nEND.\n" > tc_harness.use
 	./stpaulasm tc_harness.use -b 40600 -d md -o tc_harness.lst 2>&1 | { ! grep -E "Error|Warning"; }
-	printf "pak 40600\nstart\nshow 40621\nshow 40622\nquit\n" | ./atlas > tc_harness.lst
+	printf "00000 450000000000\npak 40600\nstart\nshow 40621\nshow 40622\nquit\n" | ./atlas > tc_harness.lst
 	grep -q "40621   00 00000 00175" tc_harness.lst
 	grep -q "40622   20 46200 00000" tc_harness.lst
 	@rm -f md tw tc_harness.use tc_harness.lst tc_rs.lst
@@ -281,7 +281,7 @@ test-unicode-linenum: all
 	./stpaulasm examples/use/line_num_1103a.use -b 2037 --drum-load 42037 -d md -o ln_body.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	printf "RE ST40600\nIA ST\n0   RP    30152       ST2\n1   TP    42037       02037\n2   RP    30016       ST4\n3   TP    42221       02221\n4   RP    30025       ST6\n5   TP    43033       03033\n6   RP    30004       ST10\n7   TP    43203       03203\n10  TP    ST17        02043\n11  RJ    02041       02040\n12  TP    02042       ST21\n13  TP    ST20        02043\n14  RJ    02041       02040\n15  TP    02042       ST22\n16  MS    0           ST\n17  03    05062       20703\n20  17    01040       10143\n21  00    00000       00000\n22  00    00000       00000\nCA ST23\nEND.\n" > ln_harness.use
 	./stpaulasm ln_harness.use -b 40600 -d md -o ln_harness.lst 2>&1 | { ! grep -E "Error|Warning"; }
-	printf "pak 40600\nstart\nshow 40621\nshow 40622\nquit\n" | ./atlas > ln_harness.lst
+	printf "00000 450000000000\npak 40600\nstart\nshow 40621\nshow 40622\nquit\n" | ./atlas > ln_harness.lst
 	grep -q "40621   01 05062 20701" ln_harness.lst
 	grep -q "40622   01 01042 20101" ln_harness.lst
 	@rm -f md tw ln_harness.use ln_harness.lst ln_body.lst
@@ -327,18 +327,19 @@ test-unicode-transerrors: all
 	@echo "1961 UNICODE Drum Error Text Tables (FA-NO, PX 1790 pp. 406-413) test passed!"
 
 test-unicode-service44600: all
-	@rm -f md tw svc_test.lst svc_err.txt svc_run.use svc_run.lst svc_run.out
+	@rm -f md tw ptr svc_test.lst svc_err.txt svc_run.use svc_run.lst svc_run.out
 	./stpaulasm examples/use/service_44600_1103a.use -d md -o svc_test.lst > svc_err.txt 2>&1
 	! grep -E "Error|Warning" svc_err.txt
-	printf "RE ST40600\nIA ST\n0   TP    ST13        A\n1   TP    ST14        Q\n2   RJ    44636       44604\n3   TP    ST13        A\n4   TP    ST15        Q\n5   RJ    44636       44603\n6   TP    Q           ST16\n7   TP    ST17        Q\n10  TP    ST20        A\n11  RJ    44636       44613\n12  MS    0           ST\n13  00    00000       02000\n14  12    34566       54321\n15  00    00000       00000\n16  00    00000       00000\n17  01    02000       02010\n20  00    00000       00002\nCA ST21\nEND.\n" > svc_run.use
+	python3 -c 'f={"0":0o37,"1":0o52,"2":0o74,".":0o42}; open("ptr","wb").write(bytes([f[c] for c in "000000002002..000000002002...000000000000."]+[0o100]))'
+	printf "RE ST40600\nIA ST\n0   TP    ST14        A\n1   TP    ST15        Q\n2   RJ    44636       44604\n3   TP    ST14        A\n4   TP    ST16        Q\n5   RJ    44636       44603\n6   TP    Q           ST17\n7   TP    ST20        Q\n10  TP    ST21        A\n11  RJ    44636       44613\n12  RJ    44636       44602\n13  MS    0           ST\n14  00    00000       02000\n15  12    34566       54321\n16  00    00000       00000\n17  00    00000       00000\n20  01    02000       02010\n21  00    00000       00002\nCA ST22\nEND.\n" > svc_run.use
 	./stpaulasm svc_run.use -b 40600 -d md -o svc_run.lst 2>&1 | { ! grep -E "Error|Warning"; }
-	printf "02000 111111111111\n02010 111111111111\n02001 222222222222\n02011 333333333333\npak 40600\nstart\nshow 02000\nshow 40616\nquit\n" | ./atlas > svc_run.out
+	printf "02000 111111111111\n02010 111111111111\n02001 222222222222\n02011 333333333333\n00000 450000000000\npak 40600\nstart\nshow 02000\nshow 40617\nquit\n" | ./atlas > svc_run.out
 	grep -q "MSjv: manually selective stop j = 0" svc_run.out
 	grep -q "02000   12 34566 54321" svc_run.out
-	grep -q "40616   12 34566 54321" svc_run.out
+	grep -q "40617   12 34566 54321" svc_run.out
 	grep -q "0200102011" tw
-	@rm -f md tw svc_test.lst svc_err.txt svc_run.use svc_run.lst svc_run.out
-	@echo "1961 UNICODE Reconstructed Console Service Routines (44600-45525) test passed!"
+	@rm -f md tw ptr svc_test.lst svc_err.txt svc_run.use svc_run.lst svc_run.out
+	@echo "1961 UNICODE Console Service Routines (44600-45525, FLEXIE/RQ/WQ/PM) test passed!"
 
 test-u1519-ch1: all
 	@rm -f md tw u1519_ch1.uasm u1519_ch1.lst u1519_ch1_1.out u1519_ch1_2.out u1519_ch1_3.out

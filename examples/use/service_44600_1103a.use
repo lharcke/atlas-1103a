@@ -376,4 +376,141 @@ IA FX
 164 MJ    0           DD5         ; WS1: jump back to read loop
 165 00    0           0           ; WS2: period code space
 CA FX166
+
+; Routine 7: Flex Paper Tape Loader (44602 -> FL = 45334-45521)
+; Relocated from Remington Rand Univac FLEXIE (RR-86 Rev. 8/56, NL #10 pp. 443-448)
+RE FL45334
+RE FC00001
+RE FD00010
+RE FE00022
+RE FG00045
+RE FH00052
+RE FI00061
+RE FJ00074
+RE FK00116
+RE FW00147
+RE FT00154
+RE FX01624
+
+IA FL
+0   TP    00000       76000       ; Entrance - store 00000
+1   TP    FL52        00000       ; Set up 00000
+2   RP    31777       FL4         ; Store HSS on MD
+3   TP    00001       76001
+4   RP    30151       FC          ; Load routine into HSS
+5   TP    FL15        FC
+6   RP    31777       FL10        ; Restore HSS from MD image
+7   TP    76001       00001
+10  TP    76000       00000
+11  RJ    FL11        FL12        ; Subroutine exit
+12  MJ    0           EN36        ; Service routine exit -> EN36
+13  37    72556       71065       ; FLEXIE check sum, Lo order
+14  00    00000       00047       ; FLEXIE check sum, Hi order
+15  SP    00000       0           ; Compute check sum of routine
+16  RP    20151       FC3
+17  SA    FC          0
+20  SS    FL13        44          ; Test check sum
+21  MJ    0           FD
+22  PR    0           FJ2         ; Error, print t
+23  MS    0           FL4         ; Stop - reload routine
+24  RS    FW3         FW3         ; Clear check sum cells
+25  RS    FW4         FW4
+26  TP    FK26        FI          ; Set up
+27  EF    0           FK3         ; Start reader
+30  RJ    FD4         FW          ; One shot switch
+31  ER    0           A           ; Read to A
+32  RP    20010       FD10        ; Digit test
+33  EJ    FK6         FG
+34  EJ    FK5         FH          ; Period test
+35  TJ    FK16        FD5         ; Ignore or 7th level
+36  EF    0           FK4         ; Stop reader
+37  TP    FI          A           ; Set up number of words to transfer
+40  SS    FK26        17
+41  AT    FK27        FE7         ; Set up transfer
+42  TP    FW1         A           ; Is data destined for HSS or MD?
+43  TJ    FK          FE15
+44  TV    A           FE10        ; Set up transfer
+45  RP    30000       FE11        ; Transfer data
+46  TP    FT          0
+47  TP    FW2         A           ; Test period code: is this ED?
+50  EJ    FK22        FE17
+51  EJ    FK23        FE21        ; Is this IA?
+52  MJ    0           FL6         ; Return to MD (CA)
+53  AT    FK1         A           ; Modify IA to MD image
+54  MJ    0           FE6         ; Jump to set up and transfer
+55  RA    FW1         FK2         ; Modify IA
+56  MJ    0           FD2         ; Return to read
+57  TP    FW          FW1         ; Store IA
+60  MJ    0           FD2         ; Return to read
+61  SP    FW2         1           ; Assemble period code
+62  TP    A           FW2         ; Store period code
+63  SP    FW          3           ; Assemble data digit
+64  QA    FK17        FW
+65  MJ    0           FD5         ; Return to read
+66  SP    FW2         1           ; Assemble period code and store
+67  AT    FK21        FW2
+70  TP    FW2         A           ; Period code to A
+71  EJ    FK22        FI          ; Is this ED code?
+72  EJ    FK23        FE          ; Is this IA code?
+73  EJ    FK24        FJ          ; Is this CA code?
+74  MJ    0           FD5         ; Return to read
+75  TP    FW          FT          ; Store data word temporarily
+76  RA    FI          FK20        ; Set up for next word
+77  SP    FW3         44          ; Add assembled word to computed check sum
+100 SA    FW4         0
+101 SA    FW          0
+102 TP    A           FW4         ; Store computed check sum
+103 LA    A           44
+104 TP    A           FW3
+105 TP    FI          A           ; Is HSS filled with data?
+106 EJ    FK25        FE
+107 MJ    0           FD5         ; Return to read
+110 EF    0           FK4         ; Stop reader
+111 TP    FI          A7          ; Compute number of words read in
+112 ST    FK26        AL
+113 AT    FW1         A16
+114 EJ    FW          FJ7         ; Does this equal CA?
+115 PR    0           FJ3         ; Error - print c
+116 MS    0           FJ7         ; Stop - ignore error
+117 TP    FW          A           ; Is sum check test specified?
+120 EJ    FK30        FJ12
+121 MJ    0           FD3         ; No, return to read
+122 SP    FW3         44          ; Yes, computed check sum to A
+123 SA    FW4         0
+124 SS    FT          0           ; Correct computed check sum
+125 SS    FT1         0
+126 SS    FT1         44          ; Subtract lo-order part of given sum and test difference
+127 EJ    FT          FD
+130 PR    0           FJ1         ; Error - print M
+131 MS    0           FD          ; Stop - ignore error
+132 00    00000       02000       ; FK0: Constant for test
+133 00    00000       76000       ; FK1: Constant
+134 00    00000       FX          ; FK2: Maximum block size (01624)
+135 10    00002       00000       ; FK3: Reader start code (1103A Ferranti start)
+136 10    00001       00000       ; FK4: Reader stop code (1103A Ferranti stop)
+137 00    00000       00042       ; FK5: Flex codes - period
+140 00    00000       00072       ; FK6: 7
+141 00    00000       00066       ; FK7: 6
+142 00    00000       00062       ; FK10: 5
+143 00    00000       00064       ; FK11: 4
+144 00    00000       00070       ; FK12: 3
+145 00    00000       00074       ; FK13: 2
+146 00    00000       00052       ; FK14: 1
+147 00    00000       00037       ; FK15: 0
+150 00    00000       00100       ; FK16: Constant for test
+151 00    00000       00007       ; FK17: Mask
+152 00    00000       00001       ; FK20: Constant 1
+153 00    00100       00000       ; FK21: Constant to set up period code
+154 00    00100       00000       ; FK22: ED code (1 period)
+155 00    00300       00000       ; FK23: IA code (2 periods)
+156 00    00700       00000       ; FK24: CA code (3 periods)
+157 TP    FW          02000       ; FK25: Constant for test
+160 TP    FW          FT          ; FK26: Constants for set up
+161 RP    30000       FE11        ; FK27: Constants for set up
+162 00    00000       75204       ; FK30: Sum check CA
+163 ER    0           Q           ; FW0: Clear IOA
+164 MJ    0           FD5         ; FW1: Return to regular read
+165 00    00000       00000       ; FW2: Period code space
+CA FL166
+
 END.

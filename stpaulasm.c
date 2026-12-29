@@ -455,10 +455,11 @@ int main(int argc, char *argv[]) {
                 Region *r = find_region(cur_reg);
                 if (!r) { add_region(cur_reg, cur_base, sl->line_no); r = find_region(cur_reg); }
                 r->defined_ia = 1;
-                cur_base = r->base; ia_off = roff; cur_idx = roff; in_region = 1; exec_reg[0] = '\0';
+                cur_base = r->base; ia_off = 0; cur_idx = roff; in_region = 1; exec_reg[0] = '\0';
                 if (sl->ntok >= 3 && find_region(sl->tok[2])) {
                     strncpy(exec_reg, sl->tok[2], sizeof(exec_reg) - 1);
                     find_region(exec_reg)->defined_ia = 1;
+                    ia_off = roff;
                 }
             }
             continue;
@@ -552,7 +553,8 @@ int main(int argc, char *argv[]) {
                 strncpy(cur_reg, rname, sizeof(cur_reg) - 1);
                 Region *r = find_region(cur_reg);
                 if (r) cur_base = r->base;
-                ia_off = roff; cur_idx = roff; in_region = 1;
+                ia_off = (sl->ntok >= 3 && find_region(sl->tok[2])) ? roff : 0;
+                cur_idx = roff; in_region = 1;
             }
             fprintf(lst, "%s\n", sl->raw);
             continue;
@@ -613,7 +615,7 @@ int main(int argc, char *argv[]) {
 
         uint32_t store_addr = addr;
         if (has_drum_load && addr < DRUM_BASE)
-            store_addr = (drum_load_base + (addr - default_base)) & ADDR_MASK;
+            store_addr = (((drum_load_base + (addr - default_base)) & ADDR_MASK)) & ADDR_MASK;
         if (store_addr < MEM_WORDS) {
             mem_word[store_addr] = word & WORD_MASK;
             mem_used[store_addr] = 1;
