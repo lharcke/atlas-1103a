@@ -16,6 +16,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <ctype.h>
+#include <math.h>
 
 #define MAX_LINES   16384
 #define MAX_REGIONS 512
@@ -287,6 +288,38 @@ static int lookup_op(const char *raw_op, uint8_t *op_out, uint32_t *j_out) {
     }
     return 0;
 }
+static int parse_reco_de(SrcLine *sl, int p_idx, uint64_t *word_out) {
+    if (strcmp(sl->tok[p_idx], "DE") != 0 || p_idx + 3 >= sl->ntok) return 0;
+    const char *m_str = sl->tok[p_idx + 1];
+    const char *p_str = sl->tok[p_idx + 2];
+    const char *s_str = sl->tok[p_idx + 3];
+    int neg = 0;
+    if (*m_str == '-') { neg = 1; m_str++; }
+    else if (*m_str == '+') { m_str++; }
+    double mant = strtod(m_str, NULL);
+    int exp10 = atoi(p_str);
+    double val = mant * pow(10.0, (double)exp10);
+    if (strcmp(s_str, "F") == 0) {
+        if (val == 0.0) { *word_out = 0ULL; return 1; }
+        int bexp = 0;
+        double norm = frexp(val, &bexp);
+        uint64_t m27 = (uint64_t)llround(norm * (double)(1ULL << 27));
+        if (m27 >= (1ULL << 27)) { m27 >>= 1; bexp++; }
+        int biased = bexp + 128;
+        if (biased < 0 || biased > 255) { *word_out = 0ULL; return 1; }
+        uint64_t w = (((uint64_t)(biased & 0377)) << 27) | (m27 & 0777777777ULL);
+        if (neg) w ^= WORD_MASK;
+        *word_out = w & WORD_MASK;
+        return 1;
+    }
+    int s_bits = atoi(s_str);
+    double scaled = ldexp(val, s_bits);
+    uint64_t mag = (uint64_t)llround(fabs(scaled)) & WORD_MASK;
+    if (neg && mag != 0) mag ^= WORD_MASK;
+    *word_out = mag & WORD_MASK;
+    return 1;
+}
+
 static void make_default_lst(char *dst, size_t dst_sz, const char *src) {
     const char *slash = strrchr(src, '/');
     const char *base = slash ? slash + 1 : src;
@@ -464,7 +497,8 @@ int main(int argc, char *argv[]) {
             cur_base = (cur_base + cur_idx) & ADDR_MASK; in_region = 0; exec_reg[0] = '\0';
             continue;
         }
-        if (strcmp(sl->tok[0], "END") == 0) break;
+        if (strcmp(sl->tok[0], "END") == 0 || strcmp(sl->tok[0], "END.") == 0) break;
+        if (strcmp(sl->tok[0], "START") == 0) continue;
         if (in_region && is_octal_str(sl->tok[0]) && sl->ntok >= 2)
             cur_idx = (uint32_t)strtoul(sl->tok[0], NULL, 8);
         if (in_region) {
@@ -494,9 +528,22 @@ int main(int argc, char *argv[]) {
     for (int i = 0; i < num_lines; i++) {
         SrcLine *sl = &lines[i];
         if (sl->ntok == 0) { fprintf(lst, "%s\n", sl->raw); continue; }
-        if (strcmp(sl->tok[0], "RE") == 0 || strcmp(sl->tok[0], "END") == 0) {
+        if (strcmp(sl->tok[0], "RE") == 0 || strcmp(sl->tok[0], "END") == 0 || strcmp(sl->tok[0], "END.") == 0) {
             fprintf(lst, "%s\n", sl->raw);
-            if (strcmp(sl->tok[0], "END") == 0) break;
+            if (strcmp(sl->tok[0], "END") == 0 || strcmp(sl->tok[0], "END.") == 0) break;
+            continue;
+        }
+        if (strcmp(sl->tok[0], "START") == 0 && sl->ntok >= 2) {
+            char st_tok[64];
+            strncpy(st_tok, sl->tok[1], sizeof(st_tok) - 1);
+            st_tok[sizeof(st_tok) - 1] = '\0';
+            size_t slen = strlen(st_tok);
+            if (slen > 0 && st_tok[slen - 1] == '.') st_tok[--slen] = '\0';
+            uint32_t st_addr = eval_operand(st_tok, cur_base + cur_idx, 2, sl->line_no);
+            uint64_t mj_word = (((uint64_t)045U) << 30) | (uint64_t)(st_addr & ADDR_MASK);
+            mem_word[000000] = mj_word; mem_used[000000] = 1;
+            mem_word[040000] = mj_word; mem_used[040000] = 1;
+            fprintf(lst, "%s\n", sl->raw);
             continue;
         }
         if (strcmp(sl->tok[0], "IA") == 0 && sl->ntok >= 2) {
@@ -533,20 +580,36 @@ int main(int argc, char *argv[]) {
         const char *u_tok = (p_idx + 1 < sl->ntok) ? sl->tok[p_idx + 1] : "";
         const char *v_tok = (p_idx + 2 < sl->ntok) ? sl->tok[p_idx + 2] : "";
 
+        uint64_t word = 0;
         uint8_t op_code = 0;
         uint32_t j_val = 0;
-        if (!lookup_op(op_tok, &op_code, &j_val)) {
-            fprintf(stderr, "Error (line %d): unknown operation '%s'\n", sl->line_no, op_tok);
-            err_count++;
+        uint32_t u_val = 0, v_val = 0;
+        if (parse_reco_de(sl, p_idx, &word)) {
+            op_code = (uint8_t)((word >> 30) & 077U);
+            u_val = (uint32_t)((word >> 15) & ADDR_MASK);
+            v_val = (uint32_t)(word & ADDR_MASK);
+        } else if (strncmp(op_tok, "IP", 2) == 0 && strlen(op_tok) == 4) {
+            uint8_t sub_op = 0; uint32_t sub_j = 0;
+            if (!lookup_op(op_tok + 2, &sub_op, &sub_j)) {
+                fprintf(stderr, "Error (line %d): unknown IP operation '%s'\n", sl->line_no, op_tok);
+                err_count++;
+            }
+            op_code = 014U;
+            u_val = (((uint32_t)(sub_op & 077U)) << 9) | (eval_operand(u_tok, addr, 2, sl->line_no) & 0777U);
+            v_val = eval_operand(v_tok, addr, 2, sl->line_no);
+            word = (((uint64_t)op_code) << 30) | (((uint64_t)u_val) << 15) | (uint64_t)v_val;
+        } else {
+            if (!lookup_op(op_tok, &op_code, &j_val)) {
+                fprintf(stderr, "Error (line %d): unknown operation '%s'\n", sl->line_no, op_tok);
+                err_count++;
+            }
+            u_val = eval_operand(u_tok, addr, 2, sl->line_no);
+            v_val = eval_operand(v_tok, addr, 2, sl->line_no);
+            if (j_val != 0) u_val = (u_val & 007777U) | ((j_val & 07U) << 12);
+            word = (((uint64_t)(op_code & 077U)) << 30)
+                 | (((uint64_t)(u_val & ADDR_MASK)) << 15)
+                 | ((uint64_t)(v_val & ADDR_MASK));
         }
-
-        uint32_t u_val = eval_operand(u_tok, addr, 2, sl->line_no);
-        uint32_t v_val = eval_operand(v_tok, addr, 2, sl->line_no);
-        if (j_val != 0) u_val = (u_val & 007777U) | ((j_val & 07U) << 12);
-
-        uint64_t word = (((uint64_t)(op_code & 077U)) << 30)
-                      | (((uint64_t)(u_val & ADDR_MASK)) << 15)
-                      | ((uint64_t)(v_val & ADDR_MASK));
 
         uint32_t store_addr = addr;
         if (has_drum_load && addr < DRUM_BASE)

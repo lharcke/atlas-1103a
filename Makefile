@@ -31,7 +31,7 @@ u1103asm: u1103asm.c
 	$(CC) $(CFLAGS) u1103asm.c -lm -o u1103asm
 
 stpaulasm: stpaulasm.c
-	$(CC) $(CFLAGS) stpaulasm.c -o stpaulasm
+	$(CC) $(CFLAGS) stpaulasm.c -lm -o stpaulasm
 
 docs: $(DOCS)
 
@@ -61,7 +61,13 @@ test-stpaulasm: all
 	./u1103asm sp_pt_run.uasm -d md >/dev/null
 	printf "00000 450000000000\npak 40600\nstart\nquit\n" | ./atlas >/dev/null
 	grep -q "WELCOME TO UNICODE." tw
-	@rm -f md tw sp_all.lst sp_pt.tap sp_pt_run.uasm sp_pt_run.lst sp_err.txt
+	printf "RE BC10\nRE ZA40\nRE TQ100\nRE RS50000\nSTART BC\nIA BC\nTP TQ10 A42\nIPMP ZA ZA5\nCA BC2\nIA TQ5\nDE 3.14159 5 F\nDE 1.0 10 0\nCA TQ7\nEND.\n" > sp_reco.use
+	./stpaulasm sp_reco.use -o sp_reco.lst
+	grep -q "00010  11 00110 00042" sp_reco.lst
+	grep -q "00011  14 71040 00045" sp_reco.lst
+	grep -q "00105  22 34626 27400" sp_reco.lst
+	grep -q "00106  11 24027 62000" sp_reco.lst
+	@rm -f md tw sp_all.lst sp_pt.tap sp_pt_run.uasm sp_pt_run.lst sp_err.txt sp_reco.use sp_reco.lst
 	@echo "Native St. Paul Regional Assembler (stpaulasm, 13 UNICODE modules + live execution) test passed!"
 
 test-slap: all

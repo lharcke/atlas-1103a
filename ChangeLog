@@ -1,5 +1,14 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* stpaulasm.c, stpaulasm.1, docs/stpaulasm.pdf: Add RR-126 RECO II
+	  (1 April 1956) pseudo-operations DE (fixed-point S and 28-8
+	  biased floating-point F decimal constants), START, END., and IP<subop>
+	  interpretive mnemonics.
+	* Makefile (test-stpaulasm): Verify RR-126 RECO II Figure 1 -> Figure 2
+	  assembly outputs alongside all 13 PX 1790 UNICODE modules.
+
+2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* atlas.c (repeat_cycle): Execute F1 directly at RP completion and
 	  leave PAK set to 40000/70000/60000/50000 (for j=0..3) when F1 is
 	  not a taken jump, matching PX 40 Sec. 4.f.(5) (p. 57).

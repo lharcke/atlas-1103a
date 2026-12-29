@@ -111,6 +111,38 @@ Reserve uninitialized words from octal offset
 up to
 .IR reg_oct .
 .TP
+.BI DE " [+-]mant exp10 S|F"
+Convert a decimal constant
+.I mant * 10^exp10
+into a 36-bit 1's-complement word, either scaled by
+.RI 2^ S
+(fixed-point) or packed with 28-bit mantissa and 8-bit biased characteristic when
+.B F
+is specified (RR-126 RECO II).
+.TP
+.BI START " reg_oct[.]"
+Emit
+.BI MJ " 0 reg_oct"
+.RB ( 45 " " 00000 " " IaddrP )
+at addresses
+.B 00000
+and
+.B 40000
+(RR-126 RECO II).
+.TP
+.BR END " / " END.
+Terminate assembly.
+.TP
+.BI IP sub " u v"
+Encode a 1103 Interpretive System word (opcode
+.BR 14 )
+with 6-bit sub-operation
+.I sub
+in bits 29\(en24 and 9-bit operand
+.I u
+in bits 23\(en15 (for example,
+.BR IPMP ).
+.TP
 .B Operands and Registers
 Regional symbols have the form
 .I reg
