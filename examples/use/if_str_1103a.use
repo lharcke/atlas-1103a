@@ -1,0 +1,1412 @@
+# 1961 UNICODE IF String-Out Translator (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section III.3.b, pp. 646-723
+
+RE SC4417
+RE IE4430
+RE IF4565
+RE IG4631
+RE IH4655
+RE II4777
+RE IJ5120
+RE IK5316
+RE IL5340
+RE IM5503
+RE IN5617
+RE IO5647
+RE IQ5676
+RE IR6025
+RE IS6037
+RE IT6042
+RE IU6105
+RE IY6141
+RE JB6177
+RE JC6261
+RE JF6305
+RE JI6470
+RE UF6614
+RE ID6702
+
+# String-Out Subroutines & Working Regions (PX 1790 pp. 350-433)
+RE CT00714
+RE VN03507
+RE WB00537
+RE WA00537
+RE UP00421
+RE SY00510
+RE TS01134
+RE RB00637
+RE GG02370
+RE RD00657
+RE RS02350
+RE UZ03067
+RE RH00603
+RE TA01000
+RE TK01050
+RE TF00500
+RE TE02663
+RE GW02370
+RE LN02037
+RE IX02100
+RE WT03207
+
+IA SC
+0   TP    VN1         WB3         ; Assists in warning that "if" sentence to "jump" change has been made
+1   TP    UF2         WB5
+2   TP    WB10        WB6
+3   RJ    WA          WA12
+4   MJ    0           30000
+5   TP    SC10        UP3         ; Prints symbol occurring in sentence at point where analysis breaks down
+6   RJ    UP2         UP
+7   MJ    0           30000
+10  40    SY2         1
+CA SC11
+
+IA IF
+0   MJ    0           CT          ; Exit
+1   RP    10031       IF3         ; Clearing lines to be used for output
+2   TP    UF7         VN4
+3   RP    10031       IF5         ; Clearing temporary storage lines
+4   TP    UF7         VN71
+5   TP    UF30        VN          ; Number of lines (34) to v of VN
+6   TV    IF43        II          ; Setting up first line of relation routine
+7   TP    TS4         Q           ; Pseudo-op test
+10  QJ    IF11        IF12
+11  TP    UF27        VN33        ; Pseudo-op indicator to VN33
+12  RJ    SY          SY1         ; Getting next symbol
+13  TP    SY2         A           ; Symbol to A
+14  TP    SY2         VN75        ; First 2 symbol output lines to temporary storage
+15  TP    SY3         VN76
+16  EJ    UF20        IF12        ; , Get next symbol
+17  EJ    UF21        IF12        ; ;
+20  EJ    UF2         IF12        ; if
+21  EJ    UF14        IK          ; delta . Jump to space, period routine
+22  EJ    UF4         IF35        ; - Jump to negative sign subroutine
+23  EJ    UF3         IF41        ; | Jump to absolute sign subroutine
+24  EJ    UF17        IF12        ; ( Get next symbol
+25  TP    SY11        Q           ; Is symbol a constant? If so, jump to constant routine, ie
+26  QJ    IE          IF27
+27  TP    SY10        Q           ; Is symbol a fixed-point variable. If so, jump to IG
+30  QJ    IG          IF31
+31  TP    SY7         Q           ; Is symbol a floating-point variable? Jump to IH
+32  QJ    IH          IF33
+33  RJ    ID16        ID13        ; Sentence -- (If) Symbol Rejected --
+34  MJ    0           IF12
+35  TP    VN107       Q           ; Puts negative sign indicator in proper storage if no abs. sign
+36  QJ    IF12        IF37
+37  TP    UF27        VN106
+40  MJ    0           IF12
+41  TP    UF27        VN107       ; Puts absolute sign indicator in proper storage space
+42  MJ    0           IF12
+43  0     0           II3
+CA IF44
+
+IA IE
+0   RJ    RB          RB1         ; Checks if figure has <=1 .'s, <=12 chars, no letters
+1   TP    II          A           ; Check if right of relation symbol
+2   EJ    IE134       IE5
+3   TP    UF27        VN31        ; Constant indicator for X figure to output
+4   MJ    0           IE6
+5   TP    UF27        VN32        ; Constant indicator for Y figure to output
+6   TP    SY5         A           ; Is 7 > number of characters?
+7   TJ    UF23        IE27
+10  TP    VN75        GG4         ; Conversion of figure to floating point
+11  TP    VN76        GG5
+12  RJ    GG2         GG
+13  TP    GG3         VN71        ; Floating-point output to proper storage
+14  TP    UF27        VN121       ; Floating-point indicator to storage
+15  RJ    SY          SY1         ; Get next symbol
+16  TP    SY2         A
+17  EJ    UF          IE46        ; Is symbol an e?
+20  EJ    UF1         IE102       ; Is symbol a * ?
+21  RJ    IE26        IE23        ; Jump to negative-value subroutine
+22  MJ    0           IE117
+23  TP    VN106       Q           ; Is negative value desired?
+24  QJ    IE25        IE26
+25  TN    VN71        VN71        ; Changing floating point figure to negative figure
+26  MJ    0           30000
+27  TP    SY6         A           ; Are number of decimal points zero?
+30  ZJ    IE10        IE31
+31  TP    VN75        VN72        ; Storing fixed-point X3 figure
+32  RJ    SY          SY1         ; Getting next symbol
+33  TP    SY2         A
+34  EJ    UF          IE45        ; Is e next symbol?
+35  EJ    UF1         IE101       ; Is * next symbol?
+36  MJ    0           IE117       ; Continuation beyond scientific-notation analysis
+37  TP    VN72        GG4         ; Changing fixed-point X3 decimal figure to a floating-point number
+40  TP    UF31        GG5
+41  RJ    GG2         GG
+42  TP    GG3         VN71
+43  TP    UF27        VN121       ; Floating-point indicator to storage
+44  MJ    0           30000
+45  RJ    IE44        IE37        ; Changing fixed-point no. to a floating-point no.
+46  RJ    SY          SY1         ; Getting next symbol
+47  TP    SY2         A
+50  EJ    UF4         IE112       ; Is symbol a negative sign?
+51  EJ    UF5         IE112       ; Is symbol a superior negative sign?
+52  TP    SY11        Q           ; Is symbol a figure?
+53  QJ    IE54        ID42        ; If not, print-out: Sentence -- Scientific notation incorrectly written
+54  TP    SY2         VN100       ; Storing figure
+55  TP    SY13        Q           ; Is symbol an exponent figure?
+56  QJ    IE57        IE63
+57  TP    SY2         IN2         ; Conversion of exponent to X3 decimal figure
+60  RJ    IN1         IN
+61  TP    IN2         RS4         ; Output to RS4 and jump to octal conversion routine
+62  MJ    0           IE65
+63  RJ    RD          RD1         ; Check if symbol is a legitimate fixed-point figure
+64  TP    SY2         RS4         ; Conversion of figure to octal
+65  RJ    RS2         RS
+66  TP    VN77        Q           ; Check if sign of figure is negative
+67  QJ    IE70        IE72
+70  TN    RS3         IQ3         ; Complementing figure and putting into scientific notation routine input
+71  MJ    0           IE73
+72  TP    RS3         IQ3         ; Figure to input of scientific notation routine
+73  TP    VN71        IQ2         ; Floating-point figure to input of IQ scientific notation routine
+74  MJ    0           IE75        ; Dummy jump (replaces a discarded instruction)
+75  RJ    IQ          IQ1         ; Check of scientific notation figures and converts to floating point
+76  TP    IQ2         VN71        ; Output to storage
+77  RJ    IE26        IE23        ; Changing output to negative if desired
+100 MJ    0           IE115       ; Continuation beyond scientific notation
+101 RJ    IE44        IE37        ; Changing fixed point to floating point no.
+102 RJ    SY          SY1         ; Getting next symbol
+103 TP    SY2         A
+104 EJ    UF22        IE106       ; Is next symbol a 10?
+105 MJ    0           ID42        ; Print-out: Sentence -- Scientific notation incorrectly written
+106 RJ    SY          SY1         ; Getting next symbol
+107 TP    SY2         A
+110 EJ    UF25        IE46        ; Is symbol = POW?
+111 MJ    0           IE50        ; If not, jump to other equality tests
+112 TP    UF27        VN77        ; Negative sign indicator storage for exponent
+113 RJ    SY          SY1         ; Getting next symbol
+114 MJ    0           IE52
+115 RJ    SY          SY1         ; Getting next symbol
+116 TP    SY2         A
+117 EJ    UF3         IE130       ; Is symbol an absolute sign?
+120 RP    20004       IE122       ; Is symbol ) ( , ; ?
+121 EJ    UF16        IE115
+122 RP    20004       IE124       ; If symbol is < > = NOT jump to II relation symbol routine
+123 EJ    UF10        II
+124 EJ    UF15        IJ          ; If symbol is JUMP, go to IJ jump routine
+125 EJ    UF14        IK          ; delta . exit
+126 RJ    ID16        ID13        ; Print-out: Sentence -- Symbol Rejected --
+127 MJ    0           IE115
+130 TP    VN107       Q           ; Has an open absolute sign been encountered?
+131 QJ    IE115       IE132
+132 RJ    ID56        ID52        ; If not, reference error routine and print-out: Open absolute sign missing
+133 MJ    0           IE115
+134 RJ    II          II1
+CA IE135
+
+IA IG
+0   RJ    RH          RH1         ; Check if symbol is a valid variable
+1   TP    UF27        VN74        ; Set fixed-point variable indicator
+2   TP    TS4         Q           ; Is "if" sentence within Pseudo-Operation
+3   QJ    IG4         IG10
+4   RJ    TS          TS1         ; Is symbol in Pseudo-Op list?
+5   MJ    0           IG10        ; No
+6   TP    TS3         VN110       ; Yes. Pseudo-Op call word to location
+7   MJ    0           IE115
+10  RJ    TA          TA1         ; Is symbol in Combination List?
+11  MJ    0           IG14        ; No
+12  TP    TA4         VN110       ; Yes
+13  MJ    0           IE115       ; Exit for terminating characters before a divide or jump
+14  RJ    TK          TK1         ; Get next call word of 64, 65, 66 type
+15  AT    UF32        VN110       ; Adding in 64000 (fixed-point variable call-word base)
+16  TP    UF33        TF          ; Building up file for addition of item to Combination List
+17  TP    SY2         TF1
+20  TP    A           TF2
+21  TP    UF7         TF3
+22  RJ    TE          TE1         ; Adding file to Combination List
+23  MJ    0           IE115       ; Exit for terminating characters before a divide or jump
+CA IG24
+
+IA IH
+0   TV    IL136       IL40        ; Set-ups
+1   TV    IL136       IL20
+2   TV    IL136       IL32
+3   TV    IL131       IL61
+4   TV    IL132       IL56
+5   TV    IL132       IL53
+6   TV    IL137       IL112
+7   TV    IL140       IL113
+10  RJ    RH          RH1         ; Check if valid variable
+11  TP    TS4         Q           ; Check if within pseudo-operation
+12  QJ    IH13        IH61
+13  RJ    TS          TS1         ; Is symbol in pseudo-op list?
+14  MJ    0           IH46        ; No
+15  TP    TS3         VN110       ; Yes. Call word to temporary location
+16  TP    UF34        A           ; Is call word > 76000?
+17  TJ    VN110       IH21
+20  MJ    0           IL64        ; Exit subroutine
+21  TP    UF37        Q           ; Number of subscripts to (vn105)v
+22  QT    VN110       VN105
+23  LQ    VN105       36
+24  RS    Q           UF6         ; Subscript index set up
+25  TP    Q           VN115
+26  TP    UF40        Q           ; 630 RR to Au
+27  QT    VN110       A
+30  SA    UF41        17
+31  TP    A           VN73
+32  LQ    VN105       17          ; 630 (RR + no. subscripts), call word of modulus, to (vn105)u
+33  AT    VN73        A
+34  TU    A           VN105
+35  TP    VN115       A           ; Is subscript index zero?
+36  ZJ    IH37        IH41
+37  RA    VN73        UF42        ; Call word of multiplier formed in (vn73)u
+40  RJ    IL60        IL56        ; Multiplier call word to u of proper location
+41  RJ    IL25        IL          ; Handling subscript as constant & checking on variable
+42  RJ    IL33        IL26        ; Checking if fixed-point variable is in pseudo-op list
+43  RJ    IL52        IL34        ; Checking if fixed-point variable is in combination List
+44  IJ    VN115       IH36
+45  MJ    0           IE115
+46  TV    IL141       IL20
+47  TV    IL141       IL40
+50  TV    IL141       IL32
+51  RJ    IH121       IH72        ; Check if symbol is in Comb. List and, if not, adding it in
+52  ZJ    IH53        IH54        ; Is index vn115 zero?
+53  RJ    IL130       IL112       ; Call word for multiplier to location
+54  RJ    IL25        IL          ; Constant or fixed-point variable subscript to location
+55  RJ    IL33        IL26        ; Search for call word of var. in pseudo-op list
+56  RJ    IL52        IL34        ; Search for call word of var. in Comb. List
+57  IJ    VN115       IH52
+60  MJ    0           IE115
+61  TV    IL142       IL20        ; Not within Pseudo-Op
+62  TV    IL142       IL40
+63  RJ    IH121       IH72        ; Check if symbol is in Comb. List and, if not, adding it in
+64  ZJ    IH65        IH66        ; Is subscript index zero?
+65  RJ    IL130       IL112       ; Call word for multiplier to location
+66  RJ    IL25        IL          ; Handling subscripts as constant & checking on variable
+67  RJ    IL52        IL34        ; Checking if fixed-point variable is in Comb. List
+70  IJ    VN115       IH64
+71  MJ    0           IE115
+72  RJ    TA          TA1         ; Check if symbol is in Combination List
+73  MJ    0           IH100       ; Not in
+74  TP    TA4         VN110       ; Is in. Putting call word into location
+75  TP    UF36        A           ; Check if symbol is a subscripted variable of 77--- type
+76  TJ    VN110       IH110
+77  MJ    0           IL64
+100 RJ    TK          TK1         ; To get call word of 64, 65, 66 types
+101 AT    UF43        VN110       ; Adding in 65000 (has to be fl. pt. var.) and storing
+102 TP    UF33        TF          ; Adding file to Combination List
+103 TP    SY2         TF1
+104 TP    A           TF2
+105 TP    UF7         TF3
+106 RJ    TE          TE1
+107 MJ    0           IE115
+110 TP    UF44        Q           ; Number of subscripts to (vn105)v
+111 QT    TA5         VN105
+112 ST    UF6         VN115       ; Setting up index
+113 TP    UF45        Q           ; Modulus to Av
+114 QT    TA5         A
+115 LQ    A           25
+116 RJ    GW          GW1         ; Call word of modulus to (vn105)u
+117 TU    A           VN105
+120 TP    VN115       A
+121 MJ    0           30000
+CA IH122
+
+IA IL
+0   RJ    SY          SY1         ; Getting next symbol
+1   TP    SY2         A
+2   RP    20004       IL4         ; Is symbol ) ( , ; ?
+3   EJ    UF16        IL
+4   TP    SY11        Q           ; Is symbol a constant?
+5   QJ    IL6         IL21
+6   TP    SY13        Q           ; If symbol is a superior figure, error ref. and print-out
+7   QJ    IJ12        IL10
+10  RJ    RD          RD1         ; Check for validity of fixed-point constant
+11  RJ    IL63        IL61        ; Put constant in temporary location
+12  TP    SY2         RS4         ; Converting constant to octal
+13  RJ    RS2         RS
+14  TP    RS3         A           ; Getting call word for constant
+15  RJ    GW          GW1
+16  TU    UF35        IL53        ; Constant call word to temp. location
+17  RJ    IL55        IL53
+20  MJ    0           IH44        ; Jump index check for subscripts of pseudo ops
+21  TP    SY10        Q           ; Test if symbol is a fixed-point variable
+22  QJ    IL23        IJ12
+23  RJ    RH          RH1         ; Subscript a fixed-point variable: Check for validity
+24  RJ    IL63        IL61        ; Variable to temp. location
+25  MJ    0           30000
+26  RJ    TS          TS1         ; Check if variable is in pseudo-op list
+27  MJ    0           IL33        ; Not in list
+30  TU    IL135       IL53        ; Is in list. Putting call word in location
+31  RJ    IL55        IL53
+32  MJ    0           IH44        ; Or IH 57 in v
+33  MJ    0           30000
+34  RJ    TA          TA1         ; Check if fixed-point variable is in Combination List
+35  MJ    0           IL41        ; Not in list
+36  TU    IL134       IL53        ; Is in List
+37  RJ    IL55        IL53        ; Call word to location
+40  MJ    0           IH44        ; Jump to subscript index for pseudo-op
+41  RJ    TK          TK1         ; To get call word (next) of 64, 65, 66
+42  AT    UF32        TF2         ; Adding in 64000
+43  TP    UF33        TF          ; Adding variable and call word to Combination List
+44  TP    SY2         TF1
+45  TP    UF7         TF3
+46  RJ    TE          TE1
+47  TP    TF2         Q           ; Putting call word in location
+50  TU    UF35        IL53
+51  RJ    IL55        IL53
+52  MJ    0           30000
+53  TV    Q           VN111       ; Call word to location
+54  RA    IL53        UF6
+55  MJ    0           30000
+56  TU    VN73        VN111       ; Call word for multiplier to location
+57  RA    IL56        UF6
+60  MJ    0           30000
+61  TP    SY2         VN101       ; Storage of X3 for subscripts
+62  RA    IL61        UF6
+63  MJ    0           30000
+64  TP    VN110       A
+65  TJ    UF46        IL67        ; Is it a dummy function ?
+66  TJ    UF47        IE115       ; Is it not a function?
+67  RJ    SY          SY1         ; Get next symbol
+70  TP    SY2         A
+71  RP    20004       IL72        ; ( ) , ; checks
+72  EJ    UF16        IL67
+73  EJ    UF3         IL106       ; | sign check
+74  RP    20004       IL76        ; < > = NOT
+75  EF    UF10        II
+76  EJ    UF15        IJ          ; JUMP
+77  EJ    UF14        IK          ; delta .
+100 TP    SY7         Q           ; Test if symbol is a variable used as argument
+101 QJ    IL67        IL102
+102 TP    SY11        Q           ; Test if symbol is a constant used as argument
+103 QJ    IL67        IL104
+104 RJ    ID16        ID13        ; Error Print: Symbol Rejected --
+105 MJ    0           IL67
+106 TP    VN107       Q           ; Test if there has been an open absolute sign
+107 QJ    IL67        IL110
+110 RJ    ID56        ID52        ; Error print: Open absolute sign missing
+111 MJ    0           IL67
+112 RJ    IL112       IL117       ; 1-shot switch
+113 RJ    IL113       IL122       ; 1-shot switch
+114 TP    UF44        Q           ; 3rd Multiplier -> A
+115 QT    TA7         A
+116 MJ    0           IL125
+117 TP    UF44        Q           ; 1st Multiplier -> A
+120 QT    TA6         A
+121 MJ    0           IL125
+122 TP    UF45        Q           ; 2nd Multiplier -> A
+123 QT    TA6         A
+124 LQ    A           25
+125 RJ    GW          GW1         ; Call word for multiplier to (VN73)u
+126 TU    A           VN73
+127 RJ    IL60        IL56        ; Call word to proper temporary location
+130 MJ    0           30000
+131 0     0           VN101
+132 0     0           VN111
+133 0     VN73        0
+134 0     TA4         0
+135 0     TS3         0           ; Pseudo-op list routine location
+136 0     0           IH44
+137 0     0           IL117
+140 0     0           IL122
+141 0     0           IH57
+142 0     0           IH70
+CA IL143
+
+IA II
+0   RJ    II          II3
+1   RJ    ID40        ID34        ; Error Print: Sentence (IF) Incorrectly written
+2   MJ    0           IF
+3   TP    A           VN117       ; Store 1st relation symbol
+4   TP    UF6         VN116       ; Start count of relation symbols
+5   RJ    SY          SY1         ; Get next symbol
+6   TP    SY2         A
+7   RP    20003       II13        ; < > = tests
+10  EJ    UF10        II11
+11  TP    A           VN120       ; Store 2nd relation symbol
+12  RA    VN116       UF6         ; Up count of relation symbols
+13  EJ    UF13        II1         ; Not?
+14  RP    30031       II16        ; Transfer block of X data to new temporary location
+15  TP    VN71        VN40
+16  RP    10031       II20        ; Clearing storage for reception of Y data
+17  TP    UF7         VN71
+20  TP    VN65        A           ; Is count of relation symbols equal to 2?
+21  EJ    UF26        II41
+22  TP    VN66        A           ; One relation symbol: Symbol tests
+23  EJ    UF10        II27        ; <
+24  EJ    UF11        II31        ; >
+25  EJ    UF12        II33        ; =
+26  MJ    0           II35        ; NOT
+27  TP    UF26        VN4         ; < "2" indicator to output
+30  MJ    0           IF13        ; Return to if control routine to examine symbol not used
+31  TP    UF61        VN4         ; > "4" indicator to output
+32  MJ    0           IF13
+33  TP    UF60        VN4         ; = "3" indicator to output
+34  MJ    0           IF13
+35  RJ    ID121       ID116       ; Sentence -- NOT interpreted as NOT EQUAL
+36  TP    UF63        VN4         ; NOT = "6" indicator to output
+37  TP    UF26        VN65        ; Putting 2 in relation-symbol counter
+40  MJ    0           IF13
+41  TP    VN66        A           ; When there are two relation symbols
+42  EJ    UF13        II46        ; NOT?
+43  EJ    UF10        II60        ; < ?
+44  EJ    UF11        II73        ; > ?
+45  MJ    0           II106       ; =
+46  TP    VN67        A           ; NOT
+47  EJ    UF10        II52        ; < ?
+50  EJ    UF11        II54        ; > ?
+51  MJ    0           II56        ; =
+52  TP    UF64        VN4         ; NOT < indicator "7" to output line for 1st test
+53  MJ    0           IF12        ; Return to if control routine to get next symbol
+54  TP    UF62        VN4         ; NOT > indicator "5" to output line for 1st test
+55  MJ    0           IF12
+56  TP    UF63        VN4         ; NOT = indicator "6" to output line for 1st test
+57  MJ    0           IF12
+60  TP    VN67        A           ; <
+61  EJ    UF10        II64        ; <<?
+62  EJ    UF11        II67        ; <>?
+63  MJ    0           II71        ; <=
+64  TP    UF6         VN65        ; <<
+65  TP    UF26        VN4
+66  MJ    0           IF12
+67  TP    UF63        VN4         ; <> or NOT = indicator "6" to output
+70  MJ    0           IF12
+71  TP    UF62        VN4         ; <= indicator "5" to output
+72  MJ    0           IF12
+73  TP    VN67        A           ; >
+74  EJ    UF10        II77        ; ><?
+75  EJ    UF11        II101       ; >>?
+76  MJ    0           II104       ; >=
+77  TP    UF63        VN4         ; NOT = indicator "6" to output
+100 MJ    0           IF12
+101 TP    UF6         VN65        ; >> Count of relation symbols reduced to 1
+102 TP    UF61        VN4         ; Indicator "4" to output
+103 MJ    0           IF12
+104 TP    UF64        VN4         ; >= indicator "7" to output
+105 MJ    0           IF12
+106 TP    VN67        A           ; =
+107 EJ    UF10        II112       ; =<?
+110 EJ    UF11        II114       ; =>?
+111 MJ    0           II116       ; ==
+112 TP    UF62        VN4         ; =< indicator "5" to output
+113 MJ    0           IF12
+114 TP    UF64        VN4         ; => indicator "7" to output
+115 MJ    0           IF12
+116 TP    UF6         VN65        ; == Count of relation symbols reduced to 1
+117 TP    UF60        VN4         ; Indicator "3" to output
+120 MJ    0           IF12
+CA II121
+
+IA JI
+0   MJ    0           30000       ; Relation Symbol Code Assignment and Consistency Routine
+1   TP    UF7         JI123       ; Clearing temporary
+2   TP    VN6         A           ; Has a 2nd-test relation symbol been supplied?
+3   ZJ    JI4         JI21
+4   TP    VN142       A           ; Is the count of relation symbols 2?
+5   EJ    UF26        JI12
+6   TP    VN143       A
+7   EJ    UF10        JI13        ; < ?
+10  EJ    UF11        JI15        ; > ?
+11  EJ    UF12        JI17        ; = ?
+12  MJ    0           ID103       ; Error Print: Comparison symbols ambiguous
+13  TP    UF26        JI123       ; < Indicator "2" to temporary
+14  MJ    0           JI
+15  TP    UF61        JI123       ; > Indicator "4" to temporary
+16  MJ    0           JI
+17  TP    UF60        JI123       ; = Indicator "3" to temporary
+20  MJ    0           JI
+21  TP    VN65        A           ; If 2 relation symbols in 1st part of if or in vn4, go to above
+22  EJ    UF26        JI4
+23  TP    VN142       A           ; Is the current count of relation symbols 2?
+24  EJ    UF26        JI44
+25  TP    VN143       A           ; 1 in vn4, 1 coming up to go in vn6
+26  EJ    UF10        JI32        ; < ?
+27  EJ    UF11        JI34        ; > ?
+30  EJ    UF12        JI36        ; = ?
+31  MJ    0           JI40        ; NOT
+32  TP    UF26        VN6         ; < Indicator "2" to 2nd test output line
+33  MJ    0           JI
+34  TP    UF61        VN6         ; > Indicator "4" to 2nd test output line
+35  MJ    0           JI
+36  TP    UF60        VN6         ; = Indicator "3" to 2nd test output line
+37  MJ    0           JI
+40  TP    UF63        JI123       ; "NOT" occurring alone was miscounted as one. Recounted as 2
+41  TP    UF26        VN142
+42  RJ    ID121       ID116       ; Print: NOT interpreted as NOT EQUAL
+43  MJ    0           JI
+44  TP    VN143       A           ; 2 relation symbols. Nothing in vn6, 1 in vn4
+45  EJ    UF10        JI62        ; < ?
+46  EJ    UF11        JI110       ; > ?
+47  EJ    UF12        JI75        ; = ?
+50  TP    VN144       A           ; NOT
+51  EJ    UF10        JI54        ; NOT < ?
+52  EJ    UF11        JI56        ; NOT > ?
+53  MJ    0           JI60        ; NOT =
+54  TP    UF64        JI123       ; NOT < Indicator "7" to temporary
+55  MJ    0           JI
+56  TP    UF62        JI123       ; NOT > Indicator "5" to temporary
+57  MJ    0           JI
+60  TP    UF63        JI123       ; NOT = Indicator "6" to temporary
+61  MJ    0           JI
+62  TP    VN144       A
+63  EJ    UF10        JI66        ; << ?
+64  EJ    UF11        JI71        ; <> ?
+65  MJ    0           JI73        ; <=
+66  TP    UF6         VN142       ; << Correction of 2 count to 1 count
+67  TP    UF26        VN6         ; Indicator "2" in 2nd test output line
+70  MJ    0           JI
+71  TP    UF63        JI123       ; <> Indicator "6" to temporary
+72  MJ    0           JI
+73  TP    UF62        JI123       ; <= Indicator "5" to temporary
+74  MJ    0           JI
+75  TP    VN144       A
+76  EJ    UF10        JI101       ; =< ?
+77  EJ    UF11        JI103       ; => ?
+100 MJ    0           JI105       ; ==
+101 TP    UF62        JI123       ; =< Indicator "5" to temporary
+102 MJ    0           JI
+103 TP    UF64        JI123       ; => Indicator "7" to temporary
+104 MJ    0           JI
+105 TP    UF6         VN142       ; == Correction of 2 count to 1 count
+106 TP    UF60        VN6         ; Indicator 3 to 2nd test output line
+107 MJ    0           JI
+110 TP    VN144       A
+111 EJ    UF10        JI114       ; >< ?
+112 EJ    UF11        JI116       ; >> ?
+113 MJ    0           JI121       ; >=
+114 TP    UF63        JI123       ; <> Indicator 6 to temporary
+115 MJ    0           JI
+116 TP    UF6         VN142       ; >> Corr. of 2 count to 1
+117 TP    UF61        VN6         ; Indicator "4" to 2nd test output line
+120 MJ    0           JI
+121 TP    UF64        JI123       ; >= Indicator "7" to temporary
+122 MJ    0           JI
+123 0     0           0
+CA JI124
+
+IA UF
+0   30    77777       77777       ; Constant Storage: e
+1   56    77777       77777       ; *
+2   34    31777       77777       ; if
+3   42    77777       77777       ; |
+4   02    77777       77777       ; - (lower case)
+5   00    77777       77777       ; - (upper case / superior)
+6   0     0           1
+7   0     0           0
+10  37    77777       77777       ; <
+11  16    77777       77777       ; >
+12  76    77777       77777       ; =
+13  50    51667       77777       ; NOT
+14  01    22777       77777       ; delta .
+15  44    67475       27777       ; JUMP
+16  43    77777       77777       ; )
+17  17    77777       77777       ; (
+20  21    77777       77777       ; ,
+21  23    77777       77777       ; ;
+22  04    03777       77777       ; 10
+23  0     0           7
+24  0     0           14          ; 12
+25  52    51717       77777       ; POW
+26  0     0           2           ; <
+27  40    0           0
+30  0     0           34
+31  77    77777       77777
+32  0     0           64000
+33  0     3           3
+34  0     0           76000
+35  0     31000       0
+36  0     0           76777
+37  0     0           00700
+40  0     0           00077
+41  0     0           63000
+42  0     1           0
+43  0     0           65000
+44  0     0           77777
+45  0     77777       0
+46  0     0           62000
+47  0     0           66000
+50  0     0           11          ; 9
+51  66    51777       77777       ; TO
+52  65    30506       63050       ; SENTEN
+53  65    66246       63047       ; STATEM
+54  46    34503       07777       ; LINE
+55  50    67472       53054       ; NUMBER
+56  50    51227       77777       ; NO.
+57  65    30506       62277       ; SENT.
+60  0     0           3           ; =
+61  0     0           4           ; >
+62  0     0           5           ; <=
+63  0     0           6           ; NOT =
+64  0     0           7           ; >=
+65  0     0           10
+CA UF66
+
+IA ID
+0   TP    SY2         ID22        ; Error Print-Out Routines: Storing rejected symbol
+1   RJ    WA          WA2
+2   MJ    0           30000
+3   RJ    WA          WA1         ; Sentence -- (If) Inconsistent sign change
+4   TP    ID7         UP3
+5   RJ    UP2         UP
+6   MJ    0           IF
+7   40    IM3         4
+10  40    ID17        4
+11  0     IM          3
+12  0     0           0
+13  RJ    ID2         ID          ; Sentence -- (If) Symbol Rejected --
+14  TP    ID10        UP3
+15  RJ    UP2         UP
+16  MJ    0           30000
+17  65    73472       55146
+20  01    54304       43026
+21  66    30270       10101       ; Warning only
+22  0     0           0
+23  TP    A           ID33        ; Sentence -- (____) Disallowable character in exponent ____
+24  AT    IM16        IM15
+25  RJ    WA          WA1
+26  TP    ID32        UP3
+27  RJ    UP2         UP
+30  TP    ID33        A
+31  MJ    0           30000
+32  40    IM7         7
+33  0     0           0
+34  RJ    WA          WA1         ; Sentence -- (If) Incorrectly Written
+35  TP    ID41        UP3
+36  RJ    UP2         UP
+37  RJ    SC7         SC5
+40  MJ    0           30000
+41  40    IM17        4
+42  RJ    WA          WA2         ; Sentence -- (If) Scientific notation Incorrectly written
+43  TP    ID51        UP3
+44  RJ    UP2         UP
+45  TP    ID41        UP3
+46  RJ    UP2         UP
+47  RJ    UZ          UZ1
+50  MJ    0           IF
+51  40    IM23        4
+52  RJ    UZ          UZ1         ; Sentence -- (If) Open absolute sign missing
+53  RJ    WA          WA2
+54  TP    ID57        UP3
+55  RJ    UP2         UP
+56  MJ    0           30000
+57  40    IM27        5
+60  RJ    WA          WA2         ; Sentence -- (If) "To" should follow "Jump"
+61  TP    ID64        UP3
+62  RJ    UP2         UP
+63  MJ    0           30000
+64  40    IM34        4
+65  RJ    SC4         SC          ; Sentence -- (If) becomes unconditional Jump to Sentence ____
+66  TP    VN4         IM47
+67  TP    ID72        UP3
+70  RJ    UP2         UP
+71  MJ    0           30000
+72  40    IM40        10
+73  RJ    WA          WA2         ; Sentence -- (If) Space period occurs before sufficient data
+74  TP    ID100       UP3
+75  RJ    UP2         UP
+76  RJ    UZ          UZ1
+77  MJ    0           30000
+100 40    IM50        11
+101 40    IM61        7
+102 40    IM70        5
+103 RJ    UZ          UZ1         ; Sentence -- (If) Comparison symbols ambiguous
+104 RJ    WA          WA2
+105 TP    ID102       UP3
+106 RJ    UP2         UP
+107 MJ    0           IF
+110 RJ    UZ          UZ1         ; Sentence -- (If) Set of variables differs From Initial Set
+111 RJ    WA          WA2
+112 TP    ID101       UP3
+113 RJ    UP2         UP
+114 MJ    0           IF
+115 40    IM75        6
+116 RJ    WA          WA2         ; Sentence -- (If) (NOT) interpreted as (NOT EQUAL)
+117 TP    ID115       UP3
+120 RJ    UP2         UP
+121 MJ    0           30000
+122 RJ    WA          WA2         ; Sentence -- (If) Fixed- and Floating-pt. Values not comparable
+123 RJ    UZ          UZ1
+124 TP    ID127       UP3
+125 RJ    UP2         UP
+126 MJ    0           IF
+127 40    IM103       11
+CA ID130
+
+IA IM
+0   65    30506       63050       ; S E N T E N
+1   26    30017       77777       ; C E delta
+2   0     0           0
+3   34    50265       15065       ; I N C O N S
+4   34    65663       05066       ; I S T E N T
+5   01    65343       25001       ; delta S I G N delta
+6   26    33245       03230       ; C H A N G E
+7   01    27346       52446       ; delta D I S A L
+10  46    51712       42546       ; L O W A B L
+11  30    01263       32454       ; E delta C H A R
+12  24    26663       05477       ; A C T E R
+13  01    34500       13072       ; delta I N delta E X
+14  52    51503       05066       ; P O N E N T
+15  0     0           0
+16  77    77010       10100       ; delta delta delta
+17  01    34502       65154       ; delta I N C O R
+20  54    30266       64673       ; R E C T L Y
+21  01    71543       46666       ; delta W R I T T
+22  30    50010       17777       ; E N delta delta
+23  01    65263       43050       ; delta S C I E N
+24  66    34313       42601       ; T I F I C delta
+25  50    51662       46634       ; N O T A T I
+26  51    50777       77777       ; O N
+27  01    51523       05001       ; delta O P E N delta
+30  24    25655       14667       ; A B S O L U
+31  66    30016       53432       ; T E delta S I G
+32  50    01473       46565       ; N delta M I S S
+33  34    50327       77777       ; I N G
+34  01    01665       10165       ; delta delta T O delta S
+35  33    51674       62701       ; H O U L D delta
+36  31    51464       65171       ; F O L L O W
+37  01    44674       75277       ; delta J U M P
+40  01    25302       65147       ; delta B E C O M
+41  30    65010       16750       ; E S delta delta U N
+42  26    51502       73466       ; C O N D I T
+43  34    51502       44601       ; I O N A L delta
+44  44    67475       20166       ; J U M P delta T
+45  51    01653       05066       ; O delta S E N T
+46  30    50263       00177       ; E N C E delta
+47  0     0           0
+50  01    65522       42630       ; delta S P A C E
+51  01    01523       05434       ; delta delta P E R I
+52  51    27015       12626       ; O D delta O C C
+53  67    54650       12530       ; U R S delta B E
+54  31    51543       00165       ; F O R E delta S
+55  67    31313       42634       ; U F F I C I
+56  30    50660       12724       ; E N T delta D A
+57  66    24013       23470       ; T A delta G I V
+60  30    50777       77777       ; E N
+61  01    65306       60151       ; delta S E T delta O
+62  31    01702       45434       ; F delta V A R I
+63  24    25463       06501       ; A B L E S delta
+64  27    34313       13054       ; D I F F E R
+65  65    01315       45147       ; S delta F R O M
+66  01    34503       46634       ; delta I N I T I
+67  24    46016       53066       ; A L delta S E T
+70  01    26514       75224       ; delta C O M P A
+71  54    34655       15001       ; R I S O N delta
+72  65    73472       55146       ; S Y M B O L
+73  65    01244       72534       ; S delta A M B I
+74  32    67516       76522       ; G U O U S .
+75  01    17505       16643       ; delta ( N O T )
+76  01    34506       63054       ; delta I N T E R
+77  52    54306       63027       ; P R E T E D
+100 01    24650       11750       ; delta A S delta ( N
+101 51    66013       05367       ; O T delta E Q U
+102 24    46437       77777       ; A L )
+103 31    34723       02776       ; F I X E D -
+104 01    24502       70131       ; delta A N D delta F
+105 46    51246       63450       ; L O A T I N
+106 32    76525       13450       ; G - P O I N
+107 66    01702       44667       ; T delta V A L U
+110 30    65012       45430       ; E S delta A R E
+111 01    50516       60126       ; delta N O T delta C
+112 51    47522       45424       ; O M P A R A
+113 25    46307       77777       ; B L E
+CA IM114
+
+IA IN
+0   MJ    0           30000       ; Exit
+1   MJ    0           IN3         ; Entry
+2   0     0           0           ; Input-Output Line
+3   TP    IO2         IO1         ; Setting up index for 6 characters
+4   LQ    IN2         6           ; Masking out 1st character to A
+5   QT    IO          A
+6   EJ    IO          IN23        ; Is character equal to 77?
+7   RP    20012       IN25        ; Is character one of superior X3 decimal figures?
+10  EJ    IO3         IN11
+11  SN    Q           17          ; -n, -(j-r)
+12  SA    IN7         0           ; -n, -(j-r) + n, j = r in u position
+13  TU    A           IN15        ; (io15+r) -> in15u
+14  RA    IN15        IN27        ; X3 decimal figure representation -> Av
+15  TP    30000       A
+16  TP    IO          Q           ; Translated figure is incorporated into Input-Output line
+17  QS    A           IN2
+20  IJ    IO1         IN4         ; Index of input exhaustion
+21  MJ    0           IN          ; To exit
+22  LQ    IN2         6           ; When 1st character = 77, no further translation
+23  IJ    IO1         IN22
+24  MJ    0           IN          ; Exit
+25  RJ    ID31        ID23        ; Sentence --- (____) Disallowable character in exponent
+26  MJ    0           IN16
+27  0     IO14        0           ; Parameter
+CA IN30
+
+IA IO
+0   0     0           77          ; Storage for "IN"
+1   0     0           5
+2   0     0           5
+3   0     0           60          ; Superior 0
+4   0     0           61          ; Superior 1
+5   0     0           40          ; Superior 2
+6   0     0           20          ; Superior 3
+7   0     0           41          ; Superior 4
+10  0     0           35          ; Superior 5
+11  0     0           55          ; Superior 6
+12  0     0           75          ; Superior 7
+13  0     0           36          ; Superior 8
+14  0     0           57          ; Superior 9
+15  0     0           3           ; 0
+16  0     0           4           ; 1
+17  0     0           5           ; 2
+20  0     0           6           ; 3
+21  0     0           7           ; 4
+22  0     0           10          ; 5
+23  0     0           11          ; 6
+24  0     0           12          ; 7
+25  0     0           13          ; 8
+26  0     0           14          ; 9
+CA IO27
+
+IA IQ
+0   MJ    0           30000       ; Scientific Notation Evaluation Routine: Exit
+1   MJ    0           IQ4         ; Entry
+2   0     0           0           ; Input in fltpt. of no. to left of e or *
+3   0     0           0           ; Exponent of 10 in octal
+4   MJ    0           IQ107
+5   TP    IQ3         A           ; If exponent is zero, goes to exit
+6   ZJ    IQ7         IQ
+7   TP    IQ2         A           ; Is floating point number negative?
+10  SJ    IQ11        IQ14
+11  TM    A           IQ2         ; Changing fltpt. no. to positive and putting neg. indicator in IS2
+12  TP    IR11        IS2
+13  TP    IQ2         A
+14  TJ    IR1         IQ24        ; Is 1 > floating point input
+15  EJ    IR1         IQ30        ; Is 1 = floating point input
+16  TJ    IR          IQ30        ; Is 10 > floating point input
+17  RA    IQ3         IR2         ; Loop to reduce floating-point number to [1, 10)
+20  FD    IQ2         IR
+21  TP    Q           IQ2
+22  TP    Q           A
+23  MJ    0           IQ15
+24  RS    IQ3         IR2         ; Loop to increase floating-point number to [1, 10)
+25  FM    IQ2         IR
+26  TP    Q           IQ2
+27  MJ    0           IQ13
+30  TP    IQ3         A
+31  ZJ    IQ32        IQ45        ; Is exponent zero?
+32  SJ    IQ33        IQ51        ; Is exponent negative?
+33  TM    A           A           ; Is 39 > |exponent|
+34  TJ    IR4         IQ54
+35  EJ    IR4         IQ37        ; Is 39 = |exp.|
+36  MJ    0           IQ101       ; Output to zero. Sentence (____) abs. value too small
+37  TP    IQ2         A           ; Is (IR7) > (IQ2)? Same printout and action as above
+40  TJ    IR7         IQ101
+41  FD    IQ2         IR          ; Dividing IQ2 by 10 and storing in IQ2
+42  TP    Q           IQ2
+43  FD    IQ2         IR10        ; Dividing IQ2 by 10^38 and storing in IQ2
+44  TP    Q           IQ2
+45  TP    IS2         Q           ; Is negative value of floating point desired?
+46  QJ    IQ47        IQ
+47  TN    IQ2         IQ2         ; Making floating-point output negative
+50  MJ    0           IQ
+51  TJ    IR5         IQ54        ; Is 38 > exp.?
+52  EJ    IR5         IQ71        ; Is 38 = exp.?
+53  MJ    0           IQ75        ; Jump to error print-out section
+54  ST    IR2         IS          ; Setting up index for multiplication
+55  TP    IR          IS1         ; 10 -> IS1
+56  IJ    IS          IQ60        ; Index jump
+57  MJ    0           IQ63
+60  FM    IS1         IR          ; Multiplying 10 to power desired in floating-point
+61  TP    Q           IS1
+62  MJ    0           IQ56
+63  TP    IQ3         A           ; Is exponent negative?
+64  SJ    IQ65        IQ67
+65  FD    IQ2         IS1         ; Dividing fltpt. no. by power of 10 desired
+66  MJ    0           IQ44
+67  FM    IQ2         IS1         ; Multiplying fltpt. no. by power of 10 desired
+70  MJ    0           IQ44
+71  TP    IR6         A           ; Is (IQ2) > (IR6) ? If so, too large
+72  TJ    IQ2         IQ75
+73  FM    IQ2         IR10        ; Multiplying by 10^38
+74  MJ    0           IQ44
+75  RJ    WA          WA1         ; Sentence __(____) absolute value of number too large
+76  TP    IQ112       UP3
+77  RJ    UP2         UP
+100 MJ    0           IQ          ; Error routine referenced
+101 TP    IR3         IQ2         ; Sentence__(____) absolute value too small - given zero value
+102 RJ    WA          WA2
+103 TP    IQ113       UP3
+104 RJ    UP2         UP
+105 TP    IQ114       UP3         ; Warning only
+106 MJ    0           IQ77
+107 TP    IR3         IS2         ; Clearing IS2
+110 TP    IQ2         A           ; If floating point input is zero, goes to exit
+111 ZJ    IQ5         IQ
+112 40    IQ115       6
+113 40    IQ115       5
+114 40    IQ123       4
+115 01    01242       56551       ; delta delta A B S O
+116 46    67663       00170       ; L U T E delta V
+117 24    46673       00151       ; A L U E delta O
+120 31    01506       74725       ; F delta N U M B
+121 30    54016       65151       ; E R delta T O O
+122 01    46245       43230       ; delta L A R G E
+123 01    65472       44646       ; delta S M A L L
+124 02    02323       47030       ; - - G I V E
+125 50    01743       05451       ; N delta Z E R O
+126 01    70244       66730       ; delta V A L U E
+CA IQ127
+
+IA IR
+0   20    45000       0           ; Constants for IQ: 10
+1   20    14000       0           ; 1
+2   0     0           1
+3   0     0           0
+4   0     0           47          ; 39
+5   0     0           46          ; 38
+6   20    16634       37341       ; ~ 1.70141184
+7   20    15701       21001       ; ~ 1.46936801
+10  37    74547       32316       ; 10^38
+11  40    0           0           ; Indicator
+CA IR12
+
+IA IS
+CA IS3          ; IS 0-2: Multiplication index, storage, negative answer indicator
+
+IA IJ
+0   RJ    SY          SY1         ; Jump Routine: Get next symbol
+1   TP    SY2         A
+2   EJ    UF51        IJ14        ; TO?
+3   RJ    ID63        ID60        ; Sentence -- (If) "To" should follow "JUMP"
+4   TP    SY2         A
+5   RP    20007       IJ7         ; TO, Sentence, Statement, line, number, No., Sent.?
+6   EJ    UF51        IJ14
+7   EJ    UF14        IK          ; delta .
+10  TP    SY5         A           ; Are no. of chars. of what should be figure < 7?
+11  TJ    UF23        IJ16
+12  RJ    ID40        ID34        ; Sentence -- (If) Incorrectly Written --
+13  MJ    0           IF
+14  RJ    SY          SY1         ; Get next symbol
+15  MJ    0           IJ4
+16  TP    SY2         LN4         ; Getting line number in proper form and storing output
+17  RJ    LN2         LN
+20  TP    LN3         VN5
+21  TP    VN70        Q           ; Is X floating-point constant?
+22  QJ    IJ23        IJ53
+23  TP    VN121       Q           ; Is Y floating-point constant?
+24  QJ    IJ25        IJ30
+25  TP    VN40        IT          ; Sent to preliminary number comparison
+26  TP    VN71        IT1
+27  MJ    0           IT2
+30  TP    VN74        Q           ; X is floating-point constant: Is Y fixed-point variable?
+31  QJ    ID122       IJ32
+32  TP    VN72        A           ; Is Y fixed-point constant?
+33  ZJ    IJ40        IJ34
+34  TP    VN40        A           ; Y is a floating-point variable. Call word for X constant to VN57
+35  RJ    GW          GW1
+36  TP    Q           VN57
+37  MJ    0           IJ160       ; Jump to end
+40  RJ    IJ52        IJ42        ; Y to floating-point
+41  MJ    0           IJ25        ; Jump to comparison
+42  TP    VN72        GG4         ; Translation of Y fixed-point constant to floating-point and storage
+43  TP    UF31        GG5
+44  RJ    GG2         GG
+45  TP    VN106       Q
+46  QJ    IJ47        IJ51
+47  TN    GG3         VN71
+50  MJ    0           IJ52
+51  TP    GG3         VN71
+52  MJ    0           30000
+53  TP    VN41        A           ; Is X fixed-point constant?
+54  ZJ    IJ55        IJ131
+55  TP    VN121       Q           ; X is fixed-point constant: Is Y floating-point constant?
+56  QJ    IJ57        IJ72
+57  RJ    IJ71        IJ61        ; X to floating-point
+60  MJ    0           IJ25        ; Jump to comparison
+61  TP    VN41        GG4         ; Translation of X fixed-point constant to floating-point and storage
+62  TP    UF31        GG5
+63  RJ    GG2         GG
+64  TP    VN55        Q
+65  QJ    IJ66        IJ70
+66  TN    GG3         VN40
+67  MJ    0           IJ71
+70  TP    GG3         VN40
+71  MJ    0           30000
+72  TP    VN72        A           ; X is fixed-point constant: Is Y fixed-point constant?
+73  ZJ    IJ74        IJ122
+74  RJ    IJ106       IJ77        ; X to octal and storage
+75  RJ    IJ116       IJ107       ; Y to octal and storage
+76  MJ    0           IJ117       ; Jump to fixed-point comparison
+77  TP    VN41        RS4         ; Translation of X excess-three decimal to octal and storage
+100 RJ    RS2         RS
+101 TP    VN55        Q
+102 QJ    IJ103       IJ105
+103 TN    RS3         VN41
+104 MJ    0           IJ106
+105 TP    RS3         VN41
+106 MJ    0           30000
+107 TP    VN72        RS4         ; Translation of Y excess-three decimal to octal and storage
+110 RJ    RS2         RS
+111 TP    VN106       Q
+112 QJ    IJ113       IJ115
+113 TN    RS3         VN72
+114 MJ    0           IJ116
+115 TP    RS3         VN72
+116 MJ    0           30000
+117 TP    VN41        IT          ; Fixed-point numbers to preliminary comparison
+120 TP    VN72        IT1
+121 MJ    0           IT2
+122 TP    VN74        Q           ; Is Y fixed-point variable?
+123 QJ    IJ124       IJ127
+124 RJ    IJ106       IJ77        ; X is fixed-pt. constant: X to octal and storage
+125 TP    VN41        A           ; Getting call word for X and storing
+126 MJ    0           IJ35
+127 RJ    IJ71        IJ61        ; X to floating point and storing
+130 MJ    0           IJ34        ; Getting call word for X and storing
+131 TP    VN43        Q           ; Is X fixed-point variable?
+132 QJ    IJ133       IJ146
+133 TP    VN121       Q           ; Is Y floating-point constant?
+134 QJ    ID122       IJ135
+135 TP    VN72        A           ; Is Y fixed-point constant?
+136 ZJ    IJ137       IJ144
+137 RJ    IJ116       IJ107       ; X is fixed-point variable: Y to octal and storage
+140 TP    VN72        A           ; Getting call word for Y and storing
+141 RJ    GW          GW1
+142 TP    Q           VN110
+143 MJ    0           IJ160
+144 TP    VN74        Q           ; Is Y fixed-point variable?
+145 QJ    IJ160       ID122
+146 TP    VN121       Q           ; Is Y floating-point constant?
+147 QJ    IJ156       IJ150
+150 TP    VN72        A           ; Is Y fixed-point constant?
+151 ZJ    IJ152       IJ154
+152 RJ    IJ52        IJ42        ; X is floating point variable: Y to floating-point constant
+153 MJ    0           IJ156
+154 TP    VN74        Q           ; Is Y fixed-point variable?
+155 QJ    ID122       IJ160
+156 TP    VN71        A           ; Getting call word for Y and storing
+157 MJ    0           IJ141
+160 RP    30010       IJ162       ; Transfer of prepared data to output region
+161 TP    VN54        VN11
+162 RP    30010       IJ164
+163 TP    VN105       VN21
+164 TP    VN5         A
+165 RJ    IX          IX1
+166 RJ    SY          SY1
+167 TP    SY2         A
+170 RP    20004       IJ172       ; ( ) , ; tests
+171 EJ    UF16        IJ166
+172 EJ    UF14        IK          ; delta . check
+173 EJ    UF2         IU          ; "if" check
+174 RJ    ID40        ID34        ; Sentence -- (if) Incorrectly Written --
+175 MJ    0           IF
+CA IJ176
+
+IA IT
+0   0     0           0           ; Preliminary Number Comparison Routine: 1st no. X
+1   0     0           0           ; 2nd no. Y
+2   TP    VN4         A
+3   EJ    UF26        IT11        ; < ?
+4   EJ    UF60        IT14        ; = ?
+5   EJ    UF61        IT17        ; > ?
+6   EJ    UF62        IT22        ; <= ?
+7   EJ    UF63        IT25        ; != ?
+10  MJ    0           IT30        ; >=
+11  TP    IT          A           ; <
+12  TJ    IT1         IT32        ; Change "if" sentence to a "jump" sentence
+13  MJ    0           IF1         ; Jump back to start of IF
+14  TP    IT          A           ; =
+15  EJ    IT1         IT32
+16  MJ    0           IF1
+17  TP    IT1         A           ; >
+20  TJ    IT          IT32
+21  MJ    0           IF1
+22  TP    IT1         A           ; <=
+23  TJ    IT          IF1
+24  MJ    0           IT32
+25  TP    IT          A           ; !=
+26  EJ    IT1         IF1
+27  MJ    0           IT32
+30  TP    IT          A           ; >=
+31  TJ    IT1         IF1
+32  TP    UF63        VN          ; Changing IF to a Jump Sentence: Number (6) to 1st line of output
+33  TP    UF15        VN2         ; JUMP put into title output line
+34  TP    VN5         VN4         ; Line number changed to 5th position of output
+35  TP    VN33        VN5         ; Pseudo-op indicator to 6th output line
+36  RJ    ID71        ID65        ; Sentence -- (If) Becomes Unconditional Jump to Sentence --
+37  TP    VN4         A           ; Line number to reference list
+40  RJ    IX          IX1
+41  RJ    WT          WT1         ; Write string-out on tape
+42  MJ    0           IF
+CA IT43
+
+IA IK
+0   TP    VN5         A           ; Termination Space Period Routine: Has a 1st number been filled in?
+1   ZJ    IK2         IK12
+2   TP    VN4         A           ; Has a 1st relation been filled in?
+3   ZJ    IK4         IK12
+4   TP    VN14        A           ; Is there a call word for X?
+5   ZJ    IK6         IK12
+6   TP    VN24        A           ; Is there a call word for Y?
+7   ZJ    IK10        IK12
+10  RJ    WT          WT1         ; To write completed data on tape
+11  MJ    0           IF          ; Exit
+12  RJ    ID77        ID73        ; Sentence -- (If) Space period occurs before sufficient data given
+13  MJ    0           IF
+14  TP    VN10        A           ; Has a 3rd no. been filled in?
+15  ZJ    IK          JF141
+16  TP    VN7         A           ; Has a 2nd no. been filled in?
+17  ZJ    IK20        IK12
+20  TP    VN6         A           ; Has a 2nd relation been filled in?
+21  ZJ    IK          IK12
+CA IK22
+
+IA IU
+0   TP    VN56        VN43        ; 2nd Control Routine: Abs. sign of X to more convenient location
+1   TP    VN107       VN74        ; Abs. sign of Y to more convenient location
+2   RP    10015       IU4         ; Clearing region of temporary Storage
+3   TP    UF7         VN150
+4   TV    IU33        JC          ; Setting up divider routine for 2nd or 3rd time thru
+5   RJ    SY          SY1         ; Get next symbol
+6   TP    SY2         A
+7   TP    SY2         VN152       ; Store 1st two symbol words in temporary storage
+10  TP    SY3         VN153
+11  EJ    UF4         IU25        ; - ?
+12  EJ    UF3         IU31        ; | ?
+13  EJ    UF17        IU5         ; ( ?
+14  EJ    UF14        IK14        ; delta . termination
+15  TP    SY11        Q           ; Is symbol a constant?
+16  QJ    IY          IU17
+17  TP    SY10        Q           ; Is symbol a fixed-point variable?
+20  QJ    IY33        IU21
+21  TP    SY7         Q           ; Is symbol a floating-point variable?
+22  QJ    JB          IU23
+23  RJ    ID16        ID13        ; Sentence -- (If) Symbol Rejected --
+24  MJ    0           IU5
+25  TP    VN151       Q           ; Negative sign if no previous absolute sign
+26  QJ    IU5         IU27
+27  TP    UF27        VN150
+30  MJ    0           IU5
+31  TP    UF27        VN151       ; Absolute sign indicator to temporary location
+32  MJ    0           IU5
+33  0     0           JC3
+CA IU34
+
+IA IY
+0   TP    VN47        A           ; 2nd Constant and Fixed-Point Variable Routine: Did X have scientific notation?
+1   ZJ    IY4         IY2
+2   TP    VN100       A           ; Did Y have a number in scientific notation?
+3   ZJ    IY4         IY33
+4   RJ    SY          SY1         ; Get next symbol
+5   TP    SY2         A
+6   EJ    UF          IY4         ; e ?
+7   EJ    UF1         IY21        ; * ?
+10  EJ    UF4         IY16        ; - ?
+11  EJ    UF5         IY16        ; - (superior) ?
+12  TP    SY11        Q           ; Constant?
+13  QJ    IY14        ID110
+14  TP    SY2         VN155       ; Exponent to storage
+15  MJ    0           IY33
+16  TP    UF27        VN154       ; Negative sign indicator (40 0 0) to storage
+17  RJ    SY          SY1         ; Get next symbol
+20  MJ    0           IY12
+21  RJ    SY          SY1         ; Get next symbol
+22  TP    SY2         A
+23  EJ    UF22        IY25        ; 10?
+24  MJ    0           ID42
+25  RJ    SY          SY1         ; Get next symbol
+26  TP    SY2         A
+27  EJ    UF25        IY31        ; POW?
+30  MJ    0           IY10
+31  RJ    SY          SY1         ; Get next symbol
+32  MJ    0           IY10
+33  RJ    JB17        JB6         ; Termination check loop
+34  RJ    ID16        ID13
+35  MJ    0           IY33
+CA IY36
+
+IA JB
+0   RJ    TA          TA1         ; 2nd Floating-Point Variable Routine: Is symbol in Comb. List?
+1   MJ    0           JB32        ; Not in
+2   TP    UF36        A           ; Is in
+3   TJ    TA4         JB37        ; Go to subscripted variable portion
+4   RJ    JB17        JB6         ; Nonsubscripted variable: Termination Loop
+5   MJ    0           JB24
+6   RJ    SY          SY1         ; Get next symbol
+7   TP    SY2         A
+10  RP    20004       JB12        ; ) ( , ; tests
+11  EJ    UF16        JB6
+12  EJ    UF3         JB20        ; Abs. sign test
+13  RP    20004       JB15        ; < > = NOT tests
+14  EJ    UF10        JC
+15  EJ    UF15        JF          ; JUMP?
+16  EJ    UF14        IK14        ; delta .
+17  MJ    0           30000
+20  TP    VN151       Q           ; Has open absolute sign been given?
+21  QJ    JB6         JB22
+22  RJ    ID56        ID52        ; "Sentence -- (If) Open absolute sign missing"
+23  MJ    0           JB6
+24  TP    SY7         Q           ; Is symbol a variable?
+25  QJ    JB4         JB26
+26  TP    SY11        Q           ; Is symbol a constant?
+27  QJ    JB4         JB30
+30  RJ    ID16        ID13        ; Sentence -- If Symbol Rejected --
+31  MJ    0           JB4
+32  RJ    TS          TS1         ; Is symbol in pseudo-op list?
+33  MJ    0           ID110       ; Sentence -- (If) Set of variables differs from Initial Set
+34  TP    UF34        A           ; Is variable subscripted?
+35  TJ    TS3         JB37
+36  MJ    0           JB4         ; No
+37  TV    JB60        JB55        ; Subscripted variable: Setting up v of storage subroutine
+40  TP    UF60        JB61        ; Setting up index
+41  RJ    JB17        JB6         ; Termination check
+42  TP    SY11        Q           ; Is symbol a constant?
+43  QJ    JB50        JB44
+44  TP    SY10        Q           ; Is symbol a fixed-point variable?
+45  QJ    JB50        JB46
+46  RJ    ID16        ID13        ; Sentence -- (If) Symbol Rejected --
+47  MJ    0           JB41
+50  RJ    JB57        JB55        ; Storing const. or fix.-pt. var. XS3 representation
+51  IJ    JB61        JB41        ; Index jump to start of loop
+52  RJ    JB17        JB6         ; Termination check loop
+53  RJ    ID16        ID13
+54  MJ    0           JB52
+55  TP    SY2         VN156       ; Storage subroutine
+56  RA    JB55        UF6
+57  MJ    0           30000
+60  0     0           VN156
+61  0     0           0           ; Index temporary
+CA JB62
+
+IA JC
+0   RJ    JC          JC3         ; Relation Symbol Routine - 2nd or 3rd time thru
+1   RJ    ID40        ID34        ; Sentence -- (If) Incorrectly Written --
+2   MJ    0           IF
+3   TP    A           VN163       ; 1st relation symbol to storage
+4   TP    UF6         VN162       ; Starting count in counter of relation symbols
+5   RJ    SY          SY1         ; Get next symbol
+6   TP    SY2         A
+7   RP    20003       JC14        ; < > = ?
+10  EJ    UF10        JC11
+11  TP    A           VN164       ; 2nd relation symbol to storage
+12  RA    VN162       UF6         ; Count of relation symbols increased
+13  MJ    0           JC15
+14  EJ    UF13        JC1         ; Is 2nd symbol NOT?
+15  RP    30015       JC17        ; Transferring data of X2 to VN130-144
+16  TP    VN150       VN130
+17  RP    10015       JC21        ; Clearing VN150-164 for use of Y2 data accumulation
+20  TP    UF7         VN150
+21  TP    VN142       A           ; Is 2 > no. of relation symbols
+22  TJ    UF26        IU6
+23  MJ    0           IU5         ; Return to gather data on Y
+CA JC24
+
+IA JF
+0   TU    JF156       JF145       ; 2nd Jump Routine - 2nd or 3rd time thru
+1   TU    JF160       JF146
+2   TV    JF154       JF147
+3   RJ    JF153       JF144       ; Check if X2 = X
+4   TU    JF157       JF145
+5   TU    JF161       JF146
+6   TV    JF155       JF147
+7   RJ    JF153       JF144       ; Check if Y2 = Y
+10  RJ    JI          JI1         ; Checks consistency of relation symbols and assigns code figures
+11  TP    VN130       A
+12  EJ    VN55        JF16        ; 1st left sign = 2nd left sign X2(s) = X(s)
+13  TP    VN150       A           ; 1st left != 2nd left X2(s) != X(s)
+14  EJ    VN106       ID3         ; Inconsistent sign change Y2(s) = Y(s)
+15  MJ    0           JF41        ; Double sign inequality. Relation reversal needed. Y2(s) != Y(s)
+16  TP    VN150       A           ; Y2(s) = Y(s)
+17  EJ    VN106       JF57        ; Sign of 2nd rt. = sign of 1st rt. Signs O.K.
+20  MJ    0           ID3         ; Inconsistent sign change. Y2 != Y
+21  TU    JF156       JF145
+22  TU    JF161       JF146
+23  TV    JF155       JF147
+24  RJ    JF153       JF144       ; Left = Right. Check if X = Y2
+25  TU    JF157       JF145
+26  TU    JF160       JF146
+27  RJ    JF153       JF144       ; Right = Left. Check if Y = X2
+30  RJ    JI          JI1         ; Checks consistency of relation symbols and assigns code figures
+31  TP    VN130       A           ; Sign follows group equality #1
+32  EJ    VN106       JF36        ; X2(s) = Y(s)
+33  TP    VN150       A           ; X2(s) != Y(s)
+34  EJ    VN55        ID3         ; Inconsistent sign change Y2(s) = X(s)
+35  MJ    0           JF57        ; Y2(s) != X(s) Double inequality of signs
+36  TP    VN150       A           ; Y2(s) = X(s). Sign follows group reverse equality 2nd time
+37  EJ    VN55        JF41        ; Relation reversal needed
+40  MJ    0           ID3         ; Inconsistent sign change. Y2(s) != X(s)
+41  TP    VN7         A           ; Reversal of relation symbols: Is line no. for 2nd test in output?
+42  ZJ    JF43        JF46
+43  TP    UF63        A           ; Reversing relation of single symbol in temp. storage 6-{2,3,4}={4,3,2}
+44  ST    JI123       JI123
+45  MJ    0           JF57
+46  TP    VN6         A           ; Is 2nd test line != 0?
+47  ZJ    JF50        JF53
+50  TP    UF63        A           ; Reversing relation of 2nd test line 6-{2,3,4}={4,3,2}
+51  ST    VN6         VN6
+52  MJ    0           JF57
+53  TP    VN65        A           ; Was 1st test a double relation test?
+54  EJ    UF26        JF43
+55  TP    UF24        A           ; 12-{5,6,7}={7,6,5}
+56  ST    JI123       JI123
+57  TP    VN7         A           ; Check of consistency: Is line no. for 2nd test zero?
+60  ZJ    JF61        JF66
+61  TP    UF50        A           ; [9 - (VN4) - (VN6)] = (JI123)
+62  ST    VN4         A
+63  ST    VN6         A
+64  EJ    JI123       JF76        ; Symbol OK. Can get on to rest of jumps now
+65  MJ    0           ID103
+66  TP    VN6         A           ; Is 2nd test line = 0?
+67  ZJ    JF70        JF72
+70  EJ    VN4         ID103       ; Is (VN6) = (VN4)?
+71  MJ    0           JF76
+72  TP    UF50        A           ; [9 - (VN4)] should equal (JI123)
+73  ST    VN4         A
+74  EJ    JI123       JF76
+75  MJ    0           ID103       ; Comparison symbols ambiguous
+76  RJ    SY          SY1         ; Loop to get line number: Getting next symbol
+77  TP    SY2         A
+100 EJ    UF51        JF112       ; Is symbol TO
+101 RJ    ID63        ID60        ; TO should follow Jump (Warning)
+102 TP    SY2         A
+103 RP    20007       JF105       ; Is symbol TO, SENTEN, STATEM, LINE, NUMBER, NO., SENT.?
+104 EJ    UF51        JF112
+105 EJ    UF14        IK14        ; delta . test
+106 TP    SY5         A           ; Is 7 > no. of chars.
+107 TJ    UF23        JF114
+110 RJ    ID40        ID34        ; Incorrectly Written --
+111 MJ    0           IF          ; Exit
+112 RJ    SY          SY1         ; Get next symbol
+113 MJ    0           JF102
+114 TP    SY2         LN4         ; Getting line number in standard form
+115 RJ    LN2         LN
+116 TP    LN3         A
+117 RJ    IX          IX1         ; Sending line number to reference list
+120 TP    VN6         A           ; Is 2nd test line zero?
+121 ZJ    JF122       JF124
+122 TP    VN7         A           ; Has a line number already been put in VN7?
+123 ZJ    JF124       JF131
+124 TP    LN3         VN10        ; Exit loop after final line no. is obtained: Line no. -> VN10
+125 RJ    SY          SY1
+126 EJ    UF16        JF125       ; ) ?
+127 EJ    UF14        IK14        ; delta . routine of 2nd or 3rd time thru
+130 MJ    0           IJ12        ; Incorrectly Written --
+131 TP    LN3         VN7         ; Line no. to VN7
+132 RJ    SY          SY1         ; Exit loop after line no. for VN7 is obtained
+133 RP    20004       JF135       ; ) ( , ; ?
+134 EJ    UF16        JF132
+135 EJ    UF14        IK14        ; delta . test?
+136 TP    UF60        VN34        ; Putting indicator "3" in output to indicate 3 clauses
+137 EJ    UF2         IU2         ; Start of 3rd time thru with recognition of "IF"
+140 MJ    0           IJ12        ; Incorrectly Written --
+141 TP    VN34        A           ; Is this the third clause being analyzed?
+142 EJ    UF60        IK12
+143 MJ    0           IK16
+144 TP    UF65        JF162       ; Index set up
+145 TP    VN43        A           ; Check if storage of data for constant or variable equals 1st part
+146 EJ    VN131       JF150
+147 MJ    0           JF21
+150 RA    JF145       UF42
+151 RA    JF146       UF42
+152 IJ    JF162       JF145
+153 MJ    0           30000
+154 0     0           JF21
+155 0     0           ID110
+156 0     VN43        0           ; X absolute
+157 0     VN74        0           ; Y absolute
+160 0     VN131       0
+161 0     VN151       0
+162 0     0           0           ; Index temporary storage
+CA JF163
+
+END.

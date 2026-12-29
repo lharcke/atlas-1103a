@@ -1,5 +1,9 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/if_str_1103a.use, Makefile, examples/README:
+	Transcribe IF String-Out Translator (4417-7031, PX 1790 Vol. II
+	pp. 646-723, including IN, IQ, IT, JF, JI, and G1-G14 diagnostics)
+	and add make test-unicode-if.
 	* examples/use/print_str_1103a.use, Makefile, examples/README:
 	Transcribe Print String-Out Translator (4400-4637, PX 1790 Vol. II
 	pp. 636-645) and add make test-unicode-printstr.
