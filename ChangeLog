@@ -1,5 +1,9 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/list_str_1103a.use, Makefile, examples/README:
+	Transcribe List String-Out Translator (4000-7773, PX 1790 Vol. I & II
+	pp. 538-635, including all 57 alarm and warning printouts) and add
+	make test-unicode-list.
 	* examples/use/read_str_1103a.use, examples/use/type_str_1103a.use,
 	Makefile, examples/README: Transcribe Read String-Out Translator
 	(4400-4613, PX 1790 pp. 502-506) and Type String-Out Translator

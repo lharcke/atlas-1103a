@@ -1,0 +1,2246 @@
+# 1961 UNICODE List String-Out Translator (1103A)
+# Remington Rand Univac PX 1790 Vol. I & II, Section III.3.b, pp. 538-635
+
+RE LA4000
+RE LB4013
+RE LC4042
+RE MC4067
+RE LD4105
+RE MD4132
+RE ND4165
+RE LE4217
+RE LF4241
+RE NF4305
+RE LG4344
+RE LH4374
+RE LI4441
+RE LJ4503
+RE LO4545
+RE LP4551
+RE LQ4612
+RE LR4642
+RE LS4653
+RE LT4721
+RE LU4762
+RE LV5011
+RE LW5065
+RE LX5114
+RE ZA5141
+RE ZB5204
+RE ZC5240
+RE ZD5271
+RE ZE5306
+RE ZF5347
+RE ZG5404
+RE ZH5444
+RE ZI5503
+RE ZJ5544
+RE ZK5602
+RE ZL5634
+RE ZM5664
+RE PB5675
+RE PC5730
+RE PD5773
+RE PE6025
+RE PG6040
+RE PH6072
+RE PI6130
+RE PJ6163
+RE PK6211
+RE PL6253
+RE PM6301
+RE PN6334
+RE PO6354
+RE PP6405
+RE PQ6445
+RE PR6476
+RE PT6541
+RE PU6603
+RE PV6646
+RE PW6716
+RE PX6743
+RE PY6767
+RE PZ7037
+RE SA7063
+RE SB7125
+RE SC7163
+RE SD7207
+RE SE7245
+RE SF7306
+RE SG7365
+RE SH7424
+RE SI7463
+RE SK7506
+RE SL7550
+RE LY7607
+RE LZ7660
+RE WR50023
+RE WP22
+
+# String-Out Subroutines & Working Regions (PX 1790 pp. 350-425)
+RE CT00714
+RE EW03000
+RE WL03507
+RE SY00510
+RE SZ00524
+RE RH00603
+RE TA01000
+RE TF00500
+RE TK01050
+RE TE02663
+RE RD00657
+RE RS02350
+RE GW02370
+RE UZ03067
+RE WT03100
+RE GN00550
+RE WA00537
+RE UP00421
+
+IA LA
+0   MJ    0           CT          ; Begin List String-out: Exit to string-out control
+1   TV    LW12        LP17        ; Preset add. 1st var. ind. word -1
+2   TU    LW12        LP23        ; Preset inst. to preset add. in assem. blk.
+3   TP    LW13        EW3         ; Preset add. of 1st C.W. in S.O. -1 in "C.W. to S.O." rtn.
+4   TP    LV12        WL5         ; Zeroize variable count in String-out List
+5   RP    10074       LA7         ; Zeroize Heading List
+6   TP    LV12        LZ
+7   TP    LV22        Q           ; Set "list" indicator in fixed location 12
+10  QS    Q           12
+11  RP    10051       LB          ; Zeroize assem. blk & temps.
+12  TP    LV12        LY
+CA LA13
+
+IA LB
+0   RJ    SY          SY1         ; Get next symbol (1st six char. sym. -> A)
+1   EJ    LX14        LB          ; Sym. = comma?
+2   EJ    LX15        LB          ; Sym. = semi-colon?
+3   EJ    LX12        ZA          ; 1st var. = "tape"? Yes -> Alarm #1
+4   TP    SY7         Q           ; Var. ind. -> Q
+5   QJ    LC          LB6         ; Sym. = variable?
+6   TP    SY11        Q           ; Digit or dec. pt. ind. -> Q
+7   QJ    LB10        LB12        ; Sym. possibly constant?
+10  TP    SY12        Q           ; Sym. contains letter ind. -> Q
+11  QJ    LB12        ZA4         ; Sym. = constant? Yes -> Alarm #2
+12  EJ    LX13        ZA13        ; Sym. = "delta ."? Yes -> Alarm #3
+13  EJ    LX14        LB22        ; Sym. = comma?
+14  EJ    LX15        LB22        ; Sym. = semi-colon?
+15  EJ    LX16        ZA17        ; Sym. = open parenthesis? Yes -> Alarm #4
+16  EJ    LX17        LB20        ; Sym. = close parenthesis?
+17  MJ    0           ZA30        ; No -> Alarm #6
+20  IJ    LY44        LB22        ; Decrease parenthesis level; close parenthesis on level zero?
+21  MJ    0           ZA24        ; Yes -> Alarm #5
+22  RJ    SY          SY1         ; Get next symbol
+23  EJ    LX12        LB25        ; Sym. = tape? Yes -> tape designation phase
+24  MJ    0           LB4         ; No -> 1
+25  TP    LY44        A
+26  ZJ    ZA37        LF          ; "Tape" on parenthesis level zero? No -> printout #7
+CA LB27
+
+IA LC
+0   RJ    RH          RH1         ; Check for legal variable sym.
+1   TP    SY2         LY16        ; Variable Sym. -> temp.
+2   TP    LV2         A           ; 6 in "V" -> A
+3   TJ    SY5         MC6         ; # char. in sym. > 6?
+4   RJ    TA          TA1         ; Var. in Combination List?
+5   MJ    0           LC17        ; Not in List
+6   TP    TA4         Q           ; Var. in Comb. List -> CW -> Qv
+7   TP    Q           TF2
+10  QT    LV5         A           ; 1st two octal digits of CW -> A
+11  EJ    LV5         LD          ; Subscripted var. (77---) CW?
+12  EJ    LV6         LE          ; Function (66---) CW?
+13  EJ    LV7         MC6         ; Floating point var. (65---) CW?
+14  EJ    LV10        MC2         ; Fixed point var. (64---) CW?
+15  TJ    LV43        ZB          ; Pseudo Op. (5----) CW? -> Alarm #8
+16  MJ    0           ZB5         ; No; Library (4----) CW? -> Alarm #9
+17  TP    LV11        TF          ; Number of words in file (3 in "u") -> 1st line file build-up
+20  TP    SY2         TF1         ; XS3 sym. -> 2nd line file build-up
+21  TP    LV12        TF3         ; Format (zero) -> 4th line file build-up
+22  RJ    TK          TK1         ; Obtain avail. last 3 digits for 65--- or 64--- CW
+23  TP    SY10        Q           ; Fix. pt. ind. -> Q
+24  QJ    MC          MC4
+CA LC25
+
+IA MC
+0   AT    LV10        TF2         ; 64--- C.W. -> 3rd line file build-up
+1   RJ    TE          TE1         ; Add fix pt. var. file -> Combination List
+2   RJ    LP          LP4         ; Adv. & ck. var. count & set fix pt. ind. bit.
+3   MJ    0           MC7
+4   AT    LV7         TF2         ; 65--- C.W. -> 3rd line file build-up
+5   RJ    TE          TE1         ; Add fl. pt. var. file -> Combination List
+6   RJ    LP          LP1         ; Adv. & ck. var. count & set fl. pt. ind. bit
+7   TP    TF2         Q           ; 64--- or 65--- C.W. -> Qv (input var. list S.O.)
+10  RJ    LO          LO1         ; 64--- or 65--- C.W. -> var. list S.O.
+11  RJ    LR          LR1         ; Store XS3 sym. for Hdg. Edit
+12  RJ    SY          SY1         ; Get next sym.
+13  EJ    LX14        LB22        ; Sym. = comma?
+14  EJ    LX15        LB22        ; Sym. = semi-colon?
+15  MJ    0           ZB12        ; No -> Alarm #10
+CA MC16
+
+IA LD
+0   RJ    LO          LO1         ; 77---- CW -> Var. List S.O.
+1   RJ    LP          LP1         ; Adv. & check var. count & set Fl. Pt. Ind. bit
+2   RJ    LR          LR1         ; Store XS3 sym. for Heading Edit
+3   TV    TA5         LY          ; No. of subscripts -> Index ctr (C1)
+4   TP    LV12        LY45        ; Zeroize count of subscripts processed
+5   RJ    SY          SY1         ; Get next sym.
+6   EJ    LX16        LD10        ; Sym. = open parenthesis?
+7   MJ    0           ZB21        ; No -> Alarm #11
+10  TP    LV12        LY46        ; Set subscript parenthesis level = zero
+11  RJ    LR          LR1         ; Store XS3 sym. for Hdg. Edit
+12  RJ    SY          SY1         ; Get next sym.
+13  TP    SY7         Q           ; Variable ind. -> Q
+14  QJ    MD          LD15        ; Sym. = variable?
+15  TP    SY11        Q           ; Digit or dec. pt. ind. -> Q
+16  QJ    ND          LD17        ; Sym. possible = constant? (1st char. = digit or dec. pt.)
+17  EJ    LX17        ND20        ; Sym. = close parenthesis?
+20  EJ    LX13        ZB27        ; Sym. = delta .? Yes -> Alarm #12
+21  EJ    LX14        LD12        ; Sym. = comma?
+22  EJ    LX15        LD12        ; Sym. = semi-colon?
+23  EJ    LX16        ZC          ; Sym. = open parenthesis? Yes -> Alarm #13
+24  MJ    0           ZC6         ; No -> Alarm #14
+CA LD25
+
+IA MD
+0   EJ    LX12        ZC14        ; Variable = "Tape"? Yes -> Alarm #15
+1   RJ    RH          RH1         ; Legal variable sym. (No; Alarm string-out subs)
+2   TP    LV2         A           ; 6 in "v" -> A
+3   TJ    SY5         MD31        ; No. char. in sym. > 6?
+4   RJ    TA          TA1         ; Var. in Comb. List?
+5   MJ    0           MD17        ; Not in list
+6   TP    TA4         Q           ; Var. in list => CW -> Qv
+7   QT    LV5         A           ; 1st two octal digits of CW -> A
+10  EJ    LV10        ND7         ; 64--- CW? (Fix Pt. Var.)
+11  TJ    LV7         MD15        ; 4---- or 5---- CW? (Lib. Rtn. or Pseudo Op.)
+12  TJ    LV6         ZC21        ; 65--- CW? (fl. pt. var.) Yes -> Alarm #16
+13  TJ    LV5         ZD          ; 66--- C.W.? (function) Yes -> Alarm #17
+14  MJ    0           ZE          ; 77--- C.W.? (subs. var.) -> Alarm #18
+15  TJ    LV43        ZF6         ; 4---- C.W.? (pseudo op.) Yes -> Alarm #20
+16  MJ    0           ZF          ; 5---- CW? (library rtn.) -> Alarm #19
+17  TP    SY10        Q           ; Fix pt. var. ind. -> Q
+20  QJ    MD21        ZC21        ; Sym. = fix pt. var? No -> Alarm #16
+21  TP    LV11        TF          ; No. of words in file (3 in "u") -> 1st line file build-up
+22  TP    SY2         TF1         ; XS3 sym. -> 2nd line file build-up
+23  TP    LV12        TF3         ; Format (zero) -> 4th line file build-up
+24  RJ    TK          TK1         ; Obtain avail. last 3 digits for 64--- CW
+25  AT    LV10        TF2         ; 64--- CW -> 3rd line file build-up
+26  RJ    TE          TE1         ; Add fix pt. var. file -> Combination List
+27  TP    TF2         Q           ; 64--- CW -> Qv (input for var. list S.O.)
+30  MJ    0           ND7
+31  TP    SY10        Q           ; Fix pt. var. ind. -> Q
+32  QJ    ND11        ZC21        ; Sym. = fix pt. var.? No -> Alarm #16
+CA MD33
+
+IA ND
+0   TP    SY13        Q           ; Superscript indicator -> Q
+1   QJ    ZF14        ND2         ; Sym. = Superscript const.; Yes -> Alarm #21
+2   RJ    RD          RD1         ; Const. = fix pt.? (No; Alarm in string-out subs)
+3   TP    SY2         RS4         ; XS3 fix point constant -> input conversion routine
+4   RJ    RS2         RS          ; Convert XS3 const. -> octal
+5   TP    RS3         A           ; Octal constant -> A
+6   RJ    GW          GW1         ; Constant -> Const. Pool & Const. CW => Qv
+7   RJ    LO          LO1         ; 64---- or 67---- CW -> var. list string-out
+10  RJ    LR          LR1         ; Store XS3 sym. for Hdg. Edit
+11  RA    LY45        LV          ; Adv. count of subscripts processed
+12  RJ    SY          SY1         ; Get next sym.
+13  EJ    LX14        LD11        ; Symbol = comma?
+14  EJ    LX15        LD11        ; Symbol = semi-colon?
+15  EJ    LX13        ZB27        ; Sym. = End sent. sym ? Yes -> Alarm #12
+16  EJ    LX17        ND20        ; Sym = close parent.?
+17  MJ    0           ZF24        ; No -> Alarm #22
+20  IJ    LY46        LD12        ; Is this close subscript parent.? (i.e. parent. on level zero)
+21  RJ    LR          LR1         ; Store XS3 close parent. for Hdg. Edit
+22  TP    LY45        A           ; No. of valid subscripts processed -> A
+23  EJ    LY          ND25        ; Correct no. of subscripts for subs. var.?
+24  MJ    0           ZG          ; No -> Alarm #23
+25  RJ    SY          SY1         ; Get next sym.
+26  EJ    LX14        LB22        ; Sym. = comma?
+27  EJ    LX15        LB22        ; Sym. = semi-colon?
+30  EJ    LX13        ZG5         ; Sym. = end sent. sym.? Yes -> Alarm #24
+31  MJ    0           ZG12        ; No -> Alarm #25
+CA ND32
+
+IA LE
+0   RJ    LO          LO1         ; 66--- CW -> Var. list string-out
+1   RJ    LP          LP1         ; Adv. & check var. count. & set ind. bit (fl. pt.)
+2   RJ    LR          LR1         ; Store XS3 symbol for Hdg. Edit
+3   RJ    SY          SY1         ; Get next sym.
+4   EJ    LX16        ZG16        ; Sym. = open parent.? Yes -> Alarm #26
+5   MJ    0           MC13        ; No => function symbol w/o arguments
+6   TV    LW26        LE11        ; Subroutine to handle arguments of function
+7   TP    LV12        LY47        ; Set function parent. level -> zero
+10  TP    SZ2         LY50        ; Function symbol -> temp.
+11  RJ    SY          SY1
+12  EJ    LX17        LE20        ; Sym. = close parenthesis?
+13  EJ    LX16        LE17        ; Sym. = open parenthesis?
+14  EJ    LX12        ZG27        ; Sym. = "Tape"? Yes -> Alarm #27
+15  EJ    LX13        ZG33        ; Sym. = space-period (delta .)? Yes -> Alarm #28
+16  MJ    0           LE11
+17  RA    LY47        LV1         ; Advance function parent. level by two
+20  IJ    LY47        LE11        ; Close parent. for arguments of function?
+21  MJ    0           30000
+CA LE22
+
+IA LF
+0   RJ    SY          SY1         ; Tape Designation Phase: Get next symbol
+1   EJ    LX13        ZH          ; Sym. = "delta ."? Yes -> Alarm #29
+2   TP    SY11        Q           ; Digit or dec. pt. ind. -> Q
+3   QJ    NF          LF4         ; Tape sym. = constant?
+4   TP    SY7         Q           ; Var. ind. -> Q
+5   QJ    LF13        LF6         ; Tape sym. = variable?
+6   EJ    LX14        ZH4         ; Sym. = comma? Yes -> Alarm #30
+7   EJ    LX15        ZH4         ; Sym. = semi-colon? Yes -> Alarm #30
+10  EJ    LX16        ZH10        ; Sym. = open parent.? Yes -> Alarm #31
+11  EJ    LX17        ZH14        ; Sym. = close parent.? Yes -> Alarm #32
+12  MJ    0           ZH20        ; No -> Alarm #33
+13  RJ    RH          RH1         ; Sym. = legal variable? (Alarm in string-out subs)
+14  TP    LV2         A           ; 6 in "v" -> A
+15  TJ    SY5         LF42        ; No. of char. in sym. > 6?
+16  RJ    TA          TA1         ; Var. in Combination List
+17  MJ    0           LF26        ; Not in list
+20  TP    TA4         Q           ; Var. in list => CW -> Qv
+21  QT    LV5         A           ; 1st two octal digits of CW -> A
+22  EJ    LV10        LF40        ; 64--- CW? (fix pt. var.)
+23  TJ    LV43        ZH32        ; 4---- CW? (Pseudo Op.) Yes -> Alarm #35
+24  TJ    LV10        ZH25        ; 5---- CW? (Lib. Rtn.) Yes -> Alarm #34
+25  MJ    0           ZI          ; No -> Alarm #36
+26  TP    SY10        Q           ; Fix. pt. var. ind. -> Q
+27  QJ    LF30        ZI          ; Sym. = fix pt. var.? No -> Alarm #36
+30  TP    LV11        TF          ; No. of words in file (3 in "u") -> 1st line file build-up
+31  TP    SY2         TF1         ; XS3 sym. -> 2nd line file build-up
+32  TP    LV12        TF3         ; Format (zero) -> 4th line file build-up
+33  RJ    TK          TK1         ; Obtain avail. last 3 digits for 64--- CW
+34  AT    LV10        TF2         ; 64--- CW -> 3rd line file build-up
+35  RJ    TE          TE1         ; Add. file to Comb. List
+36  SP    TF2         17          ; 64--- CW -> "u" of A
+37  MJ    0           NF12
+40  SP    TA4         17          ; 64--- CW -> "u" of A
+41  MJ    0           NF12
+42  TP    SY10        Q           ; Fix. pt. ind. -> Q
+43  QJ    NF26        ZI          ; Sym. = fix pt. var.? No -> Alarm #36
+CA LF44
+
+IA NF
+0   RP    20011       NF2         ; Tape sym. = XS3 {2,3,4,5,6,7,8,9,10}
+1   EJ    LX1         NF5
+2   EJ    LX          ZM          ; Tape number = 1? Yes -> Alarm #56
+3   RJ    RD          RD1         ; Tape number = fixed point? (Alarm in string-out subs)
+4   MJ    0           ZI7         ; -> Alarm #37
+5   TP    A           RS4         ; Convert XS3 tape number
+6   RJ    RS2         RS
+7   TP    RS3         A           ; Octal tape # -> A
+10  RJ    GW          GW1         ; Tape number -> const. pool & const. CW => Qv
+11  SP    Q           17          ; 67---- CW (const. tape #) -> "u" of A
+12  TP    A           WL4         ; Tape # CW (67---- or 64----) -> S.O. list
+13  TU    WR          NF14        ; Tape # CW in Rewind List
+14  RP    30000       NF16
+15  EJ    WR1         NF26        ; Tape # CW in Rewind List
+16  SP    WR          0           ; Count of Tape # CW's in Rewind List -> A
+17  TJ    LW24        NF22        ; Max. no. CW's in Rewind List (18_10)
+20  TP    A           Q
+21  QJ    NF26        ZM4         ; (Q+) => Alarm #57 printout; (Q-) => Printout made previously
+22  RA    WR          LV15        ; Adv. (1 in "u" & "v") count of CW's in Rewind List
+23  SA    LW25        0           ; Form next avail. add. in Rewind List
+24  TV    A           NF25
+25  TP    WL4         30000       ; Tape # CW -> Rewind List
+26  RJ    SY          SY1         ; Get next symbol
+27  EJ    LX13        NF35        ; Sym. = "delta ."?
+30  EJ    LX14        NF35        ; Sym. = comma?
+31  EJ    LX15        NF35        ; Sym. = semi-colon?
+32  EJ    LX16        ZI16        ; Sym. = open parent.? Yes -> Alarm #38
+33  EJ    LX17        ZI22        ; Sym. = close parent.? Yes -> Alarm #39
+34  MJ    0           ZI26        ; No -> Alarm #40
+35  TP    UZ3         A           ; Error count for sentence
+36  ZJ    ZI35        LG          ; Has there been error? Yes => Warning #41
+CA NF37
+
+IA LG
+0   TP    LV17        A           ; Heading Phase (Edit Variable Names): 5 in "v" -> A
+1   SS    WL5         1           ; (5 - # var.) x 2 -> "v" of A
+2   AT    LW21        LY2         ; (A) + add. in Hdg. List -> preset add. 1st var. in Hdg. List - 4
+3   ST    LV42        LY3         ; Address 1st col. Hdg. - 4 -> temp.
+4   TU    LW22        LG22        ; Preset add. of 1st var. ind. word
+5   TP    WL5         LY          ; Variable count -> index counter (C1)
+6   TP    LW23        LY1         ; Preset avail. add. in assem. blk. -> Init. add.
+7   IJ    LY          LG21        ; All variable names edited?
+10  TP    SY2         A
+11  EJ    LX13        LJ          ; Sym. = "delta ."? Yes -> End list string-out
+12  RJ    SY          SY1         ; Get next symbol
+13  EJ    LX14        LG12        ; Sym. = comma?
+14  EJ    LX15        LG12        ; Sym. = semi-colon?
+15  EJ    LX16        LG26        ; Sym. = open parent.? Yes -> Title or column heading
+16  EJ    LX17        ZJ          ; Sym. = close parent.? Yes -> Alarm #42
+17  EJ    LX13        LJ          ; Sym. = "delta ."? Yes -> end list string-out
+20  MJ    0           ZJ4         ; No -> Warning #43
+21  RA    LG22        LV22        ; Adv. "u" of NI -> add. next var. ind. word
+22  TP    30000       LT1         ; Var. ind. word -> input edit. var. subroutine
+23  RJ    LT          LT2         ; Edited variable -> Hdg. List
+24  RA    LY1         LV32        ; Adv. avail. assem. blk. add. by 4 -> add. next var.
+25  MJ    0           LG7
+26  RP    10025       LH          ; Zeroize assem. blk. (25_8 words)
+27  TP    LV12        LY17
+CA LG30
+
+IA LH
+0   TP    GN4         A           ; Heading Phase (Column Heading Section): Get next character -> A
+1   EJ    LV30        LI          ; Char. = open parent.? Yes -> title section
+2   TU    LW22        LH21        ; Preset "u" of TP -> Add. 1st var. ind. word - 1
+3   TP    LY3         LY2         ; Preset avail. add. in Hdg. List -> add. 1st col. hdg. - 4
+4   RA    LY13        LV13        ; Set col. hdg. bit in hdg. ind. -> 1
+5   RJ    LP          LP27        ; Adv. & ck. col. hdg. count
+6   TP    LV12        LY          ; Set level indicator (C1) -> zero
+7   TP    GN4         A
+10  EJ    LX20        LH16        ; Char. = close parent.
+11  EJ    LV30        LH34        ; Char. = open parent.
+12  EJ    LV          LH41        ; Char. = "delta"?
+13  RJ    LQ          LQ1         ; Store XS3 character for hdg. edit
+14  RJ    GN          GN1         ; Get next char. -> A
+15  MJ    0           LH10
+16  IJ    LY          LH13        ; Close parent. on level zero?
+17  TP    LW23        LY1         ; Preset avail. assem. blk. add. -> initial add.
+20  RA    LH21        LV22        ; Adv. "u" of NI -> Add. next var. ind. word
+21  TP    30000       LT1         ; Var. ind. word -> input edit col. hdg. routine
+22  TV    LY15        LT1         ; Char. count -> input edit col. hdg. routine
+23  RJ    LT          LT2         ; Edit col. hdg.
+24  RJ    GN          GN1         ; Get next char. (throw away close parent.)
+25  RJ    SY          SY1         ; Get next sym.
+26  EJ    LX14        LH25        ; Sym. = comma?
+27  EJ    LX15        LH25        ; Sym. = semi-colon?
+30  EJ    LX13        LJ          ; Sym. = "delta ."? -> end list S.O.
+31  EJ    LX16        LH36        ; Sym. = open parent.?
+32  EJ    LX17        ZJ13        ; Sym. = close parent.? Yes -> Warning #44
+33  MJ    0           ZJ17        ; No -> Warning #45
+34  RA    LY          LV          ; Adv. parent. level by 1
+35  MJ    0           LH13
+36  TP    GN4         A           ; Char. -> A
+37  RP    10025       LH5         ; Zeroize assem. blk.
+40  TP    LV12        LY17
+41  RJ    LQ          LQ1         ; Store XS3 char. for Hdg. Edit
+42  RJ    GN          GN1         ; Get next char.
+43  EJ    LX21        ZJ25        ; Char. = period? Yes -> Warning #46
+44  MJ    0           LH10
+CA LH45
+
+IA LI
+0   TP    LV12        LY          ; Heading Phase (Title Section): Set level ind. = zero
+1   RA    LY13        LV33        ; Set title bit in hdg. indicator -> 1
+2   TP    LV23        LY11        ; Preset index (C2)
+3   TV    LV20        LQ10        ; Preset char. shift
+4   TP    LW4         LQ11        ; Preset initial add. in assem. blk.
+5   TP    LV12        LY15        ; Zeroize char. count.
+6   RJ    GN          GN1         ; Get next char.
+7   EJ    LX20        LI16        ; Char. = close parent.?
+10  EJ    LV30        LI14        ; Char. = open parent.?
+11  EJ    LV          LI36        ; Char. = "delta"?
+12  RJ    LQ          LQ22        ; Store XS3 character for title edit
+13  MJ    0           LI6
+14  RA    LY          LV          ; Adv. parent. level by 1
+15  MJ    0           LI12
+16  IJ    LY          LI12        ; Close parent. on level zero?
+17  RJ    GN          GN1         ; Get next char.
+20  EJ    LX20        LI22        ; Char. = close parent.
+21  MJ    0           ZJ32        ; No -> Alarm #47
+22  RJ    LS          LS1         ; Edit and store title for edit
+23  RJ    GN          GN1         ; Get next char. (Throw away close parent.)
+24  RJ    SY          SY1         ; Get next sym.
+25  EJ    LX14        LI24        ; Sym. = comma?
+26  EJ    LX15        LI24        ; Sym. = semi-colon?
+27  EJ    LX16        LI33        ; Sym. = open parent.?
+30  EJ    LX13        LJ          ; Sym. = "delta ."? -> end list S.O.
+31  EJ    LX17        ZK          ; Sym. = close parent.? Yes -> Printout #48
+32  MJ    0           ZK4         ; No -> Printout #49
+33  TP    GN4         A
+34  RP    10025       LH2
+35  TP    LV12        LY17        ; Zeroize assem. blk.
+36  RJ    LQ          LQ22        ; Store char. (delta) for title edit
+37  RJ    GN          GN1         ; Get next char.
+40  EJ    LX21        ZK13        ; Char. = period? Yes -> Warning #50
+41  MJ    0           LI7
+CA LI42
+
+IA LJ
+0   TP    EW3         LY15        ; End List String-out: Add. of last entry in string-out -> temp.
+1   RA    LY15        LV15        ; 1 in "u" & "v" adv. -> initial add. for headings in string-out
+2   TP    LY13        Q           ; Hdg. ind. -> Q
+3   QJ    LJ4         LJ5         ; Are there column hdgs.?
+4   QJ    LJ6         LJ13        ; Is there title? (w/col. hdgs.)
+5   QJ    LJ16        LJ27        ; Is there title? (w/o col. hdgs.)
+6   TV    LY15        LJ10        ; Title, col. hdgs. & var. names
+7   RP    30074       LJ11
+10  TP    LZ          30000       ; Hdg. list (title-col. hdgs.-var. names) -> S.O.
+11  TP    LV37        WL6         ; Hdg. count (60_10) -> S.O.
+12  MJ    0           LJ33
+13  TV    LY15        LJ15        ; Col. hdgs. & var. names
+14  RP    30050       LJ25
+15  TP    LZ24        30000       ; Hdg. List (col. hdg. and var. names) -> S.O.
+16  TV    LY15        LJ20        ; Title & var. names
+17  RP    30024       LJ21
+20  TP    LZ          30000       ; Title -> S.O.
+21  TV    LJ20        LJ24
+22  RA    LJ24        LV42        ; Adv. by 20_10 -> Add. following title in string-out
+23  RP    30024       LJ25
+24  TP    LZ50        30000       ; Var. names -> S.O.
+25  TP    LV41        WL6         ; Hdg. count (40_10) -> S.O.
+26  MJ    0           LJ33
+27  TV    LY15        LJ31        ; Var. names
+30  RP    30024       LJ32
+31  TP    LZ50        30000       ; Hdg. List (var. names) -> S.O.
+32  TP    LV42        WL6         ; Hdg. count (20_10) -> S.O.
+33  TU    LY15        LJ34        ; Preset "u" of NI -> add. of 1st word of hdgs. in string-out
+34  CC    30000       LX22        ; Fast feed 1 sym. -> 1st char. of hdgs. in string-out
+35  RS    LY15        LW16        ; No. of words in S.O. w/o hdgs. -> "u" & "v" of A
+36  AT    WL6         Q           ; No. of words in S.O. including hdgs. -> Q
+37  QT    LV40        WL          ; Word count -> "v" of 1st word of S.O.
+40  RJ    WT          WT1         ; String-out -> tape
+41  MJ    0           LA          ; -> String-out Exit
+CA LJ42
+
+IA LO
+0   MJ    0           30000       ; Call Word -> Var. List String-out
+1   TP    Q           EW2         ; Call word -> "v" of EW2
+2   RJ    EW          EW1         ; Call word -> string-out
+3   MJ    0           LO
+CA LO4
+
+IA LP
+0   MJ    0           30000       ; Adv. and Ck. Var. (Col. Hdg.) Count Subroutine
+1   TU    LW          LP17        ; Fl. Pt. Ent.: Set up inst. for fl. pt. ind.
+2   TU    LW2         LQ3         ; Preset add. of fl. pt. char. limit
+3   MJ    0           LP6
+4   TU    LW1         LP17        ; Fix Pt. Ent.: Set up inst. for fix pt. ind.
+5   TU    LW3         LQ3         ; Preset add. of fix pt. char. limit
+6   SP    WL5         0           ; Var. count -> A
+7   TJ    LV17        LP15        ; 5 > # variables?
+10  MJ    0           ZK17        ; No => Printout #51
+11  RJ    SY          SY1         ; Delete sym. before "Tape": Get next sym.
+12  EJ    LX12        LF          ; Sym. = tape? -> tape designation phase
+13  EJ    LX13        ZA13        ; Sym. = "delta ."? Yes => Alarm #3
+14  MJ    0           LP11
+15  AT    LV          WL5         ; Adv. var. count -> list string-out
+16  RA    LP17        LV
+17  TP    30000       30000       ; Fix or fl. pt. ind. -> var. ind. word
+20  SP    LP17        17
+21  TU    A           LQ2         ; Preset add. of char. count (var. ind. word)
+22  RA    LP23        LV22        ; Adv. NI to preset next add. in assem. blk.
+23  TP    30000       LQ11        ; Preset add. in assem. blk.
+24  TV    LW20        LQ1         ; Preset ent. -> store XS3 char. for var. name
+25  TU    LQ11        ZL2         ; Add in assem. blk. -> trans. inst. for warning print
+26  MJ    0           LP36
+27  SP    LY14        0           ; Col. Hdg. Ent.: Col. hdg. count -> A
+30  TJ    WL5         LP32        ; # Variables > # col. hdgs.?
+31  MJ    0           ZK26        ; No => Warning #52
+32  AT    LV          LY14        ; Adv. col. hdg. count by 1
+33  TP    LW4         LQ11        ; Preset add. in assem. blk.
+34  TP    LV12        LY15        ; Zeroize char. count
+35  TV    LW11        LQ1         ; Preset ent. -> store XS3 char. for column hdg.
+36  TP    LV23        LY11        ; Preset index (C2)
+37  TV    LV20        LQ10        ; Preset char. shift
+40  MJ    0           LP          ; Exit
+CA LP41
+
+IA LQ
+0   MJ    0           30000       ; Store XS3 Char. for Hdg. Edit: Input XS3 char. in "v" of A
+1   MJ    0           30000       ; "v" preset -> LQ2 or LQ17
+2   TP    30000       A           ; Var. Ent.: Char. count -> A
+3   TJ    30000       LQ5         ; 23_10 (27_8) > # char.?
+4   MJ    0           ZL          ; No => Warning #53
+5   TU    LQ2         LQ6         ; Preset "u" of NI -> char. count add.
+6   RA    30000       LV          ; Adv. char. count by 1 in "v"
+7   RS    LQ10        LV2         ; Decrease shift count
+10  SP    Q           30000       ; Position char. in A
+11  AT    30000       30000       ; Char. -> current word in assem. blk.
+12  IJ    LY11        LQ          ; Current word full? (index preset by var. count routine)
+13  RA    LQ11        LV15        ; Adv. current assem. blk. address
+14  TV    LV16        LQ10        ; Reset shift count
+15  TP    LV17        LY11        ; Reset index
+16  MJ    0           LQ
+17  TP    LY15        A           ; Col. Hdg. Ent.: Char. count -> A
+20  TJ    LV14        LQ25        ; 23_10 (27_8) > # char.?
+21  MJ    0           ZL10        ; No => Warning #54
+22  TP    LY15        A           ; Title Ent.: Title char. count -> A (reset -> MJ 0 LQ after printout)
+23  TJ    LV34        LQ25        ; 119_10 (167_8) > # char.?
+24  MJ    0           ZL20        ; No => Warning #55
+25  RA    LY15        LV          ; Adv. title (col. hdg.) char. count by 1 in "v"
+26  TP    GN4         Q
+27  MJ    0           LQ7
+CA LQ30
+
+IA LR
+0   MJ    0           30000       ; Store XS3 Sym. for Heading Edit: Input SY2, # char. in SY5
+1   TP    SY5         LY12        ; # Char in sym. -> index ctr. (C3)
+2   TP    SY2         LY3         ; XS3 sym. -> temp.
+3   IJ    LY12        LR5         ; All char. trans. -> Assem. blk.
+4   MJ    0           LR
+5   LQ    LY3         6           ; Next XS3 char. in sym. -> "v" of Q
+6   QT    LV52        Q           ; XS3 char. -> "v" of Q
+7   RJ    LQ          LQ1         ; Store XS3 char. for Hdg. Edit
+10  MJ    0           LR3
+CA LR11
+
+IA LS
+0   MJ    0           30000       ; Edit Title Subroutine
+1   TV    LW14        LS31        ; Preset hdg. list add. -> middle add. of title
+2   SP    LY15        0           ; Char. count -> A
+3   DV    LV31        Q           ; # char. / 12; # full words in 1/2 title -> Q
+4   ZJ    LS5         LS6         ; Is there partial word?
+5   RA    Q           LV          ; Adv. Q by 1 => total # words in 1/2 title -> Qv
+6   RS    LS31        Q           ; Decrease hdg. list add. -> add. initial title word in hdg. list
+7   SP    Q           1           ; (# words in 1/2 title) * 2 = total # words in title -> A
+10  ST    LV          LY11        ; # Words in title - 1 -> index ctr. (C2)
+11  SP    LY15        0           ; # Char. -> A
+12  EJ    LV34        LS44        ; # Char. = 119_10
+13  SA    LV26        0           ; # Char. + 3 -> A
+14  DV    LV1         A           ; (# char. + 3) / 2 -> A
+15  DV    LV2         Q           ; # Char. to shift -> A
+16  ZJ    LS17        LS37        ; # Char. to shift = zero? No => shift 1 char.
+17  TJ    LV1         LS23        ; 2 > # char. to shift?
+20  TU    LW23        LS27        ; Preset "SP" -> add. of 1st word in assem. blk.
+21  TU    LW4         LS30        ; Preset "SA" -> add. of 2nd word in assem. blk.
+22  MJ    0           LS25
+23  TU    LW4         LS27        ; Preset "SP" -> add. of 2nd word in assem. blk.
+24  TU    LW26        LS30        ; Preset "SA" -> add. of 3rd word in assem. blk.
+25  MP    A           LV2         ; (# char. to shift) x 6 = shift count
+26  TV    A           LS30        ; Preset shift count in "SA"
+27  SP    30000       44          ; Current title word from assem. blk. -> A
+30  SA    30000       30000       ; Position edited title word in AL
+31  LT    0           30000       ; Edited title word -> hdg. list add.
+32  RA    LS27        LV22        ; Adv. "u" of "SP" by 1
+33  RA    LS30        LV22        ; Adv. "u" of "SA" by 1
+34  RA    LS31        LV          ; Adv. "v" of "LT" by 1
+35  IJ    LY11        LS27        ; All of edited title -> hdg. list?
+36  MJ    0           LS
+37  SP    Q           20          ; # words edited title -> "u" of A
+40  AT    LW15        LS42        ; Add. "w" to dummy repeat
+41  TV    LS31        LS43        ; Preset add. of initial title word in hdg. list
+42  RP    30000       LS
+43  TP    LY20        30000       ; Trans. edited title -> hdg. list
+44  RP    30024       LJ
+45  TP    LY20        LZ          ; Trans. 119_10 char. title -> hdg. list.
+CA LS46
+
+IA LT
+0   MJ    0           30000       ; Edit Variable (Col. Hdg.) Subroutine: Exit
+1   0     30000       30000       ; Input
+2   RA    LY2         LV23        ; Adv. avail. add. hdg. list by 4 in "u" -> add. next var.
+3   TV    A           LU15        ; Preset "v" of trans. inst. -> add. next var. in hdg. list
+4   TU    LY1         LU13        ; Preset "SP" inst. -> add. next var. - 1 in assem. blk.
+5   TU    LY1         LU14        ; Preset "SA" inst. -> add. next var. - 1 in assem. blk.
+6   RA    LU14        LV22        ; Adv. "u" of "SA" by 1 -> add. next var. in assem. blk.
+7   TP    LT1         Q           ; Var. ind. word -> Q
+10  QT    LV40        LT1         ; # Char. -> Av & input line
+11  EJ    LV25        LU23        ; # Char. = 23_10 (27_8)?
+12  QJ    LT24        LT13        ; Variable floating pt. quan.?
+13  TJ    LV27        LT16        ; 13_10 > # char.?
+14  TP    LV26        LY11        ; Index = 3 to trans. 4 words -> hdg. list
+15  MJ    0           LT20
+16  TP    LV          LY11        ; Index = 1 to trans. 2 words -> hdg. list
+17  RA    LU15        LV          ; Adv. "v" trans. inst. by 1 -> next add. hdg. list
+20  TP    LT1         A           ; # Char. -> A
+21  SA    LV26        0           ; # Char. + 3 -> A
+22  DV    LV1         A           ; (# Char. + 3) / 2; Quot -> A
+23  MJ    0           LU2
+24  TJ    LV31        LT33        ; 12_10 > # char.?
+25  TJ    LV53        LT30        ; 19_10 > # char.?
+26  TP    LV26        LY11        ; Index = 3 to trans. 4 words -> hdg. list
+27  MJ    0           LT35
+30  TP    LV1         LY11        ; Index = 2 to trans. 3 words -> hdg. list
+31  RA    LU15        LV          ; Adv. "v" trans. inst. by 1 -> next add. hdg. list
+32  MJ    0           LT35
+33  TP    LV          LY11        ; Index = 1 to trans. 2 words -> hdg. list
+34  RA    LU15        LV1         ; Adv. "v" of trans. inst. by 2 -> add. in hdg. list
+35  TP    LT1         A           ; # Char. -> Av
+36  TJ    LV30        LU          ; 15_10 > # char.?
+37  SA    LV          0           ; # Char. + 1 -> A
+40  MJ    0           LU2
+CA LT41
+
+IA LU
+0   DV    LV1         A           ; Edit Var. (Col. Hdg.) Subroutine (cont.): #char/2; Quot -> A
+1   SA    LV1         0           ; Quot + 2 -> A
+2   DV    LV2         Q           ; (A)/6 => Rem. = # char. to shift -> A
+3   ZJ    LU4         LU23        ; # Char. to shift = zero?
+4   MP    A           LV2         ; # Char. to shift x 6 = shift count -> A
+5   TV    A           LU14        ; Preset shift count in "v" of SA inst.
+6   TJ    LV24        LU11        ; 7 > shift count? (i.e., # char. to shift = 1)
+7   TP    LV12        A           ; Zero -> A
+10  MJ    0           LU14
+11  RA    LU13        LV22        ; Adv. "u" of SP by 1 -> add. of 1st var. word
+12  RA    LU14        LV22        ; Adv. "u" of SA by 1 -> add. of 2nd var. word
+13  SP    30000       44          ; Variable word from assem. blk. -> AL
+14  SA    30000       30000       ; Add. next word to AR & shift to position in AL
+15  LT    0           30000       ; Edited word from assembly block -> heading list
+16  RA    LU13        LV22        ; Adv. "u" of SP by 1
+17  RA    LU14        LV22        ; Adv. "u" of SA by 1
+20  RA    LU15        LV          ; Adv. "v" of trans. inst. by 1 -> next add. in hdg. list
+21  IJ    LY11        LU13        ; All words trans. from assem. blk. -> hdg. list
+22  MJ    0           LT
+23  TU    LU14        LU26        ; Add. 1st word of var. in assem. blk. -> "u" of TP
+24  TV    LU15        LU26        ; Add. for variable in hdg. list -> "v" of TP
+25  RP    30004       LT
+26  TP    30000       30000       ; Trans. words from assem. blk. -> hdg. list w/o editing.
+CA LU27
+
+IA LV
+0   0     0           1           ; Fixed Constants: XS3 space char. (delta)
+1   0     0           2
+2   0     0           6
+3   0     0           11
+4   0     0           12
+5   0     0           77000
+6   0     0           66000
+7   0     0           65000
+10  0     0           64000
+11  0     3           3
+12  0     0           0           ; Fl. pt. ind.
+13  40    0           0           ; Fix pt. ind.
+14  0     0           27          ; Fl. pt. char. limit (23 = maximum # char.)
+15  0     1           1
+16  0     0           44
+17  0     0           5
+20  0     0           36
+21  40    0           27
+22  0     1           0
+23  0     0           4
+24  0     0           7
+25  0     0           27
+26  0     0           3
+27  0     0           15
+30  0     0           17          ; XS3 open parent. character
+31  0     0           14
+32  0     4           4
+33  20    0           0
+34  0     0           167
+35  0     0           170
+36  0     24          24
+37  0     0           74
+40  0     0           77777
+41  0     0           50
+42  0     0           24
+43  0     0           50000
+44  0     55000       0
+45  0     550         0
+46  0     55740       0
+47  0     557         40000
+50  17    0           0
+51  0     0           40000
+52  0     0           77
+53  0     0           23
+CA LV54
+
+IA LW
+0   0     LV12        0           ; Relative Constants: Add. fl. pt. ind.
+1   0     LV13        0           ; Add. fix. pt. ind.
+2   0     LV14        0           ; Add. fl. pt. character limit
+3   0     LV21        0           ; Add. fix pt. character limit
+4   AT    LY20        LY20        ; To preset add. in assembly block
+5   AT    LY24        LY24
+6   AT    LY30        LY30
+7   AT    LY34        LY34
+10  AT    LY40        LY40
+11  0     0           LQ17
+12  0     LW3         LY3         ; To preset inst. to present add. in assembly block
+13  0     WL6         WL6         ; To preset EW3 -> Add. of 1st CW in S.O. - 1
+14  0     0           LZ12        ; Middle add. of title in hdg. list
+15  RP    30000       LS
+16  0     WL          WL          ; Initial add. in S.O. list
+17  0     0           LQ
+20  0     0           LQ2
+21  0     0           LZ44        ; To preset add. in hdg. list
+22  0     LY3         0           ; To preset add. of var. ind. word
+23  0     LY17        LY17        ; Initial address in assem. block
+24  0     WP20000     WP          ; WP = max. no. of tape CW's in Rewind List
+25  0     0           WR          ; Initial add. in Rewind List
+26  0     LY21        SY1
+CA LW27
+
+IA LX
+0   04    77777       77777       ; XS3 Codes: 1 (Servo numbers)
+1   05    77777       77777       ; 2
+2   06    77777       77777       ; 3
+3   07    77777       77777       ; 4
+4   10    77777       77777       ; 5
+5   11    77777       77777       ; 6
+6   12    77777       77777       ; 7
+7   13    77777       77777       ; 8
+10  14    77777       77777       ; 9
+11  04    03777       77777       ; 10
+12  66    24523       07777       ; TAPE
+13  01    22777       77777       ; delta .
+14  21    77777       77777       ; Comma symbol
+15  23    77777       77777       ; Semi-colon symbol
+16  17    77777       77777       ; Open parent. symbol "("
+17  43    77777       77777       ; Close parent. symbol ")"
+20  00    00000       00043       ; Close parent. char.
+21  00    00000       00022       ; Period char.
+22  37    00000       00000       ; Fast feed 1 sym. (packed to left w/zero fill)
+23  00    00000       00021       ; Comma character
+24  00    00000       00023       ; Semi-colon character
+CA LX25
+
+IA ZA
+0   RJ    WA          WA1         ; Alarm #1
+1   TP    PB          UP3
+2   RJ    UP2         UP
+3   MJ    0           LA          ; -> Exit
+4   RJ    WA          WA1         ; Alarm #2
+5   TP    SY2         PB22
+6   TP    SY3         PB23
+7   TP    SY4         PB24
+10  TP    PB17        UP3
+11  RJ    UP2         UP
+12  MJ    0           LB22        ; -> Exit
+13  RJ    WA          WA1         ; Alarm #3
+14  TP    PC          UP3
+15  RJ    UP2         UP
+16  MJ    0           LA          ; -> Exit
+17  RJ    WA          WA1         ; Alarm #4
+20  TP    PC17        UP3
+21  RJ    UP2         UP
+22  RA    LY44        LV          ; Adv. Parenthesis Level
+23  MJ    0           LB22        ; -> Var. Phase
+24  RJ    WA          WA1         ; Alarm #5
+25  TP    PD          UP3
+26  RJ    UP2         UP
+27  MJ    0           LB22        ; -> Var. Phase
+30  RJ    WA          WA1         ; Alarm #6
+31  TP    SY2         PD22
+32  TP    SY3         PD23
+33  TP    SY4         PD24
+34  TP    PD17        UP3
+35  RJ    UP2         UP
+36  MJ    0           LB22        ; -> Var. Phase
+37  RJ    WA          WA1         ; Alarm #7
+40  TP    PE          UP3
+41  RJ    UP2         UP
+42  MJ    0           LF          ; -> Tape Designation Phase
+CA ZA43
+
+IA ZB
+0   RJ    WA          WA1         ; Alarm #8: Print hdg. & set error bit
+1   TP    SY2         PG6         ; Pseudo op. sym. -> printout
+2   TP    PG          UP3
+3   RJ    UP2         UP          ; Printout #8
+4   MJ    0           LB22
+5   RJ    WA          WA1         ; Alarm #9: Print hdg. & set error bit
+6   TP    SY2         PG23        ; Library rtn. sym. -> printout
+7   TP    PG16        UP3
+10  RJ    UP2         UP          ; Printout #9
+11  MJ    0           LB22
+12  RJ    WA          WA1         ; Alarm #10: Print hdg. & set error bit
+13  TP    SZ2         PH7         ; Symbol -> Printout
+14  TP    SZ3         PH10
+15  TP    SZ4         PH11
+16  TP    PH          UP3
+17  RJ    UP2         UP          ; Printout #10
+20  MJ    0           ZB25
+21  RJ    WA          WA1         ; Alarm #11: Print hdg. & set error bit
+22  TP    LY16        PH20        ; Subs. var. symbol -> printout
+23  TP    PH13        UP3
+24  RJ    UP2         UP          ; Printout #11
+25  TP    SY2         A
+26  MJ    0           LB23
+27  RJ    WA          WA1         ; Alarm #12: Print hdg. & set error bit
+30  TP    LY16        PI11        ; Subs. var. sym. -> printout
+31  TP    PI          UP3
+32  RJ    UP2         UP
+33  MJ    0           LA          ; -> Exit
+CA ZB34
+
+IA ZC
+0   RJ    WA          WA1         ; Alarm #13: Print hdg. and set error bit
+1   TP    LY16        PI31        ; Subs. Var. sym. -> printout
+2   TP    PI21        UP3
+3   RJ    UP2         UP          ; Printout #13
+4   RA    LY46        LV          ; Adv. subs. parent. level by 1
+5   MJ    0           LD12
+6   RJ    WA          WA1         ; Alarm #14: Print hdg. & set error bit
+7   TP    SY2         PJ3         ; Illegal sym. -> printout
+10  TP    LY16        PJ12        ; Subs. var. sym. -> printout
+11  TP    PJ          UP3
+12  RJ    UP2         UP          ; Printout #14
+13  MJ    0           LD12
+14  RJ    WA          WA1         ; Alarm #15: Print hdg. & set error bit
+15  TP    LY16        PJ24        ; Subs. var. sym. -> printout
+16  TP    PJ14        UP3
+17  RJ    UP2         UP          ; Printout #15
+20  MJ    0           LF
+21  RJ    WA          WA1         ; Alarm #16: Print hdg. and set error bit
+22  TP    SY2         PK15        ; Symbol -> Printout
+23  TP    SY3         PK16
+24  TP    SY4         PK17
+25  TP    LY16        PK4
+26  TP    PK          UP3
+27  RJ    UP2         UP
+30  MJ    0           LD12
+CA ZC31
+
+IA ZD
+0   RJ    WA          WA1         ; Alarm #17: Print hdg. & set error bit
+1   TP    SY2         PK25        ; Function symbol -> printout
+2   TP    LY16        PK32        ; Sub. var. sym. -> printout
+3   RJ    SY          SY1         ; Get next symbol
+4   EJ    LX16        ZD11        ; Sym. = open parenthesis? (i.e., are there arguments w/function)
+5   TP    PK21        UP3         ; Parameter for #17 -> Uniprint
+6   RJ    UP2         UP          ; Printout #17
+7   TP    SY2         A           ; Current sym. -> A
+10  MJ    0           LD13        ; -> Subs. var. section
+11  TP    PK22        UP3         ; Parameter for #17A -> Uniprint
+12  RJ    UP2         UP          ; Printout #17A
+13  RJ    LE21        LE6         ; Delete arguments of function
+14  MJ    0           LD12        ; -> Subs. var. section
+CA ZD15
+
+IA ZE
+0   RJ    WA          WA1         ; Alarm #18: Print hdg. & set error bit
+1   TP    SY2         PL6         ; Latest subs. var. -> printout
+2   TP    LY16        PL14        ; Prior subs. var. -> printout
+3   RJ    SY          SY1         ; Get next symbol
+4   EJ    LX16        ZE11        ; Symbol = open parenthesis
+5   TP    PL          UP3         ; Parameter for #18 -> printout
+6   RJ    UP2         UP          ; Printout #18
+7   TP    SY2         A           ; Current sym. -> A
+10  MJ    0           LD13        ; -> Subs. var. section
+11  TP    PL1         UP3         ; Parameter for #18A -> Printout
+12  RJ    UP2         UP          ; Printout #18A
+13  TP    LV12        LY47        ; Set parenthesis level = zero
+14  TP    SZ2         LY50        ; Latest subs. var. sym. -> temp.
+15  RJ    SY          SY1         ; Get next symbol
+16  EJ    LX17        ZE23        ; Sym. = close parenthesis?
+17  EJ    LX16        ZE25        ; Sym. = open parenthesis?
+20  EJ    LX12        ZE27        ; Sym. = "tape"? yes => printout #15
+21  EJ    LX13        ZE34        ; Sym. = space-period (delta .)? yes -> printout #12
+22  MJ    0           ZE15
+23  IJ    LY47        ZE15        ; Close parent. for subscripts? (level zero)
+24  MJ    0           LD12
+25  RA    LY47        LV          ; Adv. parent. level by 1
+26  MJ    0           ZE15
+27  RJ    WA          WA1
+30  TP    LY50        PJ24
+31  TP    PJ14        UP3
+32  RJ    UP2         UP          ; Printout #15
+33  MJ    0           LF          ; -> Tape designation phase
+34  RJ    WA          WA1
+35  TP    LY50        PI11
+36  TP    PI          UP3         ; Printout #12
+37  RJ    UP2         UP
+40  MJ    0           LA          ; -> Exit
+CA ZE41
+
+IA ZF
+0   RJ    WA          WA1         ; Alarm #19: Print hdg. & set error bit
+1   TP    SY2         PM5         ; Lib. rtn. sym. -> printout
+2   TP    LY16        PM13
+3   TP    PM          UP3
+4   RJ    UP2         UP          ; Printout #19
+5   MJ    0           LD12
+6   RJ    WA          WA1         ; Alarm #20: Print hdg. & set error bit
+7   TP    SY2         PM23
+10  TP    LY16        PM31
+11  TP    PM15        UP3
+12  RJ    UP2         UP          ; Printout #20
+13  MJ    0           LD12
+14  RJ    WA          WA1         ; Alarm #21: Print hdg. & set error bit
+15  TP    SY2         PN14
+16  TP    SY3         PN15
+17  TP    SY4         PN16
+20  TP    LY16        PN4
+21  TP    PN          UP3
+22  RJ    UP2         UP
+23  MJ    0           LD12
+24  RJ    WA          WA1         ; Alarm #22: Print hdg. & set error bit
+25  TP    SZ2         PO13
+26  TP    SZ3         PO14
+27  TP    SZ4         PO15
+30  TP    LY16        PO7
+31  TP    PO          UP3
+32  RJ    UP2         UP
+33  TP    SY2         A
+34  MJ    0           LD13
+CA ZF35
+
+IA ZG
+0   RJ    WA          WA1         ; Alarm #23
+1   TP    LY16        PO27
+2   TP    PO17        UP3
+3   RJ    UP2         UP
+4   MJ    0           LB22        ; -> Var. phase
+5   RJ    WA          WA1         ; Alarm #24
+6   TP    LY16        PP15
+7   TP    PP          UP3
+10  RJ    UP2         UP
+11  MJ    0           LA          ; -> Exit
+12  RJ    WA          WA1         ; Alarm #25
+13  TP    LY16        PP36
+14  TP    PP23        UP3
+15  MJ    0           ZB24
+16  RJ    WA          WA2         ; Alarm #26
+17  TP    SZ2         PQ5
+20  TP    PQ          UP3
+21  RJ    UP2         UP
+22  RJ    LE11        LE7         ; Save arguments of function
+23  RJ    LR          LR1
+24  RJ    LE21        SY1
+25  RJ    LR          LR1
+26  MJ    0           LB22
+27  RJ    WA          WA1         ; Alarm #27
+30  TP    LY50        PQ27
+31  TP    PQ15        UP3
+32  MJ    0           LB22
+33  RJ    WA          WA1         ; Alarm #28
+34  TP    LY50        PR12
+35  TP    PR          UP3
+36  RJ    UP2         UP
+37  MJ    0           LA          ; -> Exit
+CA ZG40
+
+IA ZH
+0   RJ    WA          WA1         ; Alarm #29
+1   TP    PR21        UP3
+2   RJ    UP2         UP
+3   MJ    0           LA          ; -> Exit
+4   RJ    WA          WA1         ; Alarm #30
+5   TP    PT          UP3
+6   RJ    UP2         UP
+7   MJ    0           LA          ; -> Exit
+10  RJ    WA          WA1         ; Alarm #31
+11  TP    PT21        UP3
+12  RJ    UP2         UP
+13  MJ    0           LA          ; -> Exit
+14  RJ    WA          WA1         ; Alarm #32
+15  TP    PU          UP3
+16  RJ    UP2         UP
+17  MJ    0           LA          ; -> Exit
+20  RJ    WA          WA1         ; Alarm #33
+21  TP    SY2         PU30
+22  TP    PU21        UP3
+23  RJ    UP2         UP
+24  MJ    0           LA          ; -> Exit
+25  RJ    WA          WA1         ; Alarm #34
+26  TP    SY2         PV12
+27  TP    PV          UP3
+30  RJ    UP2         UP
+31  MJ    0           LA          ; -> Exit
+32  RJ    WA          WA1         ; Alarm #35
+33  TP    SY2         PV36
+34  TP    PV24        UP3
+35  RJ    UP2         UP
+36  MJ    0           LA          ; -> Exit
+CA ZH37
+
+IA ZI
+0   RJ    WA          WA1         ; Alarm #36
+1   TP    SY2         PW16
+2   TP    SY3         PW17
+3   TP    SY4         PW20
+4   TP    PW          UP3
+5   RJ    UP2         UP
+6   MJ    0           LA          ; -> Exit
+7   RJ    WA          WA1         ; Alarm #37
+10  TP    SY2         PX15
+11  TP    SY3         PX16
+12  TP    SY4         PX17
+13  TP    PX          UP3
+14  RJ    UP2         UP
+15  MJ    0           LA          ; -> Exit
+16  RJ    WA          WA1         ; Alarm #38
+17  TP    PY          UP3
+20  RJ    UP2         UP
+21  MJ    0           LA          ; -> Exit
+22  RJ    WA          WA1         ; Alarm #39
+23  TP    PY24        UP3
+24  RJ    UP2         UP
+25  MJ    0           LA          ; -> Exit
+26  RJ    WA          WA1         ; Alarm #40
+27  TP    SY2         PZ14
+30  TP    SY3         PZ15
+31  TP    SY4         PZ16
+32  TP    PZ          UP3
+33  RJ    UP2         UP
+34  MJ    0           LA          ; -> Exit
+35  RJ    WA          WA2         ; Alarm #41
+36  TP    SA          UP3
+37  RJ    UP2         UP
+40  MJ    0           LA          ; -> Exit
+CA ZI41
+
+IA ZJ
+0   RJ    WA          WA2         ; Warning #42: Print hdg.; do not set error bit
+1   TP    SA16        UP3
+2   RJ    UP2         UP
+3   MJ    0           LJ          ; -> End list string-out
+4   RJ    WA          WA2         ; Warning #43: Print hdg.; do not set error bit
+5   TP    SY2         SB26        ; Symbol -> printout
+6   TP    SY3         SB27
+7   TP    SY4         SB30
+10  TP    SB          UP3
+11  RJ    UP2         UP
+12  MJ    0           LJ          ; -> End list string-out
+13  RJ    WA          WA2         ; Warning #44
+14  TP    SC          UP3
+15  RJ    UP2         UP
+16  MJ    0           LJ          ; -> End list string-out
+17  RJ    WA          WA2         ; Warning #45
+20  TP    SY2         SD26        ; Symbol -> printout
+21  TP    SY3         SD27
+22  TP    SY4         SD30
+23  TP    SD          UP3
+24  MJ    0           ZJ15
+25  RJ    WA          WA2         ; Warning #46
+26  TP    SE          UP3
+27  RJ    UP2         UP
+30  TP    LX13        SY2
+31  MJ    0           LJ
+32  RJ    WA          WA2         ; Warning #47
+33  TP    SE16        UP3
+34  RJ    UP2         UP
+35  MJ    0           LJ          ; -> End list string-out
+CA ZJ36
+
+IA ZK
+0   RJ    WA          WA2         ; Warning #48
+1   TP    SF          UP3
+2   RJ    UP2         UP
+3   MJ    0           LJ          ; -> End list string-out
+4   RJ    WA          WA2         ; Warning #49
+5   TP    SY2         SF47
+6   TP    SY3         SF50
+7   TP    SY4         SF51
+10  TP    SF22        UP3
+11  RJ    UP2         UP
+12  MJ    0           LJ          ; -> End list string-out
+13  RJ    WA          WA2         ; Warning #50: Print hdg.; do not set error bit
+14  TP    SG          UP3
+15  RJ    UP2         UP
+16  MJ    0           LJ
+17  RJ    WA          WA1         ; Alarm #51: Print hdg.; set error bit
+20  TP    SY2         SG31
+21  TP    SY3         SG32
+22  TP    SY4         SG33
+23  TP    SG15        UP3
+24  RJ    UP2         UP
+25  MJ    0           LP11        ; -> Var. count subroutine
+26  RJ    WA          WA2         ; Warning #52: Print hdg.; do not set error bit
+27  TP    SH          UP3
+30  RJ    UP2         UP
+31  MJ    0           LJ          ; -> End list string-out
+CA ZK32
+
+IA ZL
+0   RJ    WA          WA2         ; Warning #53: Truncated var. name (23 char.) -> printout
+1   RP    30004       ZL3
+2   TP    30000       SH32
+3   RA    SH32        LV50        ; Put open parent. preceding var. name in printout
+4   TP    SH14        UP3
+5   RJ    UP2         UP
+6   TV    LW17        LQ1         ; Reset ent. -> LQ
+7   MJ    0           LQ
+10  RJ    WA          WA2         ; Warning #54: Truncated column heading (23 char.) -> printout
+11  RP    30004       ZL13
+12  TP    LY20        SI16
+13  RA    SI16        LV50        ; Put open parent. preceding col. hdg. in printout
+14  TP    SI          UP3
+15  RJ    UP2         UP
+16  TV    LW17        LQ1         ; Reset ent. -> LQ
+17  MJ    0           LQ
+20  RJ    WA          WA2         ; Warning #55: Truncated title (20 words) -> Printout
+21  RP    30024       ZL23
+22  TP    LY20        SK15
+23  RA    SK15        LV50        ; Put open parent. preceding title in printout
+24  TP    SK          UP3
+25  RJ    UP2         UP
+26  TP    ZL27        LQ22        ; Reset to by-pass printout for remaining char. of title
+27  MJ    0           LQ          ; NB -> this instruction used to reset by preceding instruction
+CA ZL30
+
+IA ZM
+0   RJ    WA          WA1         ; Alarm #56
+1   TP    SL          UP3
+2   RJ    UP2         UP
+3   MJ    0           LA          ; -> Exit
+4   RJ    WA          WA1         ; Alarm #57
+5   CC    WR          LV13
+6   TP    SL21        UP3
+7   RJ    UP2         UP
+10  MJ    0           NF26
+CA ZM11
+
+IA PB
+0   40    PB1         16          ; Printout #1: WORD, TAPE, APPEARS AS FIRST VARIABLE TO BE LISTED...
+1   71    51542       72101
+2   66    24523       02101
+3   24    52523       02454
+4   65    01246       50131
+5   34    54656       60170
+6   24    54342       42546
+7   30    01665       10125
+10  30    01463       46566
+11  30    27220       10154
+12  30    65660       15131
+13  01    65305       06630
+14  50    26300       15051
+15  66    01263       33026
+16  45    30272       27777
+17  40    PB20        13          ; Printout #2: CONSTANT, [ ] , AMONG VARIABLES TO BE LISTED.
+20  26    51506       56624
+21  50    66210       17777
+22  0     0           0
+23  0     0           0
+24  0     0           0
+25  21    01244       75150
+26  32    01702       45434
+27  24    25463       06501
+30  66    51012       53001
+31  46    34656       63027
+32  22    77777       77777
+CA PB33
+
+IA PC
+0   40    PC1         16          ; Printout #3: END OF SENTENCE SYMBOL AMONG VARIABLES TO BE LISTED...
+1   30    50270       15131
+2   01    65305       06630
+3   50    26300       16573
+4   47    25514       60124
+5   47    51503       20170
+6   24    54342       42546
+7   30    65016       65101
+10  25    30014       63465
+11  66    30272       20101
+12  54    30656       60151
+13  31    01653       05066
+14  30    50263       00150
+15  51    66012       63330
+16  26    45302       72201
+17  40    PC20        23          ; Printout #4: OPEN PARENTHESIS WHICH IS NOT PRECEDED BY ADJACENT SUBSCRIPTED VARIABLE...
+20  51    52305       00152
+21  24    54305       06633
+22  30    65346       52101
+23  71    33342       63301
+24  34    65015       05166
+25  01    52543       02630
+26  27    30270       12573
+27  01    24274       42426
+30  30    50660       10165
+31  67    25652       65434
+32  52    66302       70170
+33  24    54342       42546
+34  30    21012       45252
+35  30    24546       50124
+36  47    51503       20170
+37  24    54342       42546
+40  30    65016       65101
+41  25    30014       63465
+42  66    30272       27777
+CA PC43
+
+IA PD
+0   40    PD1         16          ; Printout #5: CLOSE PARENTHESIS WITHOUT CORRESPONDING OPEN APPEARS AMONG VARIABLES...
+1   26    46516       53001
+2   52    24543       05066
+3   33    30653       46501
+4   71    34663       35167
+5   66    01265       15454
+6   30    65525       15027
+7   34    50320       15152
+10  30    50012       45252
+11  30    24546       50124
+12  47    51503       20170
+13  24    54342       42546
+14  30    65016       65101
+15  25    30014       63465
+16  66    30272       27777
+17  40    PD20        12          ; Printout #6: SYMBOL, [ ] , AMONG ITEMS TO BE LISTED.
+20  65    73472       55146
+21  21    01777       77777
+22  0     0           0
+23  0     0           0
+24  0     0           0
+25  21    01244       75150
+26  32    01346       63047
+27  65    01665       10125
+30  30    01463       46566
+31  30    27227       77777
+CA PD32
+
+IA PE
+0   40    PE1         12          ; Printout #7: PARENTHESES PRECEDING WORD, TAPE, NOT PROPERLY PAIRED.
+1   52    24543       05066
+2   33    30653       06501
+3   52    54302       63027
+4   34    50320       17151
+5   54    27210       16624
+6   52    30210       15051
+7   66    01525       45152
+10  30    54467       30101
+11  01    01010       10152
+12  24    34543       02722
+CA PE13
+
+IA PG
+0   40    PG1         15          ; Printout #8: PSEUDO OPERATION SYMBOL, [ ] , AMONG VARIABLES TO BE LISTED.
+1   52    65306       72751
+2   01    51523       05424
+3   66    34515       00165
+4   73    47255       14621
+5   01    77777       77777
+6   0     0           0
+7   21    01244       75150
+10  32    01702       45434
+11  24    25463       06501
+12  66    51010       10101
+13  01    01012       53001
+14  46    34656       63027
+15  22    77777       77777
+16  40    PG17        13          ; Printout #9: LIBRARY ROUTINE SYMBOL, [ ] , AMONG VARIABLES TO BE LISTED.
+17  46    34255       42454
+20  73    01545       16766
+21  34    50300       16573
+22  47    25514       62101
+23  0     0           0
+24  21    01244       75150
+25  32    01702       45434
+26  24    25463       06501
+27  66    51012       53001
+30  01    01010       14634
+31  65    66302       72277
+CA PG32
+
+IA PH
+0   40    PH1         12          ; Printout #10: COMMA MISSING FOLLOWING VARIABLE, [ ] .
+1   26    51474       72401
+2   47    34656       53450
+3   32    01315       14646
+4   51    71345       03201
+5   70    24543       42425
+6   46    30210       17777
+7   0     0           0
+10  0     0           0
+11  0     0           0
+12  22    77777       77777
+13  40    PH14        22          ; Printout #11: SUBSCRIPTED VARIABLE, [ ] , NOT FOLLOWED BY OPEN PARENTHESIS...
+14  65    67256       52654
+15  34    52663       02701
+16  70    24543       42425
+17  46    30210       17777
+20  0     0           0
+21  21    01505       16601
+22  31    51464       65171
+23  30    27012       57301
+24  51    52305       00101
+25  01    01010       10101
+26  52    24543       05066
+27  33    30653       46522
+30  01    65672       56526
+31  54    34526       66501
+32  24    65656       74730
+33  27    01665       10125
+34  30    01473       46565
+35  34    50322       27777
+CA PH36
+
+IA PI
+0   40    PI1         20          ; Printout #12: END OF SENTENCE SYMBOL AMONG SUBSCRIPTS FOR [ ] . REST OF SENTENCE NOT CHECKED.
+1   30    50270       15131
+2   01    65305       06630
+3   50    26300       16573
+4   47    25514       60124
+5   47    51503       20165
+6   67    25652       65434
+7   52    66650       13151
+10  54    01777       77777
+11  0     0           0
+12  22    01010       10101
+13  01    01015       43065
+14  66    01513       10165
+15  30    50663       05026
+16  30    01505       16601
+17  26    33302       64530
+20  27    22777       77777
+21  40    PI22        11          ; Printout #13: OPEN PARENTHESIS AMONG SUBSCRIPTS FOR [ ] .
+22  51    52305       00152
+23  24    54305       06633
+24  30    65346       50124
+25  47    51503       20165
+26  67    25652       65434
+27  52    66650       13151
+30  54    01777       77777
+31  0     0           0
+32  22    77777       77777
+CA PI33
+
+IA PJ
+0   40    PJ1         13          ; Printout #14: SYMBOL, [ ] , APPEARS AMONG SUBSCRIPTS FOR [ ] .
+1   65    73472       55146
+2   21    01777       77777
+3   0     0           0
+4   21    01245       25230
+5   24    54650       12447
+6   51    50320       16567
+7   25    65265       43452
+10  66    65013       15154
+11  01    77777       77777
+12  0     0           0
+13  22    77777       77777
+14  40    PJ15        11          ; Printout #15: WORD, TAPE, APPEARS AMONG SUBSCRIPTS FOR [ ] .
+15  71    51542       72101
+16  66    24523       02101
+17  24    52523       02454
+20  65    01244       75150
+21  32    01656       72565
+22  26    54345       26665
+23  01    31515       40177
+24  0     0           0
+25  22    77777       77777
+CA PJ26
+
+IA PK
+0   40    PK1         20          ; Printout #16: SUBSCRIPT OF [ ] INCLUDES THE FLOATING POINT VARIABLE, [ ] .
+1   65    67256       52654
+2   34    52666       50131
+3   51    54017       77777
+4   0     0           0
+5   01    34502       64667
+6   27    30016       63330
+7   01    31465       12466
+10  34    50320       15251
+11  34    50660       10101
+12  01    01010       10101
+13  01    70245       43424
+14  25    46302       10177
+15  0     0           0
+16  0     0           0
+17  0     0           0
+20  22    77777       77777
+21  40    PK23        11          ; Printout #17: FUNCTION, [ ] , AMONG SUBSCRIPTS FOR [ ] .
+22  40    PK23        17          ; Printout #17A: ... ARGUMENTS SUPERFLUOUS.
+23  31    67502       66634
+24  51    50210       17777
+25  0     0           0
+26  21    01244       75150
+27  32    01656       72565
+30  26    54345       26665
+31  01    31515       40177
+32  0     0           0
+33  22    01010       10101
+34  01    01010       10101
+35  01    01010       10101
+36  24    54326       74730
+37  50    66650       16567
+40  52    30543       14667
+41  51    67652       27777
+CA PK42
+
+IA PL
+0   40    PL2         14          ; Printout #18: SUBSCRIPTED VARIABLE, [ ] , AMONG SUBSCRIPTS FOR [ ] .
+1   40    PL2         24          ; Printout #18A: ... SUBSCRIPT OF LATTER VARIABLE NOT CHECKED.
+2   65    67256       52654
+3   34    52663       02701
+4   70    24543       42425
+5   46    30210       17777
+6   0     0           0
+7   21    01244       75150
+10  32    01656       72565
+11  26    54345       26665
+12  01    31515       40101
+13  01    01010       10101
+14  0     0           0
+15  22    77777       77701
+16  65    67256       52654
+17  34    52666       50131
+20  51    54014       62466
+21  30    65660       17024
+22  54    34242       54630
+23  01    50516       60126
+24  33    30264       53027
+25  22    77777       77777
+CA PL26
+
+IA PM
+0   40    PM1         14          ; Printout #19: LIBRARY ROUTINE SYMBOL, [ ] , AMONG SUBSCRIPTS FOR [ ] .
+1   46    34255       42454
+2   73    01545       16766
+3   34    50300       16573
+4   47    25514       62101
+5   0     0           0
+6   21    01244       75150
+7   32    01656       72565
+10  26    54345       26665
+11  01    31515       40101
+12  01    01010       17777
+13  0     0           0
+14  22    77777       77777
+15  40    PM16        15          ; Printout #20: PSEUDO OPERATION SYMBOL, [ ] , AMONG SUBSCRIPTS FOR [ ] .
+16  52    65306       72751
+17  01    51523       05424
+20  66    34515       00165
+21  73    47255       14621
+22  01    77777       77777
+23  0     0           0
+24  21    01244       75150
+25  32    01656       72565
+26  26    54345       26665
+27  01    31515       40101
+30  01    01017       77777
+31  0     0           0
+32  22    77777       77777
+CA PM33
+
+IA PN
+0   40    PN1         17          ; Printout #21: SUBSCRIPT OF [ ] INCLUDES SUPERSCRIPT CONSTANT, [ ] .
+1   65    67256       52654
+2   34    52666       50131
+3   51    54017       77777
+4   0     0           0
+5   01    34502       64667
+6   27    30016       56752
+7   30    54652       65434
+10  52    66012       65150
+11  65    66245       06621
+12  01    01010       10101
+13  01    77777       77777
+14  0     0           0
+15  0     0           0
+16  0     0           0
+17  22    77777       77777
+CA PN20
+
+IA PO
+0   40    PO1         16          ; Printout #22: COMMA MISSING AMONG SUBSCRIPTS FOR [ ] , FOLLOWING, [ ] .
+1   26    51474       72401
+2   47    34656       53450
+3   32    01244       75150
+4   32    01656       72565
+5   26    54345       26665
+6   01    31515       40177
+7   0     0           0
+10  21    01315       14646
+11  51    71345       03221
+12  01    01010       10177
+13  0     0           0
+14  0     0           0
+15  0     0           0
+16  22    77777       77777
+17  40    PO20        11          ; Printout #23: INCORRECT NUMBER OF VALID SUBSCRIPTS FOR [ ] .
+20  34    50265       15454
+21  30    26660       15067
+22  47    25305       40151
+23  31    01702       44634
+24  27    01656       72565
+25  26    54345       26665
+26  01    31515       40177
+27  0     0           0
+30  22    77777       77777
+CA PO31
+
+IA PP
+0   40    PP1         22          ; Printout #24: END OF SENTENCE SYMBOL FOLLOWS CLOSE SUBSCRIPT PARENTHESIS OF [ ] . REST OF SENTENCE NOT CHECKED.
+1   30    50270       15131
+2   01    65305       06630
+3   50    26300       16573
+4   47    25514       60131
+5   51    46465       17165
+6   01    26465       16530
+7   01    65672       56526
+10  54    34526       60101
+11  01    01010       10152
+12  24    54305       06633
+13  30    65346       50131
+14  51    54017       77777
+15  0     0           0
+16  22    01543       06566
+17  01    51310       16530
+20  66    30502       63001
+21  50    51660       12633
+22  30    26453       02722
+23  40    PP24        14          ; Printout #25: COMMA MISSING FOLLOWING CLOSE SUBSCRIPT PARENTHESIS OF [ ] .
+24  26    51474       72401
+25  47    34656       53450
+26  32    01315       14646
+27  51    71345       03201
+30  26    46516       53001
+31  65    67256       52654
+32  34    52660       15224
+33  54    30506       63330
+34  65    34650       10131
+35  51    54017       77777
+36  0     0           0
+37  22    77777       77777
+CA PP40
+
+IA PQ
+0   40    PQ1         14          ; Printout #26: WARNING, ARGUMENT(S) OF [ ] SUPERFLUOUS. ARGUMENTS NOT CHECKED.
+1   71    24545       03450
+2   32    21012       45432
+3   67    47305       06617
+4   65    43015       13101
+5   0     0           0
+6   77    01656       75230
+7   54    31466       75167
+10  65    22012       45432
+11  67    47305       06665
+12  01    01010       10150
+13  51    66012       63330
+14  26    45302       72277
+15  40    PQ16        13          ; Printout #27: WORD, TAPE, APPEARS AMONG ARGUMENTS OF FUNCTION, [ ] .
+16  71    51542       72101
+17  66    24523       02101
+20  24    52523       02454
+21  65    01244       75150
+22  32    01245       43267
+23  47    30506       66501
+24  51    31013       16750
+25  26    66345       15021
+26  01    77777       77777
+27  0     0           0
+30  22    77777       77777
+CA PQ31
+
+IA PR
+0   40    PR1         20          ; Printout #28: END OF SENTENCE SYMBOL AMONG ARGUMENTS OF FUNCTION, [ ] . REST OF SENTENCE NOT CHECKED.
+1   30    50270       15131
+2   01    65305       06630
+3   50    26300       16573
+4   47    25514       60124
+5   47    51503       20124
+6   54    32674       73050
+7   66    65015       13101
+10  31    67502       66634
+11  51    50210       10177
+12  0     0           0
+13  22    01543       06566
+14  01    51310       16530
+15  50    66305       02630
+16  01    50516       60126
+17  33    30264       53027
+20  22    77777       77777
+21  40    PR22        21          ; Printout #29: INVALID TAPE DESIGNATION. END OF SENTENCE SYMBOL FOLLOWS WORD, TAPE. REST OF SENTENCE NOT CHECKED.
+22  34    50702       44634
+23  27    01662       45230
+24  01    27306       53432
+25  50    24663       45150
+26  22    01305       02701
+27  51    31016       53050
+30  66    30502       63001
+31  65    73472       55146
+32  01    01010       10131
+33  51    46465       17165
+34  01    71515       42721
+35  01    66245       23022
+36  01    54306       56601
+37  51    31016       53050
+40  66    30502       63001
+41  50    51660       12633
+42  30    26453       02722
+CA PR43
+
+IA PT
+0   40    PT1         20          ; Printout #30: INVALID TAPE DESIGNATION. COMMA OR SEMI-COLON FOLLOWS WORD, TAPE. REST OF SENTENCE NOT CHECKED.
+1   34    50702       44634
+2   27    01662       45230
+3   01    27306       53432
+4   50    24663       45150
+5   22    01265       14747
+6   24    01515       40165
+7   30    47340       22651
+10  46    51500       13151
+11  46    46517       16501
+12  71    51542       72101
+13  66    24523       02201
+14  54    30656       60151
+15  31    01653       05066
+16  30    50263       00150
+17  51    66012       63330
+20  26    45302       72277
+21  40    PT22        20          ; Printout #31: INVALID TAPE DESIGNATION. OPEN PARENTHESIS FOLLOWS WORD, TAPE. REST OF SENTENCE NOT CHECKED.
+22  34    50702       44634
+23  27    01662       45230
+24  01    27306       53432
+25  50    24663       45150
+26  22    01515       23050
+27  01    52245       43050
+30  66    33306       53465
+31  01    31514       64651
+32  71    65010       10171
+33  51    54272       10166
+34  24    52302       20154
+35  30    65660       15131
+36  01    65305       06630
+37  50    26300       15051
+40  66    01263       33026
+41  45    30272       27777
+CA PT42
+
+IA PU
+0   40    PU1         20          ; Printout #32: INVALID TAPE DESIGNATION. CLOSE PARENTHESIS FOLLOWS WORD, TAPE. REST OF SENTENCE NOT CHECKED.
+1   34    50702       44634
+2   27    01662       45230
+3   01    27306       53432
+4   50    24663       45150
+5   22    01264       65165
+6   30    01522       45430
+7   50    66333       06534
+10  65    01315       14646
+11  51    71650       10171
+12  51    54272       10166
+13  24    52302       20154
+14  30    65660       15131
+15  01    65305       06630
+16  50    26300       15051
+17  66    01263       33026
+20  45    30272       27777
+21  40    PU22        21          ; Printout #33: INVALID TAPE DESIGNATION. SYMBOL, [ ] , FOLLOWS WORD, TAPE. REST OF SENTENCE NOT CHECKED.
+22  34    50702       44634
+23  27    01662       45230
+24  01    27306       53432
+25  50    24663       45150
+26  22    01657       34725
+27  51    46210       17777
+30  0     0           0
+31  21    01315       14646
+32  51    71650       10101
+33  01    01010       10101
+34  71    51542       72101
+35  66    24523       02201
+36  54    30656       60151
+37  31    01653       05066
+40  30    50263       00150
+41  51    66012       63330
+42  26    45302       72277
+CA PU43
+
+IA PV
+0   40    PV1         23          ; Printout #34: INVALID TAPE DESIGNATION. LIBRARY ROUTINE SYMBOL, [ ] , FOLLOWS WORD, TAPE. REST OF SENTENCE NOT CHECKED.
+1   34    50702       44634
+2   27    01662       45230
+3   01    27306       53432
+4   50    24663       45150
+5   22    01463       42554
+6   24    54730       15451
+7   67    66345       03001
+10  65    73472       55146
+11  21    01010       10177
+12  0     0           0
+13  21    01315       14646
+14  51    71650       17151
+15  54    27210       16624
+16  52    30220       15430
+17  65    66015       13101
+20  65    30506       63050
+21  26    30015       05166
+22  01    26333       02645
+23  30    27227       77777
+24  40    PV25        23          ; Printout #35: INVALID TAPE DESIGNATION. PSEUDO OPERATION SYMBOL, [ ] , FOLLOWS WORD, TAPE. REST OF SENTENCE NOT CHECKED.
+25  34    50702       44634
+26  27    01662       45230
+27  01    27306       53432
+30  50    24663       45150
+31  22    01526       53067
+32  27    51015       15230
+33  54    24663       45150
+34  01    65734       72551
+35  46    21010       10177
+36  0     0           0
+37  21    01315       14646
+40  51    71650       17151
+41  54    27210       16624
+42  52    30220       15430
+43  65    66015       13101
+44  65    30506       63050
+45  26    30015       05166
+46  01    26333       02645
+47  30    27227       77777
+CA PV50
+
+IA PW
+0   40    PW1         24          ; Printout #36: INVALID TAPE DESIGNATION. SYMBOL, [ ] , IS NOT NON-FIXED POINT VARIABLE, FOLLOWS WORD, TAPE.
+1   34    50702       44634
+2   27    01662       45230
+3   01    65734       72551
+4   46    23015       43065
+5   66    01513       10165
+6   30    50663       05026
+7   30    01675       02633
+10  30    26453       02722
+11  01    50515       00231
+12  34    72302       70152
+13  51    34506       60170
+14  24    54342       42546
+15  30    21017       77777
+16  0     0           0
+17  0     0           0
+20  0     0           0
+21  21    01315       14646
+22  51    71650       17151
+23  54    27210       16624
+24  52    30227       77777
+CA PW25
+
+IA PX
+0   40    PX1         23          ; Printout #37: INVALID TAPE DESIGNATION. NUMBER, [ ] , IS NOT AN ASSUMED CONSTANT, FOLLOWS WORD, TAPE.
+1   34    50702       44634
+2   27    01662       45230
+3   01    50674       72530
+4   54    23015       43065
+5   66    01513       10165
+6   30    50663       05026
+7   30    01505       16601
+10  26    33302       64530
+11  27    22010       10124
+12  65    65674       73027
+13  01    26515       06566
+14  24    50662       10177
+15  0     0           0
+16  0     0           0
+17  0     0           0
+20  21    01315       14646
+21  51    71650       17151
+22  54    27210       16624
+23  52    30227       77777
+CA PX24
+
+IA PY
+0   40    PY1         23          ; Printout #38: OPEN PARENTHESIS FOLLOWS TAPE DESIGNATION. SHOULD BE COMMA OR END OF SENTENCE SYMBOL. REST UNCHECKED.
+1   51    52305       00152
+2   24    54305       06633
+3   30    65346       50131
+4   51    46465       17165
+5   01    66245       23001
+6   27    30653       43250
+7   24    66345       15022
+10  01    65335       16746
+11  27    01253       00177
+12  26    51474       72401
+13  51    54013       05027
+14  01    51310       16530
+15  50    66305       02630
+16  01    65734       72551
+17  46    22015       43065
+20  66    01513       10165
+21  30    50663       05026
+22  30    01675       02633
+23  30    26453       02722
+24  40    PY25        23          ; Printout #39: CLOSE PARENTHESIS FOLLOWS TAPE DESIGNATION. SHOULD BE COMMA OR END OF SENTENCE SYMBOL. REST UNCHECKED.
+25  26    46516       53001
+26  52    24543       05066
+27  33    30653       46501
+30  51    46465       17165
+31  65    01662       45230
+32  01    27306       53432
+33  50    24663       45150
+34  22    01653       35167
+35  46    27012       53001
+36  26    51474       72401
+37  51    54013       05027
+40  01    51310       16530
+41  50    66305       02630
+42  01    65734       72551
+43  46    22015       43065
+44  66    01513       10165
+45  30    50663       05026
+46  30    01675       02633
+47  30    26453       02722
+CA PY50
+
+IA PZ
+0   40    PZ1         23          ; Printout #40: COMMA OR END OF SENTENCE SYMBOL MISSING. TAPE SYMBOL FOLLOWED BY [ ] . REST OF SENTENCE UNCHECKED.
+1   26    51474       72401
+2   51    54013       05027
+3   01    51310       16530
+4   50    66305       02630
+5   01    65734       72551
+6   46    01473       46565
+7   34    50322       20166
+10  24    52300       16573
+11  47    25514       60131
+12  51    46465       17130
+13  27    01257       30177
+14  0     0           0
+15  0     0           0
+16  0     0           0
+17  22    01543       06566
+20  01    51310       16530
+21  50    66305       02630
+22  01    67502       63330
+23  26    45302       72277
+CA PZ24
+
+IA SA
+0   40    SA1         15          ; Printout #41: SENTENCE NOT CHECKED BEYOND DATA DESIGNATION BECAUSE OF PRECEDING ERRORS.
+1   65    30506       63050
+2   26    30015       05166
+3   01    26333       02645
+4   30    27012       53073
+5   51    50270       16624
+6   52    30012       73065
+7   34    32502       46634
+10  51    50012       53026
+11  24    67653       00151
+12  31    01525       43026
+13  30    27345       03201
+14  30    54545       15465
+15  22    77777       77777
+16  40    SA17        23          ; Printout #42: WARNING, CLOSE PARENTHESIS WITHOUT CORRESPONDING OPEN FOLLOWS TAPE DESIGNATION. REST OF SENTENCE IGNORED.
+17  71    24545       03450
+20  32    21010       12646
+21  51    65300       15224
+22  54    30506       63330
+23  65    34650       17134
+24  66    33516       76601
+25  26    51545       43065
+26  52    51502       73450
+27  32    01010       10151
+30  52    30500       13151
+31  46    46517       16501
+32  66    24523       00127
+33  30    65343       25024
+34  66    34515       02201
+35  54    30656       60151
+36  31    01653       05066
+37  30    50263       00134
+40  32    50515       43027
+41  22    77777       77777
+CA SA42
+
+IA SB
+0   40    SB1         35          ; Printout #43: WARNING, TAPE DESIGNATION SHOULD BE FOLLOWED BY END OF SENTENCE SYMBOL OR AN OPEN HEADING PARENTHESIS, INSTEAD OF [ ] . REST OF SENTENCE IGNORED.
+1   71    24545       03450
+2   32    21010       16624
+3   52    30012       73065
+4   34    32502       46634
+5   51    50016       53026
+6   66    34515       00165
+7   30    51674       62701
+10  25    30013       15146
+11  46    51713       02701
+12  25    73016       63330
+13  01    30502       70151
+14  31    01653       05066
+15  30    50263       00165
+16  73    47255       14601
+17  51    54012       45001
+20  51    52305       00133
+21  30    24273       45032
+22  01    52245       43050
+23  66    33306       53465
+24  21    34506       56630
+25  24    27015       13101
+26  0     0           0
+27  0     0           0
+30  0     0           0
+31  22    01543       06566
+32  01    51310       16530
+33  50    66305       02630
+34  01    34325       05154
+35  30    27227       77777
+CA SB36
+
+IA SC
+0   40    SC1         23          ; Printout #44: WARNING, CLOSE PARENTHESIS WITHOUT CORRESPONDING OPEN APPEARS AMONG COLUMN HEADINGS. REST OF SENTENCE IGNORED.
+1   71    24545       03450
+2   32    21010       12646
+3   51    65300       15224
+4   54    30506       63330
+5   65    34650       17134
+6   66    33516       76601
+7   26    51545       43065
+10  52    51502       73450
+11  32    01010       10151
+12  52    30500       12452
+13  52    30245       46501
+14  24    47515       03201
+15  26    51466       74750
+16  01    33302       42734
+17  50    32652       20154
+20  30    65660       15131
+21  01    65305       06630
+22  50    26300       13432
+23  50    51543       02722
+CA SC24
+
+IA SD
+0   40    SD1         35          ; Printout #45: WARNING, PRECEDING COLUMN HEADING SHOULD BE FOLLOWED BY OPEN COLUMN HEADING PARENTHESIS OR END OF SENTENCE SYMBOL, INSTEAD OF [ ] . REST OF SENTENCE IGNORED.
+1   71    24545       03450
+2   32    21010       15254
+3   30    26302       73450
+4   32    01265       14667
+5   47    50013       33024
+6   27    34503       20165
+7   33    51674       62701
+10  25    30013       15146
+11  46    51713       02701
+12  25    73015       15230
+13  50    01265       14667
+14  47    50013       33024
+15  27    34503       20152
+16  24    54305       06633
+17  30    65346       50151
+20  54    01305       02701
+21  51    31016       53050
+22  66    30502       63001
+23  65    73472       55146
+24  21    34506       56630
+25  24    27015       13101
+26  0     0           0
+27  0     0           0
+30  0     0           0
+31  22    01543       06566
+32  01    51310       16530
+33  50    66305       02630
+34  01    34325       05154
+35  30    27227       77777
+CA SD36
+
+IA SE
+0   40    SE1         15          ; Printout #46: WARNING, END OF SENTENCE SYMBOL IN COLUMN HEADING. REST OF SENTENCE IGNORED.
+1   71    24545       03450
+2   32    21010       13050
+3   27    01513       10165
+4   50    50663       05026
+5   30    01657       34725
+6   51    46013       45001
+7   26    51466       74750
+10  01    33302       42734
+11  50    32220       10154
+12  30    65660       15131
+13  01    65305       06630
+14  50    26300       13432
+15  50    51543       02722
+16  40    SE17        22          ; Printout #47: WARNING, ADJACENT CLOSE PARENTHESIS APPEARS TO BE MISSING FOLLOWING TITLE. REST OF SENTENCE IGNORED.
+17  71    24545       03450
+20  32    21010       12427
+21  44    24263       05066
+22  01    26465       16530
+23  01    52245       43050
+24  66    33306       53065
+25  01    24525       23024
+26  54    01665       10125
+27  30    01010       10147
+30  34    65653       45032
+31  01    31514       64651
+32  71    34503       20166
+33  34    66463       02201
+34  54    30656       60151
+35  31    01653       05066
+36  30    50263       00134
+37  32    50515       43027
+40  22    77777       77777
+CA SE41
+
+IA SF
+0   40    SF1         21          ; Printout #48: WARNING, CLOSE PARENTHESIS WITHOUT CORRESPONDING OPEN FOLLOWS TITLE. REST OF SENTENCE IGNORED.
+1   71    24545       03450
+2   32    21010       12646
+3   51    65300       15224
+4   54    30506       63330
+5   65    34650       17134
+6   66    33516       76601
+7   26    51545       43065
+10  52    51502       73450
+11  32    01010       10151
+12  52    30500       13151
+13  46    46517       16501
+14  66    34664       63022
+15  01    54306       56601
+16  51    31016       53050
+17  66    30502       63001
+20  34    32505       15430
+21  27    22777       77777
+22  40    SF23        34          ; Printout #49: WARNING, TITLE SECTION SHOULD BE FOLLOWED BY END OF SENTENCE SYMBOL OR AN OPEN COLUMN HEADING PARENTHESIS, INSTEAD OF [ ] . REST OF SENTENCE IGNORED.
+23  71    24545       03450
+24  32    21010       16634
+25  66    46300       16530
+26  26    66345       15001
+27  65    33516       74627
+30  01    25300       13151
+31  46    46517       13027
+32  01    25730       13050
+33  27    01513       10165
+34  30    50663       05026
+35  30    01657       34725
+36  51    46015       15401
+37  51    52305       00126
+40  51    46674       75001
+41  33    30242       73450
+42  32    01522       45430
+43  50    66333       06534
+44  65    21013       45065
+45  66    30242       70101
+46  51    31017       77777
+47  0     0           0
+50  0     0           0
+51  0     0           0
+52  22    01543       06566
+53  01    51310       16530
+54  50    66305       02630
+55  01    34325       05154
+56  30    27227       77777
+CA SF57
+
+IA SG
+0   40    SG1         14          ; Printout #50: WARNING, END OF SENTENCE SYMBOL IN TITLE. REST OF SENTENCE IGNORED.
+1   71    24545       03450
+2   32    21010       13050
+3   27    01513       10165
+4   50    50663       05026
+5   30    01657       34725
+6   51    46013       45001
+7   66    34664       63022
+10  01    54306       56601
+11  51    31010       10165
+12  50    50663       05026
+13  01    34325       25051
+14  54    30272       27777
+15  40    SG16        21          ; Printout #51: MORE THAN FIVE VARIABLES TO BE LISTED. VARIABLES FOLLOWING [ ] NOT CHECKED.
+16  47    51543       00166
+17  33    24500       13134
+20  70    30017       02454
+21  34    24254       63065
+22  01    66510       12530
+23  01    46346       56630
+24  27    22017       02454
+25  34    24254       63065
+26  01    01010       10131
+27  51    46465       17134
+30  50    32017       77777
+31  0     0           0
+32  0     0           0
+33  0     0           0
+34  01    50516       60126
+35  33    30264       53027
+36  22    77777       77777
+CA SG37
+
+IA SH
+0   40    SH1         13          ; Printout #52: WARNING, MORE COLUMN HEADINGS THAN VARIABLES. EXCESS DELETED.
+1   71    24545       03450
+2   32    21010       14751
+3   54    30012       65146
+4   67    47500       13330
+5   24    27345       03265
+6   01    66332       45001
+7   70    24543       42425
+10  46    30652       20130
+11  72    26306       56501
+12  27    30463       06630
+13  27    22777       77777
+14  40    SH15        22          ; Printout #53: WARNING, MORE THAN 23 CHARACTERS IN VARIABLE NAME. EXCESS DELETED LEAVING ([ ]).
+15  71    24545       03450
+16  32    21010       14751
+17  54    30016       63324
+20  50    01050       60126
+21  33    24542       42666
+22  30    54650       13450
+23  01    70245       43424
+24  25    46300       15024
+25  47    30220       10130
+26  72    26306       56501
+27  27    30463       06630
+30  27    01463       02470
+31  34    50320       17777
+32  0     0           0
+33  0     0           0
+34  0     0           0
+35  0     0           0
+36  43    22777       77777
+CA SH37
+
+IA SI
+0   40    SI1         22          ; Printout #54: WARNING, MORE THAN 23 CHARACTERS IN COLUMN HEADING. EXCESS DELETED LEAVING ([ ]).
+1   71    24545       03450
+2   32    21010       14751
+3   54    30016       63324
+4   50    01050       60126
+5   33    24542       42666
+6   30    54650       13450
+7   01    26514       66747
+10  50    01333       02427
+11  34    50322       20130
+12  72    26306       56501
+13  27    30463       06630
+14  27    01463       02470
+15  34    50320       17777
+16  0     0           0
+17  0     0           0
+20  0     0           0
+21  0     0           0
+22  43    22777       77777
+CA SI23
+
+IA SK
+0   40    SK1         41          ; Printout #55: WARNING, MORE THAN 119 CHARACTERS IN TITLE. EXCESS DELETED LEAVING ([ ]).
+1   71    24545       03450
+2   32    21010       14751
+3   54    30016       63324
+4   50    01040       41401
+5   26    33245       42426
+6   66    30546       50134
+7   50    01663       46646
+10  30    22013       07226
+11  30    65650       10127
+12  30    46306       63027
+13  01    46302       47034
+14  50    32017       77777
+15  0     0           0
+16  0     0           0
+17  0     0           0
+20  0     0           0
+21  0     0           0
+22  0     0           0
+23  0     0           0
+24  0     0           0
+25  0     0           0
+26  0     0           0
+27  0     0           0
+30  0     0           0
+31  0     0           0
+32  0     0           0
+33  0     0           0
+34  0     0           0
+35  0     0           0
+36  0     0           0
+37  0     0           0
+40  0     0           0
+41  43    22777       77777
+CA SK42
+
+IA SL
+0   40    SL1         20          ; Alarm #56: INVALID TAPE DESIGNATION. TAPE NUMBER 1 NOT ALLOWED AS OUTPUT TAPE. REST OF SENTENCE IGNORED.
+1   34    50702       44634
+2   27    01662       45230
+3   01    27306       53432
+4   50    24663       45150
+5   22    01662       45230
+6   01    50674       72530
+7   54    01040       15051
+10  66    01244       64651
+11  71    30270       10124
+12  65    01516       76652
+13  67    66016       62452
+14  30    22015       43065
+15  66    01513       10165
+16  30    50663       05026
+17  30    01343       25051
+20  54    30272       27777
+21  40    SL22        15          ; Alarm #57: TOO MANY DIFFERENT TAPE DESIGNATIONS AMONG LIST SENTENCES OF PROBLEM.
+22  66    51510       14724
+23  50    73012       73431
+24  31    30543       05066
+25  01    66245       23001
+26  27    30653       43250
+27  24    66345       15065
+30  01    24475       15032
+31  01    46346       56601
+32  01    01010       10165
+33  30    50663       05026
+34  30    65015       13101
+35  52    54512       54630
+36  47    22777       77777
+CA SL37
+
+IA LY
+CA LY51         ; LY 0-50: Indicators, Counters, Temporaries & Assembly Block (PX 1790 p. 635)
+
+IA LZ
+CA LZ74         ; LZ 0-73: Heading List (three 20-word blockettes, PX 1790 p. 540)
+
+END.
