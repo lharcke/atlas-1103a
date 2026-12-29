@@ -445,6 +445,7 @@ test-u1519-ch3: all
 test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
 	./as2md cpu_diag.txt >/dev/null
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
+	@echo "CPU diagnostic routine (cpu_diag.txt) test passed!"
 	rm -f uniservo_test.tap
 	./as2md uniservo_test.txt >/dev/null
 	printf "mt 1 uniservo_test\npak 40000\nstart\nquit\n" | ./atlas | grep -Eq "ok.?MSjv"
@@ -454,6 +455,7 @@ test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-re
 	printf "mt 1 multiblock\npak 40000\nstart\nquit\n" | ./atlas | grep -Eq "ok.?MSjv"
 	rm -f multiblock.tap
 	rm -f tapemark.tap
+	@echo "Uniservo II single-block, multi-block, and tape-mark tests passed!"
 	python3 -c 'import struct; f=open("tapemark.tap","wb"); f.write(struct.pack("<HHBB",720,0,0xa0,0)+b"\x09"*720); f.write(struct.pack("<HHBB",0,720,0x40,0)); f.write(struct.pack("<HHBB",720,0,0xa0,0)+b"\x12"*720); f.close()'
 	./as2md tapemark_test.txt >/dev/null
 	printf "mt 1 tapemark\npak 40000\nstart\nquit\n" | ./atlas | grep -Eq "ok.?MSjv"
@@ -464,6 +466,7 @@ test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-re
 	cp ptp ptr
 	printf "pak 40000\nbp 00000\nstart\nbp 00000\npak 00100\nstart\nquit\n" | ./atlas | grep -Eq "OK.*MSjv"
 	rm -f ptr ptp md
+	@echo "Paper tape punch and reader diagnostic (papertape_diag.txt) test passed!"
 	cp examples/uasm/twtest.uasm twtest_test.uasm
 	./c2t twtest_test.uasm
 	./t2p twtest_test.aws
@@ -471,6 +474,7 @@ test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-re
 	./u1103asm twtest_test.uasm -d md
 	printf "pak 60000\nstart\nquit\n" | ./atlas >/dev/null && grep -q "Welcome to the UNIVAC 1103A." tw
 	rm -f twtest_test.uasm twtest_test.aws twtest_test.prn twtest_test.lst md tw
+	@echo "Card-to-tape (c2t), tape-to-printer (t2p), and Flexowriter tests passed!"
 	rm -f md
 	for f in examples/uasm/*.uasm; do \
 		base=$$(basename "$$f" .uasm); \
@@ -480,6 +484,7 @@ test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-re
 	done
 	printf "pak 60000\nstart\nquit\n" | ./atlas >/dev/null && grep -q "Welcome to the UNIVAC 1103A." tw
 	rm -f md tw
+	@echo "u1103asm full examples/uasm/*.uasm assembly test passed!"
 	printf "      SETL  40000B      40000B\n      F     1.50        2\n      F     15000       -2\n      S15   1           3\n      S-    150         -1\nSUB   RSRV  3           3\n      CALL  SUB\n      END\n" > slap_const_test.uasm
 	./u1103asm slap_const_test.uasm
 	grep -q "40000  21 04540 00000" slap_const_test.lst
@@ -488,6 +493,7 @@ test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-re
 	grep -q "40003  77 77777 77760" slap_const_test.lst
 	grep -q "40007  37 40006 40004" slap_const_test.lst
 	rm -f slap_const_test.uasm slap_const_test.lst
+	@echo "u1103asm floating-point, scale-factor, and RSRV/CALL pseudo-op test passed!"
 	cp examples/uasm/sqroot.uasm sqroot_test.uasm
 	./u1103asm sqroot_test.uasm -d md
 	printf "pak 40000\nstart\nshow 40011\nquit\n" | ./atlas | grep -q "40011   20 15520 23631"
@@ -505,6 +511,7 @@ test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-re
 	./u1103asm fpu_diag.uasm -d md
 	printf "pak 40000\nstart\nstate\nquit\n" | ./atlas | grep -q "Characteristic overflow fault"
 	rm -f fpu_diag.lst md tw
+	@echo "SLAP math library (sqroot/cmplx/trig/exp/log) & hardware FPU (fpu_diag.uasm) tests passed!"
 	@echo "All CPU, FPU, Paper Tape, Uniservo, and Toolchain regression tests passed!"
 
 clean:
