@@ -1,5 +1,13 @@
 2026-12-28  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/service_44600_1103a.use: Transcribe and relocate
+	Remington Rand Univac FLEXIE (RR-86 Rev. 8/56, Central Exchange
+	Newsletter #10 pp. 443-448) into 45334-45521, wired to entry 44602
+	(EN2) and adapted to 1103A Ferranti paper-tape EF-v control codes.
+	* stpaulasm.c: Preserve negative drum-load offsets modulo 15 bits and
+	apply IA base offsets only when an execution region is specified.
+	* Makefile, atlas.1, docs/: Run all test-unicode-* suites natively
+	on stpaulasm, update atlas.1 diagnostics/references, and rebuild PDFs.
 	* examples/use/service_44600_1103a.use: Reconstruct the 1961 UNICODE
 	  drum-resident Console Service Routines (44600-45525) omitted from
 	  PX 1790 Vol. I pp. 123-127 using Remington Rand RR-126 (Apr 1956),

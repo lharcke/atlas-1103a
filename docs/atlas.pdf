@@ -16878,105 +16878,312 @@ ET
 BT
 /F1 11 Tf
 68.024 302.874 Td
-(FILES) Tj
+(examples/use/*.use) Tj
 ET
 BT
 /F1 11 Tf
-68.024 287.485 Td
-(./md) Tj
+159.082 302.874 Td
+(\(test-stpaulasm,) Tj
+ET
+BT
+/F1 11 Tf
+236.071 302.874 Td
+(test-unicode-*\)) Tj
 ET
 /F0 11 Tf
+BT
+/F0 11 Tf
+87.274 287.485 Td
+(1961) Tj
+ET
+BT
+/F0 11 Tf
+112.024 287.485 Td
+(Remington) Tj
+ET
+BT
+/F0 11 Tf
+163.669 287.485 Td
+(Rand) Tj
+ET
+BT
+/F0 11 Tf
+189.640 287.485 Td
+(Univac) Tj
+ET
+BT
+/F0 11 Tf
+224.158 287.485 Td
+(UNICODE) Tj
+ET
+BT
+/F0 11 Tf
+276.397 287.485 Td
+(system) Tj
+ET
+BT
+/F0 11 Tf
+309.705 287.485 Td
+(software) Tj
+ET
+BT
+/F0 11 Tf
+350.328 287.485 Td
+(and) Tj
+ET
+BT
+/F0 11 Tf
+368.962 287.485 Td
+(St.) Tj
+ET
+BT
+/F0 11 Tf
+383.636 287.485 Td
+(Paul) Tj
+ET
+BT
+/F0 11 Tf
+405.944 287.485 Td
+(regional) Tj
+ET
+BT
+/F0 11 Tf
+444.741 287.485 Td
+(assembly) Tj
+ET
+BT
+/F0 11 Tf
+488.433 287.485 Td
+(library) Tj
+ET
+BT
+/F0 11 Tf
+520.509 287.485 Td
+(\(PX) Tj
+ET
 BT
 /F0 11 Tf
 87.274 272.096 Td
-(magnetic) Tj
+(1790,) Tj
 ET
 BT
 /F0 11 Tf
-130.350 272.096 Td
-(drum) Tj
+114.774 272.096 Td
+(Vol.) Tj
 ET
 BT
 /F0 11 Tf
-156.321 272.096 Td
-(image) Tj
-ET
-/F1 11 Tf
-BT
-/F1 11 Tf
-68.024 241.318 Td
-(./ptr) Tj
-ET
-/F0 11 Tf
-BT
-/F0 11 Tf
-87.274 225.929 Td
-(paper) Tj
+136.774 272.096 Td
+(I\),) Tj
 ET
 BT
 /F0 11 Tf
-114.455 225.929 Td
-(tape) Tj
+149.600 272.096 Td
+(including) Tj
 ET
 BT
 /F0 11 Tf
-135.531 225.929 Td
-(reader) Tj
+193.908 272.096 Td
+(the) Tj
 ET
 BT
 /F0 11 Tf
-165.759 225.929 Td
-(input) Tj
+210.100 272.096 Td
+(Tape) Tj
+ET
+BT
+/F0 11 Tf
+234.839 272.096 Td
+(Handler,) Tj
+ET
+BT
+/F0 11 Tf
+275.770 272.096 Td
+(Compilation) Tj
+ET
+BT
+/F0 11 Tf
+333.531 272.096 Td
+(Service) Tj
+ET
+BT
+/F0 11 Tf
+369.270 272.096 Td
+(monitor,) Tj
+ET
+BT
+/F0 11 Tf
+409.607 272.096 Td
+(Object) Tj
+ET
+BT
+/F0 11 Tf
+441.683 272.096 Td
+(Program) Tj
+ET
+BT
+/F0 11 Tf
+482.317 272.096 Td
+(Loader,) Tj
+ET
+BT
+/F0 11 Tf
+87.274 256.707 Td
+(System) Tj
+ET
+BT
+/F0 11 Tf
+122.419 256.707 Td
+(Tape) Tj
+ET
+BT
+/F0 11 Tf
+147.158 256.707 Td
+(Package,) Tj
+ET
+BT
+/F0 11 Tf
+189.310 256.707 Td
+(Sentinel) Tj
+ET
+BT
+/F0 11 Tf
+228.118 256.707 Td
+(Blocks,) Tj
+ET
+BT
+/F0 11 Tf
+264.176 256.707 Td
+(Tape) Tj
+ET
+BT
+/F0 11 Tf
+288.915 256.707 Td
+(Merge,) Tj
+ET
+BT
+/F0 11 Tf
+323.125 256.707 Td
+(Resident) Tj
+ET
+BT
+/F0 11 Tf
+364.375 256.707 Td
+(Translation) Tj
+ET
+BT
+/F0 11 Tf
+417.230 256.707 Td
+(Subroutines,) Tj
+ET
+BT
+/F0 11 Tf
+475.288 256.707 Td
+(Setup) Tj
+ET
+BT
+/F0 11 Tf
+503.096 256.707 Td
+(Phase,) Tj
+ET
+BT
+/F0 11 Tf
+87.274 241.318 Td
+(Drum) Tj
+ET
+BT
+/F0 11 Tf
+115.687 241.318 Td
+(Error) Tj
+ET
+BT
+/F0 11 Tf
+141.647 241.318 Td
+(Text) Tj
+ET
+BT
+/F0 11 Tf
+164.560 241.318 Td
+(Tables,) Tj
+ET
+BT
+/F0 11 Tf
+199.386 241.318 Td
+(and) Tj
+ET
+BT
+/F0 11 Tf
+218.020 241.318 Td
+(Console) Tj
+ET
+BT
+/F0 11 Tf
+256.828 241.318 Td
+(Service) Tj
+ET
+BT
+/F0 11 Tf
+292.567 241.318 Td
+(Routines) Tj
+ET
+BT
+/F0 11 Tf
+334.433 241.318 Td
+(\(44600-45525\).) Tj
 ET
 /F1 11 Tf
 BT
 /F1 11 Tf
 68.024 195.151 Td
-(./ptp) Tj
+(FILES) Tj
+ET
+BT
+/F1 11 Tf
+68.024 179.762 Td
+(./md) Tj
 ET
 /F0 11 Tf
 BT
 /F0 11 Tf
-87.274 179.762 Td
+87.274 164.373 Td
+(magnetic) Tj
+ET
+BT
+/F0 11 Tf
+130.350 164.373 Td
+(drum) Tj
+ET
+BT
+/F0 11 Tf
+156.321 164.373 Td
+(image) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+68.024 133.595 Td
+(./ptr) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+87.274 118.206 Td
 (paper) Tj
 ET
 BT
 /F0 11 Tf
-114.455 179.762 Td
+114.455 118.206 Td
 (tape) Tj
 ET
 BT
 /F0 11 Tf
-135.531 179.762 Td
-(punch) Tj
+135.531 118.206 Td
+(reader) Tj
 ET
 BT
 /F0 11 Tf
-165.165 179.762 Td
-(output) Tj
-ET
-/F1 11 Tf
-BT
-/F1 11 Tf
-68.024 148.984 Td
-(./tw) Tj
-ET
-/F0 11 Tf
-BT
-/F0 11 Tf
-87.274 133.595 Td
-(typewriter) Tj
-ET
-BT
-/F0 11 Tf
-135.234 133.595 Td
-(output) Tj
-ET
-/F1 11 Tf
-BT
-/F1 11 Tf
-68.024 102.817 Td
-(./*.tap) Tj
+165.759 118.206 Td
+(input) Tj
 ET
 /F0 11 Tf
 BT
@@ -17027,7 +17234,7 @@ ET
 endstream
 endobj
 52 0 obj
-8493
+10494
 endobj
 53 0 obj
 <<
@@ -17054,989 +17261,807 @@ endobj
 >>
 stream
 BT
+/F1 11 Tf
+68.024 702.988 Td
+(./ptp) Tj
+ET
 /F0 11 Tf
-87.274 702.988 Td
-(Uniservo) Tj
+BT
+/F0 11 Tf
+87.274 687.599 Td
+(paper) Tj
 ET
 BT
 /F0 11 Tf
-130.350 702.988 Td
-(magnetic) Tj
-ET
-BT
-/F0 11 Tf
-173.426 702.988 Td
+114.455 687.599 Td
 (tape) Tj
 ET
 BT
 /F0 11 Tf
-194.502 702.988 Td
-(reel) Tj
+135.531 687.599 Td
+(punch) Tj
 ET
 BT
 /F0 11 Tf
-213.741 702.988 Td
-(images) Tj
+165.165 687.599 Td
+(output) Tj
 ET
 /F1 11 Tf
 BT
 /F1 11 Tf
 68.024 656.821 Td
+(./tw) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+87.274 641.432 Td
+(typewriter) Tj
+ET
+BT
+/F0 11 Tf
+135.234 641.432 Td
+(output) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+68.024 610.654 Td
+(./*.tap) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+87.274 595.265 Td
+(Uniservo) Tj
+ET
+BT
+/F0 11 Tf
+130.350 595.265 Td
+(magnetic) Tj
+ET
+BT
+/F0 11 Tf
+173.426 595.265 Td
+(tape) Tj
+ET
+BT
+/F0 11 Tf
+194.502 595.265 Td
+(reel) Tj
+ET
+BT
+/F0 11 Tf
+213.741 595.265 Td
+(images) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+68.024 549.098 Td
 (SEE) Tj
 ET
 BT
 /F1 11 Tf
-91.564 656.821 Td
+91.564 549.098 Td
 (ALSO) Tj
 ET
 BT
 /F1 11 Tf
-68.024 641.432 Td
+68.024 533.709 Td
 (c2t) Tj
 ET
 /F0 11 Tf
 BT
 /F0 11 Tf
-82.071 641.432 Td
+82.071 533.709 Td
 (\(1\),) Tj
 ET
 /F1 11 Tf
 BT
 /F1 11 Tf
-100.397 641.432 Td
+100.397 533.709 Td
 (t2p) Tj
 ET
 /F0 11 Tf
 BT
 /F0 11 Tf
-115.676 641.432 Td
+115.676 533.709 Td
 (\(1\),) Tj
 ET
 /F1 11 Tf
 BT
 /F1 11 Tf
-134.002 641.432 Td
+134.002 533.709 Td
+(stpaulasm) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+181.676 533.709 Td
+(\(1\),) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+200.002 533.709 Td
 (u1103asm) Tj
 ET
 /F0 11 Tf
 BT
 /F0 11 Tf
-181.060 641.432 Td
+247.060 533.709 Td
+(\(1\),) Tj
+ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+265.386 533.709 Td
+(use2uasm) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+311.223 533.709 Td
 (\(1\)) Tj
 ET
 BT
 /F0 11 Tf
-68.024 610.654 Td
+68.024 502.931 Td
 (Guenther) Tj
 ET
 BT
 /F0 11 Tf
-111.705 610.654 Td
+111.705 502.931 Td
 (F.) Tj
 ET
 BT
 /F0 11 Tf
-123.321 610.654 Td
+123.321 502.931 Td
 (Paprotny,) Tj
 ET
 /F2 11 Tf
 BT
 /F2 11 Tf
-168.542 610.654 Td
+168.542 502.931 Td
 (1103A) Tj
 ET
 BT
 /F2 11 Tf
-200.013 610.654 Td
+200.013 502.931 Td
 (and) Tj
 ET
 BT
 /F2 11 Tf
-219.263 610.654 Td
+219.263 502.931 Td
 (1105) Tj
 ET
 BT
 /F2 11 Tf
-244.013 610.654 Td
+244.013 502.931 Td
 (Programming:) Tj
 ET
 BT
 /F2 11 Tf
-312.147 610.654 Td
+312.147 502.931 Td
 (Special) Tj
 ET
 BT
 /F2 11 Tf
-347.281 610.654 Td
+347.281 502.931 Td
 (Discussion) Tj
 ET
 BT
 /F2 11 Tf
-398.310 610.654 Td
+398.310 502.931 Td
 (of) Tj
 ET
 BT
 /F2 11 Tf
-409.618 610.654 Td
+409.618 502.931 Td
 (Commands) Tj
 ET
 BT
 /F2 11 Tf
-461.868 610.654 Td
+461.868 502.931 Td
 (and) Tj
 ET
 BT
 /F2 11 Tf
-481.118 610.654 Td
+481.118 502.931 Td
 (Input-Output) Tj
 ET
 BT
 /F2 11 Tf
-68.024 595.265 Td
+68.024 487.542 Td
 (Equipment) Tj
 ET
 /F0 11 Tf
 BT
 /F0 11 Tf
-118.437 595.265 Td
+118.437 487.542 Td
 (\(Remington) Tj
 ET
 BT
 /F0 11 Tf
-173.745 595.265 Td
+173.745 487.542 Td
 (Rand) Tj
 ET
 BT
 /F0 11 Tf
-199.716 595.265 Td
+199.716 487.542 Td
 (Univac,) Tj
 ET
 BT
 /F0 11 Tf
-236.984 595.265 Td
+236.984 487.542 Td
 (1958\),) Tj
 ET
 BT
 /F0 11 Tf
-268.147 595.265 Td
+268.147 487.542 Td
 (Sections) Tj
 ET
 BT
 /F0 11 Tf
-308.176 595.265 Td
+308.176 487.542 Td
 (I-V,) Tj
 ET
 BT
 /F0 11 Tf
-328.944 595.265 Td
+328.944 487.542 Td
 (VII,) Tj
 ET
 BT
 /F0 11 Tf
-349.712 595.265 Td
+349.712 487.542 Td
 (and) Tj
 ET
 BT
 /F0 11 Tf
-368.346 595.265 Td
+368.346 487.542 Td
 (VIII.) Tj
 ET
 BT
 /F0 11 Tf
-68.024 564.487 Td
+68.024 456.764 Td
 (Remington) Tj
 ET
 BT
 /F0 11 Tf
-119.669 564.487 Td
+119.669 456.764 Td
 (Rand) Tj
 ET
 BT
 /F0 11 Tf
-145.640 564.487 Td
+145.640 456.764 Td
 (Univac,) Tj
 ET
 /F2 11 Tf
 BT
 /F2 11 Tf
-182.908 564.487 Td
+182.908 456.764 Td
 (UNIVAC) Tj
 ET
 BT
 /F2 11 Tf
-225.379 564.487 Td
+225.379 456.764 Td
 (Scientific) Tj
 ET
 BT
 /F2 11 Tf
-269.071 564.487 Td
+269.071 456.764 Td
 (1103A) Tj
 ET
 BT
 /F2 11 Tf
-300.542 564.487 Td
+300.542 456.764 Td
 (Programming) Tj
 ET
 BT
 /F2 11 Tf
-365.013 564.487 Td
+365.013 456.764 Td
 (Manual) Tj
 ET
 /F0 11 Tf
 BT
 /F0 11 Tf
-401.984 564.487 Td
+401.984 456.764 Td
 (\(Form) Tj
 ET
 BT
 /F0 11 Tf
-432.234 564.487 Td
+432.234 456.764 Td
 (U-1519,) Tj
 ET
 BT
 /F0 11 Tf
-471.339 564.487 Td
+471.339 456.764 Td
 (1958\),) Tj
 ET
 BT
 /F0 11 Tf
-502.502 564.487 Td
+502.502 456.764 Td
 (Sections) Tj
 ET
 BT
 /F0 11 Tf
-68.024 549.098 Td
+68.024 441.375 Td
 (I-V) Tj
 ET
 BT
 /F0 11 Tf
-86.042 549.098 Td
+86.042 441.375 Td
 (and) Tj
 ET
 BT
 /F0 11 Tf
-104.676 549.098 Td
+104.676 441.375 Td
 (Appendix) Tj
 ET
 BT
 /F0 11 Tf
-150.810 549.098 Td
+150.810 441.375 Td
 (A.) Tj
 ET
 /F1 11 Tf
 BT
 /F1 11 Tf
-68.024 502.931 Td
+68.024 395.208 Td
 (TODO) Tj
 ET
 /F0 11 Tf
 BT
 /F0 11 Tf
-68.024 487.542 Td
+68.024 379.819 Td
 (Punched) Tj
 ET
 BT
 /F0 11 Tf
-108.658 487.542 Td
+108.658 379.819 Td
 (card) Tj
 ET
 BT
 /F0 11 Tf
-130.339 487.542 Td
+130.339 379.819 Td
 (I/O) Tj
 ET
 BT
 /F0 11 Tf
-68.024 456.764 Td
+68.024 349.041 Td
 (High-speed) Tj
 ET
 BT
 /F0 11 Tf
-121.484 456.764 Td
+121.484 349.041 Td
 (line) Tj
 ET
 BT
 /F0 11 Tf
-140.734 456.764 Td
+140.734 349.041 Td
 (printer) Tj
 ET
 BT
 /F0 11 Tf
-68.024 425.986 Td
+68.024 318.263 Td
 (1103) Tj
 ET
 BT
 /F0 11 Tf
-92.774 425.986 Td
+92.774 318.263 Td
 (address) Tj
 ET
 BT
 /F0 11 Tf
-128.513 425.986 Td
+128.513 318.263 Td
 (mode) Tj
 ET
 BT
 /F0 11 Tf
-68.024 395.208 Td
+68.024 287.485 Td
 (Locate) Tj
 ET
 BT
 /F0 11 Tf
-100.705 395.208 Td
+100.705 287.485 Td
 (original) Tj
 ET
 BT
 /F0 11 Tf
-137.676 395.208 Td
+137.676 287.485 Td
 (software) Tj
 ET
 BT
 /F0 11 Tf
-178.299 395.208 Td
+178.299 287.485 Td
 (systems) Tj
 ET
 BT
 /F0 11 Tf
-215.886 395.208 Td
+215.886 287.485 Td
 (to) Tj
 ET
 BT
 /F0 11 Tf
-227.194 395.208 Td
+227.194 287.485 Td
 (run) Tj
 ET
 BT
 /F0 11 Tf
-244.607 395.208 Td
+244.607 287.485 Td
 (on) Tj
 ET
 BT
 /F0 11 Tf
-258.357 395.208 Td
+258.357 287.485 Td
 (the) Tj
 ET
 BT
 /F0 11 Tf
-274.549 395.208 Td
+274.549 287.485 Td
 (emulator) Tj
 ET
 BT
 /F0 11 Tf
-90.024 379.819 Td
+90.024 272.096 Td
 (http://hopl.murdoch.edu.au/findlanguages.prx?) Tj
 ET
 BT
 /F0 11 Tf
-90.024 364.430 Td
+90.024 256.707 Td
 (id=17&which=byhw&Name=UNIVAC%201103A) Tj
 ET
 BT
 /F0 11 Tf
-68.024 333.652 Td
+68.024 225.929 Td
 (Port) Tj
 ET
 BT
 /F0 11 Tf
-89.111 333.652 Td
+89.111 225.929 Td
 (to) Tj
 ET
 BT
 /F0 11 Tf
-100.419 333.652 Td
+100.419 225.929 Td
 (Bob) Tj
 ET
 BT
 /F0 11 Tf
-121.506 333.652 Td
+121.506 225.929 Td
 (Supnik's) Tj
 ET
 BT
 /F0 11 Tf
-163.372 333.652 Td
+163.372 225.929 Td
 (SIMH) Tj
 ET
 BT
 /F0 11 Tf
-193.622 333.652 Td
+193.622 225.929 Td
 (simulator) Tj
 ET
 BT
 /F0 11 Tf
-237.930 333.652 Td
+237.930 225.929 Td
 (framework?) Tj
 ET
 /F1 11 Tf
 BT
 /F1 11 Tf
-68.024 272.096 Td
+68.024 164.373 Td
 (BUGS) Tj
 ET
 /F0 11 Tf
 BT
 /F0 11 Tf
-68.024 256.707 Td
+68.024 148.984 Td
 (Four) Tj
 ET
 BT
 /F0 11 Tf
-91.553 256.707 Td
+91.553 148.984 Td
 (deliberate) Tj
 ET
 BT
 /F0 11 Tf
-137.676 256.707 Td
+137.676 148.984 Td
 (deviations) Tj
 ET
 BT
 /F0 11 Tf
-185.647 256.707 Td
+185.647 148.984 Td
 (from) Tj
 ET
 BT
 /F0 11 Tf
-209.781 256.707 Td
+209.781 148.984 Td
 (strict) Tj
 ET
 BT
 /F0 11 Tf
-234.531 256.707 Td
+234.531 148.984 Td
 (U-1519) Tj
 ET
 BT
 /F0 11 Tf
-270.886 256.707 Td
+270.886 148.984 Td
 (\(1958\)) Tj
 ET
 BT
 /F0 11 Tf
-302.962 256.707 Td
+302.962 148.984 Td
 (fault) Tj
 ET
 BT
 /F0 11 Tf
-325.875 256.707 Td
+325.875 148.984 Td
 (rules) Tj
 ET
 BT
 /F0 11 Tf
-350.009 256.707 Td
+350.009 148.984 Td
 (are) Tj
 ET
 BT
 /F0 11 Tf
-366.190 256.707 Td
+366.190 148.984 Td
 (preserved) Tj
 ET
 BT
 /F0 11 Tf
-411.697 256.707 Td
+411.697 148.984 Td
 (for) Tj
 ET
 BT
 /F0 11 Tf
-427.273 256.707 Td
+427.273 148.984 Td
 (compatibility) Tj
 ET
 BT
 /F0 11 Tf
-488.697 256.707 Td
+488.697 148.984 Td
 (with) Tj
 ET
 BT
 /F0 11 Tf
-68.024 241.318 Td
+68.024 133.595 Td
 (1957-1961) Tj
 ET
 BT
 /F0 11 Tf
-118.437 241.318 Td
+118.437 133.595 Td
 (archival) Tj
 ET
 BT
 /F0 11 Tf
-156.618 241.318 Td
+156.618 133.595 Td
 (software:) Tj
 ET
 BT
 /F0 11 Tf
-200.299 241.318 Td
+200.299 133.595 Td
 (\(1\)) Tj
 ET
 BT
 /F0 11 Tf
-215.875 241.318 Td
+215.875 133.595 Td
 (integer) Tj
 ET
 BT
 /F0 11 Tf
-249.172 241.318 Td
+249.172 133.595 Td
 (divide) Tj
 ET
 BT
 /F0 11 Tf
-279.422 241.318 Td
+279.422 133.595 Td
 (overflow) Tj
 ET
 BT
 /F0 11 Tf
-321.882 241.318 Td
+321.882 133.595 Td
 (and) Tj
 ET
 BT
 /F0 11 Tf
-340.516 241.318 Td
+340.516 133.595 Td
 (divide-by-zero) Tj
 ET
 BT
 /F0 11 Tf
-408.023 241.318 Td
+408.023 133.595 Td
 (in) Tj
 ET
 BT
 /F0 11 Tf
-419.331 241.318 Td
+419.331 133.595 Td
 (DVuv) Tj
 ET
 BT
 /F0 11 Tf
-448.965 241.318 Td
+448.965 133.595 Td
 (\(073\)) Tj
 ET
 BT
 /F0 11 Tf
-475.541 241.318 Td
+475.541 133.595 Td
 (wrap) Tj
 ET
 BT
 /F0 11 Tf
-500.280 241.318 Td
+500.280 133.595 Td
 (silently) Tj
 ET
 BT
 /F0 11 Tf
-68.024 225.929 Td
+68.024 118.206 Td
 (without) Tj
 ET
 BT
 /F0 11 Tf
-104.390 225.929 Td
+104.390 118.206 Td
 (halting) Tj
 ET
 BT
 /F0 11 Tf
-137.698 225.929 Td
+137.698 118.206 Td
 (with) Tj
 ET
 BT
 /F0 11 Tf
-160.006 225.929 Td
+160.006 118.206 Td
 (a) Tj
 ET
 BT
 /F0 11 Tf
-167.640 225.929 Td
+167.640 118.206 Td
 (Divide) Tj
 ET
 BT
 /F0 11 Tf
-200.332 225.929 Td
+200.332 118.206 Td
 (Fault) Tj
 ET
 BT
 /F0 11 Tf
-225.698 225.929 Td
+225.698 118.206 Td
 (so) Tj
 ET
 BT
 /F0 11 Tf
-238.227 225.929 Td
+238.227 118.206 Td
 (service) Tj
 ET
 BT
 /F0 11 Tf
-272.129 225.929 Td
+272.129 118.206 Td
 (routines) Tj
 ET
 BT
 /F0 11 Tf
-310.321 225.929 Td
+310.321 118.206 Td
 (such) Tj
 ET
 BT
 /F0 11 Tf
-333.234 225.929 Td
+333.234 118.206 Td
 (as) Tj
 ET
 BT
 /F0 11 Tf
-345.147 225.929 Td
+345.147 118.206 Td
 (PSL) Tj
 ET
 BT
 /F0 11 Tf
-366.850 225.929 Td
+366.850 118.206 Td
 (and) Tj
 ET
 BT
 /F0 11 Tf
-385.484 225.929 Td
+385.484 118.206 Td
 (lnx.uasm) Tj
 ET
 BT
 /F0 11 Tf
-428.263 225.929 Td
+428.263 118.206 Td
 (can) Tj
 ET
 BT
 /F0 11 Tf
-446.281 225.929 Td
+446.281 118.206 Td
 (use) Tj
 ET
 BT
 /F0 11 Tf
-463.694 225.929 Td
+463.694 118.206 Td
 (DV) Tj
 ET
 BT
 /F0 11 Tf
-482.328 225.929 Td
+482.328 118.206 Td
 (for) Tj
 ET
 BT
 /F0 11 Tf
-497.904 225.929 Td
+497.904 118.206 Td
 (modulo) Tj
 ET
 BT
 /F0 11 Tf
-68.024 210.540 Td
+68.024 102.817 Td
 (remainder) Tj
 ET
 BT
 /F0 11 Tf
-115.368 210.540 Td
+115.368 102.817 Td
 (and) Tj
 ET
 BT
 /F0 11 Tf
-134.002 210.540 Td
+134.002 102.817 Td
 (boundary) Tj
 ET
 BT
 /F0 11 Tf
-178.299 210.540 Td
+178.299 102.817 Td
 (tests;) Tj
 ET
 BT
 /F0 11 Tf
-203.665 210.540 Td
+203.665 102.817 Td
 (\(2\)) Tj
 ET
 BT
 /F0 11 Tf
-219.241 210.540 Td
+219.241 102.817 Td
 (unassigned) Tj
 ET
 BT
 /F0 11 Tf
-270.875 210.540 Td
+270.875 102.817 Td
 (addresses) Tj
 ET
 BT
 /F0 11 Tf
-315.777 210.540 Td
+315.777 102.817 Td
 (30000-30777) Tj
 ET
 BT
 /F0 11 Tf
-377.190 210.540 Td
+377.190 102.817 Td
 (act) Tj
 ET
 BT
 /F0 11 Tf
-392.766 210.540 Td
+392.766 102.817 Td
 (as) Tj
 ET
 BT
 /F0 11 Tf
-404.679 210.540 Td
+404.679 102.817 Td
 (a) Tj
 ET
 BT
 /F0 11 Tf
-412.313 210.540 Td
+412.313 102.817 Td
 (dummy) Tj
 ET
 BT
 /F0 11 Tf
-448.679 210.540 Td
+448.679 102.817 Td
 (read/write) Tj
 ET
 BT
 /F0 11 Tf
-496.023 210.540 Td
+496.023 102.817 Td
 (sink) Tj
 ET
 BT
 /F0 11 Tf
-517.110 210.540 Td
+517.110 102.817 Td
 (rather) Tj
-ET
-BT
-/F0 11 Tf
-68.024 195.151 Td
-(than) Tj
-ET
-BT
-/F0 11 Tf
-89.716 195.151 Td
-(triggering) Tj
-ET
-BT
-/F0 11 Tf
-135.850 195.151 Td
-(an) Tj
-ET
-BT
-/F0 11 Tf
-148.984 195.151 Td
-(SCC) Tj
-ET
-BT
-/F0 11 Tf
-172.524 195.151 Td
-(fault) Tj
-ET
-BT
-/F0 11 Tf
-195.437 195.151 Td
-(because) Tj
-ET
-BT
-/F0 11 Tf
-233.002 195.151 Td
-(St.) Tj
-ET
-BT
-/F0 11 Tf
-247.676 195.151 Td
-(Paul) Tj
-ET
-BT
-/F0 11 Tf
-269.984 195.151 Td
-(USE) Tj
-ET
-BT
-/F0 11 Tf
-293.513 195.151 Td
-(routines) Tj
-ET
-BT
-/F0 11 Tf
-331.705 195.151 Td
-(use) Tj
-ET
-BT
-/F0 11 Tf
-349.118 195.151 Td
-(30000) Tj
-ET
-BT
-/F0 11 Tf
-379.368 195.151 Td
-(as) Tj
-ET
-BT
-/F0 11 Tf
-391.281 195.151 Td
-(a) Tj
-ET
-BT
-/F0 11 Tf
-398.915 195.151 Td
-(bit-bucket;) Tj
-ET
-BT
-/F0 11 Tf
-449.328 195.151 Td
-(\(3\)) Tj
-ET
-BT
-/F0 11 Tf
-464.904 195.151 Td
-(ERjv/EWjv) Tj
-ET
-BT
-/F0 11 Tf
-68.024 179.762 Td
-(permit) Tj
-ET
-BT
-/F0 11 Tf
-99.495 179.762 Td
-(magnetic) Tj
-ET
-BT
-/F0 11 Tf
-142.571 179.762 Td
-(drum) Tj
-ET
-BT
-/F0 11 Tf
-168.542 179.762 Td
-(addresses) Tj
-ET
-BT
-/F0 11 Tf
-213.444 179.762 Td
-(\(40000-77777\)) Tj
-ET
-BT
-/F0 11 Tf
-282.183 179.762 Td
-(for) Tj
-ET
-BT
-/F0 11 Tf
-297.759 179.762 Td
-(drum-resident) Tj
-ET
-BT
-/F0 11 Tf
-362.219 179.762 Td
-(utilities;) Tj
-ET
-BT
-/F0 11 Tf
-401.038 179.762 Td
-(and) Tj
-ET
-BT
-/F0 11 Tf
-419.672 179.762 Td
-(\(4\)) Tj
-ET
-BT
-/F0 11 Tf
-435.248 179.762 Td
-(1103AF) Tj
-ET
-BT
-/F0 11 Tf
-474.056 179.762 Td
-(UPuv/NPuv) Tj
-ET
-BT
-/F0 11 Tf
-68.024 164.373 Td
-(and) Tj
-ET
-BT
-/F0 11 Tf
-86.658 164.373 Td
-(FR1) Tj
-ET
-BT
-/F0 11 Tf
-108.361 164.373 Td
-(\(NEFF\)) Tj
-ET
-BT
-/F0 11 Tf
-145.332 164.373 Td
-(follow) Tj
-ET
-BT
-/F0 11 Tf
-176.803 164.373 Td
-(the) Tj
-ET
-BT
-/F0 11 Tf
-192.995 164.373 Td
-(revised) Tj
-ET
-BT
-/F0 11 Tf
-227.513 164.373 Td
-(1105-compatible) Tj
-ET
-BT
-/F0 11 Tf
-304.810 164.373 Td
-(FPU) Tj
-ET
-BT
-/F0 11 Tf
-327.734 164.373 Td
-(specification) Tj
-ET
-BT
-/F0 11 Tf
-386.694 164.373 Td
-(in) Tj
-ET
-BT
-/F0 11 Tf
-398.002 164.373 Td
-(Paprotny) Tj
-ET
-BT
-/F0 11 Tf
-440.473 164.373 Td
-(\(1958,) Tj
-ET
-BT
-/F0 11 Tf
-471.636 164.373 Td
-(Section) Tj
-ET
-BT
-/F0 11 Tf
-507.386 164.373 Td
-(VIII\)) Tj
-ET
-BT
-/F0 11 Tf
-68.024 148.984 Td
-(rather) Tj
-ET
-BT
-/F0 11 Tf
-96.426 148.984 Td
-(than) Tj
-ET
-BT
-/F0 11 Tf
-118.118 148.984 Td
-(the) Tj
-ET
-BT
-/F0 11 Tf
-134.310 148.984 Td
-(earlier) Tj
-ET
-BT
-/F0 11 Tf
-165.154 148.984 Td
-(U-1519) Tj
-ET
-BT
-/F0 11 Tf
-201.509 148.984 Td
-(FPU) Tj
-ET
-BT
-/F0 11 Tf
-224.433 148.984 Td
-(layout.) Tj
-ET
-/F1 11 Tf
-BT
-/F1 11 Tf
-68.024 102.817 Td
-(HISTORY) Tj
 ET
 /F0 11 Tf
 BT
@@ -18087,7 +18112,7 @@ ET
 endstream
 endobj
 56 0 obj
-9717
+8014
 endobj
 57 0 obj
 <<
@@ -18116,1519 +18141,1649 @@ stream
 BT
 /F0 11 Tf
 68.024 702.988 Td
-(The) Tj
+(than) Tj
 ET
 BT
 /F0 11 Tf
-87.879 702.988 Td
-(1103A) Tj
+89.716 702.988 Td
+(triggering) Tj
 ET
 BT
 /F0 11 Tf
-120.571 702.988 Td
-(\(c.) Tj
+135.850 702.988 Td
+(an) Tj
 ET
 BT
 /F0 11 Tf
-134.618 702.988 Td
-(1956\)) Tj
+148.984 702.988 Td
+(SCC) Tj
 ET
 BT
 /F0 11 Tf
-163.031 702.988 Td
-(was) Tj
+172.524 702.988 Td
+(fault) Tj
 ET
 BT
 /F0 11 Tf
-182.886 702.988 Td
-(one) Tj
+195.437 702.988 Td
+(because) Tj
 ET
 BT
 /F0 11 Tf
-201.520 702.988 Td
-(of) Tj
-ET
-BT
-/F0 11 Tf
-213.433 702.988 Td
-(the) Tj
-ET
-BT
-/F0 11 Tf
-229.625 702.988 Td
-(first) Tj
-ET
-BT
-/F0 11 Tf
-250.096 702.988 Td
-(two) Tj
-ET
-BT
-/F0 11 Tf
-269.346 702.988 Td
-(commercially) Tj
-ET
-BT
-/F0 11 Tf
-332.585 702.988 Td
-(available,) Tj
-ET
-BT
-/F0 11 Tf
-377.795 702.988 Td
-(large-scale) Tj
-ET
-BT
-/F0 11 Tf
-428.186 702.988 Td
-(scientific) Tj
-ET
-BT
-/F0 11 Tf
-471.262 702.988 Td
-(computers) Tj
-ET
-BT
-/F0 11 Tf
-519.838 702.988 Td
-(to) Tj
-ET
-BT
-/F0 11 Tf
-68.024 687.599 Td
-(support) Tj
-ET
-BT
-/F0 11 Tf
-103.774 687.599 Td
-(hardware) Tj
-ET
-BT
-/F0 11 Tf
-147.444 687.599 Td
-(floating) Tj
-ET
-BT
-/F0 11 Tf
-184.415 687.599 Td
-(point) Tj
-ET
-BT
-/F0 11 Tf
-209.781 687.599 Td
-(arithmetic.) Tj
-ET
-BT
-/F0 11 Tf
-259.886 687.599 Td
-(The) Tj
-ET
-BT
-/F0 11 Tf
-279.741 687.599 Td
-(competing) Tj
-ET
-BT
-/F0 11 Tf
-328.933 687.599 Td
-(machine) Tj
-ET
-BT
-/F0 11 Tf
-368.951 687.599 Td
-(was) Tj
-ET
-BT
-/F0 11 Tf
-388.806 687.599 Td
-(the) Tj
-ET
-BT
-/F0 11 Tf
-404.998 687.599 Td
-(IBM) Tj
-ET
-BT
-/F0 11 Tf
-428.527 687.599 Td
-(704,) Tj
-ET
-BT
-/F0 11 Tf
-450.527 687.599 Td
-(for) Tj
-ET
-BT
-/F0 11 Tf
-466.103 687.599 Td
-(which) Tj
-ET
-BT
-/F0 11 Tf
-68.024 672.210 Td
-(FORTRAN) Tj
-ET
-BT
-/F0 11 Tf
-122.111 672.210 Td
-(and) Tj
-ET
-BT
-/F0 11 Tf
-140.745 672.210 Td
-(LISP) Tj
-ET
-BT
-/F0 11 Tf
-166.111 672.210 Td
-(were) Tj
-ET
-BT
-/F0 11 Tf
-190.234 672.210 Td
-(developed.) Tj
-ET
-BT
-/F0 11 Tf
-243.694 672.210 Td
-(The) Tj
-ET
-BT
-/F0 11 Tf
-263.549 672.210 Td
-(1103A) Tj
-ET
-BT
-/F0 11 Tf
-296.241 672.210 Td
-(was) Tj
-ET
-BT
-/F0 11 Tf
-316.096 672.210 Td
-(a) Tj
-ET
-BT
-/F0 11 Tf
-323.730 672.210 Td
-(revised) Tj
-ET
-BT
-/F0 11 Tf
-358.248 672.210 Td
-(version) Tj
-ET
-BT
-/F0 11 Tf
-393.382 672.210 Td
-(of) Tj
-ET
-BT
-/F0 11 Tf
-405.295 672.210 Td
-(the) Tj
-ET
-BT
-/F0 11 Tf
-421.487 672.210 Td
-(ERA) Tj
-ET
-BT
-/F0 11 Tf
-446.237 672.210 Td
-(1103) Tj
-ET
-BT
-/F0 11 Tf
-470.987 672.210 Td
-(\(c.) Tj
-ET
-BT
-/F0 11 Tf
-485.034 672.210 Td
-(1953\).) Tj
-ET
-BT
-/F0 11 Tf
-68.024 656.821 Td
-(These) Tj
-ET
-BT
-/F0 11 Tf
-97.042 656.821 Td
-(machines) Tj
-ET
-BT
-/F0 11 Tf
-141.339 656.821 Td
-(were) Tj
-ET
-BT
-/F0 11 Tf
-165.462 656.821 Td
-(designed) Tj
-ET
-BT
-/F0 11 Tf
-207.317 656.821 Td
-(and) Tj
-ET
-BT
-/F0 11 Tf
-225.951 656.821 Td
-(built) Tj
-ET
-BT
-/F0 11 Tf
-248.875 656.821 Td
-(by) Tj
-ET
-BT
-/F0 11 Tf
-262.625 656.821 Td
-(the) Tj
-ET
-BT
-/F0 11 Tf
-278.817 656.821 Td
-(Engineering) Tj
-ET
-BT
-/F0 11 Tf
-335.335 656.821 Td
-(Research) Tj
-ET
-BT
-/F0 11 Tf
-378.400 656.821 Td
-(Associates) Tj
-ET
-BT
-/F0 11 Tf
-428.197 656.821 Td
-(division) Tj
-ET
-BT
-/F0 11 Tf
-466.400 656.821 Td
-(of) Tj
-ET
-BT
-/F0 11 Tf
-478.313 656.821 Td
-(Remington) Tj
-ET
-BT
-/F0 11 Tf
-68.024 641.432 Td
-(Rand) Tj
-ET
-BT
-/F0 11 Tf
-93.995 641.432 Td
-(Corporation) Tj
-ET
-BT
-/F0 11 Tf
-149.908 641.432 Td
-(in) Tj
-ET
-BT
-/F0 11 Tf
-161.216 641.432 Td
+233.002 702.988 Td
 (St.) Tj
 ET
 BT
 /F0 11 Tf
-175.890 641.432 Td
-(Paul,) Tj
+247.676 702.988 Td
+(Paul) Tj
 ET
 BT
 /F0 11 Tf
-200.948 641.432 Td
-(Minnesota.) Tj
+269.984 702.988 Td
+(USE) Tj
 ET
 BT
 /F0 11 Tf
-68.024 610.654 Td
-(The) Tj
+293.513 702.988 Td
+(routines) Tj
 ET
 BT
 /F0 11 Tf
-87.879 610.654 Td
-(1103,) Tj
+331.705 702.988 Td
+(use) Tj
 ET
 BT
 /F0 11 Tf
-115.379 610.654 Td
-(or) Tj
+349.118 702.988 Td
+(30000) Tj
 ET
 BT
 /F0 11 Tf
-127.292 610.654 Td
-(Atlas) Tj
+379.368 702.988 Td
+(as) Tj
 ET
 BT
 /F0 11 Tf
-153.263 610.654 Td
-(II,) Tj
-ET
-BT
-/F0 11 Tf
-166.089 610.654 Td
-(was) Tj
-ET
-BT
-/F0 11 Tf
-185.944 610.654 Td
+391.281 702.988 Td
 (a) Tj
 ET
 BT
 /F0 11 Tf
-193.578 610.654 Td
-(follow-on) Tj
+398.915 702.988 Td
+(bit-bucket;) Tj
 ET
 BT
 /F0 11 Tf
-239.712 610.654 Td
-(to) Tj
+449.328 702.988 Td
+(\(3\)) Tj
 ET
 BT
 /F0 11 Tf
-251.020 610.654 Td
-(the) Tj
+464.904 702.988 Td
+(ERjv/EWjv) Tj
 ET
 BT
 /F0 11 Tf
-267.212 610.654 Td
-(ERA) Tj
+68.024 687.599 Td
+(permit) Tj
 ET
 BT
 /F0 11 Tf
-291.962 610.654 Td
-(1101,) Tj
+99.495 687.599 Td
+(magnetic) Tj
 ET
 BT
 /F0 11 Tf
-319.462 610.654 Td
-(or) Tj
-ET
-BT
-/F0 11 Tf
-331.375 610.654 Td
-(Atlas,) Tj
-ET
-BT
-/F0 11 Tf
-360.096 610.654 Td
-(a) Tj
-ET
-BT
-/F0 11 Tf
-367.730 610.654 Td
-(24) Tj
-ET
-BT
-/F0 11 Tf
-381.480 610.654 Td
-(bit) Tj
-ET
-BT
-/F0 11 Tf
-395.846 610.654 Td
+142.571 687.599 Td
 (drum) Tj
 ET
 BT
 /F0 11 Tf
-421.817 610.654 Td
-(memory) Tj
+168.542 687.599 Td
+(addresses) Tj
 ET
 BT
 /F0 11 Tf
-461.230 610.654 Td
-(machine) Tj
+213.444 687.599 Td
+(\(40000-77777\)) Tj
 ET
 BT
 /F0 11 Tf
-501.248 610.654 Td
-(designed) Tj
+282.183 687.599 Td
+(for) Tj
 ET
 BT
 /F0 11 Tf
-68.024 595.265 Td
+297.759 687.599 Td
+(drum-resident) Tj
+ET
+BT
+/F0 11 Tf
+362.219 687.599 Td
+(utilities;) Tj
+ET
+BT
+/F0 11 Tf
+401.038 687.599 Td
 (and) Tj
 ET
 BT
 /F0 11 Tf
-86.658 595.265 Td
-(built) Tj
+419.672 687.599 Td
+(\(4\)) Tj
 ET
 BT
 /F0 11 Tf
-109.582 595.265 Td
+435.248 687.599 Td
+(1103AF) Tj
+ET
+BT
+/F0 11 Tf
+474.056 687.599 Td
+(UPuv/NPuv) Tj
+ET
+BT
+/F0 11 Tf
+68.024 672.210 Td
+(and) Tj
+ET
+BT
+/F0 11 Tf
+86.658 672.210 Td
+(FR1) Tj
+ET
+BT
+/F0 11 Tf
+108.361 672.210 Td
+(\(NEFF\)) Tj
+ET
+BT
+/F0 11 Tf
+145.332 672.210 Td
+(follow) Tj
+ET
+BT
+/F0 11 Tf
+176.803 672.210 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+192.995 672.210 Td
+(revised) Tj
+ET
+BT
+/F0 11 Tf
+227.513 672.210 Td
+(1105-compatible) Tj
+ET
+BT
+/F0 11 Tf
+304.810 672.210 Td
+(FPU) Tj
+ET
+BT
+/F0 11 Tf
+327.734 672.210 Td
+(specification) Tj
+ET
+BT
+/F0 11 Tf
+386.694 672.210 Td
 (in) Tj
 ET
 BT
 /F0 11 Tf
-120.890 595.265 Td
+398.002 672.210 Td
+(Paprotny) Tj
+ET
+BT
+/F0 11 Tf
+440.473 672.210 Td
+(\(1958,) Tj
+ET
+BT
+/F0 11 Tf
+471.636 672.210 Td
+(Section) Tj
+ET
+BT
+/F0 11 Tf
+507.386 672.210 Td
+(VIII\)) Tj
+ET
+BT
+/F0 11 Tf
+68.024 656.821 Td
+(rather) Tj
+ET
+BT
+/F0 11 Tf
+96.426 656.821 Td
+(than) Tj
+ET
+BT
+/F0 11 Tf
+118.118 656.821 Td
 (the) Tj
 ET
 BT
 /F0 11 Tf
-137.082 595.265 Td
-(late) Tj
+134.310 656.821 Td
+(earlier) Tj
 ET
 BT
 /F0 11 Tf
-155.716 595.265 Td
-(1940's) Tj
+165.154 656.821 Td
+(U-1519) Tj
 ET
 BT
 /F0 11 Tf
-188.408 595.265 Td
-(under) Tj
+201.509 656.821 Td
+(FPU) Tj
 ET
 BT
 /F0 11 Tf
-216.205 595.265 Td
-(contract) Tj
+224.433 656.821 Td
+(layout.) Tj
 ET
+/F1 11 Tf
+BT
+/F1 11 Tf
+68.024 610.654 Td
+(HISTORY) Tj
+ET
+/F0 11 Tf
 BT
 /F0 11 Tf
-254.386 595.265 Td
-(with) Tj
-ET
-BT
-/F0 11 Tf
-276.694 595.265 Td
-(the) Tj
-ET
-BT
-/F0 11 Tf
-292.886 595.265 Td
-(National) Tj
-ET
-BT
-/F0 11 Tf
-333.520 595.265 Td
-(Security) Tj
-ET
-BT
-/F0 11 Tf
-372.933 595.265 Td
-(Agency.) Tj
-ET
-BT
-/F0 11 Tf
-415.393 595.265 Td
+68.024 595.265 Td
 (The) Tj
 ET
 BT
 /F0 11 Tf
-435.248 595.265 Td
-(binary) Tj
+87.879 595.265 Td
+(1103A) Tj
 ET
 BT
 /F0 11 Tf
-466.103 595.265 Td
-(representation) Tj
+120.571 595.265 Td
+(\(c.) Tj
 ET
 BT
 /F0 11 Tf
-531.168 595.265 Td
-(of) Tj
+134.618 595.265 Td
+(1956\)) Tj
 ET
 BT
 /F0 11 Tf
-68.024 579.876 Td
-(the) Tj
-ET
-BT
-/F0 11 Tf
-84.216 579.876 Td
-(number) Tj
-ET
-BT
-/F0 11 Tf
-120.571 579.876 Td
-(\(Task) Tj
-ET
-BT
-/F0 11 Tf
-148.368 579.876 Td
-(13\)) Tj
-ET
-BT
-/F0 11 Tf
-165.781 579.876 Td
-(assigned) Tj
-ET
-BT
-/F0 11 Tf
-206.415 579.876 Td
-(to) Tj
-ET
-BT
-/F0 11 Tf
-217.723 579.876 Td
-(the) Tj
-ET
-BT
-/F0 11 Tf
-233.915 579.876 Td
-(contract) Tj
-ET
-BT
-/F0 11 Tf
-272.096 579.876 Td
-(became) Tj
-ET
-BT
-/F0 11 Tf
-308.440 579.876 Td
-(the) Tj
-ET
-BT
-/F0 11 Tf
-324.632 579.876 Td
-(machine) Tj
-ET
-BT
-/F0 11 Tf
-364.650 579.876 Td
-(model) Tj
-ET
-BT
-/F0 11 Tf
-394.900 579.876 Td
-(number.) Tj
-ET
-BT
-/F0 11 Tf
-68.024 549.098 Td
-(The) Tj
-ET
-BT
-/F0 11 Tf
-87.879 549.098 Td
-(code) Tj
-ET
-BT
-/F0 11 Tf
-111.397 549.098 Td
-(name) Tj
-ET
-BT
-/F0 11 Tf
-137.973 549.098 Td
-(Atlas) Tj
-ET
-BT
-/F0 11 Tf
-163.944 549.098 Td
+163.031 595.265 Td
 (was) Tj
 ET
 BT
 /F0 11 Tf
-183.799 549.098 Td
-(chosen) Tj
+182.886 595.265 Td
+(one) Tj
 ET
 BT
 /F0 11 Tf
-217.096 549.098 Td
-(by) Tj
+201.520 595.265 Td
+(of) Tj
 ET
 BT
 /F0 11 Tf
-230.846 549.098 Td
+213.433 595.265 Td
 (the) Tj
 ET
 BT
 /F0 11 Tf
-247.038 549.098 Td
-(NSA) Tj
+229.625 595.265 Td
+(first) Tj
 ET
 BT
 /F0 11 Tf
-271.788 549.098 Td
-(in) Tj
+250.096 595.265 Td
+(two) Tj
 ET
 BT
 /F0 11 Tf
-283.096 549.098 Td
-(reference) Tj
+269.346 595.265 Td
+(commercially) Tj
 ET
 BT
 /F0 11 Tf
-326.755 549.098 Td
+332.585 595.265 Td
+(available,) Tj
+ET
+BT
+/F0 11 Tf
+377.795 595.265 Td
+(large-scale) Tj
+ET
+BT
+/F0 11 Tf
+428.186 595.265 Td
+(scientific) Tj
+ET
+BT
+/F0 11 Tf
+471.262 595.265 Td
+(computers) Tj
+ET
+BT
+/F0 11 Tf
+519.838 595.265 Td
 (to) Tj
 ET
 BT
 /F0 11 Tf
-338.063 549.098 Td
-(a) Tj
+68.024 579.876 Td
+(support) Tj
 ET
 BT
 /F0 11 Tf
-345.697 549.098 Td
-(slide-rule-carrying) Tj
+103.774 579.876 Td
+(hardware) Tj
 ET
 BT
 /F0 11 Tf
-430.309 549.098 Td
-(character) Tj
+147.444 579.876 Td
+(floating) Tj
 ET
 BT
 /F0 11 Tf
-473.363 549.098 Td
-(from) Tj
+184.415 579.876 Td
+(point) Tj
 ET
 BT
 /F0 11 Tf
-497.497 549.098 Td
+209.781 579.876 Td
+(arithmetic.) Tj
+ET
+BT
+/F0 11 Tf
+259.886 579.876 Td
+(The) Tj
+ET
+BT
+/F0 11 Tf
+279.741 579.876 Td
+(competing) Tj
+ET
+BT
+/F0 11 Tf
+328.933 579.876 Td
+(machine) Tj
+ET
+BT
+/F0 11 Tf
+368.951 579.876 Td
+(was) Tj
+ET
+BT
+/F0 11 Tf
+388.806 579.876 Td
 (the) Tj
 ET
 BT
 /F0 11 Tf
-68.024 533.709 Td
-(popular) Tj
+404.998 579.876 Td
+(IBM) Tj
 ET
 BT
 /F0 11 Tf
-104.379 533.709 Td
+428.527 579.876 Td
+(704,) Tj
+ET
+BT
+/F0 11 Tf
+450.527 579.876 Td
+(for) Tj
+ET
+BT
+/F0 11 Tf
+466.103 579.876 Td
+(which) Tj
+ET
+BT
+/F0 11 Tf
+68.024 564.487 Td
+(FORTRAN) Tj
+ET
+BT
+/F0 11 Tf
+122.111 564.487 Td
+(and) Tj
+ET
+BT
+/F0 11 Tf
+140.745 564.487 Td
+(LISP) Tj
+ET
+BT
+/F0 11 Tf
+166.111 564.487 Td
+(were) Tj
+ET
+BT
+/F0 11 Tf
+190.234 564.487 Td
+(developed.) Tj
+ET
+BT
+/F0 11 Tf
+243.694 564.487 Td
+(The) Tj
+ET
+BT
+/F0 11 Tf
+263.549 564.487 Td
+(1103A) Tj
+ET
+BT
+/F0 11 Tf
+296.241 564.487 Td
+(was) Tj
+ET
+BT
+/F0 11 Tf
+316.096 564.487 Td
+(a) Tj
+ET
+BT
+/F0 11 Tf
+323.730 564.487 Td
+(revised) Tj
+ET
+BT
+/F0 11 Tf
+358.248 564.487 Td
+(version) Tj
+ET
+BT
+/F0 11 Tf
+393.382 564.487 Td
+(of) Tj
+ET
+BT
+/F0 11 Tf
+405.295 564.487 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+421.487 564.487 Td
+(ERA) Tj
+ET
+BT
+/F0 11 Tf
+446.237 564.487 Td
+(1103) Tj
+ET
+BT
+/F0 11 Tf
+470.987 564.487 Td
+(\(c.) Tj
+ET
+BT
+/F0 11 Tf
+485.034 564.487 Td
+(1953\).) Tj
+ET
+BT
+/F0 11 Tf
+68.024 549.098 Td
+(These) Tj
+ET
+BT
+/F0 11 Tf
+97.042 549.098 Td
+(machines) Tj
+ET
+BT
+/F0 11 Tf
+141.339 549.098 Td
+(were) Tj
+ET
+BT
+/F0 11 Tf
+165.462 549.098 Td
+(designed) Tj
+ET
+BT
+/F0 11 Tf
+207.317 549.098 Td
+(and) Tj
+ET
+BT
+/F0 11 Tf
+225.951 549.098 Td
+(built) Tj
+ET
+BT
+/F0 11 Tf
+248.875 549.098 Td
+(by) Tj
+ET
+BT
+/F0 11 Tf
+262.625 549.098 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+278.817 549.098 Td
+(Engineering) Tj
+ET
+BT
+/F0 11 Tf
+335.335 549.098 Td
+(Research) Tj
+ET
+BT
+/F0 11 Tf
+378.400 549.098 Td
+(Associates) Tj
+ET
+BT
+/F0 11 Tf
+428.197 549.098 Td
+(division) Tj
+ET
+BT
+/F0 11 Tf
+466.400 549.098 Td
+(of) Tj
+ET
+BT
+/F0 11 Tf
+478.313 549.098 Td
+(Remington) Tj
+ET
+BT
+/F0 11 Tf
+68.024 533.709 Td
+(Rand) Tj
+ET
+BT
+/F0 11 Tf
+93.995 533.709 Td
+(Corporation) Tj
+ET
+BT
+/F0 11 Tf
+149.908 533.709 Td
+(in) Tj
+ET
+BT
+/F0 11 Tf
+161.216 533.709 Td
+(St.) Tj
+ET
+BT
+/F0 11 Tf
+175.890 533.709 Td
+(Paul,) Tj
+ET
+BT
+/F0 11 Tf
+200.948 533.709 Td
+(Minnesota.) Tj
+ET
+BT
+/F0 11 Tf
+68.024 502.931 Td
+(The) Tj
+ET
+BT
+/F0 11 Tf
+87.879 502.931 Td
+(1103,) Tj
+ET
+BT
+/F0 11 Tf
+115.379 502.931 Td
+(or) Tj
+ET
+BT
+/F0 11 Tf
+127.292 502.931 Td
+(Atlas) Tj
+ET
+BT
+/F0 11 Tf
+153.263 502.931 Td
+(II,) Tj
+ET
+BT
+/F0 11 Tf
+166.089 502.931 Td
+(was) Tj
+ET
+BT
+/F0 11 Tf
+185.944 502.931 Td
+(a) Tj
+ET
+BT
+/F0 11 Tf
+193.578 502.931 Td
+(follow-on) Tj
+ET
+BT
+/F0 11 Tf
+239.712 502.931 Td
+(to) Tj
+ET
+BT
+/F0 11 Tf
+251.020 502.931 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+267.212 502.931 Td
+(ERA) Tj
+ET
+BT
+/F0 11 Tf
+291.962 502.931 Td
+(1101,) Tj
+ET
+BT
+/F0 11 Tf
+319.462 502.931 Td
+(or) Tj
+ET
+BT
+/F0 11 Tf
+331.375 502.931 Td
+(Atlas,) Tj
+ET
+BT
+/F0 11 Tf
+360.096 502.931 Td
+(a) Tj
+ET
+BT
+/F0 11 Tf
+367.730 502.931 Td
+(24) Tj
+ET
+BT
+/F0 11 Tf
+381.480 502.931 Td
+(bit) Tj
+ET
+BT
+/F0 11 Tf
+395.846 502.931 Td
+(drum) Tj
+ET
+BT
+/F0 11 Tf
+421.817 502.931 Td
+(memory) Tj
+ET
+BT
+/F0 11 Tf
+461.230 502.931 Td
+(machine) Tj
+ET
+BT
+/F0 11 Tf
+501.248 502.931 Td
+(designed) Tj
+ET
+BT
+/F0 11 Tf
+68.024 487.542 Td
+(and) Tj
+ET
+BT
+/F0 11 Tf
+86.658 487.542 Td
+(built) Tj
+ET
+BT
+/F0 11 Tf
+109.582 487.542 Td
+(in) Tj
+ET
+BT
+/F0 11 Tf
+120.890 487.542 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+137.082 487.542 Td
+(late) Tj
+ET
+BT
+/F0 11 Tf
+155.716 487.542 Td
 (1940's) Tj
 ET
 BT
 /F0 11 Tf
-137.071 533.709 Td
+188.408 487.542 Td
+(under) Tj
+ET
+BT
+/F0 11 Tf
+216.205 487.542 Td
+(contract) Tj
+ET
+BT
+/F0 11 Tf
+254.386 487.542 Td
+(with) Tj
+ET
+BT
+/F0 11 Tf
+276.694 487.542 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+292.886 487.542 Td
+(National) Tj
+ET
+BT
+/F0 11 Tf
+333.520 487.542 Td
+(Security) Tj
+ET
+BT
+/F0 11 Tf
+372.933 487.542 Td
+(Agency.) Tj
+ET
+BT
+/F0 11 Tf
+415.393 487.542 Td
+(The) Tj
+ET
+BT
+/F0 11 Tf
+435.248 487.542 Td
+(binary) Tj
+ET
+BT
+/F0 11 Tf
+466.103 487.542 Td
+(representation) Tj
+ET
+BT
+/F0 11 Tf
+531.168 487.542 Td
+(of) Tj
+ET
+BT
+/F0 11 Tf
+68.024 472.153 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+84.216 472.153 Td
+(number) Tj
+ET
+BT
+/F0 11 Tf
+120.571 472.153 Td
+(\(Task) Tj
+ET
+BT
+/F0 11 Tf
+148.368 472.153 Td
+(13\)) Tj
+ET
+BT
+/F0 11 Tf
+165.781 472.153 Td
+(assigned) Tj
+ET
+BT
+/F0 11 Tf
+206.415 472.153 Td
+(to) Tj
+ET
+BT
+/F0 11 Tf
+217.723 472.153 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+233.915 472.153 Td
+(contract) Tj
+ET
+BT
+/F0 11 Tf
+272.096 472.153 Td
+(became) Tj
+ET
+BT
+/F0 11 Tf
+308.440 472.153 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+324.632 472.153 Td
+(machine) Tj
+ET
+BT
+/F0 11 Tf
+364.650 472.153 Td
+(model) Tj
+ET
+BT
+/F0 11 Tf
+394.900 472.153 Td
+(number.) Tj
+ET
+BT
+/F0 11 Tf
+68.024 441.375 Td
+(The) Tj
+ET
+BT
+/F0 11 Tf
+87.879 441.375 Td
+(code) Tj
+ET
+BT
+/F0 11 Tf
+111.397 441.375 Td
+(name) Tj
+ET
+BT
+/F0 11 Tf
+137.973 441.375 Td
+(Atlas) Tj
+ET
+BT
+/F0 11 Tf
+163.944 441.375 Td
+(was) Tj
+ET
+BT
+/F0 11 Tf
+183.799 441.375 Td
+(chosen) Tj
+ET
+BT
+/F0 11 Tf
+217.096 441.375 Td
+(by) Tj
+ET
+BT
+/F0 11 Tf
+230.846 441.375 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+247.038 441.375 Td
+(NSA) Tj
+ET
+BT
+/F0 11 Tf
+271.788 441.375 Td
+(in) Tj
+ET
+BT
+/F0 11 Tf
+283.096 441.375 Td
+(reference) Tj
+ET
+BT
+/F0 11 Tf
+326.755 441.375 Td
+(to) Tj
+ET
+BT
+/F0 11 Tf
+338.063 441.375 Td
+(a) Tj
+ET
+BT
+/F0 11 Tf
+345.697 441.375 Td
+(slide-rule-carrying) Tj
+ET
+BT
+/F0 11 Tf
+430.309 441.375 Td
+(character) Tj
+ET
+BT
+/F0 11 Tf
+473.363 441.375 Td
+(from) Tj
+ET
+BT
+/F0 11 Tf
+497.497 441.375 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+68.024 425.986 Td
+(popular) Tj
+ET
+BT
+/F0 11 Tf
+104.379 425.986 Td
+(1940's) Tj
+ET
+BT
+/F0 11 Tf
+137.071 425.986 Td
 (cartoon) Tj
 ET
 /F2 11 Tf
 BT
 /F2 11 Tf
-172.810 533.709 Td
+172.810 425.986 Td
 (Barnaby) Tj
 ET
 /F0 11 Tf
 BT
 /F0 11 Tf
-213.444 533.709 Td
+213.444 425.986 Td
 (drawn) Tj
 ET
 BT
 /F0 11 Tf
-243.683 533.709 Td
+243.683 425.986 Td
 (by) Tj
 ET
 BT
 /F0 11 Tf
-257.433 533.709 Td
+257.433 425.986 Td
 (Crockett) Tj
 ET
 BT
 /F0 11 Tf
-298.067 533.709 Td
+298.067 425.986 Td
 (Johnson.) Tj
 ET
 BT
 /F0 11 Tf
-342.375 533.709 Td
+342.375 425.986 Td
 (In) Tj
 ET
 BT
 /F0 11 Tf
-354.288 533.709 Td
+354.288 425.986 Td
 (the) Tj
 ET
 BT
 /F0 11 Tf
-370.480 533.709 Td
+370.480 425.986 Td
 (comic) Tj
 ET
 BT
 /F0 11 Tf
-400.114 533.709 Td
+400.114 425.986 Td
 (strip,) Tj
 ET
 BT
 /F0 11 Tf
-425.172 533.709 Td
+425.172 425.986 Td
 (Atlas) Tj
 ET
 BT
 /F0 11 Tf
-451.143 533.709 Td
+451.143 425.986 Td
 (would) Tj
 ET
 BT
 /F0 11 Tf
-481.393 533.709 Td
+481.393 425.986 Td
 (provide) Tj
 ET
 BT
 /F0 11 Tf
-517.748 533.709 Td
+517.748 425.986 Td
 (an) Tj
 ET
 BT
 /F0 11 Tf
-68.024 518.320 Td
+68.024 410.597 Td
 (answer) Tj
 ET
 BT
 /F0 11 Tf
-101.926 518.320 Td
+101.926 410.597 Td
 (to) Tj
 ET
 BT
 /F0 11 Tf
-113.234 518.320 Td
+113.234 410.597 Td
 (any) Tj
 ET
 BT
 /F0 11 Tf
-131.868 518.320 Td
+131.868 410.597 Td
 (question) Tj
 ET
 BT
 /F0 11 Tf
-171.897 518.320 Td
+171.897 410.597 Td
 (asked) Tj
 ET
 BT
 /F0 11 Tf
-199.694 518.320 Td
+199.694 410.597 Td
 (of) Tj
 ET
 BT
 /F0 11 Tf
-211.607 518.320 Td
+211.607 410.597 Td
 (him,) Tj
 ET
 BT
 /F0 11 Tf
-234.223 518.320 Td
+234.223 410.597 Td
 (but) Tj
 ET
 BT
 /F0 11 Tf
-251.031 518.320 Td
+251.031 410.597 Td
 (only) Tj
 ET
 BT
 /F0 11 Tf
-273.339 518.320 Td
+273.339 410.597 Td
 (after) Tj
 ET
 BT
 /F0 11 Tf
-296.241 518.320 Td
+296.241 410.597 Td
 (first) Tj
 ET
 BT
 /F0 11 Tf
-316.712 518.320 Td
+316.712 410.597 Td
 (performing) Tj
 ET
 BT
 /F0 11 Tf
-368.951 518.320 Td
+368.951 410.597 Td
 (a) Tj
 ET
 BT
 /F0 11 Tf
-376.585 518.320 Td
+376.585 410.597 Td
 (computation) Tj
 ET
 BT
 /F0 11 Tf
-434.335 518.320 Td
+434.335 410.597 Td
 (on) Tj
 ET
 BT
 /F0 11 Tf
-448.085 518.320 Td
+448.085 410.597 Td
 (his) Tj
 ET
 BT
 /F0 11 Tf
-463.672 518.320 Td
+463.672 410.597 Td
 (slide) Tj
 ET
 BT
 /F0 11 Tf
-487.201 518.320 Td
+487.201 410.597 Td
 (rule.) Tj
 ET
 BT
 /F0 11 Tf
-68.024 487.542 Td
+68.024 379.819 Td
 (The) Tj
 ET
 BT
 /F0 11 Tf
-87.879 487.542 Td
+87.879 379.819 Td
 (history) Tj
 ET
 BT
 /F0 11 Tf
-121.187 487.542 Td
+121.187 379.819 Td
 (of) Tj
 ET
 BT
 /F0 11 Tf
-133.100 487.542 Td
+133.100 379.819 Td
 (these) Tj
 ET
 BT
 /F0 11 Tf
-158.455 487.542 Td
+158.455 379.819 Td
 (machines) Tj
 ET
 BT
 /F0 11 Tf
-202.752 487.542 Td
+202.752 379.819 Td
 (and) Tj
 ET
 BT
 /F0 11 Tf
-221.386 487.542 Td
+221.386 379.819 Td
 (the) Tj
 ET
 BT
 /F0 11 Tf
-237.578 487.542 Td
+237.578 379.819 Td
 (company) Tj
 ET
 BT
 /F0 11 Tf
-280.654 487.542 Td
+280.654 379.819 Td
 (which) Tj
 ET
 BT
 /F0 11 Tf
-310.288 487.542 Td
+310.288 379.819 Td
 (designed) Tj
 ET
 BT
 /F0 11 Tf
-352.143 487.542 Td
+352.143 379.819 Td
 (and) Tj
 ET
 BT
 /F0 11 Tf
-370.777 487.542 Td
+370.777 379.819 Td
 (built) Tj
 ET
 BT
 /F0 11 Tf
-393.701 487.542 Td
+393.701 379.819 Td
 (them) Tj
 ET
 BT
 /F0 11 Tf
-418.451 487.542 Td
+418.451 379.819 Td
 (is) Tj
 ET
 BT
 /F0 11 Tf
-428.538 487.542 Td
+428.538 379.819 Td
 (documented) Tj
 ET
 BT
 /F0 11 Tf
-485.056 487.542 Td
+485.056 379.819 Td
 (in:) Tj
 ET
 BT
 /F0 11 Tf
-68.024 441.375 Td
+68.024 333.652 Td
 (Erwin) Tj
 ET
 BT
 /F0 11 Tf
-97.658 441.375 Td
+97.658 333.652 Td
 (Tomash) Tj
 ET
 BT
 /F0 11 Tf
-135.850 441.375 Td
+135.850 333.652 Td
 (and) Tj
 ET
 BT
 /F0 11 Tf
-154.484 441.375 Td
+154.484 333.652 Td
 (Arnold) Tj
 ET
 BT
 /F0 11 Tf
-188.397 441.375 Td
+188.397 333.652 Td
 (A.) Tj
 ET
 BT
 /F0 11 Tf
-201.839 441.375 Td
+201.839 333.652 Td
 (Cohen,) Tj
 ET
 BT
 /F0 11 Tf
-236.060 441.375 Td
+236.060 333.652 Td
 ("The) Tj
 ET
 BT
 /F0 11 Tf
-260.403 441.375 Td
+260.403 333.652 Td
 (Birth) Tj
 ET
 BT
 /F0 11 Tf
-285.769 441.375 Td
+285.769 333.652 Td
 (of) Tj
 ET
 BT
 /F0 11 Tf
-297.682 441.375 Td
+297.682 333.652 Td
 (an) Tj
 ET
 BT
 /F0 11 Tf
-310.816 441.375 Td
+310.816 333.652 Td
 (ERA:) Tj
 ET
 BT
 /F0 11 Tf
-338.624 441.375 Td
+338.624 333.652 Td
 (Engineering) Tj
 ET
 BT
 /F0 11 Tf
-395.142 441.375 Td
+395.142 333.652 Td
 (Research) Tj
 ET
 BT
 /F0 11 Tf
-438.207 441.375 Td
+438.207 333.652 Td
 (Associates,) Tj
 ET
 BT
 /F0 11 Tf
-490.754 441.375 Td
+490.754 333.652 Td
 (Inc.) Tj
 ET
 BT
 /F0 11 Tf
-87.274 425.986 Td
+87.274 318.263 Td
 (1946-1955,") Tj
 ET
 /F2 11 Tf
 BT
 /F2 11 Tf
-144.925 425.986 Td
+144.925 318.263 Td
 (Annals) Tj
 ET
 BT
 /F2 11 Tf
-178.233 425.986 Td
+178.233 318.263 Td
 (of) Tj
 ET
 BT
 /F2 11 Tf
-189.541 425.986 Td
+189.541 318.263 Td
 (the) Tj
 ET
 BT
 /F2 11 Tf
-205.733 425.986 Td
+205.733 318.263 Td
 (History) Tj
 ET
 BT
 /F2 11 Tf
-241.483 425.986 Td
+241.483 318.263 Td
 (of) Tj
 ET
 BT
 /F2 11 Tf
-252.791 425.986 Td
+252.791 318.263 Td
 (Computing,) Tj
 ET
 /F0 11 Tf
 BT
 /F0 11 Tf
-307.186 425.986 Td
+307.186 318.263 Td
 (Vol.) Tj
 ET
 BT
 /F0 11 Tf
-329.186 425.986 Td
+329.186 318.263 Td
 (1,) Tj
 ET
 BT
 /F0 11 Tf
-340.186 425.986 Td
+340.186 318.263 Td
 (No.) Tj
 ET
 BT
 /F0 11 Tf
-359.128 425.986 Td
+359.128 318.263 Td
 (2,) Tj
 ET
 BT
 /F0 11 Tf
-370.128 425.986 Td
+370.128 318.263 Td
 (pp.) Tj
 ET
 BT
 /F0 11 Tf
-386.628 425.986 Td
+386.628 318.263 Td
 (83-97,) Tj
 ET
 BT
 /F0 11 Tf
-417.791 425.986 Td
+417.791 318.263 Td
 (Oct.) Tj
 ET
 BT
 /F0 11 Tf
-439.175 425.986 Td
+439.175 318.263 Td
 (1979.) Tj
 ET
 BT
 /F0 11 Tf
-68.024 379.819 Td
+68.024 272.096 Td
 (Samuel) Tj
 ET
 BT
 /F0 11 Tf
-103.774 379.819 Td
+103.774 272.096 Td
 (S.) Tj
 ET
 BT
 /F0 11 Tf
-115.390 379.819 Td
+115.390 272.096 Td
 (Snyder,) Tj
 ET
 BT
 /F0 11 Tf
-152.053 379.819 Td
+152.053 272.096 Td
 ("Computer) Tj
 ET
 BT
 /F0 11 Tf
-203.291 379.819 Td
+203.291 272.096 Td
 (Advances) Tj
 ET
 BT
 /F0 11 Tf
-249.414 379.819 Td
+249.414 272.096 Td
 (Pioneered) Tj
 ET
 BT
 /F0 11 Tf
-296.153 379.819 Td
+296.153 272.096 Td
 (by) Tj
 ET
 BT
 /F0 11 Tf
-309.903 379.819 Td
+309.903 272.096 Td
 (Cryptologic) Tj
 ET
 BT
 /F0 11 Tf
-365.211 379.819 Td
+365.211 272.096 Td
 (Organizations,") Tj
 ET
 /F2 11 Tf
 BT
 /F2 11 Tf
-436.909 379.819 Td
+436.909 272.096 Td
 (Annals) Tj
 ET
 BT
 /F2 11 Tf
-470.217 379.819 Td
+470.217 272.096 Td
 (of) Tj
 ET
 BT
 /F2 11 Tf
-481.525 379.819 Td
+481.525 272.096 Td
 (the) Tj
 ET
 BT
 /F2 11 Tf
-497.717 379.819 Td
+497.717 272.096 Td
 (History) Tj
 ET
 BT
 /F2 11 Tf
-87.274 364.430 Td
+87.274 256.707 Td
 (of) Tj
 ET
 BT
 /F2 11 Tf
-98.582 364.430 Td
+98.582 256.707 Td
 (Computing,) Tj
 ET
 /F0 11 Tf
 BT
 /F0 11 Tf
-152.977 364.430 Td
+152.977 256.707 Td
 (Vol.) Tj
 ET
 BT
 /F0 11 Tf
-174.977 364.430 Td
+174.977 256.707 Td
 (2,) Tj
 ET
 BT
 /F0 11 Tf
-185.977 364.430 Td
+185.977 256.707 Td
 (No.) Tj
 ET
 BT
 /F0 11 Tf
-204.919 364.430 Td
+204.919 256.707 Td
 (1,) Tj
 ET
 BT
 /F0 11 Tf
-215.919 364.430 Td
+215.919 256.707 Td
 (pp.) Tj
 ET
 BT
 /F0 11 Tf
-232.419 364.430 Td
+232.419 256.707 Td
 (60-70,) Tj
 ET
 BT
 /F0 11 Tf
-263.582 364.430 Td
+263.582 256.707 Td
 (Oct.) Tj
 ET
 BT
 /F0 11 Tf
-284.966 364.430 Td
+284.966 256.707 Td
 (1979.) Tj
 ET
 BT
 /F0 11 Tf
-68.024 318.263 Td
+68.024 210.540 Td
 (The) Tj
 ET
 BT
 /F0 11 Tf
-87.879 318.263 Td
+87.879 210.540 Td
 (1103A) Tj
 ET
 BT
 /F0 11 Tf
-120.571 318.263 Td
+120.571 210.540 Td
 (was) Tj
 ET
 BT
 /F0 11 Tf
-140.426 318.263 Td
+140.426 210.540 Td
 (eventually) Tj
 ET
 BT
 /F0 11 Tf
-189.002 318.263 Td
+189.002 210.540 Td
 (superseded) Tj
 ET
 BT
 /F0 11 Tf
-240.625 318.263 Td
+240.625 210.540 Td
 (by) Tj
 ET
 BT
 /F0 11 Tf
-254.375 318.263 Td
+254.375 210.540 Td
 (the) Tj
 ET
 BT
 /F0 11 Tf
-270.567 318.263 Td
+270.567 210.540 Td
 (1107) Tj
 ET
 BT
 /F0 11 Tf
-295.317 318.263 Td
+295.317 210.540 Td
 (\(c.) Tj
 ET
 BT
 /F0 11 Tf
-309.364 318.263 Td
+309.364 210.540 Td
 (1962\),) Tj
 ET
 BT
 /F0 11 Tf
-340.527 318.263 Td
+340.527 210.540 Td
 (from) Tj
 ET
 BT
 /F0 11 Tf
-364.661 318.263 Td
+364.661 210.540 Td
 (which) Tj
 ET
 BT
 /F0 11 Tf
-394.295 318.263 Td
+394.295 210.540 Td
 (the) Tj
 ET
 BT
 /F0 11 Tf
-410.487 318.263 Td
+410.487 210.540 Td
 (Univac) Tj
 ET
 BT
 /F0 11 Tf
-445.005 318.263 Td
+445.005 210.540 Td
 (1100) Tj
 ET
 BT
 /F0 11 Tf
-469.755 318.263 Td
+469.755 210.540 Td
 (and) Tj
 ET
 BT
 /F0 11 Tf
-488.389 318.263 Td
+488.389 210.540 Td
 (2200) Tj
 ET
 BT
 /F0 11 Tf
-513.139 318.263 Td
+513.139 210.540 Td
 (series) Tj
 ET
 BT
 /F0 11 Tf
-68.024 302.874 Td
+68.024 195.151 Td
 (computers) Tj
 ET
 BT
 /F0 11 Tf
-116.600 302.874 Td
+116.600 195.151 Td
 (are) Tj
 ET
 BT
 /F0 11 Tf
-132.781 302.874 Td
+132.781 195.151 Td
 (descended.) Tj
 ET
 /F1 11 Tf
 BT
 /F1 11 Tf
-68.024 256.707 Td
+68.024 148.984 Td
 (COPYRIGHT) Tj
 ET
 /F0 11 Tf
 BT
 /F0 11 Tf
-68.024 241.318 Td
+68.024 133.595 Td
 (Copyright) Tj
 ET
 BT
 /F0 11 Tf
-115.390 241.318 Td
+115.390 133.595 Td
 (\(C\)) Tj
 ET
 BT
 /F0 11 Tf
-132.803 241.318 Td
+132.803 133.595 Td
 (2004-2026) Tj
 ET
 BT
 /F0 11 Tf
-183.216 241.318 Td
+183.216 133.595 Td
 (Leif) Tj
 ET
 BT
 /F0 11 Tf
-204.292 241.318 Td
+204.292 133.595 Td
 (Harcke.) Tj
 ET
 BT
 /F0 11 Tf
-244.299 241.318 Td
+244.299 133.595 Td
 (License) Tj
 ET
 BT
 /F0 11 Tf
-281.259 241.318 Td
+281.259 133.595 Td
 (GPLv3+:) Tj
 ET
 BT
 /F0 11 Tf
-325.050 241.318 Td
+325.050 133.595 Td
 (GNU) Tj
 ET
 BT
 /F0 11 Tf
-351.626 241.318 Td
+351.626 133.595 Td
 (GPL) Tj
 ET
 BT
 /F0 11 Tf
-375.155 241.318 Td
+375.155 133.595 Td
 (version) Tj
 ET
 BT
 /F0 11 Tf
-410.289 241.318 Td
+410.289 133.595 Td
 (3) Tj
 ET
 BT
 /F0 11 Tf
-418.539 241.318 Td
+418.539 133.595 Td
 (or) Tj
 ET
 BT
 /F0 11 Tf
-430.452 241.318 Td
+430.452 133.595 Td
 (later) Tj
 ET
 BT
 /F0 11 Tf
-452.749 241.318 Td
+452.749 133.595 Td
 (<) Tj
 ET
 /F2 11 Tf
 BT
 /F2 11 Tf
-458.953 241.318 Td
+458.953 133.595 Td
 (https://gnu.org) Tj
 ET
 /F0 11 Tf
 BT
 /F0 11 Tf
-524.656 241.318 Td
+524.656 133.595 Td
 (>.) Tj
-ET
-/F1 11 Tf
-BT
-/F1 11 Tf
-68.024 195.151 Td
-(AUTHOR) Tj
-ET
-/F0 11 Tf
-BT
-/F0 11 Tf
-68.024 179.762 Td
-(Leif) Tj
-ET
-BT
-/F0 11 Tf
-89.100 179.762 Td
-(Harcke) Tj
-ET
-BT
-/F0 11 Tf
-123.607 179.762 Td
-(<lharcke@stanford.edu>) Tj
-ET
-BT
-/F0 11 Tf
-68.024 148.984 Td
-(Uniservo) Tj
-ET
-BT
-/F0 11 Tf
-111.100 148.984 Td
-(magnetic) Tj
-ET
-BT
-/F0 11 Tf
-154.176 148.984 Td
-(tape) Tj
-ET
-BT
-/F0 11 Tf
-175.252 148.984 Td
-(subsystem) Tj
-ET
-BT
-/F0 11 Tf
-223.839 148.984 Td
-(and) Tj
-ET
-BT
-/F0 11 Tf
-242.473 148.984 Td
-(CLI) Tj
-ET
-BT
-/F0 11 Tf
-262.944 148.984 Td
-(extensions) Tj
-ET
-BT
-/F0 11 Tf
-312.136 148.984 Td
-(backported) Tj
-ET
-BT
-/F0 11 Tf
-363.759 148.984 Td
-(for) Tj
-ET
-BT
-/F0 11 Tf
-379.335 148.984 Td
-(Atlas) Tj
-ET
-BT
-/F0 11 Tf
-405.306 148.984 Td
-(0.7) Tj
-ET
-BT
-/F0 11 Tf
-421.806 148.984 Td
-(from) Tj
-ET
-BT
-/F0 11 Tf
-445.940 148.984 Td
-(the) Tj
-ET
-BT
-/F0 11 Tf
-462.132 148.984 Td
-(2023) Tj
-ET
-BT
-/F0 11 Tf
-486.882 148.984 Td
-(Windows) Tj
-ET
-BT
-/F0 11 Tf
-68.024 133.595 Td
-(v0.5) Tj
-ET
-BT
-/F0 11 Tf
-90.024 133.595 Td
-(release) Tj
-ET
-BT
-/F0 11 Tf
-123.310 133.595 Td
-(by) Tj
-ET
-BT
-/F0 11 Tf
-137.060 133.595 Td
-(Stephen) Tj
-ET
-BT
-/F0 11 Tf
-175.252 133.595 Td
-(W.) Tj
-ET
-BT
-/F0 11 Tf
-191.136 133.595 Td
-(Boyd.) Tj
 ET
 /F0 11 Tf
 BT
@@ -19679,7 +19834,7 @@ ET
 endstream
 endobj
 60 0 obj
-14428
+15652
 endobj
 61 0 obj
 <<
@@ -19700,25 +19855,226 @@ endobj
 /Contents 59 0 R
 >>
 endobj
+63 0 obj
+<<
+/Length 64 0 R
+>>
+stream
+BT
+/F1 11 Tf
+68.024 702.988 Td
+(AUTHOR) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+68.024 687.599 Td
+(Leif) Tj
+ET
+BT
+/F0 11 Tf
+89.100 687.599 Td
+(Harcke) Tj
+ET
+BT
+/F0 11 Tf
+123.607 687.599 Td
+(<lharcke@stanford.edu>) Tj
+ET
+BT
+/F0 11 Tf
+68.024 656.821 Td
+(Uniservo) Tj
+ET
+BT
+/F0 11 Tf
+111.100 656.821 Td
+(magnetic) Tj
+ET
+BT
+/F0 11 Tf
+154.176 656.821 Td
+(tape) Tj
+ET
+BT
+/F0 11 Tf
+175.252 656.821 Td
+(subsystem) Tj
+ET
+BT
+/F0 11 Tf
+223.839 656.821 Td
+(and) Tj
+ET
+BT
+/F0 11 Tf
+242.473 656.821 Td
+(CLI) Tj
+ET
+BT
+/F0 11 Tf
+262.944 656.821 Td
+(extensions) Tj
+ET
+BT
+/F0 11 Tf
+312.136 656.821 Td
+(backported) Tj
+ET
+BT
+/F0 11 Tf
+363.759 656.821 Td
+(for) Tj
+ET
+BT
+/F0 11 Tf
+379.335 656.821 Td
+(Atlas) Tj
+ET
+BT
+/F0 11 Tf
+405.306 656.821 Td
+(0.7) Tj
+ET
+BT
+/F0 11 Tf
+421.806 656.821 Td
+(from) Tj
+ET
+BT
+/F0 11 Tf
+445.940 656.821 Td
+(the) Tj
+ET
+BT
+/F0 11 Tf
+462.132 656.821 Td
+(2023) Tj
+ET
+BT
+/F0 11 Tf
+486.882 656.821 Td
+(Windows) Tj
+ET
+BT
+/F0 11 Tf
+68.024 641.432 Td
+(v0.5) Tj
+ET
+BT
+/F0 11 Tf
+90.024 641.432 Td
+(release) Tj
+ET
+BT
+/F0 11 Tf
+123.310 641.432 Td
+(by) Tj
+ET
+BT
+/F0 11 Tf
+137.060 641.432 Td
+(Stephen) Tj
+ET
+BT
+/F0 11 Tf
+175.252 641.432 Td
+(W.) Tj
+ET
+BT
+/F0 11 Tf
+191.136 641.432 Td
+(Boyd.) Tj
+ET
+/F0 11 Tf
+BT
+/F0 11 Tf
+68.024 739.233 Td
+(ATLAS\(1\)) Tj
+ET
+BT
+/F0 11 Tf
+270.699 739.233 Td
+(User) Tj
+ET
+BT
+/F0 11 Tf
+294.217 739.233 Td
+(Commands) Tj
+ET
+BT
+/F0 11 Tf
+495.990 739.233 Td
+(ATLAS\(1\)) Tj
+ET
+BT
+/F0 11 Tf
+68.024 36.245 Td
+(Atlas) Tj
+ET
+BT
+/F0 11 Tf
+93.995 36.245 Td
+(0.7.3) Tj
+ET
+BT
+/F0 11 Tf
+272.536 36.245 Td
+(December) Tj
+ET
+BT
+/F0 11 Tf
+320.485 36.245 Td
+(2026) Tj
+ET
+BT
+/F0 11 Tf
+495.990 36.245 Td
+(ATLAS\(1\)) Tj
+ET
+endstream
+endobj
+64 0 obj
+1613
+endobj
+65 0 obj
+<<
+/ProcSet [/PDF /Text]
+/Font <<
+/F0 3 0 R
+/F1 4 0 R
+/F2 5 0 R
+/F3 6 0 R
+>>
+>>
+endobj
+66 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/Resources 65 0 R
+/Contents 63 0 R
+>>
+endobj
 2 0 obj
 <<
 /Type /Pages
 /MediaBox [0 0 612 790]
-/Count 14
-/Kids [ 10 0 R 14 0 R 18 0 R 22 0 R 26 0 R 30 0 R 34 0 R 38 0 R 42 0 R 46 0 R 50 0 R 54 0 R 58 0 R 62 0 R]
+/Count 15
+/Kids [ 10 0 R 14 0 R 18 0 R 22 0 R 26 0 R 30 0 R 34 0 R 38 0 R 42 0 R 46 0 R 50 0 R 54 0 R 58 0 R 62 0 R 66 0 R]
 >>
 endobj
-63 0 obj
+67 0 obj
 <<
 /Type /Catalog
 /Pages 2 0 R
 >>
 endobj
 xref
-0 64
+0 68
 0000000000 65535 f 
 0000000009 00000 n 
-0000182280 00000 n 
+0000185670 00000 n 
 0000000030 00000 n 
 0000000112 00000 n 
 0000000193 00000 n 
@@ -19768,24 +20124,28 @@ xref
 0000148700 00000 n 
 0000148796 00000 n 
 0000148879 00000 n 
-0000157426 00000 n 
-0000157447 00000 n 
-0000157543 00000 n 
-0000157626 00000 n 
-0000167397 00000 n 
-0000167418 00000 n 
-0000167514 00000 n 
-0000167597 00000 n 
-0000182079 00000 n 
-0000182101 00000 n 
-0000182197 00000 n 
-0000182455 00000 n 
+0000159427 00000 n 
+0000159449 00000 n 
+0000159545 00000 n 
+0000159628 00000 n 
+0000167696 00000 n 
+0000167717 00000 n 
+0000167813 00000 n 
+0000167896 00000 n 
+0000183602 00000 n 
+0000183624 00000 n 
+0000183720 00000 n 
+0000183803 00000 n 
+0000185470 00000 n 
+0000185491 00000 n 
+0000185587 00000 n 
+0000185852 00000 n 
 trailer
 <<
-/Size 64
-/Root 63 0 R
+/Size 68
+/Root 67 0 R
 /Info 1 0 R
 >>
 startxref
-182505
+185902
 %%EOF
