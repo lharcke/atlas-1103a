@@ -1,0 +1,198 @@
+# 1961 UNICODE Print String-Out Translator (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section III.3.b, pp. 636-645
+
+# String-Out Subroutines & Working Regions (PX 1790 pp. 350-425, 640)
+RE VN03507
+RE WT03207
+RE VK03317
+RE GT00021
+RE GN01324
+RE CT00714
+
+RE PS4400
+RE TZ4445
+RE HT4477
+RE NR4527
+RE VR4551
+RE BB4562
+RE ZP4605
+RE WP4631
+
+IA PS
+0   MJ    0           CT          ; Exit
+1   TV    GN2         PS7         ; Current address to v of PS7
+2   TP    GN3         A           ; Shift -> A
+3   DV    ZP          A           ; Shift / 6
+4   SA    BB16        17
+5   TU    A           PS6         ; Getting proper mask into Q
+6   TP    30000       Q
+7   QS    ZP23        30000       ; Replacing current line with 77s and any characters other than divider
+10  TP    ZP6         WP5         ; Clearing counter of blockettes used
+11  TP    ZP14        WP6         ; Number of lines accumulated (4) to line accumulative counter
+12  TP    GN6         A           ; Blockette count to A
+13  SA    BB15        17          ; Getting address of address of last line of current blockette to u of PS15
+14  TU    A           PS15
+15  SP    30000       17
+16  TU    A           PS17        ; Getting address of last line of current blockette to u of PS17
+17  TP    30000       A           ; Contents of last line of current blockette to A
+20  EJ    ZP2         PS22        ; Is it a line of spaces?
+21  MJ    0           PS24
+22  RS    PS17        ZP3         ; Reducing u of PS17 by one
+23  MJ    0           PS17
+24  TU    PS17        WP1         ; Address of last significant line in a blockette to WP1
+25  LQ    WP1         25
+26  QT    ZP4         WP1
+27  TV    GN2         WP2         ; Current address to v of WP2 and v of A
+30  TP    ZP4         Q
+31  QT    WP2         WP2
+32  TN    A           A
+33  AT    WP1         A           ; Number of lines in blockette to be transferred to WP2
+34  AT    ZP1         WP2
+35  LA    A17         17          ; Setting up u of PS43 so that right number of lines will be transferred
+36  TU    A           PS43
+37  RA    PS43        ZP12
+40  TU    GN2         PS44        ; Setting up u of PS44 so transfer to VN can be started
+41  TV    WP6         PS44        ; Getting right address in VN to which transfer of lines is to be made
+42  RA    PS44        BB20
+43  RP    30000       HT          ; Transfer of excess-three-coded lines of print data to output region
+44  TP    30000       30000
+CA PS45
+
+IA TZ
+0   RA    WP6         WP2         ; Total number of lines in output to first line of output
+1   TP    A           VN
+2   RJ    WT          WT1         ; Getting output written on tape
+3   MJ    0           PS          ; Exit
+4   RJ    HT24        HT20        ; Getting new block read in and getting GN6 reset to zero
+5   TP    VK          A           ; Is 1st line of new block a line of spaces?
+6   EJ    ZP2         TZ26        ; If not, it is assumed to be a line number and print is terminated
+7   SP    BB          17          ; Putting 0 VK VK into GN2
+10  AT    BB          GN2
+11  MJ    0           TZ
+12  RJ    TZ25        TZ17        ; Setting up GN to proper 1st line address of next blockette
+13  TU    GN2         TZ14        ; Is 1st line of blockette a line of spaces?
+14  TP    30000       A
+15  EJ    ZP2         TZ27
+16  MJ    0           TZ
+17  TP    GN6         A           ; Getting address of address of 1st line of current blockette to Au
+20  SA    BB21        17
+21  TU    A           TZ23        ; Setting up u of next 2 instructions to this address
+22  TU    A           TZ24
+23  SP    30000       17          ; Address of 1st line to Au
+24  AT    30000       GN2         ; Address of 1st line to GN2 both in u and v
+25  MJ    0           30000
+26  RJ    TZ25        TZ17        ; Setting up GN2 to proper 2d line address of blockette to be examined
+27  RA    GN2         ZP15
+30  RA    WP6         WP2         ; Bringing up accumulative addition to date of number of lines in output
+31  MJ    0           PS12
+CA TZ32
+
+IA HT
+0   RA    WP5         ZP1         ; Counts no. blockettes used
+1   EJ    ZP          HT11        ; Have 6 blockettes been used?
+2   TP    GN6         A           ; Is this the last blockette in the block?
+3   EJ    ZP13        HT25
+4   RA    GN6         ZP1         ; Adding one to ordinal number of blockette to be checked
+5   TV    BB22        NR1         ; TZ12 to v of NR1
+6   RJ    NR          NR2         ; Check to see if delta . is in last blockette in last 2 significant lines
+7   RJ    TZ25        TZ17        ; Setting up GN2 to proper 1st line address of next blockette
+10  MJ    0           TZ
+11  TP    GN6         A           ; Is the current blockette No. 5 and hence the last one in block?
+12  EJ    ZP13        HT16
+13  AT    ZP1         GN6         ; Increasing blockette number by one as we go on to next
+14  RJ    TZ25        TZ20        ; Setting up GN2 to address of 1st line of next blockette
+15  MJ    0           TZ
+16  RJ    HT24        HT20        ; Getting a new block of data in
+17  MJ    0           TZ7
+20  TP    BB17        GT3         ; Reading in another block of data to VK
+21  RA    13          ZP1         ; Keeping up count of number of blocks read in by string-out
+22  RJ    GT2         GT
+23  TP    ZP6         GN6
+24  MJ    0           30000
+25  TV    BB6         NR1         ; TZ4 to v of NR1
+26  RJ    NR          NR2         ; Check for delta . in last 2 significant lines in blockette
+27  MJ    0           HT16        ; Returns here if delta . has been found
+CA HT30
+
+IA NR
+0   MJ    0           30000       ; Exit if a delta . is found
+1   MJ    0           30000       ; Exit if no delta . is found
+2   SP    WP1         17          ; Address of last significant line of blockette is sent to u of VR5
+3   TU    A           VR5
+4   RJ    VR10        VR          ; Check for delta . in last significant line
+5   TU    VR5         NR7         ; Check for . in leftmost position on last line
+6   TP    ZP5         Q
+7   QT    30000       A
+10  EJ    ZP7         NR12
+11  MJ    0           NR17
+12  TU    VR5         NR15        ; Check for delta in rightmost position on next to last significant line
+13  RS    NR15        ZP3
+14  TP    ZP16        Q
+15  QT    30000       A
+16  EJ    ZP1         NR
+17  RS    VR5         ZP3         ; Check for delta . in next to last significant line
+20  RJ    VR10        VR
+21  MJ    0           NR1
+CA NR22
+
+IA VR
+0   TP    ZP14        WP          ; Loop to locate delta .: Index 4 to WP
+1   TP    ZP10        WP4         ; Mask to WP4
+2   TP    ZP11        WP3         ; delta . to WP3
+3   LQ    WP3         6           ; delta . shifted 6 places
+4   LQ    WP4         6           ; 7777 shifted 6 places
+5   QT    30000       A           ; Portion of line is masked out
+6   EJ    WP3         NR          ; Is it equal to delta . in shifted position?
+7   IJ    WP          VR3
+10  MJ    0           30000
+CA VR11
+
+IA BB
+0   0     0           VK          ; Address of beginning lines of blockettes in input
+1   0     0           VK24
+2   0     0           VK50
+3   0     0           VK74
+4   0     0           VK120
+5   0     0           VK144
+6   0     0           TZ4
+7   0     0           VK23        ; Addresses of last lines of blockettes in input
+10  0     0           VK47
+11  0     0           VK73
+12  0     0           VK117
+13  0     0           VK143
+14  0     0           VK167
+15  0     0           BB7         ; Address of address of last line of 1st blockette
+16  0     0           ZP15        ; Used to help to get proper mask for changing 1st line
+17  50    00105       VK          ; Parameter to use GT in reading in another block
+20  0     0           VN          ; Address of 1st line of output
+21  0     0           BB          ; Address of address of 1st line of 1st blockette
+22  0     0           TZ12
+CA BB23
+
+IA ZP
+0   0     0           6
+1   0     0           1
+2   01    01010       10101       ; Line of spaces
+3   0     1           0
+4   0     0           77777       ; Masks
+5   77    0           0
+6   0     0           0
+7   22    0           0           ; Period
+10  77    0           77          ; Mask
+11  22    0           01          ; . delta
+12  0     30000       0
+13  0     0           5
+14  0     0           4           ; Index
+15  0     1           1
+16  0     0           77          ; Masks
+17  0     0           7777
+20  0     7           77777
+21  0     777         77777
+22  0     77777       77777
+23  77    77777       77777
+CA ZP24
+
+IA WP
+CA WP7          ; WP 0-6: Temporary Region for Print String-out (PX 1790 p. 645)
+
+END.
