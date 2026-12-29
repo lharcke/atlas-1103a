@@ -1,0 +1,354 @@
+; Reconstructed 1961 UNICODE Console Service Routines (44600-45741)
+; From PX 1790 Vol. I pp. 123-127, RR-126 (Apr 1956), RR-86 Rev. (Aug 1956),
+; and Ramo-Wooldridge FRI-0 (Oct 1955)
+RE EN44600
+RE RQ44640
+RE WQ44650
+RE PM44660
+RE FR45160
+RE FX45340
+
+IA EN
+0   PS    0           0           ; 44600: Final stop
+1   MJ    0           FR          ; 44601: Bioctal Paper Tape Loader (FRI-0)
+2   MJ    0           FX          ; 44602: Flex Paper Tape Loader (FLEXIE)
+3   MJ    0           RQ          ; 44603: Read to Q
+4   MJ    0           WQ          ; 44604: Write from Q
+5   PS    0           0           ; 44605: Reserved
+6   PS    0           0           ; 44606: Reserved
+7   PS    0           0           ; 44607: Reserved
+10  PS    0           0           ; 44610: Reserved
+11  PS    0           0           ; 44611: Reserved
+12  PS    0           0           ; 44612: Reserved
+13  MJ    0           PM          ; 44613: Changed-Word Post Mortem (EN13)
+14  PS    0           0           ; 44614: Reserved
+15  PS    0           0           ; 44615: Reserved
+16  PS    0           0           ; 44616: Reserved
+17  PS    0           0           ; 44617: Reserved
+20  PS    0           0           ; 44620: Reserved
+21  PS    0           0           ; 44621: Reserved
+22  PS    0           0           ; 44622: Reserved
+23  PS    0           0           ; 44623: Reserved
+24  PS    0           0           ; 44624: Reserved
+25  MS    0           44625       ; 44625: High-Speed Printer Octal Dump entry
+26  PS    0           0
+27  PS    0           0
+30  PS    0           0
+31  PS    0           0
+32  PS    0           0
+33  PS    0           0
+34  PS    0           0
+35  PS    0           0
+36  MJ    0           30000       ; 44636: Common Exit EN36 (patched by RJ)
+37  00    00000       00000
+CA EN40
+
+; Routine 9: Read to Q (44603) - loads (Av) -> Q, Av <- Av + 1
+IA RQ
+0   TU    A           RQ1         ; Set source address from Av
+1   TP    00000       Q           ; Load (Av) -> Q
+2   RA    A           RQ4         ; Advance Av by 1
+3   MJ    0           EN36        ; Common exit (or console stop)
+4   00    00000       00001
+CA RQ5
+
+; Routine 10: Write from Q (44604) - stores Q -> (Av), Av <- Av + 1
+IA WQ
+0   TV    A           WQ1         ; Set destination address from Av
+1   TP    Q           00000       ; Store Q -> (Av)
+2   RA    A           WQ4         ; Advance Av by 1
+3   MJ    0           EN36        ; Common exit (or console stop)
+4   00    00000       00001
+CA WQ5
+
+; Routine 11: Changed-Word Post Mortem (44613 / EN13)
+; Q = XX YYYYY ZZZZZ (XX=0 punch PTP, XX!=0 print PR), Av = word count
+IA PM
+0   TP    Q           PM34        ; Save Q parameter word
+1   TP    A           PM35        ; Save word count N
+2   ZJ    EN36        PM3         ; Exit immediately if N == 0
+3   TU    PM34        PM11        ; YYYYY -> u of compare load
+4   TV    PM34        PM12        ; ZZZZZ -> v of EJ compare
+5   SP    PM34        36          ; XX -> A (bits 5..0)
+6   QT    PM36        PM37        ; Save XX != 0 flag
+7   TP    PM40        PM22        ; Preset output instruction to PR
+10  ZJ    PM11        PM21        ; If XX == 0, switch output to PU
+11  TP    00000       A           ; Load word at YYYYY + k
+12  EJ    00000       PM25        ; Equal to word at ZZZZZ + k?
+13  TP    PM11        A           ; Mismatch: format address in A
+14  SA    PM42        17          ; Pack (YYYYY+k) << 15
+15  AT    PM12        PM33        ; Pack ZZZZZ+k in v
+16  TP    PM43        PM32        ; 12-digit octal counter
+17  LQ    PM33        3           ; Shift next octal digit into top 3 bits
+20  QT    PM44        A           ; Mask digit 0..7
+21  MJ    0           PM22        ; (or TP PM41 PM22 for PU)
+22  PR    0           A           ; Output octal digit
+23  IJ    PM32        PM17        ; Repeat for 12 octal digits
+24  PR    0           PM45        ; Output carriage return (45)
+25  RA    PM11        PM46        ; Advance YYYYY + k
+26  RA    PM12        PM47        ; Advance ZZZZZ + k
+27  IJ    PM35        PM11        ; Decrement word count N
+30  MJ    0           EN36        ; Return via common exit EN36
+31  TP    PM41        PM22        ; Switch output instruction to PU
+32  00    00000       00000       ; Digit loop counter
+33  00    00000       00000       ; Packed mismatch addresses
+34  00    00000       00000       ; Saved Q parameter
+35  00    00000       00000       ; Saved N count
+36  00    00000       00077       ; XX mask
+37  00    00000       00000       ; XX flag
+40  PR    0           A           ; Print instruction template
+41  PU    0           A           ; Punch instruction template
+42  00    00000       00000
+43  00    00000       00013       ; 12 digits (11..0)
+44  00    00000       00007       ; Octal digit mask
+45  00    00000       00045       ; Flexowriter carriage return
+46  00    00001       00000       ; +1 to u-address
+47  00    00000       00001       ; +1 to v-address
+CA PM50
+
+; Routine 6: Bioctal Paper Tape Loader (44601 -> FR = 45160-45333)
+; Relocated from Ramo-Wooldridge FRI-0 (75160-75333, Revised 10-3-55)
+IA FR
+0   TV    FR102       FR13        ; Set exit address (75173 -> 45173)
+1   TP    00000       76000       ; Store ES (00000-01777) in MD image (76000-77777)
+2   TP    FR13        00000
+3   RP    31777       FR5
+4   TP    00001       76001
+5   TV    FR106       40040       ; Set restore exit
+6   RP    30135       00001       ; Transfer FRI-0 body (135 words) into HSS 00001..00135
+7   TP    FR17        00001
+10  RP    31777       FR12        ; Restore ES from MD image
+11  TP    76001       00001
+12  TP    76000       00000
+13  MJ    0           EN36        ; Common exit (or console stop)
+14  MS    0           44601       ; Console stop re-entry
+15  00    00000       00042       ; Checksum low constant
+16  73    53553       76415       ; Checksum high constant
+17  SP    00000       0           ; 00001 in HSS: compute and test self-checksum
+20  RP    20135       00004
+21  SA    00001       0
+22  SS    FR16        44
+23  EJ    FR15        00011       ; Match -> start tape read at 00011
+24  PR    0           00122       ; Alarm 't' (transfer fault)
+25  MS    0           FR6         ; Stop and retry transfer on START
+26  RS    00136       00136       ; 00011 in HSS: clear checksum low
+27  RS    00137       00137       ; Clear checksum high
+30  TP    00120       00061       ; Preset buffer pointer
+31  EF    00006       00014       ; Start Ferranti reader
+32  ER    00000       Q           ; Read 7-level frame to Q
+33  SP    00140       6           ; Shift assembled word left 6 bits
+34  QA    00121       00140       ; Mask lower 6 data bits into word
+35  SP    00133       1           ; Shift 7th-level code
+36  QA    00122       Q           ; Mask bit 6 (7th level)
+37  QT    00122       00133       ; Isolate 7th-level code
+40  EJ    00123       00061       ; Is this ED (enter data)?
+41  EJ    00124       00074       ; Is this IA (insert address)?
+42  EJ    00125       00031       ; Is this CA (check address)?
+43  QT    00126       A           ; Is this end-of-tape (double 7th level)?
+44  EJ    00126       00074       ; Yes -> flush and exit
+45  MJ    0           00015       ; Continue reading frames
+46  EF    00005       00031       ; 00031 in HSS: stop reader for CA
+47  TP    00061       25016
+50  ST    00120       A           ; Compute end address
+51  AT    A           00134
+52  EJ    00127       00044       ; Check address match?
+53  EJ    00140       00042       ; Checksum CA 75204?
+54  PR    0           00123       ; Print 'c' (check address error)
+55  MS    0           00036       ; Stop (START ignores)
+56  EJ    00135       00046       ; Checksum test specified?
+57  MJ    0           00014       ; No -> restart reader
+60  RS    A           A
+61  MJ    0           00036
+62  SP    00136       44          ; Test computed checksum against tape sum
+63  SA    00137       0
+64  SS    00144       0
+65  SS    00145       0
+66  SS    00145       44
+67  EJ    00144       00011       ; Checksum OK -> restart reader
+70  LA    A           44
+71  SA    00145       0
+72  PR    0           00124       ; Print 'm' (checksum error)
+73  MS    0           00011       ; Stop (START ignores)
+74  26    12144       23704       ; Checksum constant
+75  AT    00061       00130       ; 00061 in HSS: store data word
+76  SP    00136       44          ; Add word to 72-bit running checksum
+77  SA    00137       0
+100 SA    00140       0
+101 TP    A           00137
+102 LA    A           44
+103 TP    A           00136
+104 TP    00061       25007
+105 EJ    00117       00074       ; Buffer full (924 words) -> flush
+106 MJ    0           00015       ; Continue reading
+107 EF    00005       00074       ; 00074 in HSS: stop reader and flush
+110 SP    00061       0
+111 ST    00120       00017
+112 AT    00131       00103
+113 TP    00134       A
+114 TJ    00127       00111       ; Destination in ES (< 02000) or MD?
+115 TV    A           00104       ; Set MD transfer destination
+116 00    00000       01634
+117 TP    00144       FR14        ; Transfer block to MD
+120 TP    00133       A
+121 EJ    00123       00113       ; Was trigger ED?
+122 EJ    00124       00115       ; Was trigger IA?
+123 MJ    0           FR10        ; Trigger was EOT -> restore ES and exit
+124 AT    A           00132       ; Modify MD image address for ES
+125 MJ    0           00102
+126 AT    00134       FR101       ; Modify insert address
+127 MJ    0           00013
+130 TV    00140       00134       ; Set new IA
+131 MJ    0           00013
+132 TP    00140       02000       ; 00116 in HSS: template
+133 TP    00140       00144       ; 00117 in HSS: template
+134 00    00000       00077       ; 00120: 6-bit mask
+135 00    00000       17700       ; 00121: 7th-level mask
+136 00    00000       10100       ; 00122: ED code
+137 00    00000       11100       ; 00123: IA code
+140 00    00000       10500       ; 00124: CA code
+141 00    00000       00300       ; 00125: EOT code
+142 00    00000       02000       ; 00126: ES upper bound
+143 00    00000       00001       ; 00127: constant 1
+144 RP    30000       00105       ; 00130: repeat template
+145 00    00000       76000       ; 00131: MD image base
+146 00    00000       00000       ; 00132: scratch
+147 00    00000       00000       ; 00133: scratch
+150 00    00000       75204       ; 00134: checksum CA
+CA FR151
+
+; Routine 7: Flex Paper Tape Loader (44602 -> FX = 45340-45525)
+; Relocated from Remington Rand Univac RR-86 Rev. 8/56 (FLEXIE)
+RE AL32000
+RE CC1
+RE DD10
+RE EE22
+RE GG45
+RE HH52
+RE II61
+RE JJ74
+RE KP116
+RE WS147
+RE TS154
+RE XX1624
+
+IA FX
+0   TP    00000       76000       ; Entrance - store 00000 in MD image
+1   TP    FX52        00000       ; Set up 00000
+2   RP    31777       FX4         ; Store HSS (00001-01777) on MD
+3   TP    00001       76001
+4   RP    30151       CC          ; Load FLEXIE (151 words) into HSS 00001..00151
+5   TP    FX15        CC
+6   RP    31777       FX10        ; Restore HSS from MD image
+7   TP    76001       00001
+10  TP    76000       00000
+11  RJ    FX11        FX12        ; Subroutine exit
+12  MJ    0           EN36        ; Common exit (or console re-enter)
+13  00    00000       00000       ; FLEXIE checksum Lo order
+14  00    00000       00000       ; FLEXIE checksum Hi order
+15  SP    00000       0           ; CC0: compute checksum of routine
+16  RP    20151       CC3
+17  SA    CC          0
+20  SS    FX13        44          ; Test checksum
+21  EJ    FX14        DD
+22  PR    0           JJ2         ; Error, print 't'
+23  MS    0           FX4         ; Stop - reload routine
+24  RS    WS3         WS3         ; DD0: clear checksum cells
+25  RS    WS4         WS4
+26  TP    KP26        II          ; Set up buffer pointer
+27  EF    0           KP3         ; Start Ferranti reader
+30  RJ    DD4         WS          ; One-shot switch to clear IOA
+31  ER    0           A           ; Read frame to A
+32  RP    20010       DD10        ; Digit test (0..7)
+33  EJ    KP6         GG
+34  EJ    KP5         HH          ; Period test
+35  TJ    KP16        DD5         ; Ignore or 7th level
+36  EF    0           KP4         ; EE0: stop reader
+37  TP    II          A           ; Set up number of words to transfer
+40  SS    KP26        17
+41  AT    KP27        EE7
+42  TP    WS1         A           ; Is data destined for HSS or MD?
+43  TJ    KP          EE15
+44  TV    A           EE10        ; Set up MD transfer
+45  RP    30000       EE11
+46  TP    TS          0
+47  TP    WS2         A           ; Test period code: is this ED?
+50  EJ    KP22        EE17
+51  EJ    KP23        EE21        ; Is this IA?
+52  MJ    0           FX6         ; EOT -> return to MD and restore HSS
+53  AT    KP1         A           ; Modify IA to MD image
+54  MJ    0           EE6
+55  RA    WS1         KP2         ; Modify IA
+56  MJ    0           DD2
+57  TP    WS          WS1         ; Store IA
+60  MJ    0           DD2
+61  SP    WS2         1           ; GG0: assemble period code
+62  TP    A           WS2
+63  SP    WS          3           ; Assemble octal data digit
+64  QA    KP17        WS
+65  MJ    0           DD5
+66  SP    WS2         1           ; HH0: assemble period code and store
+67  AT    KP21        WS2
+70  TP    WS2         A
+71  EJ    KP22        II          ; ED code?
+72  EJ    KP23        EE          ; IA code?
+73  EJ    KP24        JJ          ; CA code?
+74  MJ    0           DD5
+75  TP    WS          TS          ; II0: store data word temporarily
+76  RA    II          KP20
+77  SP    WS3         44          ; Add word to running checksum
+100 SA    WS4         0
+101 SA    WS          0
+102 TP    A           WS4
+103 LA    A           44
+104 TP    A           WS3
+105 TP    II          A           ; Is HSS buffer filled?
+106 EJ    KP25        EE
+107 MJ    0           DD5
+110 EF    0           KP4         ; JJ0: stop reader for CA
+111 TP    II          A7
+112 ST    KP26        AL
+113 AT    WS1         AL6
+114 EJ    WS          JJ7         ; Does address equal CA?
+115 PR    0           JJ3         ; Print 'c' (CA error)
+116 MS    0           JJ7
+117 TP    WS          A           ; Checksum test specified (75204)?
+120 EJ    KP30        JJ12
+121 MJ    0           DD3
+122 SP    WS3         44          ; Verify checksum
+123 SA    WS4         0
+124 SS    TS          0
+125 SS    TS1         0
+126 SS    TS1         44
+127 EJ    TS          DD          ; Checksum OK
+130 PR    0           JJ1         ; Print 'm' (checksum error)
+131 MS    0           DD
+132 00    0           02000       ; KP0: HSS upper bound
+133 00    0           76000       ; KP1: MD image base
+134 00    0           XX          ; KP2: max block size
+135 00    6           00000       ; KP3: reader start code
+136 00    5           00000       ; KP4: reader stop code
+137 00    0           42          ; KP5: Flex period (42)
+140 00    0           72          ; KP6: Flex '7'
+141 00    0           66          ; KP7: Flex '6'
+142 00    0           62          ; KP10: Flex '5'
+143 00    0           64          ; KP11: Flex '4'
+144 00    0           70          ; KP12: Flex '3'
+145 00    0           74          ; KP13: Flex '2'
+146 00    0           52          ; KP14: Flex '1'
+147 00    0           37          ; KP15: Flex '0'
+150 00    0           100         ; KP16: test constant
+151 00    0           7           ; KP17: 3-bit octal mask
+152 00    0           1           ; KP20: constant 1
+153 00    100         00000       ; KP21: period code shift constant
+154 20    00100       00000       ; KP22: ED code
+155 40    20100       00000       ; KP23: IA code
+156 40    04100       00000       ; KP24: CA code
+157 TP    WS          02000       ; KP25: buffer limit test
+160 TP    WS          TS          ; KP26: initial buffer store
+161 RP    30000       EE11        ; KP27: transfer repeat template
+162 00    00000       75204       ; KP30: checksum CA
+163 ER    0           Q           ; WS0: one-shot clear IOA
+164 MJ    0           DD5         ; WS1: jump back to read loop
+165 00    0           0           ; WS2: period code space
+CA FX166
+END.
