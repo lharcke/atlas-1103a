@@ -88,9 +88,13 @@ memory map published in PX 1790 Vol. I pp. 318-320:
      CD51007-51064) with PA/WA error exits.
 
 2. Setup Translation Phase Region Offsets (trans_setup_1103a.use):
-   Region ZZ (07230-07275, 46 octal words) extends through 07275; CE, ZY,
-   and ZC were shifted by +6 words to RE CE7276, RE ZY7337, and RE ZC7403
-   so CE0-CE5 do not overwrite ZZ40-ZZ45 (07270-07275).
+   In PX 1790 Vol. I p. 350, the shared RE header table carried over the
+   1105 region boundaries (where ZZ is 40 octal words, 07230-07267) onto
+   the longer 1103A ZZ routine (46 octal words, 07230-07275, which requires
+   6 additional instructions to configure the 1103A Tape Handler). Shifting
+   CE, ZY, and ZC by +6 words to RE CE7276, RE ZY7337, and RE ZC7403 prevents
+   CE0-CE5 from overwriting ZZ40-ZZ45 (07270-07275) while keeping all four
+   regions inside the same two 120-word System Tape setup blocks.
 
 3. Shared Subroutine RE Tables Across Statement Translators:
    External RE headers in the 15 statement translators (dim1_trans through

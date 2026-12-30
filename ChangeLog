@@ -1,5 +1,11 @@
 2026-12-29  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/README: Clarify that the +6-word CE/ZY/ZC shift in
+	  trans_setup_1103a.use corrects a 1105-to-1103A RE table carryover in
+	  PX 1790 Vol. I p. 350 (40-octal vs. 46-octal word ZZ routine).
+
+2026-12-29  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/README: Document Pass I core/drum memory map alignments,
 	  Pass I vs. Tape Merge LN separation, and u5.tap ZZZZZZ trailer format.
 
