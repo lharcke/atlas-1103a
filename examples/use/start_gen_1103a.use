@@ -1,0 +1,37 @@
+# 1961 UNICODE Start Generator Subroutine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.3, pp. 1014-1015
+
+RE PT2512
+RE PL5360
+RE FL2542
+
+RE OP1047
+RE WL2242
+
+IA PT
+0   MJ    0           30000       ; Exit
+1   RP    30010       PT3         ; Generate Prelude format
+2   TP    PT16        PL
+3   SP    WL3         17          ; Sentence call word to prelude
+4   TU    A           PL
+5   TP    WL1         PL5         ; Standard line no.
+6   RP    30002       PT10        ; Generate Op File I format
+7   TP    PT26        FL
+10  SP    WL3         17          ; Sentence call word to Op File I
+11  TU    A           FL
+12  TP    PT15        OP1         ; Parameters to Op (-> tape)
+13  RJ    OP          OP2
+14  MJ    0           PT          ; Exit
+15  0     PL          FL          ; Parameters
+16  0     0           10          ; Prelude format
+17  0     0           2
+20  0     0           0
+21  0     0           0
+22  0     0           0
+23  0     0           0
+24  MJ    0           30000
+25  MJ    0           01003
+26  0     30000       2           ; Op File I format
+27  0     0           2
+CA PT30
+END.

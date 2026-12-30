@@ -1,0 +1,343 @@
+# 1961 UNICODE Stop Generator Subroutine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.3, pp. 1161-1173
+
+RE CS1211
+RE BR537
+RE OP1047
+
+RE DL40102
+RE BK2242
+RE GL5360
+RE RW50023
+RE WW12
+
+RE ST2512
+RE SG2513
+RE HT2513
+RE PG2702
+RE RL3017
+RE CN3024
+RE ER3137
+
+RE FL3144
+
+RE DA77300
+RE PR77250
+RE GT210
+
+RE WB71005
+RE IW50077
+
+IA ST
+0   MJ    0           30000       ; Exit
+CA ST1
+
+IA SG
+0   TP    CN          HT166       ; Set indicator to zero
+1   RP    10005       HT3         ; Zeroize 5 lines of GL
+2   TP    CN          GL
+3   SP    BK3         0           ; Call word
+4   LA    A           17
+5   TU    A           GL
+6   TV    CN4         GL          ; 11 -> GL "v"
+7   TV    CN2         GL1         ; 3 -> GL1 "v"
+10  TP    BK1         GL5         ; Line number
+11  RP    30003       HT13        ; MS, "10" line, EF
+12  TP    CN32        GL6
+13  SP    CN27        0           ; Rew. 1 code
+14  RJ    CS          CS1
+15  TV    Q           GL10        ; Fill in EF "v"
+16  RP    10003       HT20        ; Zeroize 3 lines for Op File item
+17  TP    CN          FL
+20  TV    CN24        FL          ; 2 -> FL "v"
+21  TV    CN24        FL1         ; 2 -> FL1 "v"
+22  SP    BK3         0           ; Call word
+23  LA    A           17
+24  TU    A           FL
+25  TP    WW          Q           ; I/O indicator word
+26  QT    CN17        A           ; Is there a list?
+27  ZJ    HT30        HT125
+30  RP    30006       HT32        ; RJ, 10, RP, TP, RP, TP
+31  TP    CN35        GL11
+32  SP    CN30        0           ; Stop word to constant pool
+33  RJ    CS          CS1
+34  TU    A           GL16        ; Fill in TP_2 "u"
+35  TV    CN7         GL          ; 22 -> GL "v"
+36  TV    CN4         GL1         ; 11 -> GL1 "v"
+37  TV    CN2         GL2         ; 3 -> GL2 "v"
+CA SG40
+
+IA SG40
+40  TV    CN2         FL          ; 3 -> FL "v"
+41  TV    CN5         FL1         ; 12 -> FL1 "v"
+42  TU    CN35        FL2         ; IW CW -> FL2 "u"
+43  TP    CN12        Q           ; Mask for n from RW list
+44  QT    RW          ER          ; Extract # tape call words (n)
+45  TP    A           ER1         ; n -> ER1
+46  TJ    CN3         HT51        ; Test v < 4
+47  TP    CN25        HT166       ; 4 or more, set indicator to large no.
+50  TP    CN2         ER1         ; 3 -> ER1
+51  SP    A           1           ; 2n
+52  AT    ER1         ER1         ; Form inc. for prelude (3n or 2n + 3)
+53  SA    CN15        17          ; Add 1042, form (1042 + 3n, 1045 + 2n)
+54  TU    A           GL14        ; Fill in TP_2 "u"
+55  RA    GL          ER1         ; Increment prelude counters
+56  RA    GL1         ER1
+57  RA    FL1         ER1
+60  SP    CN31        0           ; General GTH parameter to write 1 block to C.P.
+61  RJ    CS          CS1
+62  TP    A           ER1         ; Save it
+63  TP    PG          ER2         ; SP --- 17 -> ER2
+64  IJ    HT166       HT73        ; How many tapes?
+65  TP    CN100       ER3         ; < 4; AT --- GT3 -> ER3
+66  TU    ER1         ER3         ; AT L(GTHp) GT3 -> ER3
+67  TP    CN101       ER4         ; RJ GT2 GT -> ER4
+70  TU    CN37        HT106       ; Set up RP to write 3 words
+71  TV    CN112       HT110       ; Set up RA to inc. by 3
+72  MJ    0           HT101       ; Jump
+73  SP    ER          1           ; 4 or more tapes; 2n -> A
+74  AT    CN14        ER3         ; Add 1024 -> 1024 + 2n in ER3 "v"
+75  SA    CN24        17          ; Add 0 37 2 -> RJ 1026 + 2n ? in A
+76  AT    ER3         ER3         ; Complete order
+77  TU    CN40        HT106       ; Set up RP to write 2 words
+CA SG100
+
+IA SG100
+100 TV    CN105       HT110       ; Set up RA to inc. by 2
+101 TU    CN42        HT105       ; Set up TU order to start at RW1
+102 TV    CN103       HT107       ; Start at GL17
+103 IJ    ER          HT105       ; Count down on n index
+104 MJ    0           HT113       ; Exit
+105 TU    30000       ER2         ; Complete SP order
+106 RP    0           HT110
+107 TP    ER2         30000
+110 RA    HT107       30000
+111 RA    HT105       CN17        ; Increase by 1 "u"
+112 MJ    0           HT103
+113 TV    HT107       RL1         ; Now HT 103 "v" holds next address in GL
+114 RS    HT107       CN103       ; Subtract GL17
+115 SA    CN41        0           ; Add 1007
+116 TP    CN          RL4         ; Zeroize RL4
+117 TV    A           RL4         ; And set it up (add. rel. 1000)
+120 RJ    PG114       PG          ; Execute PG coding
+121 TV    RL1         HT124
+122 RA    HT124       CN6         ; Increment by 14
+123 RP    30003       HT163       ; Insert XS3 "END OF OUTPUT" then go to conclusion
+124 TP    CN106       30000
+125 QT    CN20        A           ; No list -- how about a programmed Read?
+126 ZJ    HT151       HT127
+127 TP    CN          ER          ; No. prog. Read -- investigate auto-read
+130 TV    6           ER          ; Set up ER with #77 CW's
+131 TP    CN16        ER1         ; 77000 is 1st CW
+132 TU    6           HT136       ; Set up RP
+133 IJ    ER          HT135       ; Count down on index
+134 MJ    0           HT155       ; Exit -- no auto-read
+135 SP    ER1         0
+136 RP    0           BR1
+137 EJ    DL          HT140
+CA SG140
+
+IA SG140
+140 SN    Q           17
+141 SA    HT136       0
+142 SA    HT137       0
+143 TU    A           HT144
+144 TP    30000       Q
+145 QT    CN25        A           ; Inspect X
+146 ZJ    HT147       HT151       ; If zero, auto-read
+147 RA    ER1         CN1         ; No -- prepare to search for next CW
+150 MJ    0           HT133
+151 TV    CN102       RL1         ; Read coding -- prepare to gen. coding
+152 TP    CN13        RL4         ; Gen from GL11, add entr -> 1002
+153 RJ    PG114       PG          ; Execute PG coding
+154 MJ    0           HT163       ; Go to conclusion
+155 RP    30011       HT157       ; NO READ, NO LIST
+156 TP    CN55        GL11
+157 TV    CN7         GL          ; 22 -> GL "v"
+160 TV    CN4         GL1         ; 11 -> GL1 "v"
+161 TV    CN2         GL2         ; 3 -> GL2 "v"
+162 TV    CN4         FL1         ; 11 -> FL1 "v"
+163 TP    CN77        OP1         ; Conclusion -- parameter to Op
+164 RJ    OP          OP2
+165 MJ    0           ST          ; Exit
+166 0     0           0           ; Indicator word
+CA SG167
+
+IA PG
+0   SP    RL4         17          ; Add. entr. -> A "u"
+1   AT    CN43        ER          ; Add TP 20 0
+2   IJ    HT166       PG4         ; Or < 4 tapes?
+3   RS    ER          CN22        ; Yes, subtract 3 "u"
+4   RJ    RL3         RL          ; Store this running line
+5   TP    CN56        ER          ; 10 0 PR3
+6   RJ    RL3         RL1         ; Store this 10 line
+7   TP    CN57        ER          ; RJ 0 0
+10  RJ    RL3         RL          ; Store this running line
+11  TP    CN60        ER          ; 10 PR2 PR
+12  RJ    RL3         RL1         ; to output
+13  SP    CN          0           ; Clear A
+14  RJ    CS          CS1         ; -> Constant Pool
+15  TP    HT13        ER          ; SP 1(0) 0 to output
+16  TU    A           ER
+17  RJ    RL3         RL
+20  SP    RL4         0           ; Add entr. -> A "v"
+21  AT    CN44        ER          ; Add MS 0 1
+22  RJ    RL3         RL          ; Store this running line
+23  SP    RL4         17          ; Add entr. -> A "u"
+24  AT    CN45        ER          ; Add ZJ 1 1000
+25  RJ    RL3         RL          ; Store it
+26  SP    RL4         17          ; Entr. -> A "u"
+27  SA    RL4         0           ; and A "v"
+30  AT    CN46        ER          ; Add 45 77775 00001 (SJ line)
+31  RJ    RL3         RL          ; Store this (SJ line)
+32  SP    RL4         0           ; Entr. -> A "v"
+33  AT    CN47        ER          ; Add TJ --- 2
+34  SP    CN111       0           ; 11_10 -> A
+35  RJ    CS          CS1         ; -> Constant Pool
+36  TU    A           ER          ; TJ L(11) X + 2
+37  RJ    RL3         RL          ; Store this
+CA SG227
+
+IA SG227
+40  SP    RL4         0           ; Entr. -> A "v"
+41  AT    CN50        ER          ; Add 44 77777 77773 -> MJ line
+42  RJ    RL3         RL          ; Store it
+43  TP    CN51        ER          ; SP A 14
+44  RJ    RL3         RL          ; Store it
+45  SP    CN26        0           ; Rewind code -> A
+46  RJ    CS          CS1         ; -> C.P. (Constant Pool)
+47  TP    HT115       ER          ; SA --- 0
+50  TU    A           ER
+51  RJ    RL3         RL          ; Store it
+52  TP    CN34        ER          ; EF 0 A
+53  RJ    RL3         RL          ; Store it
+54  SP    RL4         17          ; Add entr. -> A "u"
+55  AT    CN52        ER          ; Add TP 6 0
+56  IJ    HT166       PG60        ; or less than 4?
+57  RS    ER          CN22        ; Yes -- subtract 3 "u"
+60  RJ    RL3         RL          ; Store it
+61  TP    CN56        ER          ; 10 0 PR3
+62  RJ    RL3         RL1         ; Store this 10 line
+63  SP    RL4         0           ; Add entr. -> A "v"
+64  AT    CN53        ER          ; Add 44 77777 77765 (=> MJ)
+65  RJ    RL3         RL          ; Store it
+66  IJ    HT166       PG70        ; How many tapes?
+67  MJ    0           PG77        ; < 4 -- jump
+70  TP    CN100       ER          ; AT --- GT3
+71  TU    ER1         ER          ; AT CW(Write param.) GT3
+72  RJ    RL3         RL          ; Store it
+73  TP    CN101       ER          ; RJ GT2 GT
+74  RJ    RL3         RL          ; Store it
+75  TP    CN54        ER          ; MJ 0 30000
+76  RJ    RL3         RL          ; Store it
+77  SP    RL4         17          ; Add entr. -> A "u"
+CA SG267
+
+IA SG267
+100 AT    CN21        ER          ; Add 0 2 13
+101 RJ    RL3         RL          ; Store it
+102 SP    RL4         17          ; Entr. -> A "u"
+103 AT    CN23        ER          ; Add 0 14 1
+104 RJ    RL3         RL          ; Store it
+105 TV    RL1         PG107       ; Extract address in GL list
+106 RP    30014       PG110       ; Insert Flex codes
+107 TP    CN63        30000
+110 RA    GL          CN11        ; Inc. GL "v" by 36_8
+111 RA    GL1         CN7         ; Inc. GL1 "v" by 22_8
+112 RA    GL2         CN6         ; Inc. GL2 "v" by 14_8
+113 RA    FL1         CN10        ; Inc. FL1 "v" by 33_8
+114 MJ    0           30000       ; Exit
+CA SG304
+
+IA RL
+0   RA    RL4         CN1
+1   TP    ER          30000
+2   RA    RL1         CN1
+3   MJ    0           30000
+4   0     0           0
+CA SG311
+
+IA CN
+0   0     0           0
+1   0     0           1
+2   0     0           3
+3   0     0           4
+4   0     0           11
+5   0     0           12
+6   0     0           14
+7   0     0           22
+10  0     0           33
+11  0     0           36
+12  0     0           77
+13  0     0           1002
+14  0     0           1024
+15  0     0           1042
+16  0     0           77000
+17  0     1           0
+20  0     2           0
+21  0     2           13
+22  0     3           0
+23  0     14          1
+24  0     37          2           ; RJ in "u"
+25  7     0           0
+26  2     200         0           ; General rewind
+27  2     200         10000       ; Rewind #1
+30  0     61616       16161       ; Breakpoint stop word
+31  74    20100       1005        ; Parameter to write 1 block from list buffer
+32  MS    0           0
+33  10    0           DA
+34  EF    0           A
+35  RJ    IW          IW
+36  10    3           2
+37  RP    30003       1005
+CA SG351
+
+IA SG351
+40  TP    30002       WB105
+41  RP    10024       1007
+42  TP    RW1         WB144
+43  TP    20          0
+44  MS    0           1
+45  ZJ    1           1000
+46  45    77775       00001
+47  TJ    0           2
+50  44    77777       77773
+51  SP    A           14
+52  TP    6           0
+53  44    77777       77765
+54  MJ    0           30000
+55  TP    1005        0
+56  10    0           PR3
+57  RJ    0           0
+60  10    PR2         PR
+61  MJ    0           1000
+62  0     1006        3
+63  45    47200       62204       ; cr up END delta
+64  03    26041       23406       ; OF delta RUN
+65  45    45000       00000       ; cr cr
+66  01    03041       22031       ; TO delta REW
+67  14    06220       41454       ; IND delta I /
+70  03    04013       01520       ; O delta TAPE
+71  24    04242       00104       ; S delta SET delta
+72  24    20121       70304       ; SERVO delta
+73  06    03041       40604       ; NO delta IN delta
+74  30    04051       40104       ; A delta HIT delta
+75  24    01301       20157       ; START down
+76  45    22140       10103       ; cr ditto
+77  0     GL          FL
+CA SG411
+
+IA SG411
+100 AT    0           GT3
+101 RJ    GT2         GT
+102 0     0           GL11
+103 0     0           GL17
+104 0     0           2
+105 0     0           CN104       ; L(2)
+106 30    50270       15131       ; END delta OF
+107 01    51676       65267       ; delta OUTPU
+110 66    22010       10101       ; T .
+111 0     0           13
+112 0     0           CN2         ; L(3)
+CA SG424
+END.

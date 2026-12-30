@@ -1,0 +1,519 @@
+# 1961 UNICODE Equation Generator No. 1 — Numbering & Sorting (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section IV.3, pp. 1193-1229
+
+RE UP421
+RE WA653
+
+RE VD2512
+RE VB2523
+RE VC2532
+RE VE2616
+RE VF2654
+RE VH2660
+RE VI2674
+RE VJ2752
+RE VK2760
+RE VL2770
+RE NT2774
+RE VM3003
+RE VN3013
+RE VO3020
+RE VP3033
+RE VQ3044
+RE VR3062
+RE VS3075
+RE VT3077
+RE VU3114
+RE VW3147
+RE VX3172
+RE VY3202
+RE VZ3220
+RE XA3226
+RE XB3230
+RE XC3236
+RE SR3244
+RE VA3324
+RE PR3351
+RE NS4351
+RE PL5351
+RE WL2242
+
+IA VD
+0   MJ    0           30000       ; Exit
+1   RP    13025       VD3         ; Clear variables
+2   TP    VC          VA
+3   TP    VC4         VA          ; Level bit
+4   RP    30004       VD6         ; Set list addresses
+5   TP    VC60        VA6
+6   TP    VC44        VY2         ; Add level ( to lists
+7   RJ    VY          VY1
+10  MJ    0           VE          ; -> beta
+CA VD11
+
+IA XA
+0   RA    VA6         VC1         ; Sym/wd list +1
+1   MJ    0           VE          ; -> beta
+CA XA2
+
+IA VE
+0   TU    VA6         VE1
+1   TP    30000       Q           ; Symbol -> Q
+2   QT    VC13        A
+3   EJ    VC13        VF          ; Ss. var. 77,76,75 -> VF
+4   EJ    VC14        VF2         ; Single operand -> VF2
+5   EJ    VC15        VH          ; LIB -> VH
+6   EJ    VC17        VI          ; POW'S -> VI
+7   QT    VC7         A           ; ( -> VJ
+10  EJ    VC42        VJ
+11  EJ    VC43        VK          ; ) -> VK
+12  TP    Q           A           ; CW -> A
+13  EJ    VC21        VJ          ; | (open) -> VJ
+14  EJ    VC22        VL          ; | (closed) -> VL
+15  EJ    VC40        VL
+16  EJ    VC23        VM          ; + -> VM
+17  EJ    VC24        VM
+20  EJ    VC25        VM          ; - -> VM
+21  EJ    VC26        VM
+22  EJ    VC27        VN          ; Unary - -> VN
+23  EJ    VC30        VN
+24  EJ    VC31        VO          ; , -> VO
+25  EJ    VC32        VP          ; = -> VP
+26  EJ    VC33        VQ          ; * -> VQ
+27  EJ    VC34        VQ
+30  EJ    VC35        VR          ; / -> VR
+31  EJ    VC36        VR
+32  EJ    VC37        VS          ; POW -> VS
+33  EJ    VC56        VS
+34  MJ    0           VT          ; Assume delta .
+CA VE35
+
+IA VF
+0   TP    VC          VY2         ; 0 ( -> lists
+1   RJ    VY          VY1
+2   RJ    VZ          VZ1         ; Subscripted variable to Processed List
+3   MJ    0           XA          ; -> alpha
+CA VF4
+
+IA VH
+0   TP    VA          Q           ; LIB? -> VH12
+1   QT    VA3         A
+2   ZJ    VH12        VH3         ; No
+3   QS    VC55        VA3         ; Set LIB
+4   TP    VC46        VY2         ; LIB ( -> lists
+5   RJ    VY          VY1
+6   RJ    VZ          VZ1         ; LIB -> Pro. List
+7   TP    VC          VY2         ; 0 ( -> lists
+10  RJ    VY          VY1
+11  MJ    0           XA          ; -> alpha
+12  TP    VC          VY2         ; 0 ( -> lists
+13  MJ    0           VH5
+CA VH14
+
+IA VI
+0   TP    VA          Q           ; POW this level? VI51
+1   QT    VA4         A
+2   ZJ    VI51        VI3         ; No
+3   QS    VC55        VA4         ; Set POW
+4   QT    VA3         A           ; LIB? -> VI34
+5   ZJ    VI34        VI6         ; No
+6   TP    VA11        A           ; Add 1 to count of last open
+7   ST    VC1         A
+10  TU    A           VI11
+11  TU    30000       VI12
+12  RA    30000       VC4
+13  TV    VA7         VI14        ; ) (count of one) -> Pro. List
+14  TP    VC5         30000
+15  RA    VA7         VC1         ; Increase add. of Pro. List
+16  TV    VA11        VI20        ; POW ( -> ( list
+17  TP    VC47        A
+20  AT    VA          30000
+21  RA    VA11        VC1         ; ( list +1
+22  TV    VA11        VI23        ; Add. of POW ( -> ( list
+23  TU    VI12        30000
+24  RA    VA11        VC1         ; ( list + 1
+25  RJ    VZ          VZ1         ; Sq. sqrt. etc. -> Pro. List
+26  RJ    VI26        VI27        ; Exit
+27  TP    VC          VW2         ; Close to POW (no clear)
+30  SP    VC47        0
+31  AT    VA          VW3
+32  RJ    VW          VW1
+33  MJ    0           XA          ; -> alpha
+34  TP    VC20        VW2         ; LIB: Close to LIB (clear)
+35  TP    VC46        A
+36  AT    VA          VW3
+37  RJ    VW          VW1
+40  TV    VA11        VI42        ; Change LIB to POW
+41  TP    VC47        A
+42  AT    VA          30000
+43  RA    VA11        VC2         ; ( List +2
+44  TN    VA          Q           ; Clear LIB
+45  QT    VA3         VA3
+46  TP    VA          Q           ; Set print term
+47  QS    VC55        VA2
+50  MJ    0           VI25        ; -> 26
+51  TP    VC          VW2         ; Close to POW
+52  TP    VC47        A
+53  AT    VA          VW3
+54  RJ    VW          VW1
+55  MJ    0           VI46        ; -> 27
+CA VI56
+
+IA VJ
+0   LQ    VA          1           ; Raise level
+1   TP    VC44        VY2         ; Add level and term ('s
+2   RJ    VY          VY1
+3   TP    VC45        VY2
+4   RJ    VY          VY1
+5   MJ    0           XA          ; -> alpha
+CA VJ6
+
+IA VK
+0   RJ    XB          XB1         ; Print term checker
+1   RJ    VB          VB1         ; Clear ind.
+2   TP    VC20        VW2         ; Close to level (clear) plus lower level
+3   TP    VC44        A
+4   AT    VA          VW3
+5   RJ    VW          VW1
+6   LQ    VA          43          ; Lower level
+7   MJ    0           XA          ; -> alpha
+CA VK10
+
+IA VL
+0   RJ    XB          XB1         ; -> Amb. term check
+1   RJ    VB          VB1         ; Clear ind.
+2   RJ    NT          NT1         ; Sym -> Pro. List
+3   MJ    0           VK2         ; Close to level (clear)
+CA VL4
+
+IA NT
+0   MJ    0           30000       ; Exit
+1   TP    VC          VW2         ; Close to level (no clear)
+2   TP    VC44        A
+3   AT    VA          VW3
+4   RJ    VW          VW1
+5   RJ    VZ          VZ1         ; Sym -> Processed List
+6   MJ    0           NT          ; Exit
+CA NT7
+
+IA VM
+0   RJ    XB          XB1         ; -> Ambiguous term checker
+1   RJ    VB          VB1         ; Clear
+2   RJ    NT          NT1         ; Close to level (no clear) sym -> Pro.
+3   TP    VC45        VY2         ; Term ( -> list
+4   RJ    VY          VY1
+5   MJ    0           XA          ; -> alpha
+CA VM6
+
+IA VN
+0   TP    VC          VY2         ; 0 ( -> lists
+1   RJ    VY          VY1
+2   RJ    VZ          VZ1         ; - -> Pro. List
+3   RJ    VY          VY1         ; 0 ( -> lists
+4   MJ    0           XA          ; -> alpha
+CA VN5
+
+IA VO
+0   RJ    XB          XB1         ; Amb. term checker
+1   TP    VC20        VW2         ; Close to level (clear)
+2   TP    VC44        A
+3   AT    VA          VW3
+4   RJ    VW          VW1
+5   TP    VC44        VY2         ; Add level & term ('s
+6   RJ    VY          VY1
+7   TP    VC45        VY2
+10  RJ    VY          VY1
+11  RJ    VB          VB1         ; Clear
+12  MJ    0           XA          ; -> alpha
+CA VO13
+
+IA VP
+0   TP    VC20        VW2         ; Close to level (clear)
+1   TP    VC44        A
+2   AT    VA          VW3
+3   RJ    VW          VW1
+4   TP    VC44        VY2         ; Add level & term ('s
+5   RJ    VY          VY1
+6   TP    VC45        VY2
+7   RJ    VY          VY1
+10  MJ    0           XA          ; -> alpha
+CA VP11
+
+IA VQ
+0   TP    VA          Q           ; LIB no -> 30
+1   QT    VA3         A
+2   ZJ    VQ3         VQ4
+3   QS    VC55        VA2         ; Set print term
+4   TN    VA          Q           ; Clear LIB, POW, /
+5   RJ    VB          VB3
+6   TP    VC          VW2         ; Close to term (no clear)
+7   TP    VC45        A
+10  AT    VA          VW3
+11  RJ    VW          VW1
+12  RJ    VZ          VZ1         ; * -> Pro. List
+13  TP    VC          VY2         ; 0 ( -> lists
+14  RJ    VY          VY1
+15  MJ    0           XA          ; -> alpha
+CA VQ16
+
+IA VR
+0   TP    VA          Q           ; / -> VR6 no
+1   QT    VA5         A
+2   ZJ    VR6         VR3
+3   QS    VC55        VA5         ; Set /
+4   QT    VA3         A           ; LIB no -> 33
+5   ZJ    VR6         VR7
+6   QS    VC55        VA2         ; Set print term
+7   TN    VA          Q           ; Clear LIB & POW
+10  QT    VA3         VA3
+11  QT    VA4         VA4
+12  MJ    0           VQ6         ; -> 19
+CA VR13
+
+IA VS
+0   RJ    VI26        VI          ; -> POW sect.
+1   MJ    0           XA          ; -> alpha
+CA VS2
+
+IA VT
+0   TP    VA16        Q           ; Print term no -> VT5
+1   QJ    VT2         VT5
+2   RJ    WA          WA2         ; Print WARNING, delta delta AMBIGUOUS TERMS.
+3   TP    XC          UP3
+4   RJ    UP2         UP
+5   TP    VC20        VW2         ; Close to level (clear)
+6   TP    VC44        A
+7   AT    VA          VW3
+10  RJ    VW          VW1
+11  RJ    VB          VB1         ; Clear
+12  RJ    VZ          VZ1         ; delta . -> Pro. List
+13  TP    VC60        VA6         ; Set address of no. list
+14  MJ    0           VU          ; -> numbering routine
+CA VT15
+
+IA XC
+0   40    XC1         5
+1   71    24545       03450       ; W A R N I N
+2   32    21010       12447       ; G , delta delta A M
+3   25    34326       75167       ; B I G U O U
+4   65    01663       05447       ; S delta T E R M
+5   17    65432       27777       ; ( S ) . 77 77
+CA XC6
+
+IA VU
+0   TP    VC6         VA14        ; Set ( no. = 1
+1   RS    VA7         VC1         ; Finished numbering -> SR No
+2   TJ    VC61        SR
+3   TU    A           VU4         ; Sym -> Q
+4   TP    30000       Q
+5   QT    VC7         A
+6   EJ    VC42        VU16        ; ( -> VU16
+7   EJ    VC43        VU23        ; ) -> VU23
+10  TU    VA10        VU11        ; No. -> A
+11  TP    30000       A
+12  TV    VA6         VU13        ; No. sym -> list
+13  AT    Q           30000
+14  RA    VA6         VC1         ; Address +1
+15  MJ    0           VU1
+16  QT    VC12        Q           ; Count -> Q
+17  SP    Q           17          ; Take nos. off list
+20  AT    Q           VA15
+21  RS    VA10        VA15
+22  MJ    0           VU1
+23  QT    VC12        A           ; Count -> A
+24  ST    VC4         VA15        ; Set index
+25  RA    VA10        VC1         ; Add nos. to list
+26  TV    VA10        VU27
+27  TP    VA14        30000
+30  RA    VA14        VC6         ; Increase highest no.
+31  IJ    VA15        VU25
+32  MJ    0           VU1
+CA VU33
+
+IA SR
+0   SP    VA6         0           ; No. to be sorted -> VA21
+1   ST    VC60        VA21
+2   TP    VC7         Q           ; Set n of repeat
+3   QS    VA21        SR4
+4   RP    30000       SR6         ; List negative
+5   TN    WL24        WL24
+6   TP    VC60        VA6         ; Address of no. list = WL24
+7   SP    VC61        0           ; Address of Sorted List -> VA7
+10  SA    VA21        0
+11  ST    VC1         VA7
+12  TV    A           SR13        ; 1st sym -> Sorted List
+13  TP    WL24        30000
+14  RA    VA6         VC1         ; No. List +1
+15  TU    A           SR23        ; # of nos. in Sorted List -> VA22
+16  TU    A           SR51
+17  ST    VC60        VA22
+20  TP    VC7         Q           ; Set n of repeat
+21  QS    VA22        SR24
+22  TU    VA7         SR25        ; Set address of Sorted List
+23  TP    30000       A           ; # -> A
+24  RP    20000       SR35        ; largest # yet -> SR35 No
+25  TJ    30000       SR26
+26  TU    SR24        VA24        ; j n -> VA24
+27  LQ    Q           17          ; r - 1 -> VA12
+30  SP    VA24        0
+31  SS    Q           0
+32  ST    VC3         VA12
+33  AT    VC52        SR43        ; Set repeat to move back nos.
+34  MJ    0           SR40
+35  TP    VC7         Q           ; Set to move back all nos.
+36  QS    SR24        SR43
+37  QS    SR24        VA12        ; r - 1 = all nos.
+40  SP    VC54        0           ; TP 0 0
+41  SA    VA7         0           ; TP SL+ SL+
+42  ST    VC4         SR44        ; TP SL+ (SL+) -1
+43  RP    30000       SR45        ; Move nos. back
+44  TP    30000       30000
+45  LQ    VA12        25          ; r - 1 -> V address
+46  SP    SR44        0           ; TP no. L+ (SL+) + r - 1
+47  SA    Q           0
+50  TV    A           SR51
+51  TP    30000       30000
+52  RS    VA7         VC1         ; Sorted list address -1
+53  TJ    VC50        SR55        ; Done -> SR55 no
+54  MJ    0           SR14        ; -> SR14
+55  TU    SR4         SR56        ; Set n of repeat
+56  RP    0           VD          ; Exit
+57  TN    PR          WL4         ; Change to positive
+CA SR60
+
+IA VY
+0   MJ    0           30000       ; Exit
+1   MJ    0           VY3         ; Start
+2   0     0           0           ; Type of ( to add (no level)
+3   TV    VA7         VY4         ; ( -> Processed List
+4   TP    VC42        30000
+5   TV    VA11        VY7         ; Code word -> ( list (count zero)
+6   TP    VY2         A
+7   AT    VA          30000
+10  RA    VA11        VC1
+11  TV    VA11        VY12        ; Address -> ( list
+12  TU    VA7         30000
+13  RA    VA7         VC1         ; Pro. List +1
+14  RA    VA11        VC1         ; ( list + 1
+15  MJ    0           VY          ; Exit
+CA VY16
+
+IA VZ
+0   MJ    0           30000       ; Exit
+1   TU    VA6         VZ3         ; Sym -> Pro. List
+2   TV    VA7         VZ3
+3   TP    30000       30000
+4   RA    VA7         VC1         ; Pro. List +1
+5   MJ    0           VZ          ; Exit
+CA VZ6
+
+IA VW
+0   MJ    0           30000       ; Exit
+1   MJ    0           VW4         ; Start
+2   0     0           0           ; - Take off list, + leave on
+3   0     0           0           ; Code of ( and level
+4   TV    VA7         VW5         ; ) -> Pro. List (count zero)
+5   TP    VC43        30000
+6   TU    VA11        VW10        ; Code of ( -> A
+7   RS    VW10        VC57
+10  TP    30000       A
+11  EJ    VW3         VW15        ; = - VW15 no
+12  RJ    VX          VX1         ; ( +1 and ) + 1
+13  RS    VA11        VC2         ; Take ( off list
+14  MJ    0           VW6         ; Return
+15  RJ    VX          VX1         ; ( +1 and ) + 1
+16  TP    VW2         Q           ; Delete from list no -> VW21
+17  QJ    VW20        VW21
+20  RS    VA11        VC2         ; Clear ( from list
+21  RA    VA7         VC1         ; Add. of Pro. List +1
+22  MJ    0           VW          ; Exit
+CA VW23
+
+IA VX
+0   MJ    0           30000       ; Exit
+1   TU    VW10        VX3         ; Increase count on open
+2   RA    VX3         VC3
+3   TU    30000       VX4
+4   RA    30000       VC4
+5   TU    VA7         VX6         ; Increase count on closed
+6   RA    30000       VC4
+7   MJ    0           VX          ; Exit
+CA VX10
+
+IA VB
+0   MJ    0           30000       ; Exit
+1   TN    VA          Q
+2   QT    VA2         VA2         ; P.T.
+3   QT    VA3         VA3         ; LIB
+4   QT    VA4         VA4         ; POW
+5   QT    VA5         VA5         ; DIVIDE
+6   MJ    0           VB          ; Exit
+CA VB7
+
+IA XB
+0   MJ    0           30000       ; Exit
+1   TP    VA          Q           ; Ambiguity no -> exit
+2   QT    VA2         A
+3   ZJ    XB4         XB
+4   TP    VC20        VA16        ; Set indicator
+5   MJ    0           XB          ; Exit
+CA XB6
+
+IA VC
+0   0     0           0           ; Zero
+1   0     1           1           ; One
+2   0     2           2           ; Two
+3   0     1           0           ; One in u
+4   0     0           1           ; One in v
+5   0     2           1           ; ) count of 1
+6   0     1           0           ; ( numbering bit
+7   0     07777       0           ; Sort
+10  0     0           0           ; NP routine
+11  0     0           07777
+12  0     0           77777
+13  0     0           70000       ; Sub. var.
+14  0     0           60000       ; Single operand
+15  0     0           50000       ; LIB
+16  0     0           40000       ; Pseudo Op.
+17  0     0           10000       ; POW'S
+20  40    0           0           ; Close off bit indicator
+21  0     0           10          ; | (open)
+22  0     0           12          ; | (closed) floating
+23  0     0           20          ; Fl. +
+24  0     0           21          ; Fx. +
+25  0     0           30          ; Fl. -
+26  0     0           31          ; Fx. -
+27  0     0           32          ; Fl. Unary -
+30  0     0           33          ; Fx. Unary -
+31  0     0           40          ; ,
+32  0     0           50          ; =
+33  0     0           60          ; Fl. *
+34  0     0           61          ; Fx. *
+35  0     0           70          ; Fl. /
+36  0     0           71          ; Fx. /
+37  0     0           100         ; POW
+40  0     0           13          ; | (closed) fixed
+41  0     0           120         ; delta .
+42  0     1           0           ; (
+43  0     2           0           ; )
+44  1     0           0           ; Level
+45  2     0           0           ; Term
+46  3     0           0           ; LIB
+47  4     0           0           ; POW
+50  0     PR1         PR1         ; Sort
+51  0     PR1000      PR1000      ; Limit of Processed List
+52  RP    30000       SR45        ; Sort routine
+53  0     0           2           ; NP3 and NP32
+54  TP    0           0           ; Sort
+55  77    77777       77777
+56  0     0           101         ; POW (int.)
+57  0     2           0           ; 2 in u
+60  0     WL24        WL24        ; Sym/wd and No. Lists
+61  0     PR          PR          ; Processed and Sorted Lists
+62  0     NS          NS          ; Number of Symbol List
+63  0     PL          PL          ; Parenthesis List
+CA VC64
+
+IA VA
+0   0     0           1           ; Level bit
+CA VA25
+END.

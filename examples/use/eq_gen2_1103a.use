@@ -1,0 +1,1678 @@
+# 1961 UNICODE Equation No. 2 — Redundancy Check Phase (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section IV.3, pp. 1297-1351
+
+# General Subroutines (resident in core)
+RE UP421
+RE EP537
+RE BQ632
+RE WA653
+RE CW1211
+RE LR1465
+
+# Input from Translation
+RE SL2242
+
+# Program Regions
+RE BB2512
+RE SS2544
+RE ER2614
+RE SO2633
+RE SP2715
+RE SQ2757
+RE ST3010
+RE LJ3064
+RE LK3111
+RE LL3133
+RE LM3161
+RE LN3210
+RE IP3236
+RE IQ3300
+RE IR3335
+RE IS3375
+RE FD3454
+RE FP3513
+RE PO3544
+RE MO3570
+RE NO3617
+RE DO3651
+RE FN3700
+RE NF4014
+RE NE4041
+RE EE4051
+RE EF4110
+RE EG4152
+RE EH4206
+
+# Subroutines
+RE VC4246
+RE VS4317
+RE PN4404
+RE RR4502
+RE RS4562
+RE OS4610
+RE FS4624
+RE BR4642
+RE LQ4654
+RE LA4703
+RE ES4726
+RE DS4746
+RE PR4755
+RE EK4764
+RE PP5012
+RE SR5023
+
+# Constants & Control Tables
+RE FC5051
+RE RC5174
+RE TO5227
+RE IA5233
+RE LV5245
+RE LS5257
+
+# Temporaries & Lists
+RE WT5306
+RE CT5315
+RE RA5550
+RE XQ5561
+RE XA5761
+RE RL6161
+RE EL6261
+RE FL7161
+RE BL7361
+RE DL40102
+
+# Setup Redundancy Check Phase (PX 1790 Vol. III, p. 1300)
+IA BB
+0   MJ    0           30000       ; Exit-Redundancy Phase
+1   TP    IA          RA          ; Preset Running Add. in Operand List
+2   TP    IA1         RA1         ; Preset Running Add. in Op. File 1 item
+3   TP    IA2         RA2         ; Preset Running Add. in "Q" List
+4   TP    IA3         RA3         ; Preset Running Add. in "A" List
+5   TP    IA4         RA4         ; Preset Running Add. in Expanded List
+6   TP    IA4         RA5         ; Preset Dummy Tally for Expanded List
+7   TP    IA5         RA6         ; Preset Partial Result counter
+10  TP    IA6         RA7         ; Preset Running Tally #lines in Running prog. +1000
+11  TP    IA7         RA10        ; Preset Running Add. in Red. P.R. List
+12  TU    IA10        SS3         ; Preset Running Add. in Sorted List -> Initial Add.
+13  TP    SL1         EL1         ; Line Number to 2nd Word of Expanded List
+14  SP    SL3         17          ; Callword to "u" of A
+15  TP    A           EL          ; Callword to "u" of 1st word in Exp. List
+16  AT    FC23        FL          ; Callword to 1st line Op. File 1 item
+17  TP    FC          FL1         ; Zeroize 2nd line Op. File 1 Item
+20  TU    6           DS1         ; jn from f_6 to "u" of RP to search Dim. List
+21  TP    FC          CT7         ; Preset increment (I) to Zero
+22  TP    FC          CT          ; Preset Crc to Zero
+23  TP    FC          CT1         ; Preset Crpt to Zero
+24  TP    FC          CT2         ; Preset Crct to Zero
+25  TP    FC          WT          ; Zeroize Temp 0
+26  TP    FC          WT1         ; Zeroize Temp 1
+27  TP    FC          CT11        ; Zeroize index Counter (C_1)
+30  TP    FC          CT12        ; Zeroize index Counter (C_2)
+31  MJ    0           SS
+CA BB32
+
+# Check Symbol from Sorted List (PX 1790 Vol. III, p. 1301)
+IA SS
+0   TP    FC          CT10        ; Zeroize condition Indicator
+1   TP    FC32        Q           ; Mask for "v" to "Q"
+2   RA    SS3         FC2         ; Adv. add. in Sorted List -> Add. next symbol
+3   QT    30000       A           ; Symbol from Sorted List -> "v" of "A"
+4   TP    A           WT3         ; Symbol -> "v" of WT3
+5   TJ    FC112       SS11        ; 50000 > Symbol? (Is this operation Symbol?)
+6   TJ    FC43        LJ3         ; 61000 > Symbol? (Is this Library Symbol?)
+7   TJ    FC61        SQ14        ; 75000 > Symbol? (Is this Non-sub Var. or Const. Sym?)
+10  MJ    0           SO          ; Subscripted Variable Symbol (77___, 76___, or 75___)
+11  LQ    A           17          ; Symbol -> "u" of Q
+12  QT    FC114       A           ; Mask rightmost 4 octal digits to "u" of A
+13  AT    FC113       A           ; Form MJ 0[symbol] 00000
+14  RP    30031       SS47        ; Search List for Operation Symbol
+15  TJ    SS16        SS16        ; Jump according to symbol
+16  MJ    12          FN2         ; Floating Point Absolute Value
+17  MJ    13          NF2         ; Fixed Point Absolute Value
+20  MJ    20          FP          ; Floating Point Plus
+21  MJ    21          PO          ; Fixed Point Plus
+22  MJ    30          FD7         ; Floating Point Subtract
+23  MJ    31          NO          ; Fixed Point Subtract
+24  MJ    32          FN          ; Floating Point Unary Minus
+25  MJ    33          NF          ; Fixed Point Unary Minus
+26  MJ    50          SS          ; =
+27  MJ    52          SS          ; By
+30  MJ    60          FP2         ; Floating Point Multiply
+31  MJ    61          MO          ; Fixed Point Multiply
+32  MJ    70          FD          ; Floating Point Divide
+33  MJ    71          DO          ; Fixed Point Divide
+34  MJ    100         LJ          ; General "POWER"
+35  MJ    101         LJ2         ; |POW| > 63 or |Non-integral POW| < 63
+36  MJ    120         EE          ; Storage Operator (space-period)
+37  MJ    3077        IQ14        ; Integral Power (4 to 63)
+40  MJ    3177        IQ16        ; Integral Power (-4 to -63)
+41  MJ    4000        IP          ; Integral Power (3)
+42  MJ    4100        IP2         ; Integral Power (-3)
+43  MJ    5000        IP11        ; Integral Power (2)
+44  MJ    5100        IP13        ; Integral Power (-2)
+45  MJ    6000        IP22        ; Power (1/2)
+46  MJ    6100        IP24        ; Power (-1/2)
+47  MJ    7100        IQ          ; Integral Power (-1)
+CA SS50
+
+# End Redundancy Phase (PX 1790 Vol. III, p. 1302)
+IA ER
+0   TP    RA7         A           ; Initial Relative constant Running Address to "A"
+1   TJ    LV7         ER6         ; Number Lines in object program body <= 1001_8?
+2   RJ    WA          WA1         ; No; Type sentence Number
+3   TP    TO          UP3         ; Codeword to Alarm Print
+4   RJ    UP2         UP          ; Alarm; SENTENCE ____ TOO LONG.
+5   MJ    0           BQ6         ; Rewind Tapes and Stop
+6   RS    RA2         IA2         ; #Entries "Q" List to "u" and "v" of "A"
+7   AT    FC110       RA          ; jn for "Q" List Search to Generation Input
+10  RS    RA3         IA3         ; #Entries "A" List to "u" and "v" of "A"
+11  AT    FC110       RA1         ; jn for "A" List Search to Generation Input
+12  RS    RA10        IA7         ; #Redundancy Temps to "u" and "v" of "A"
+13  AT    FC110       RA2         ; jn for Redundant Partial Result Search to Gen. Inp.
+14  TP    FC107       RA3         ; Initial Relative Running Address to Gen. Input
+15  TP    IA11        RA10        ; Initial Address in Expanded List +2 to Gen. Input
+16  MJ    0           BB
+CA ER17
+
+# Subscript Operator (77___ callword) (PX 1790 Vol. III, pp. 1303-1305)
+IA SO
+0   TP    A           WT1         ; 7___ symbol to "v" of working Temp #1
+1   RJ    ES          ES12        ; Advance "D" to available dummy inst. address
+2   TV    A           WT4         ; Address of dummy inst. to "v" of Temp 4
+3   TV    A           SO4         ; Address for dummy inst. to "v" of NI
+4   TP    RC1         30000       ; Dummy "sub" instruction to Dummy List (D)
+5   TP    WT3         A           ; 7___ type symbol to "A"
+6   TJ    FC53        ST          ; Symbol 77___ ? (i.e. 77000 > A)
+7   RJ    FS          FS1         ; Yes, store symbol in Op. File 1.
+10  TP    WT3         A           ; 77___ type symbol to "A"
+11  RJ    DS          DS1         ; Search Dimension List for symbol (Address of next word in "u" of A)
+12  TU    A           SO13        ; Address of modulus to "u" of next inst.
+13  TU    30000       WT          ; Modulus to "u" of Temp 0
+14  SP    WT          71          ; Modulus to "v" of A_R
+15  RJ    CW          CW1         ; Store modulus in constant pool (callword in "u" of A)
+16  TV    SO4         SO17        ; Address of Dummy inst. in Dummy List (D) to "v" of NI
+17  TU    A           30000       ; Callword of Modulus to "u" of Dummy instruction
+20  TU    SO13        SO21        ; Address of # S.S. to "u" of NI
+21  TV    30000       CT11        ; # of subscripts to index counter C_1
+22  TP    FC1         A           ; 1 in "v" to "A"
+23  EJ    CT11        SQ          ; # Subscripts = one?
+24  TV    SO4         SO25        ; Address of dummy instruction to "v" of NI
+25  TV    CT11        30000       ; # Subscripts to "v" of dummy instruction
+26  SP    CT11        17          ; # Subscripts to "u" of "A"
+27  AT    CT11        Q           ; # Subscripts to "u" and "v" of Q
+30  RS    RA          Q           ; Decrease add. in Operand List (beta) by #S.S. in "u" and "v"
+31  RJ    BR          BR2         ; Has beta decreased beyond lower limit.
+32  TU    A           SO40        ; Address of first s.s. to "u" of TP
+33  TV    RC31        SO42        ; Preset switch for multiplier in "v"
+34  TU    SO13        SO46        ; Preset address of multiplier
+35  RS    CT11        FC1         ; Decrease index counter by 1 in "v"
+36  RJ    ES          ES12        ; Advance D to next address in Dummy List
+37  TV    A           SO40        ; Address for subscript in Dummy List to "v" of NI
+40  TP    30000       30000       ; Subscript from Operand List to Dummy List in "v"
+41  RA    SO40        FC2         ; Advance address to next s.s. in Operand List
+42  IJ    CT11        30000       ; All subscripts transferred to Dummy List?
+43  MJ    0           SP          ; Yes
+44  TV    RC32        SO42        ; Preset switch for multiplier in "u"
+45  RA    SO46        FC2         ; Advance "u" of NI by one (Add. of Mult.)
+46  TV    30000       WT1         ; Multiplier to "v" of working Temp.
+47  TP    WT1         A           ; Multiplier to "v" of A
+50  RJ    CW          CW1         ; Store multiplier in constant pool (callword in "u" of A)
+51  TV    SO40        SO52        ; Address of subscript in Dummy List to "v" of NI
+52  TU    A           30000       ; Multiplier to Dummy List with Corres. Subscript
+53  MJ    0           SO36
+54  TU    SO46        SO55        ; Address of Multiplier in Dim. List to "u" of NI
+55  TU    30000       WT          ; Multiplier to "u" of Working Temp.
+56  SP    WT          25          ; Multiplier to "v" of A_l
+57  LT    0           A           ; Multiplier to "v" of A_r
+60  TV    RC31        SO42        ; Preset switch for multiplier in "v"
+61  MJ    0           SO50
+CA SO62
+
+IA SP
+0   SP    SO4         17          ; Address of Dummy Inst. to "u" of A
+1   TU    A           SP2         ; Address of Dummy Inst. to "u" of NI
+2   TP    30000       A           ; Dummy inst to A
+3   TV    A           CT11        ; # Subscripts to index counter C_1
+4   TV    A           CT12        ; # Subscripts to index counter C_2
+5   RJ    ES          ES1         ; Search Expanded List for Redundancy
+6   SJ    SP22        SP7         ; Is dummy inst. redundant? yes to SP7
+7   TP    FC35        Q           ; Mask for "u" and "v" to "Q"
+10  SS    FC2         0           ; Add. of prev. entry in Exp. List to "u" of A
+11  TU    A           SP20        ; Add. of prev. entry in Expanded List to "u" of QT
+12  TU    SP2         SP21        ; Add. of Dummy inst. to "u" of EJ
+13  IJ    CT11        SP16        ; All subscripts compared for redundancy?
+14  RA    SP20        FC2         ; Yes
+15  MJ    0           SQ20
+16  RA    SP20        FC2         ; Adv. "u" of QT -> Add. of next s.s. in Exp. List
+17  RA    SP21        FC2         ; Adv. "u" of EJ -> Add. of next s.s. in Dummy List
+20  QT    30000       A           ; Subscript from Expanded List -> A
+21  EJ    30000       SP13        ; S.S. in Dummy List = S.S. in Expanded List?
+22  TP    CT12        A           ; # Subscripts -> A
+23  EJ    FC23        SP26        ; # Subscripts = 2?
+24  EJ    FC57        SP31        ; # Subscripts = 3?
+25  MJ    0           SP34        ; Assume four subscripts
+26  RA    RA7         FC24        ; Adv. Nrp by 3
+27  TP    FC6         CT10        ; Set Cond. Ind. -> 2 (2 subs w/s.s. not in A)
+30  MJ    0           SP36
+31  RA    RA7         FC25        ; Adv. Nrp by 4
+32  TP    FC10        CT10        ; Set Cond. Ind. -> 4 (3 subs. w/s.s. not in A)
+33  MJ    0           SP36
+34  RA    RA7         FC26        ; Adv. Nrp by 5
+35  TP    FC70        CT10        ; Set Cond. Ind. -> 6 (4 subs. w/s.s. not in A)
+36  SP    RA5         17          ; Add. of last entry in Exp. List -> "u" of A
+37  TU    A           SR          ; Address of Last Subscript -> "u" of TV
+40  MJ    0           SQ12
+CA SP41
+
+IA SQ
+0   RJ    BR          BR1         ; Decrease address in Operand List (beta) by 1 in "u" and "v"
+1   TU    RA          SQ3         ; Address of last operand in Oper. List -> "u" of TV
+2   TV    SO4         SQ3         ; Address of Dummy instruction -> "v" of NI
+3   TV    30000       30000       ; Subscript -> "v" of dummy instruction
+4   SP    SO4         17          ; Address of Dummy inst. -> "u" of A
+5   TU    A           SQ6         ; Address of Dummy inst. -> "u" of NI
+6   TP    30000       A           ; Dummy instruction -> A
+7   RJ    ES          ES1         ; Search Expanded List for redundancy
+10  SJ    SQ26        SQ20        ; Is dummy inst. = prev. entry in Expanded List?
+11  TU    SQ6         SR          ; Address of dummy inst. -> "u" of TV
+12  RJ    SR25        SR          ; P.R. Value -> Oper. List and Exp. List; Cond. Ind. -> Exp. List
+13  TP    FC3         CT7         ; Set increment (I) -> one in "u" and "v"
+14  TV    RA          SQ15        ; Available address in Operand List (beta) -> "v" of NI
+15  TP    WT3         30000       ; Operand Symbol -> Operand List
+16  RJ    BR          BR4         ; Advance address in Operand List (beta) by 1 in "u" and "v"
+17  MJ    0           SS          ; Return to pick up next symbol in Sorted List
+20  TP    RA4         RA5         ; Set D = gamma (delete Dummy List from Expanded List)
+21  RJ    RS          RS1         ; Redundant P.R. -> Operand List and Red. P.R. List
+22  SJ    SQ23        SQ24        ; Was P.R. previously entered in Redundant P.R. List?
+23  TP    WT1         A           ; No, Redundant Partial Result to A
+24  RJ    LA          LA1         ; Redundant P.R. in "A" List? (If yes, advance Nrp by one)
+25  MJ    0           SQ14
+26  RA    RA7         FC4         ; Advance Nrp by 2
+27  TP    FC          CT10        ; Set Cond. Ind. -> zero (1 subs. w/s.s. not in A)
+30  MJ    0           SQ11
+CA SQ31
+
+IA ST
+0   TJ    FC60        ST45        ; Symbol 76___ ? (i.e. 76000 > A)
+1   TP    FC73        Q           ; Mask for 3rd octal digit of "v" -> Q
+2   QT    WT3         CT11        ; #s.s. -> 3rd octal digit of "v" of Counter C_1
+3   LQ    CT11        36          ; #s.s. -> "v" of index counter C_1
+4   TP    FC74        Q           ; Mask for rightmost 2 octal digits of "v" -> Q
+5   QT    WT3         A           ; Mask Rel. Location in Ps. Op. Input from 76___ callword
+6   AT    LV11        WT2         ; Add callword of pseudo op. input region (63000)
+7   SA    CT11        17          ; Callword of Modulus Location -> "u" of A
+10  TV    SO4         ST11        ; Preset address of Dummy Instruction in Dummy List (D)
+11  TU    A           30000       ; Callword of Modulus Location -> "u" of Dummy Inst.
+12  TP    FC1         A           ; 1 in "v" -> A
+13  EJ    CT11        SQ          ; #s.s. = 1? yes to SQ
+14  TV    SO4         ST15        ; Add of Dummy Inst. -> "v" of NI
+15  TV    CT11        30000       ; #s.s. -> "v" of Dummy Inst.
+16  SP    CT11        17          ; #s.s. -> "u" of A
+17  AT    CT11        Q           ; #s.s. -> "u" and "v" of Q
+20  RS    RA          Q           ; Decrease address in Operand List (beta) by #s.s. in "u" and "v"
+21  RJ    BR          BR2         ; Has beta decreased beyond Lower Limit
+22  TU    A           ST32        ; Address of first s.s.
+23  RS    CT11        FC1         ; Reduce "v" of index counter (#s.s.) by one
+24  SP    WT2         17          ; Callword of Location of Subs. Variable to "u" of A
+25  TU    A           WT          ; Callword to working temp.
+26  IJ    CT11        ST30        ; All subscripts but one transferred to Dummy List
+27  MJ    0           ST40        ; Yes
+30  RJ    ES          ES12        ; Advance D -> next address in Dummy List
+31  TV    A           ST32        ; Address for subscript in Dummy List -> "v" of NI
+32  TP    30000       30000       ; Subscript to Dummy List in "v"
+33  RA    WT          FC2         ; Adv. "u" of working temp by one -> Add. of next mult.
+34  TV    ST32        ST35
+35  TU    WT          30000       ; Callword of Multiplier Location to Dummy List
+36  RA    ST32        FC2         ; Adv. "u" address of TP -> next s.s. in Operand List
+37  MJ    0           ST26
+40  RJ    ES          ES12        ; Advance D -> next address in Dummy List
+41  TV    A           ST43        ; Address for s.s. in Dummy List -> "v" of TP
+42  TU    ST32        ST43        ; Address of s.s. in Oper. List -> "u" of TP
+43  TP    30000       30000       ; Last s.s. -> Dummy List (no multiplier)
+44  MJ    0           SP
+45  TP    FC74        Q           ; Mask for rightmost 2 octal digits of "v" -> Q
+46  QT    A           A           ; Location index in Dummy region from 75100 Cw -> A_v
+47  AT    LV10        WT2         ; Add callword for function input region (62000)
+50  SA    FC1         17          ; Callword of Modulus Location -> "u" of A
+51  TV    SO4         ST52        ; Preset Address of dummy "sub" inst. in Dummy List (D)
+52  TU    A           30000       ; Callword of Modulus -> "u" of dummy inst.
+53  MJ    0           SQ
+CA ST54
+
+# Library Operator (PX 1790 Vol. III, pp. 1309-1313)
+IA LJ
+0   TP    FC64        WT3         ; "Gen. Pow." callword (50012) -> "v" of symbol Temp.
+1   MJ    0           LJ3
+2   TP    FC67        WT3         ; "Var. Exp." CW (50022) -> "v" of symbol temp.
+3   TP    FC3         CT3         ; Set Trp -> one (count transfer of control) in "u" and "v"
+4   TP    FC          CT4         ; Set Trc -> Zero
+5   TP    FC3         CT5         ; Set Trpt -> one (count 10 line for transfer of cont.)
+6   TP    FC          CT6         ; Set Trct -> Zero
+7   TP    RC4         WT5         ; Dummy inst -> working temp.
+10  TU    FC          WT5         ; Zero -> "u" of dummy inst.
+11  TV    WT3         WT5         ; Lib CW -> "v" of dummy inst.
+12  RJ    ES          ES12        ; Adv. "D" to available dummy inst address
+13  TV    A           WT4         ; Add of dummy inst. -> "v" working temp.
+14  TV    A           LJ15        ; Add. of dummy inst. -> "v" of TP
+15  TP    WT5         30000       ; Dummy inst. w/callword -> Dummy List
+16  TP    FC30        Q           ; Mask for rightmost octal digit of "v" -> Q
+17  QT    WT3         CT11        ; #Arguments -> index counter C_1
+20  TP    CT11        CT12        ; #Arguments -> index counter C_2
+21  TV    RC15        LL6         ; Set switch N to N2
+22  TV    RC13        LM24        ; Set switch S to S1
+23  IJ    CT12        LK          ; All arguments transferred -> Dummy List
+24  MJ    0           LM
+CA LJ25
+
+IA LK
+0   RJ    BR          BR1         ; Decrease Add. in Oper. List by 1 in "u" and "v"
+1   TU    RA          LK2
+2   SP    30000       17          ; Arg. -> "u" of A
+3   TP    A           WT5         ; Arg. -> "u" of temp. 5
+4   TP    FC54        A           ; 74777 -> "u" of A
+5   TJ    WT5         LL3         ; Is arg. subscripted? No to LK6
+6   SP    RA6         17          ; P.R. counter -> "u" of A
+7   TU    WT5         WT          ; Operand -> "u" of working temp.
+10  EJ    WT          LL          ; Operand = P.R. counter? (oper in Q)
+11  TP    FC103       Q           ; No
+12  QT    WT5         A
+13  EJ    FC101       LK17        ; Operand 61___Type?
+14  RA    CT3         FC3         ; No - adv. Trp by one in "u" and "v"
+15  RA    CT5         FC3         ; Adv. Trpt by one in "u" and "v"
+16  MJ    0           LL22
+17  RA    WT5         FC115       ; Adv. indicator by 33_8 in op. code
+20  RA    CT3         FC4         ; Adv. Trp by two in "u" and "v"
+21  MJ    0           LK15
+CA LK22
+
+IA LL
+0   RA    WT5         FC5         ; Set indicator to 1 in op. code (oper in Q)
+1   TV    RC12        LM24        ; Set switch S to S2
+2   MJ    0           LK14
+3   RJ    BR          BR1         ; Dec. add. in Oper. List by 1 in "u" and "v"
+4   TU    RA          LL5
+5   TV    30000       WT5         ; Subscript -> "v" of Arg. word
+6   RJ    LL6         30000       ; Switch N
+7   TP    FC56        A           ; 76777 -> "u" of A
+10  TU    WT5         WT          ; Oper. -> "u" of working temp.
+11  TJ    WT          LL16        ; Operand 77___ type?
+12  RA    CT3         FC25        ; Adv. Trp by 4 in "u" and "v"
+13  RA    CT5         FC3         ; Adv. Trpt by 1 in "u" and "v"
+14  RA    WT5         FC6         ; Adv. ind. by 2 in op. code (75___ or 76___ type arg.)
+15  MJ    0           LL22
+16  RA    CT3         FC24        ; Adv. Trp by 3
+17  RA    CT4         FC3         ; Adv. Trc by 1
+20  RA    CT6         FC3         ; Adv. Trct by 1
+21  RA    WT5         FC10        ; Adv. indicator by 4 in op. code (77___ type arg.)
+22  RJ    ES          ES12        ; Adv. "D" to avail. Dummy inst. Add.
+23  TV    RA5         LL24        ; Add. for Arg. word in Dummy List -> "v" of NI
+24  TP    WT5         30000       ; Arg. word -> Dummy List
+25  MJ    0           LJ23
+CA LL26
+
+IA LM
+0   SP    WT4         17          ; Add. of Dummy inst. to "u" of A
+1   TU    A           LM2         ; Add. of Dummy Inst. to "u" of NI
+2   TP    30000       A           ; Dummy inst. to A
+3   RJ    ES          ES1         ; Search Exp. List for Redundancy
+4   SJ    LM17        LM5         ; Is dummy inst. redundant? yes to LM5
+5   TU    A           LM12        ; Preset address in Expanded List of first argument
+6   TU    LM2         LM15        ; Preset address of dummy library instruction
+7   TP    FC35        Q           ; Mask for "u" and "v" to Q
+10  IJ    CT11        LM12        ; All arguments compared for redundancy?
+11  MJ    0           LM25
+12  QT    30000       WT2         ; Argument from Expanded List to temp. 2
+13  RA    LM12        FC2         ; Advance to next argument in Expanded List
+14  RA    LM15        FC2         ; Advance to next argument in Dummy List
+15  QT    30000       A           ; Argument from Dummy List to A
+16  EJ    WT2         LM10        ; Arg. in Dummy List = Arg. in Expanded List
+17  TP    RA5         RA4         ; Set gamma = D (add Dummy List to Expanded List)
+20  RA    RA7         CT3         ; Adv. Nrp by Trp
+21  RA    CT          CT4         ; Adv. Crc by Trc
+22  RA    CT1         CT5         ; Adv. Crpt by Trpt
+23  RA    CT2         CT6         ; Adv. Crct by Trct
+24  MJ    0           30000       ; Switch S
+25  TP    LM12        A           ; Address of redundant partial result to "u" of A
+26  MJ    0           LN21
+CA LM27
+
+IA LN
+0   RA    RA7         CT7         ; Adv. Nrp by Increment (I)
+1   MJ    0           LN5
+2   RJ    LQ          LQ7         ; Enter P.R. in "Q" List
+3   MJ    0           LN5
+4   RJ    LA          LA6         ; Enter P.R. in "A" List
+5   TP    FC3         CT7         ; Set increment (I) -> one in "u" and "v"
+6   RJ    PP10        PP          ; Enter current P.R. in Oper. List and Exp. List
+7   TP    WT3         A           ; Lib. callword -> A
+10  RJ    FS          FS1         ; Enter Lib. callword in Op. File 1
+11  MJ    0           LN23
+12  TV    WT5         WT1         ; Subscript -> "v" of working temp.
+13  TP    RA6         A           ; P.R. counter -> A
+14  EJ    WT1         LN16        ; P.R. counter = subscript?
+15  MJ    0           LL7
+16  TV    RC14        LM24        ; Set S to S3
+17  RA    WT5         FC5         ; Set indicator -> 1 in op. code (s.s. in A)
+20  MJ    0           LL7
+21  TP    RA4         RA5         ; Set D = gamma (inst. Red. do not add Dummy List to Exp. List)
+22  MJ    0           RR50
+23  SP    WT3         17          ; Library Routine Callword to List 1
+24  RJ    LS          LS1
+25  MJ    0           SS
+CA LN26
+
+# Power Operators (3), (-3), (2), (-2), (1/2), (-1/2) (PX 1790 Vol. III, p. 1314)
+IA IP
+0   TP    RC11        WT5         ; Entrance-POW (3)
+1   MJ    0           IP3
+2   TP    RC12        WT5         ; Entrance-POW (-3)
+3   RJ    IR15        IR          ; Check for redundancy
+4   QJ    IP5         IP7         ; Is operand subscripted?
+5   RA    RA7         FC26        ; Advance Nrp by 5 in "u" and "v"
+6   MJ    0           IR16
+7   RA    RA7         FC4         ; Advance Nrp by 2 in "u" and "v"
+10  MJ    0           IS33
+11  TP    RC7         WT5         ; Entrance-POW (2)
+12  MJ    0           IP14
+13  TP    RC10        WT5         ; Entrance-POW (-2)
+14  RJ    IR15        IR          ; Check for redundancy
+15  QJ    IP16        IP20        ; Is operand subscripted?
+16  RA    RA7         FC25        ; Advance Nrp by 4 in "u" and "v"
+17  MJ    0           IR16
+20  RA    RA7         FC3         ; Advance Nrp by one in "u" and "v"
+21  MJ    0           IS33
+22  TP    RC13        WT5         ; Entrance-POW (1/2)
+23  MJ    0           IP25
+24  TP    RC14        WT5         ; Entrance-POW (-1/2)
+25  RJ    IR15        IR          ; Check for redundancy
+26  QJ    IP27        IP32        ; Is operand subscripted?
+27  RA    RA7         FC25        ; Advance Nrp by 4 in "u" and "v"
+30  RJ    IP41        IP35        ; Square root callword to Op. File 1 and List 1
+31  MJ    0           IR16
+32  RA    RA7         FC4         ; Advance Nrp by 2
+33  RJ    IP41        IP35        ; Square root callword to Op. File 1 and List 1
+34  MJ    0           IS21
+35  TP    FC66        A           ; Square root callword to "A"
+36  RJ    FS          FS1         ; Store square root callword in Op. File 1
+37  TP    LS25        A           ; Square root callword to "A"
+40  RJ    LS          LS1         ; Store square root callword in List 1
+41  MJ    0           30000
+CA IP42
+
+# Power Operators (-1), (4 to 63), (-4 to -63) (PX 1790 Vol. III, p. 1315)
+IA IQ
+0   TP    RC17        WT5         ; Entrance-POW (-1) inst. to temp. 5
+1   RJ    IR15        IR          ; Check for redundancy
+2   QJ    IQ3         IS21        ; Is operand subscripted?
+3   RA    RA7         FC4         ; Advance Nrp by 3 in "u" and "v"
+4   TU    WT5         WT          ; Operand to working temp.
+5   TP    FC56        A           ; 76777 -> "u" of A
+6   TJ    WT          IR27        ; Is operand 77___ type?
+7   TP    FC12        CT10        ; 10 -> op. code of cond. ind.
+10  TV    WT5         WT1
+11  TP    RA6         A           ; P.R. counter -> A
+12  EJ    WT1         IS          ; Operand = P.R. counter? (subscript in "A"?)
+13  MJ    0           IR33        ; No
+14  TP    RC15        WT5         ; Entrance-POW (4 to 63)
+15  MJ    0           IQ17
+16  TP    RC16        WT5         ; Entrance-POW (-4 to -63)
+17  TV    RC17        IR10        ; Set switch T to T2
+20  RJ    IR15        IR1         ; Check for redundancy
+21  RJ    ES          ES12        ; Advance dummy tally D by one
+22  TV    RA5         IQ23        ; Available address in Exp. List -> "v" of TP
+23  TP    WT3         30000       ; 13___ symbol in "v" -> Exp. List
+24  QJ    IQ25        IQ27        ; Is operand subscripted?
+25  RA    RA7         FC27        ; Advance Nrp by 6 in "u" and "v"
+26  MJ    0           IR16
+27  RA    RA7         FC24        ; Advance Nrp by 3 in "u" and "v"
+30  MJ    0           IS33
+31  TU    A           IQ32        ; Address of 13___ symbol (POW word) in Exp. List -> "u" of TP
+32  TP    30000       A           ; 13___ symbol (POW word) from Exp. List -> A
+33  EJ    WT3         RR50        ; Is 13___ symbol (POW word) also redundant?
+34  MJ    0           IR11
+CA IQ35
+
+# Power Operators (continued) (PX 1790 Vol. III, pp. 1316-1318)
+IA IR
+0   TV    RC16        IR10        ; Set switch T to T1
+1   RJ    VC50        VC5         ; Check variables and set switch H
+2   TP    Q           WT2         ; s.s. "yes or no" indicator -> working temp.
+3   QJ    IR4         IR36        ; Is there a subscript?
+4   TU    RA          IR5         ; Address of s.s. -> "v" of NI
+5   TV    30000       WT5         ; s.s. -> "v" of dummy inst.
+6   TP    WT5         A           ; Dummy instruction to "A"
+7   RJ    ES          ES1         ; Search Exp. List for instruction
+10  SJ    IR11        30000       ; Is instruction redundant? (switch T)
+11  RJ    ES          ES12        ; Advance dummy tally by one
+12  TV    RA5         IR13        ; Available address in Expanded List -> "v" of TP
+13  TP    WT5         30000       ; Instruction to Expanded List
+14  TP    WT2         Q           ; s.s. "yes or no" indicator -> Q
+15  MJ    0           30000       ; Exit
+16  TU    WT5         WT          ; "u" of dummy inst. -> working temp.
+17  TP    FC56        A           ; 76777 -> "u" of A
+20  TJ    WT          IR27        ; Is operand 77___ type
+21  TP    FC12        CT10        ; Set cond. ind. -> 10 (operand 75___ or 76___ type)
+22  TV    WT5         WT1         ; Subscript to working temp.
+23  TP    RA6         A           ; P.R. counter -> A
+24  EJ    WT1         IS          ; P.R. counter = subscript? (is subscript in A)
+25  RA    RA7         FC3         ; Advance Nrp by one in "u" and "v"
+26  MJ    0           IR34
+27  TP    FC10        CT10        ; Set cond. ind. -> 4 (operand 77___ type)
+30  RA    CT          FC3         ; Advance Crc (count of rel. const.) by one in "u" and "v"
+31  TV    WT5         WT1         ; Subscript to "v" of working temp.
+32  TP    RA6         A           ; P.R. counter -> A
+33  EJ    WT1         IS          ; Subscript = P.R. counter (is subscript in A)
+34  RA    RA7         CT7         ; Advance Nrp by increment (I)
+35  MJ    0           IS2
+36  TV    FC          WT5         ; Zero "v" of dummy inst.
+37  MJ    0           IR6
+CA IR40
+
+IA IS
+0   RA    CT10        FC5         ; Adv. op. code of cond. ind. by one (s.s. in A)
+1   RJ    LA          LA6         ; Enter P.R. value in "A" List
+2   TP    FC3         CT7         ; Set increment (I) -> one
+3   RJ    PP10        PP          ; New P.R. value -> Exp. List and Oper. List
+4   TV    RA4         IS6         ; Address of P.R. value in Exp. List -> "v" of QT
+5   TP    FC36        Q
+6   QS    CT10        30000       ; Indicator -> op. code of P.R. word
+7   TP    FC73        Q           ; Mask for 3rd octal digit of "v" -> Q
+10  QT    WT3         A           ; 3rd octal digit -> A
+11  ZJ    IS13        IS12        ; 3rd octal digit = 1 (is this neg. power)
+12  MJ    0           IS44
+13  RA    RA7         FC3         ; Advance Nrp by one in "u" and "v"
+14  TP    FC65        A           ; Floating point one -> A
+15  RJ    CW          CW1         ; Store floating pt. "one" in constant pool
+16  TV    IS6         IS17        ; Address of P.R. word -> "v" of NI
+17  TU    A           30000       ; Callword of fixed const. -> "u" of P.R. word
+20  MJ    0           IS44
+21  TU    WT5         WT          ; Operand -> working temp.
+22  SP    RA6         17          ; P.R. counter -> "u" of A
+23  EJ    WT          IS30        ; Operand = P.R. counter? (operand in "Q")
+24  TP    FC          CT10        ; No, set op. code of cond. ind. -> Zero
+25  RJ    EK25        EK6         ; To 61___ routine ("u" ent.)
+26  RA    RA7         CT7         ; Advance Nrp by increment (I)
+27  MJ    0           IS2
+30  TP    FC5         CT10        ; Set op. code of cond. ind. -> one
+31  RJ    LQ          LQ7         ; Enter P.R. value in Q list
+32  MJ    0           IS2
+33  RA    RA7         CT7         ; Advance Nrp by increment (I)
+34  TP    FC          CT10        ; Set op. code of cond. ind. -> zero
+35  TP    FC103       Q           ; Mask for first two octal digits of "u" -> Q
+36  QT    WT5         A           ; First two octal digits of "u" of D -> A
+37  EJ    FC101       IS41        ; Operand = 61___ type?
+40  MJ    0           IS2
+41  RA    CT10        FC115       ; Adv. cond. ind. by 33_8 in op. code. (oper in "u" 61___)
+42  RA    RA7         FC4         ; Adv. Nrp by 2 in "u" and "v"
+43  MJ    0           IS2
+44  TP    WT3         A           ; Operation symbol to "A"
+45  EJ    FC117       IS50        ; Symbol = 16000 (POW 1/2)?
+46  EJ    FC120       IS50        ; Symbol = 16100 (POW -1/2)?
+47  MJ    0           SS
+50  TP    CT10        A           ; Condition indicator to A
+51  EJ    FC10        IS54        ; Cond. ind = 4?
+52  RA    CT1         FC4         ; No - advance Crpt by 2 in "u" and "v"
+53  MJ    0           SS
+54  RA    CT1         FC3         ; Advance Crpt by 1 in "u" and "v"
+55  RA    CT2         FC3         ; Advance Crct by 1 in "u" and "v"
+56  MJ    0           SS
+CA IS57
+
+# Floating Divide and Floating Subtract Operators (PX 1790 Vol. III, p. 1319)
+IA FD
+0   TP    RC3         WT5         ; Dummy fl. divide inst. -> working temp.
+1   RJ    VC50        VC          ; Check variables and set switch H
+2   QJ    FD3         FD5         ; Is there a subscript word?
+3   RJ    FD26        FD22        ; Subscript word
+4   MJ    0           FD14
+5   RJ    FD34        FD31        ; No subscript word
+6   MJ    0           FD20
+7   TP    RC2         WT5         ; Dummy fl. subtract inst. -> working temp.
+10  RJ    VC50        VC          ; Check variables and set switch H
+11  QJ    FD12        FD16        ; Is there a subscript word?
+12  RJ    FD26        FD22        ; Subscript word
+13  TV    RC11        PN61        ; Set switch M -> M2
+14  TP    FC10        CT10        ; Set cond. ind. -> 4 in op. code (oper. for "v" in Q)
+15  MJ    0           RR43
+16  RJ    FD34        FD31        ; No subscript word
+17  RA    RA7         FC3         ; Advance Nrp by one in "u" and "v"
+20  RA    CT10        FC10        ; Set cond. ind. -> 16 in op. code (oper. for "v" in Q)
+21  MJ    0           RR43
+22  TV    RC10        PN61        ; Set switch M -> M1
+23  RJ    RR22        RR          ; Jump to redundancy routine
+24  TV    WT5         WT1         ; "v" of dummy inst. -> "v" of working temp.
+25  TP    RA6         A           ; P.R. counter -> A
+26  EJ    WT1         30000
+27  SP    RA6         17          ; P.R. counter -> "u" of A
+30  MJ    0           FP7
+31  RJ    RR42        RR25        ; Jump to Redundancy Routine
+32  TV    WT5         WT1         ; "v" of dummy inst. -> "v" of working temp.
+33  TP    RA6         A           ; P.R. counter -> A
+34  EJ    WT1         30000       ; P.R. counter = "v" of dummy inst.
+35  RA    RA7         CT7         ; Advance Nrp by increment (I)
+36  MJ    0           RR44
+CA FD37
+
+# Floating Plus and Floating Multiply Operators (PX 1790 Vol. III, p. 1320)
+IA FP
+0   TP    RC21        WT3         ; Dummy fl. plus w/zero in "u" and "v" -> working temp.
+1   MJ    0           FP3
+2   TP    RC22        WT3         ; Dummy fl. mult. w/zero in "u" and "v" -> working temp.
+3   RJ    VS64        VS          ; Sort operands and set switch H
+4   RA    WT5         WT3         ; Dummy floating plus/multiply with operands -> "A" and temp.
+5   QJ    FP6         FP26        ; Is there a subscript word? yes to FP6
+6   RJ    RR22        RR          ; Is operation redundant? no to FP7
+7   TU    WT6         WT          ; "u" of s.s. word -> working temp.
+10  EJ    WT          FP23        ; Is P.R. counter = "u" of s.s. word (s.s. for "u" in A)
+11  TP    RA6         A           ; P.R. counter -> "v" of A
+12  TV    WT6         WT1         ; "v" of s.s. word -> working temp.
+13  EJ    WT1         FP17        ; P.R. counter = "v" of s.s. word (s.s. for "v" in A)
+14  RA    RA7         CT7         ; Advance Nrp by increment (I)
+15  TP    FC          CT10        ; Set cond. ind. -> Zero (neither s.s. in A)
+16  MJ    0           RR44
+17  TV    RC3         PN14        ; Set switch G -> G2
+20  TV    RC5         PN44        ; Set switch J -> J2
+21  TP    FC6         CT10        ; Set cond. ind. -> 2 in op. code (s.s. for "v" in A)
+22  MJ    0           FP24
+23  TP    FC5         CT10        ; Set cond. ind. -> 1 in op. code (s.s. for "u" in A)
+24  RJ    LA          LA6         ; Enter P.R. in "A" list
+25  MJ    0           RR44
+26  RJ    RR42        RR25        ; Is operation redundant? no to FP27
+27  RA    RA7         CT7         ; Advance Nrp by increment (I)
+30  MJ    0           RR44
+CA FP31
+
+# Fixed Point Plus Operator (PX 1790 Vol. III, p. 1321)
+IA PO
+0   RJ    ES          ES12        ; Advance "D" to available dummy inst. address
+1   TV    A           PO4         ; Available dummy inst. address -> "v" of AT
+2   TV    A           WT4         ; Address of dummy inst. -> "v" of temp.
+3   RJ    OS13        OS          ; Sorted operands -> "u" and "v" of A
+4   AT    RC23        30000       ; Dummy "fixed plus" inst. w/operands -> Dummy List
+5   TU    A           WT          ; Operand in "u" of dummy inst. -> working temp.
+6   RJ    ES          ES1         ; Search Expanded List for redundancy
+7   SJ    PO10        PO21        ; "u" if inst. not redundant - "v" if inst. is redundant
+10  SP    RA6         17          ; Partial result counter -> "u" of A
+11  EJ    WT          PO16        ; Is P.R. counter = "u" of dummy inst. (operand in A?)
+12  RA    RA7         FC4         ; No, advance #lines in running prog (Nrp) by 2 in "v"
+13  RJ    SR25        SR4         ; P.R. value -> Exp. List and Oper. List; cond. ind. -> Exp. List
+14  TP    FC          CT7         ; Set increment (I) -> zero
+15  MJ    0           SS
+16  RA    RA7         FC3         ; Advance #lines in running prog (Nrp) by 1 in "u" and "v"
+17  RJ    SR25        SR7         ; P.R. value -> "A" List, Exp. List and Oper. List
+20  MJ    0           PO14
+21  TP    RA4         RA5         ; Set D = gamma (delete Dummy List from Expanded List)
+22  RJ    RS          RS1         ; Redundant P.R. value -> Expanded List and Red. P.R. List
+23  MJ    0           SS
+CA PO24
+
+# Fixed Point Multiply Operator (PX 1790 Vol. III, p. 1322)
+IA MO
+0   RJ    ES          ES12        ; Advance "D" to available dummy inst. address
+1   TV    A           MO4         ; Available dummy inst. address -> "v" of AT
+2   TV    A           WT4         ; Address of dummy inst. -> "v" of temp.
+3   RJ    OS13        OS          ; Sorted operands -> "u" and "v" of A
+4   AT    RC25        30000       ; Dummy "fixed mult" inst w/operands -> Dummy List
+5   TU    A           WT          ; Operand in "u" of dummy inst -> working temp.
+6   RJ    ES          ES1         ; Search Expanded List for redundancy
+7   SJ    MO10        MO21        ; "u" if not redundant; "v" if redundant
+10  SP    RA6         17          ; Partial result counter -> "u" of A
+11  EJ    WT          MO16        ; Is P.R. counter = "u" of dummy inst.? (operand in A)
+12  RJ    SR25        SR4         ; No, P.R. symbol -> Exp. List and Oper. List
+13  RA    RA7         FC3         ; Advance #lines in running prog. (Nrp) by 1 in "v"
+14  TP    FC3         CT7         ; Set increment (I) -> one in "u" and "v"
+15  MJ    0           SS
+16  RA    RA7         FC3         ; Advance #lines in running prog (Nrp) by 1 in "u" and "v"
+17  RJ    SR25        SR7         ; P.R. value -> "A" list, Exp. List and Oper. List
+20  MJ    0           MO14
+21  TP    RA4         RA5         ; Set D = gamma (delete Dummy List from Expanded List)
+22  RJ    RS          RS1         ; Redundant P.R. -> Expanded List and Red. P.R. List
+23  SJ    MO24        MO26        ; Was P.R. previously entered in Redundant P.R. List?
+24  TP    WT1         A
+25  RJ    LA          LA1         ; Redundant P.R. in "A" List (if yes, advance Nrp by 1)
+26  MJ    0           SS
+CA MO27
+
+# Fixed Point Subtract Operator (PX 1790 Vol. III, p. 1323)
+IA NO
+0   RJ    ES          ES12        ; Advance "D" to available dummy inst. address
+1   TV    A           NO12        ; Dummy inst. address -> "v" of AT
+2   TV    A           WT4         ; Dummy inst. address -> "v" of working temp
+3   RJ    BR          BR1         ; Decrease address in Oper. List (beta) by 1 in "u" and "v"
+4   TU    RA          NO5         ; Address of first operand -> "u" of NI
+5   TP    30000       WT5         ; First operand -> "v" of working temp.
+6   RJ    BR          BR1         ; Decrease add. in Oper. List (beta) by 1 in "u" and "v"
+7   TU    RA          NO10        ; Address of second operand -> "u" of NI
+10  SP    30000       17          ; Second operand -> "u" of A
+11  SA    WT5         0           ; Operand -> "u" and "v" of A
+12  AT    RC24        30000       ; Dummy "fixed minus" inst. w/operands -> Dummy List
+13  TU    A           WT          ; Operand in "u" of dummy inst. -> working temp.
+14  TV    A           WT1         ; Operand in "v" of dummy inst. -> working temp.
+15  RJ    ES          ES1         ; Search Expanded List for redundancy
+16  SJ    NO17        PO21        ; "u" if inst. not redundant - "v" if inst. redundant
+17  SP    RA6         17          ; Partial result counter -> "u" of A
+20  EJ    WT          PO17        ; Is P.R. counter = "u" of dummy inst. (operand in A)
+21  RA    RA7         FC4         ; Advance #lines in running prog (Nrp) by 2 in "u" and "v"
+22  TP    RA6         A           ; Partial result counter -> "v" of A
+23  EJ    WT1         NO26        ; Operand for "v" in A
+24  RJ    SR25        SR4         ; P.R. value -> Exp. List and Oper. List; cond. ind -> Exp. List
+25  MJ    0           NO30
+26  TP    FC6         CT10        ; Set condition indicator -> two (operand for "v" in A)
+27  RJ    SR25        SR10        ; P.R. value -> "A" list, Exp. List and Oper. List
+30  TP    FC          CT7         ; Set increment (I) -> Zero
+31  MJ    0           SS
+CA NO32
+
+# Divide Operator (PX 1790 Vol. III, p. 1324)
+IA DO
+0   RJ    ES          ES12        ; Advance "D" to available dummy inst. address
+1   TV    A           DO12        ; Dummy inst. address -> "v" of AT
+2   TV    A           WT4         ; Dummy inst. address -> "v" of working temp.
+3   RJ    BR          BR1         ; Decrease add. in Oper. List (beta) by 1 in "u" and "v"
+4   TU    RA          DO5         ; Address of first operand -> "u" of NI
+5   TP    30000       WT5         ; First operand -> "v" of dummy inst. (divisor)
+6   RJ    BR          BR1         ; Decrease add. in Oper. List (beta) by 1 in "u" and "v"
+7   TU    RA          DO10        ; Address of second operand -> "u" of NI
+10  SP    30000       17          ; Second operand -> "u" of A (dividend)
+11  SA    WT5         0           ; Operand -> "u" and "v" of A
+12  AT    RC26        30000       ; Dummy "fixed divide" inst. w/operands -> Dummy List
+13  TU    A           WT          ; Operand in "u" of dummy inst -> working temp.
+14  RJ    ES          ES1         ; Search Expanded List for redundancy
+15  SJ    DO16        MO21        ; "u" if inst. not redundant - "v" if inst. redundant
+16  SP    RA6         17          ; Partial result counter -> "u" of A
+17  EJ    WT          DO24        ; Is P.R. counter = "u" of dummy inst. (operand in A?)
+20  RA    RA7         FC4         ; Advance #lines in running prog (Nrp) by 2 in "u" and "v"
+21  RJ    SR25        SR4         ; P.R. value -> Exp. List and Oper. List; cond. ind -> Exp. List
+22  TP    FC          CT7         ; Set increment (I) -> Zero
+23  MJ    0           SS
+24  RA    RA7         FC3         ; Advance #lines in running prog (Nrp) by 1 in "u" and "v"
+25  RJ    SR25        SR7         ; P.R. value -> "A" list, Exp. List and Oper List
+26  MJ    0           DO22
+CA DO27
+
+# Floating Point Unary Minus and Absolute Value (PX 1790 Vol. III, pp. 1325-1326)
+IA FN
+0   TP    RC5         WT5         ; Dummy floating Unary minus -> temp 5
+1   MJ    0           FN3
+2   TP    RC6         WT5         ; Dummy floating absolute value -> temp 5
+3   RJ    VC50        VC5         ; Check variable and set switch H
+4   QJ    FN5         FN60        ; Is there a subscript? no, take "v"
+5   TU    RA          FN6         ; Yes
+6   TV    30000       WT5         ; Subscript -> "v" of dummy instruction
+7   TP    WT5         A           ; Dummy instruction to "A"
+10  RJ    ES          ES1         ; Search Exp. List for instruction
+11  SJ    FN12        FN26        ; Is instruction redundant? yes to FN26
+12  RJ    ES          ES12        ; Advance dummy tally by one.
+13  TV    RA5         FN14        ; Available address in Exp. List -> "v" of TP
+14  TP    WT5         30000       ; Inst. at D -> Expanded List
+15  TV    WT5         WT1         ; s.s. -> "v" of working temp.
+16  TP    RA6         A           ; P.R. counter -> A
+17  EJ    WT1         FN23        ; Is P.R. counter = subscript? (s.s. for "u" in "A"?)
+20  TP    FC          CT10        ; Set cond. ind. -> Zero (neither s.s. in "A")
+21  RA    RA7         CT7         ; Advance Nrp by increment (I)
+22  MJ    0           FN102
+23  TP    FC5         CT10        ; Set cond. ind. -> one (s.s. for "u" in A)
+24  RJ    LA          LA6         ; Enter P.R. value in "A" List
+25  MJ    0           FN102
+26  RJ    RS          RS1         ; Redundant P.R. value -> Oper. List and Red. P.R. List
+27  SJ    FN30        SS          ; Was redundant P.R. in Red. P.R. List?
+30  TP    WT1         A           ; Redundant P.R. -> A
+31  RJ    LQ          LQ17        ; Is redundant P.R. in "Q" List (yes -> NI; no -> SS)
+32  SN    Q           17          ; -jn+r -> "u" of A
+33  SA    RA2         0           ; +r -> "u" of A
+34  SS    FC2         0           ; (r-1) -> "u" of A
+35  SA    LQ21        25          ; IQ+r-1 -> "v" of A_L (address of P.R. in "Q" List)
+36  LT    0           A           ; IQ+r-1 -> "v" of A_R
+37  TV    A           FN40        ; Address of redundant P.R. in "Q" List -> "v" of NI
+40  TP    FC          30000       ; Delete redundant P.R. from "Q" List
+41  TU    RS2         FN43        ; Add. of redundant P.R. in Exp. List -> "u" of TP
+42  RA    FN43        FC2         ; Adv. to address after redundant P.R. in Exp. List
+43  TP    30000       Q           ; Mask for op. code and "v" -> Q
+44  QT    FC37        WT2         ; Op. code and "v" of word following Red. P.R. -> working temp.
+45  TP    WT2         A           ; Op. code and "v" of word following red. P.R. -> A
+46  TP    RC2         WT2         ; Dummy FS -> working temp.
+47  TV    WT1         WT2         ; Redundant P.R. -> "v" of dummy FS in working temp.
+50  EJ    WT2         FN52        ; Is inst. following red. P.R. in Exp. List = FS with red. P.R. in "v"?
+51  MJ    0           SS
+52  TU    Q           WT          ; "u" of inst. following red. P.R. -> "u" of working temp.
+53  TP    FC56        A           ; 76777 -> "u" of A
+54  TJ    WT          FN107       ; "u" of FS inst. 77___ type? no to FN55
+55  TP    FC54        A           ; 73777 -> "u" of A
+56  TJ    WT          FN110       ; "u" of FS inst. 75___ or 76___ type?
+57  MJ    0           FN107
+60  TV    FC          WT5         ; Zero to "v" of dummy instruction
+61  TP    WT5         A           ; Dummy instruction -> A
+62  RJ    ES          ES1         ; Search Exp. List for instruction
+63  SJ    FN64        FN26        ; Is instruction redundant? yes, take "v"
+64  RJ    ES          ES12        ; Advance dummy tally by one
+65  TV    RA5         FN66        ; Available address in Expanded List -> "v" of TP
+66  TP    WT5         30000       ; Instruction -> Expanded List
+67  RA    RA7         FC3         ; Advance Nrp by one
+70  TP    FC13        CT10        ; Set cond. ind. -> 12 in op. code (neither "u" nor "v" subs)
+71  SP    RA6         17          ; P.R. counter -> "u" of A
+72  TU    WT5         WT          ; "u" of dummy inst. -> "u" of working temp.
+73  EJ    WT          FN77        ; P.R. counter = "u" of dummy inst.?
+74  RA    RA7         CT7         ; Advance Nrp by increment (I)
+75  RJ    EK25        EK6         ; To 61___ routine "u" ent.
+76  MJ    0           FN101
+77  RA    CT10        FC7         ; Set cond. ind. -> 15 in op. code
+100 RJ    LQ          LQ7         ; Enter partial result symbol in "Q" List
+101 TV    RC7         PN          ; Set switch H to 1
+102 TV    RA5         WT4         ; Address of dummy inst. -> "v" of working temp.
+103 TP    FC          CT7         ; Set increment (I) -> Zero
+104 TV    RC20        PN61        ; Set switch M to M3
+105 RJ    SR25        SR11        ; P.R. value -> Oper. List (beta) and Exp. List (gamma)
+106 MJ    0           PN
+107 RS    RA7         FC3         ; Reduce Nrp by one
+110 TU    FN43        FN112
+111 RA    FN112       FC2
+112 RS    30000       FC10        ; Change ind for "FS" -> operand for "v" not in Q
+113 MJ    0           SS
+CA FN114
+
+# Fixed Point Unary Minus and Absolute Value Operators (PX 1790 Vol. III, p. 1327)
+IA NF
+0   TP    RC27        WT5         ; Dummy fixed pt. unary minus inst. to temp
+1   MJ    0           NF3
+2   TP    RC30        WT5         ; Dummy fixed pt. abs. value inst. to temp
+3   RJ    ES          ES12        ; Adv. "D" to available dummy inst. address
+4   TV    A           NF12        ; Preset address in Exp. List for dummy inst.
+5   TV    A           WT4         ; Store address for dummy inst. in temp
+6   RJ    BR          BR1         ; Decrease address in Operand List (beta) by 1
+7   TU    RA          NF10        ; Preset address of next operand
+10  TP    30000       Q           ; Obtain next operand from Operand List
+11  SP    Q           17
+12  AT    WT5         30000       ; Dummy instruction with operands to Dummy List
+13  TP    Q           WT1
+14  RJ    ES          ES1         ; Search Expanded List for redundancy
+15  SJ    NF16        NF22        ; "u" if not redundant, "v" if redundant
+16  RA    RA7         FC3         ; Advance Nrp by 1
+17  TP    WT1         A           ; Operand to "A"
+20  EJ    RA6         PO17        ; P.R. counter = operand? (operand in "A"?)
+21  MJ    0           PO13        ; No
+22  TP    RA4         RA5         ; Delete Dummy List from Expanded List (set D = gamma)
+23  RJ    RS          RS1         ; Was redundant P.R. in redundant P.R. List
+24  SJ    NE          SS          ; "u" if no, "v" if yes
+CA NF25
+
+IA NE
+0   TP    WT1         A           ; Redundant partial result to A
+1   EJ    RA6         NE5         ; Redundant P.R. = P.R. counter (current P.R.)?
+2   TU    RA3         NE3         ; Search "A" List
+3   RP    30000       SS
+4   EJ    XA          NE6         ; Is redundant P.R. in "A" List?
+5   TP    FC122       CT7         ; Set increment (I) to minus one
+6   RA    RA7         FC3         ; Advance Nrp by one
+7   MJ    0           SS
+CA NE10
+
+# Storage Operator (space-period) (PX 1790 Vol. III, pp. 1328-1331)
+IA EE
+0   TP    RC20        WT5         ; Dummy store inst. to working temp 5
+1   RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+2   TU    RA          EE3         ; Preset address of operand
+3   SP    30000       17          ; Operand to "u" of A
+4   TU    A           WT5         ; Operand to "u" of working temp 5
+5   TU    A           WT          ; Operand to "u" of working temp
+6   TP    FC54        A           ; 74777 to "u" of A
+7   TJ    WT          EG          ; Operand > 74777? (operand subscripted?)
+10  RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+11  TU    RA          EE12        ; Address of 2nd operand -> "u" of NI
+12  TV    30000       WT5         ; Operand -> "u" of working temp 5
+13  TV    WT5         WT1         ; Operand -> "v" of working temp 1
+14  TP    FC52        A           ; 76777 -> "v" of A
+15  TJ    WT1         EF26        ; Operand in "v" > 76777? (i.e. 77___ type)
+16  TP    FC76        A           ; 74777 -> "v" of A
+17  TJ    WT1         EF5         ; Operand in "v" > 74777? (i.e. 75___ type)
+20  TP    FC13        CT10        ; Set cond. ind. -> 12 in op. code - ("u" and "v" non-subs)
+21  RA    RA7         FC4         ; Advance Nrp by 2 in "u" and "v"
+22  TU    WT5         WT          ; Operand for "u" to temp
+23  SP    RA6         17          ; P.R. counter -> "u" of A
+24  EJ    WT          EF          ; P.R. counter = operand? (i.e. oper. for "u" in "Q"?)
+25  RJ    EK25        EK          ; No, to 61___ routine ("u" and "v" ent.)
+26  TP    FC36        Q           ; Mask for op. code -> Q
+27  QS    CT10        WT6         ; Condition indicator to op. code temp 6
+30  RJ    ES          ES12        ; Advance D by 1 -> next available add. in Exp. List
+31  TV    A           EE32        ; Next available add. in Exp. List -> "v" of NI
+32  TP    WT5         30000       ; Dummy storage instruction -> Expanded List
+33  RJ    ES          ES12        ; Advance D by 1 -> next available add. in Exp. List
+34  TV    A           EE35        ; Next available address in Exp. List -> "v" of NI
+35  TP    WT6         30000       ; Indicator and s.s. word -> Expanded List
+36  MJ    0           ER          ; Exit-to end redundancy phase
+CA EE37
+
+IA EF
+0   RJ    LA          LA6         ; Store P.R. value in "A" list
+1   RJ    EK25        EK14        ; To 61___ routine ("v" ent.)
+2   RA    CT10        FC7         ; Adv. cond. ind. by 3 (oper. for "u" in Q)
+3   RJ    LQ          LQ7         ; Store P.R. value in "Q" List
+4   MJ    0           EE26
+5   RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+6   TU    RA          EF7         ; Address of s.s. for "v" -> "u" of NI
+7   TV    30000       WT6         ; s.s. at beta -> "v" of temp 6
+10  TP    FC62        CT10        ; Set cond. ind. -> 11 in op. code ("u" non-subs and "v" 75___)
+11  RA    RA7         FC25        ; Advance Nrp by 4 in "u" and "v"
+12  TV    WT6         WT1         ; Subscript for "v" operand to temp 1
+13  TP    RA6         A           ; P.R. value -> "v" of A
+14  EJ    WT1         EF22        ; P.R. counter = subscript? (s.s. for "v" in "A"?)
+15  TU    WT5         WT          ; "u" operand to temp 0
+16  SP    RA6         17          ; P.R. value -> "u" of A
+17  EJ    WT          EF2         ; "u" operand = P.R. counter? (oper. for "u" in "Q"?)
+20  RJ    EK25        EK6         ; To 61___ routine ("u" ent.)
+21  MJ    0           EE26
+22  RJ    EK25        EK6         ; To 61___ routine ("u" ent.)
+23  RA    CT10        FC6         ; Adv. cond. ind. by 2 in op. code
+24  RJ    LA          LA6         ; Store P.R. value in "A" list
+25  MJ    0           EE26
+26  RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+27  TU    RA          EF30        ; Address of s.s. for "v" -> "u" of NI
+30  TV    30000       WT6         ; s.s. at beta -> "v" of temp 6
+31  TP    FC11        CT10        ; Set cond. ind. -> 5 ("u" non-subs and "v" 77___)
+32  RA    CT          FC3         ; Advance #rel. const. (Crc) by 1 in "u" and "v"
+33  TV    WT6         WT1         ; Subscript for "v" operand to temp 1
+34  TP    RA6         A           ; P.R. value -> "v" of A
+35  EJ    WT1         EF40        ; Subscript = P.R. counter? (s.s. for "v" in "A"?)
+36  RA    RA7         FC25        ; Advance Nrp by 4 in "u" and "v"
+37  MJ    0           EF15
+40  RA    RA7         FC24        ; Advance Nrp by 3 in "u" and "v"
+41  MJ    0           EF22
+CA EF42
+
+IA EG
+0   RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+1   TU    RA          EG2         ; Address of s.s. -> "u" of NI
+2   SP    30000       17          ; s.s. -> "u" of A
+3   TP    A           WT6         ; s.s. -> "u" of temp 6
+4   RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+5   TU    RA          EG6         ; Add. of oper. for "v" -> "u" of NI
+6   TV    30000       WT5         ; Operand -> "v" of temp 5
+7   TV    WT5         WT1         ; "v" operand to "v" of working temp 1
+10  TP    FC52        A           ; 76777 -> "v" of A
+11  TJ    WT1         EH23        ; Operand for "v" > 76777? (i.e. 77___ type)
+12  TP    FC76        A           ; 74777 -> "v" of A
+13  TJ    WT1         EH          ; "v" operand > 74777? (i.e. 76___ type)
+14  TU    WT5         WT          ; "u" operand to temp 0
+15  TP    FC56        A           ; 76777 -> "u" of A
+16  TJ    WT          EG22        ; "u" operand > 76777? (i.e. 77___ type)
+17  TP    FC          CT10        ; Zero to cond. ind. ("u" 75___ or 76___ and "v" non-subs)
+20  RA    RA7         FC26        ; Adv. Nrp by 5 in "u" and "v"
+21  MJ    0           EG25
+22  TP    FC6         CT10        ; Set cond. ind. -> 2 in op. code ("u" 77___ and "v" non-subs.)
+23  RA    RA7         FC25        ; Adv. Nrp by 4 in "u" and "v"
+24  RA    CT          FC3         ; Adv. Crc by 1
+25  RJ    EK25        EK14        ; To 61___ routine ("v" ent.)
+26  TU    WT6         WT          ; Subscript "u" operand to temp 0
+27  SP    RA6         17          ; P.R. counter -> A
+30  EJ    WT          EG32        ; Subscript = P.R. counter? (s.s. for "u" in "A"?)
+31  MJ    0           EE26
+32  RA    CT10        FC5         ; Adv. cond. ind by 1 in op. code (s.s. for "u" in A)
+33  MJ    0           EF24
+CA EG34
+
+IA EH
+0   RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+1   TU    RA          EH2         ; Address of s.s. -> "u" of NI
+2   TV    30000       WT6         ; s.s. -> "v" of temp 6
+3   TU    WT5         WT          ; "u" operand to "u" of temp 0
+4   TP    FC56        A           ; 76777 -> "u" of A
+5   TJ    WT          EH11        ; "u" operand > 76777? (i.e. 77___ type)
+6   TP    FC16        CT10        ; Set cond. ind. to 22 ("u" 75___ or 76___ and "v" 75___)
+7   RA    RA7         FC121       ; Adv. Nrp by 7 in "u" and "v"
+10  MJ    0           EH14
+11  TP    FC20        CT10        ; Set cond. ind. -> 30 in op. code ("u" 77___ and "v" 75___)
+12  RA    RA7         FC27        ; Adv. Nrp by 6 in "u" and "v"
+13  RA    CT          FC3         ; Adv. Crc by 1 in "u" and "v"
+14  TU    WT6         WT          ; Subscript for "u" to working temp
+15  SP    RA6         17          ; P.R. counter -> "u" of A
+16  EJ    WT          EG32        ; Subscript = P.R. counter? (s.s. for "u" in "A"?)
+17  TV    WT6         WT1         ; Subscript for "v" to working temp
+20  TP    RA6         A           ; P.R. counter -> "v" of A
+21  EJ    WT1         EF23        ; Subscript = P.R. counter? (s.s. for "v" in "A"?)
+22  MJ    0           EE26
+23  RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+24  TU    RA          EH25        ; Add. of s.s. -> "u" of NI
+25  TV    30000       WT6         ; Subscript to "v" of temp 6
+26  TU    WT5         WT          ; "u" operand to working temp
+27  TP    FC56        A           ; 76777 -> "u" of A
+30  TJ    WT          EH34        ; "u" operand > 76777? (i.e. 77___ type)
+31  TP    FC17        CT10        ; Set cond. ind. to 25 ("u" 75___ or 76___ and "v" 77___)
+32  RA    RA7         FC27        ; Adv. Nrp by 6 in "u" and "v"
+33  MJ    0           EH36
+34  TP    FC14        CT10        ; Set cond. ind. -> 17 in op. code ("u" 77___ and "v" 77___)
+35  RA    RA7         FC26        ; Adv. Nrp by 5 in "u" and "v"
+36  RA    CT          FC1         ; Adv. Crc by 1 in "u" and "v"
+37  MJ    0           EH14
+CA EH40
+
+# Subroutine to Check Variables (PX 1790 Vol. III, p. 1332)
+IA VC
+0   RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+1   TU    RA          VC3         ; Address of 1st operand -> "u" of TV
+2   TP    FC76        A           ; 74777 -> "v" of A
+3   TV    30000       WT1         ; Operand -> "v" of working temp
+4   TJ    WT1         VC24        ; 1st operand > 74777? (i.e. subscripted?)
+5   RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+6   TU    RA          VC7         ; Address of second operand -> "u" of NI
+7   SP    30000       17          ; 2nd operand -> "u" of A
+10  TU    A           WT          ; 2nd operand -> "u" of working temp
+11  TU    A           WT5         ; 2nd operand -> "u" of temp 5
+12  TP    FC54        A           ; 74777 -> "u" of A
+13  TJ    WT          VC16        ; 2nd operand > 74777? (i.e. subscripted?)
+14  TP    FC          Q           ; (Q_35 = 0) no subscript word
+15  MJ    0           VC46
+16  RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+17  TU    RA          VC20        ; Address of s.s. for oper. in "u" -> "u" of NI
+20  SP    30000       17          ; s.s. for oper. in "u" -> "u" of A
+21  TP    A           WT6         ; s.s. -> "u" of temp. 6
+22  TV    RC6         PN          ; Set switch H to H3, "u" subs and "v" non-subs
+23  MJ    0           VC45
+24  RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+25  TU    RA          VC26        ; Address of s.s. for oper. in "v" -> "u" of NI
+26  TP    30000       WT6         ; s.s. -> "v" of temp 6
+27  RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+30  TU    RA          VC31        ; Address of 2nd operand -> "u" of NI
+31  SP    30000       17          ; 2nd operand -> "u" of A
+32  TU    A           WT          ; 2nd operand -> "u" of working temp
+33  TU    A           WT5         ; 2nd operand -> "u" of temp 5
+34  TP    FC54        A           ; 74777 -> "u" of A
+35  TJ    WT          VC40        ; 2nd operand > 74777?
+36  TV    RC          PN          ; Set switch H to H2, "u" non-subs and "v" subs
+37  MJ    0           VC45
+40  RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+41  TU    RA          VC42        ; Address of s.s. for oper. in "u" -> "u" of NI
+42  SP    30000       17          ; s.s. for oper. in "u" -> "u" of A
+43  TU    A           WT6         ; s.s. -> "u" of temp 6
+44  TV    RC1         PN          ; Set switch H to H1, "u" non-subs and "v" subs
+45  TP    FC36        Q           ; (Q_35 = 1) subscript word
+46  TV    WT1         WT5         ; Operand -> "v" of dummy inst.
+47  TP    WT5         A           ; Dummy inst. w/operands -> A
+50  MJ    0           30000       ; Exit
+CA VC51
+
+# Subroutine to Sort Operands for Floating Plus or Multiply (PX 1790 Vol. III, pp. 1333-1334)
+IA VS
+0   RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+1   TU    RA          VS2         ; Address of 1st operand -> "u" of NI
+2   TP    30000       Q           ; First operand -> Q
+3   TP    FC76        A           ; 74777 -> "v" of A
+4   TJ    Q           VS31        ; First operand > 74777? (i.e. subscripted)
+5   RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+6   TU    RA          VS7         ; Address of 2nd operand -> "u" of NI
+7   TP    30000       A           ; Second operand -> A
+10  TJ    Q           VS25        ; First operand > second operand?
+11  LQ    Q           17          ; First operand -> "u" of Q
+12  AT    Q           WT5         ; Operands -> "u" and "v" of temp 5
+13  TV    WT5         WT1         ; Second operand -> "v" of working temp
+14  TP    FC76        A           ; 74777 -> A
+15  TJ    WT1         VS20        ; Second operand > 74777? (i.e. subscripted)
+16  TP    FC          Q           ; (Q_35 = 0) no subscript word
+17  MJ    0           VS64
+20  RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+21  TU    RA          VS22        ; Address of s.s. for oper. in "v" -> "u" of NI
+22  TP    30000       WT6         ; s.s. for oper. in "v" -> "v" of temp 6
+23  TV    RC          PN          ; Set H to H2 "u" non-subs and "v" subscripted
+24  MJ    0           VS63
+25  TV    A           WT1         ; Second operand -> "v" of working temp
+26  LA    A           17          ; Second operand -> "u" of A
+27  AT    Q           WT5         ; Operands -> "u" and "v" of temp 5
+30  MJ    0           VS16
+31  RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+32  TU    RA          VS33        ; Address of s.s. for first oper. -> "u" of NI
+33  TP    30000       WT6         ; s.s. -> "v" of temp 6
+34  RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+35  TU    RA          VS36        ; Address of second operand -> "u" of NI
+36  TP    30000       A           ; Second operand -> A
+37  TJ    Q           VS50        ; First operand > second operand?
+40  LQ    Q           17          ; First operand -> "u" of Q
+41  AT    Q           WT5         ; Operands -> "u" and "v" of temp 5
+42  RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+43  TU    RA          VS45        ; Address of second s.s. -> "u" of TV
+44  LA    WT6         17          ; First s.s. -> "u" of temp 6
+45  TV    30000       WT6         ; Second s.s. -> "v" of temp 6
+46  TV    RC1         PN          ; Set H to H1 "u" and "v" subscripted
+47  MJ    0           VS63
+50  TV    A           WT1         ; Second oper. -> "v" of working temp
+51  LA    A           17          ; Second operand -> "u" of A
+52  AT    Q           WT5         ; Operands -> "u" and "v" of temp 5
+53  TP    FC76        A           ; 74777 -> "v" of A
+54  TJ    WT1         VS56        ; Oper. in "u" (2nd oper.) > 74777? (i.e. subscripted)
+55  MJ    0           VS23
+56  RJ    BR          BR1         ; Decrease beta by 1 in "u" and "v"
+57  TU    RA          VS60        ; Address of s.s. for oper. in "u" -> "u" of NI
+60  SP    30000       17          ; s.s. for 2nd oper. -> "u" of A
+61  TU    A           WT6         ; s.s. for 2nd oper. -> "u" of temp 6
+62  TV    RC1         PN          ; Set H to H1 "u" and "v" subscripted
+63  TP    FC36        Q           ; (Q_35 = 1) subscript word
+64  MJ    0           30000       ; Exit
+CA VS65
+
+# Set Condition Indicator for Floating Point Operations (PX 1790 Vol. III, pp. 1335-1336)
+IA PN
+0   MJ    0           30000       ; Switch H
+1   TU    WT5         WT
+2   TP    FC56        A           ; 76777 -> "u" of A
+3   TJ    WT          PN21        ; Is "u" of dummy inst. 77___? yes; take "v"
+4   TV    WT5         WT1         ; No
+5   TP    FC52        A           ; 76777 -> "v" of A
+6   TJ    WT1         PN12        ; Is "v" of dummy inst. 77___? yes; take "v"
+7   TP    FC16        CT10        ; No; set condition indicator to 22 in op. code
+10  RA    RA7         FC27        ; Advance Nrp by six in "u" and "v"
+11  MJ    0           PN66
+12  TP    FC17        CT10        ; Set cond. ind. -> 25 in op. code
+13  RA    CT          FC3         ; Advance #rel. const (Crc) by 1 in "u" and "v"
+14  MJ    0           30000       ; Switch G
+15  RA    RA7         FC27        ; G1 - advance Nrp by six in "u" and "v"
+16  MJ    0           PN66
+17  RA    RA7         FC26        ; G2 - advance Nrp by five in "u" and "v"
+20  MJ    0           PN66
+21  TV    WT5         WT1         ; Oper. in "v" of dummy inst. -> working temp
+22  TP    FC52        A           ; 76777 -> "v" of A
+23  TJ    WT1         PN30        ; Is "v" of dummy inst 77___? yes; take "v"
+24  TP    FC20        CT10        ; Set cond. ind. -> 30 in op. code
+25  RA    CT          FC3         ; Advance #rel. const. (Crc) by 1 in "u" and "v"
+26  RA    RA7         FC26        ; Advance Nrp by six in "u" and "v"
+27  MJ    0           PN66
+30  TP    FC14        CT10        ; Set cond. ind. -> 17 in op. code
+31  RA    CT          FC3         ; Advance #rel. const. (Crc) by 1 in "u" and "v"
+32  RA    RA7         FC25        ; Advance Nrp by four in "u" and "v"
+33  MJ    0           PN66
+34  TV    WT5         WT1         ; H2 - oper. in "v" of dummy inst. to temp 1
+35  TP    FC52        A           ; 76777 -> "v" of A
+36  TJ    WT1         PN42        ; Is "v" of dummy inst. 77___? yes; take "v"
+37  TP    FC62        CT10        ; No; set condition indicator to 11 in op. code
+40  RA    RA7         FC24        ; Advance Nrp by three in "u" and "v"
+41  MJ    0           PN72
+42  TP    FC11        CT10        ; Set cond. ind. -> 5 in op. code
+43  RA    CT          FC3         ; Advance #rel. const. (Crc) by 1 in "u" and "v"
+44  MJ    0           30000       ; Switch J
+45  RA    RA7         FC24        ; Advance Nrp by 3 in "u" and "v"
+46  MJ    0           PN72
+47  RA    RA7         FC4         ; Advance Nrp by 2 in "u" and "v"
+50  MJ    0           PN72
+51  TU    WT5         WT          ; H3 - "u" operand to working temp
+52  TP    FC56        A           ; 76777 -> "u" of A
+53  TJ    WT          PN57        ; Is "u" of dummy inst. 77___?
+54  TP    FC          CT10        ; Set cond. ind. -> zero in op. code
+55  RA    RA7         FC25        ; Advance Nrp by four in "u" and "v"
+56  MJ    0           PN65
+57  TP    FC6         CT10        ; Set cond. ind. -> 2 in op. code
+60  RA    CT          FC3         ; Advance #rel. const. (Crc) by 1 in "u" and "v"
+61  MJ    0           30000       ; Switch M
+62  RA    RA7         FC24        ; M1 - advance Nrp by three in "u" and "v"
+63  MJ    0           PN65
+64  RA    RA7         FC25        ; M2 - advance Nrp by four in "u" and "v"
+65  RJ    EK25        EK14        ; To 61___ routine ("v" ent.)
+66  SP    SR23        17          ; Address of word following dummy inst. -> "u" of A
+67  TU    A           PN70        ; Add. of word following dummy inst. -> "u" of NI
+70  RA    30000       CT10        ; Advance indicator following dummy inst. by cond. ind.
+71  MJ    0           SS
+72  RJ    EK25        EK6         ; To 61___ routine ("u" ent.)
+73  MJ    0           PN66
+74  RA    RA7         FC24        ; M3 - advance Nrp by 3 in "u" and "v"
+75  MJ    0           PN66
+CA PN76
+
+# Subroutine to Check for Redundant Floating Point Operation (PX 1790 Vol. III, pp. 1337-1338)
+IA RR
+0   RJ    ES          ES1         ; Search Expanded List for Dummy inst.
+1   SJ    RR6         RR2         ; Is instruction redundant? No; to RR6
+2   TU    A           RR4         ; Address of s.s. word in Expanded List -> "u" of QT
+3   TP    FC35        Q           ; Mask for op. code -> Q
+4   QT    30000       A           ; Subscript word from Expanded List -> A
+5   EJ    WT6         RR47        ; Is subscript word in temp 6 redundant? Yes; to RR47
+6   RJ    ES          ES12        ; No, advance dummy tally by one
+7   TV    A           RR10        ; Available address in Exp. List -> "v" of NI
+10  TP    WT5         30000       ; Dummy instruction to Expanded List
+11  RJ    ES          ES12        ; Advance dummy tally by one
+12  TV    A           RR13        ; Available address in Exp. List -> "v" of NI
+13  TP    WT6         30000       ; Subscript word to Expanded List
+14  TV    RR10        WT4         ; Address of dummy instruction to "v" of temp
+15  TV    RC3         PN14        ; Set switch G to G2
+16  TV    RC4         PN44        ; Set switch J to J1
+17  SP    RA6         17          ; P.R. counter -> "u" of A
+20  TU    WT5         WT          ; "u" of dummy inst. -> working temp.
+21  EJ    WT          RR23        ; Is P.R. counter = "u" operand? (oper. for "u" in Q)
+22  MJ    0           30000       ; Exit - subscript word
+23  TP    FC7         CT10        ; Set cond. ind. -> 3 in op. code (oper. for "u" in Q)
+24  MJ    0           RR43
+25  RJ    ES          ES1         ; Search Expanded List for dummy instruction
+26  SJ    RR27        RR50        ; Is instruction redundant? yes; to RR50
+27  RJ    ES          ES12        ; No, advance dummy tally by one
+30  TV    RA5         RR32        ; Available address in Exp. List -> "v" of TP
+31  TV    RA5         WT4         ; Address of dummy inst. -> "v" of temp.
+32  TP    WT5         30000       ; Dummy instruction to Expanded List
+33  RA    RA7         FC3         ; Advance Nrp by one in "u" and "v"
+34  TP    FC13        CT10        ; Set cond. ind. -> 12 in op. code (neither "u" nor "v" subs)
+35  SP    RA6         17          ; P.R. counter -> "u" of A
+36  TU    WT5         WT          ; "u" of dummy inst, to working temp
+37  TV    RC7         PN          ; Set switch H -> 1
+40  EJ    WT          RR55        ; P.R. counter = "u" operand? (oper. for "u" in "Q")
+41  RJ    EK25        EK          ; To 61___ routine ("u" and "v" ent.)
+42  MJ    0           30000       ; Exit - no subscript word
+43  RJ    LQ          LQ7         ; Enter P.R. value in Q List
+44  TP    FC3         CT7         ; Set increment (I) -> one in "u" and "v"
+45  RJ    SR25        SR11        ; P.R. value -> Oper. List (beta) and Exp. List gamma
+46  MJ    0           PN          ; Go to H (prediction routine)
+47  RA    RR4         FC2         ; Address of redundant P.R. value -> "u" of A
+50  RJ    RS          RS1         ; Redundant P.R. value -> Oper. List and Red. P.R. List
+51  SJ    RR52        SS          ; Was redundant P.R. in List?
+52  TP    WT1         A           ; Redundant P.R. -> A
+53  RJ    LQ          LQ1         ; Was redundant P.R. in Q List?
+54  MJ    0           SS
+55  RA    CT10        FC7         ; Adv. cond. ind. by 3 in op. code (oper. for "u" in Q - set ind -> 15)
+56  RJ    EK25        EK14        ; To 61___ routine ("v" ent.)
+57  MJ    0           RR43
+CA RR60
+
+# Subroutine to Store Redundant Partial Result (PX 1790 Vol. III, p. 1339)
+IA RS
+0   MJ    0           30000       ; Exit
+1   TU    A           RS2         ; Address of redundant P.R. value -> "u" of NI
+2   TV    30000       WT1         ; Redundant P.R. -> "v" of working temp
+3   TV    RA          RS4         ; Available address in Operand List -> "v" of NI
+4   TP    WT1         30000       ; Redundant P.R. value -> Operand List (beta)
+5   RJ    BR          BR4         ; Advance address in Operand List (beta) by 1 in "u" and "v"
+6   TP    WT1         A           ; Redundant P.R. -> A
+7   TU    RA10        RS10        ; Length of redundant P.R. List -> jn of repeat
+10  RP    30000       RS12        ; Search Redundant P.R. List
+11  EJ    RL          RS24        ; Is P.R. in "A" in Redundant P.R. List?
+12  TV    RA10        RS13        ; No; available address in Redundant P.R. List -> "v" of NI
+13  TP    A           30000       ; Redundant P.R. -> redundant P.R. List
+14  RA    RA10        FC3         ; Advance available add. and jn for Red. P.R. List by one
+15  TJ    LV1         RS22        ; Redundant P.R. List too long?
+16  RJ    WA          WA1         ; Sent. # -> print out
+17  TP    TO          UP3         ; Codeword -> alarm print
+20  RJ    UP2         UP          ; Alarm-Red. P.R. List too long [type: SENTENCE TOO LONG.]
+21  MJ    0           BQ6         ; Rewind tapes
+22  TP    FC36        A           ; Set (A) - Red. P.R. was not in list (A-)
+23  MJ    0           RS
+24  TP    FC          A           ; Set (A) - Red. P.R. was in list (A+)
+25  MJ    0           RS
+CA RS26
+
+# Subroutine to Sort Operands for Fixed Plus or Multiply (PX 1790 Vol. III, p. 1339)
+IA OS
+0   RJ    BR          BR1         ; Decrease address in Operand List (beta) by 1 in "u" and "v"
+1   TU    RA          OS4         ; Address of first operand -> TP
+2   RJ    BR          BR1         ; Decrease address in Operand List (beta) by 1 in "u" and "v"
+3   TU    RA          OS5         ; Address of second operand -> TP
+4   TP    30000       A           ; First operand -> A
+5   TP    30000       Q           ; Second operand -> Q
+6   TJ    Q           OS11        ; Operand at Q > operand at A
+7   LQ    Q           17          ; Shift operand in Q -> "u" of Q
+10  MJ    0           OS12
+11  LA    A           17          ; Shift operand in A -> "u" of A
+12  SA    Q           0           ; Operands -> "u" and "v" of A
+13  MJ    0           30000
+CA OS14
+
+# Subroutine to Store Callword in Op. File 1 (PX 1790 Vol. III, p. 1340)
+IA FS
+0   MJ    0           30000       ; Exit
+1   SP    A           17          ; Callword -> "u" of A
+2   TU    RA1         FS3         ; Length Op. File 1 -> jn of repeat
+3   RP    30000       FS5         ; Search Op. File 1 for callword
+4   EJ    FL2         FS          ; Callword in Op. File 1? no to FS5
+5   TV    RA1         FS6         ; Available address in Op. File 1 -> "v" of NI
+6   TP    A           30000       ; Store callword in Op. File 1
+7   RA    FL          FC1         ; Adv. #lines this Op. File 1 item by one
+10  RA    RA1         FC3         ; Adv. available add. and jn for Op. File 1 by one
+11  TJ    LV2         FS          ; Op. File 1 too long?
+12  RJ    WA          WA1         ; Sent. # -> print out
+13  TP    TO          UP3         ; Codeword -> alarm print
+14  RJ    UP2         UP          ; Alarm-Op. File 1 too long [type: SENTENCE TOO LONG.]
+15  MJ    0           BQ6         ; Rewind tapes
+CA FS16
+
+# Subroutine to Advance or Decrease Available Address in Operand List (Beta Routine)
+IA BR
+0   MJ    0           30000       ; Exit
+1   RS    RA          FC3         ; Decrease address in Operand List (beta) by 1 in "u" and "v"
+2   TJ    IA          EP4         ; Init. add. Oper. List > current add.? Yes -> alarm #4
+3   MJ    0           BR          ; No; to exit
+4   RA    RA          FC3         ; Adv. address in Oper. List (beta) by 1 in "u" and "v"
+5   TJ    LV          BR          ; Max. address in Oper. List > current address?
+6   RJ    WA          WA1         ; Yes; type sentence number
+7   TP    TO          UP3         ; Code word -> alarm print
+10  RJ    UP2         UP          ; Alarm-too many operands [type: SENTENCE TOO LONG.]
+11  MJ    0           BQ6         ; Rewind tapes and stop
+CA BR12
+
+# Subroutine to Search for or Store Partial Result Symbol in "Q" List (PX 1790 Vol. III, p. 1341)
+IA LQ
+0   MJ    0           30000       ; Exit
+1   TU    RA2         LQ2         ; Ent. - for search "Q" List (fl. plus, minus, mult., div.)
+2   RP    30000       LQ4         ; Search "Q" List
+3   EJ    XQ          LQ5         ; Is redundant P.R. in "Q" List
+4   MJ    0           LQ22
+5   RA    RA7         FC3         ; Advance Nrp by one in "u" and "v"
+6   MJ    0           LQ
+7   TV    RA2         LQ10        ; Ent. - for store in "Q" List
+10  TP    RA6         30000       ; Enter P.R. in "Q" List
+11  RA    RA2         FC3         ; Adv. jn and add. in "Q" List by one in "u" and "v"
+12  TJ    LV3         LQ          ; "Q" List too long
+13  RJ    WA          WA1         ; Sent. # -> print out
+14  TP    TO          UP3         ; Codeword -> alarm print
+15  RJ    UP2         UP          ; Alarm - "Q" List too long [type: SENTENCE TOO LONG.]
+16  MJ    0           BQ6
+17  TU    RA2         LQ20        ; Ent. - for search "Q" List (fl. neg and abs. val.)
+20  RP    30000       SS          ; Search "Q" List (exit to sym. search if Red. P.R. not in "Q" List)
+21  EJ    XQ          LQ          ; Is red. P.R. in "Q" List (return exit - red. P.R. in "Q" List)
+22  EJ    RA6         LQ24        ; Redundant P.R. = P.R. counter?
+23  MJ    0           SS
+24  RA    RA7         FC3         ; Adv. Nrp by one in "u" and "v"
+25  TP    FC          CT7         ; Set increment (I) to zero
+26  MJ    0           SS
+CA LQ27
+
+# Subroutine to Search for or Store Partial Result Symbol in "A" List (PX 1790 Vol. III, p. 1342)
+IA LA
+0   MJ    0           30000       ; Exit
+1   TU    RA3         LA2         ; Ent.-for search "A" List
+2   RP    30000       LA16        ; Search "A" List
+3   EJ    XA          LA4         ; Is redundant P.R. in "A" List?
+4   RA    RA7         FC3         ; Advance Nrp by one in "u" and "v"
+5   MJ    0           LA
+6   TV    RA3         LA7         ; Ent.-for store in "A" List
+7   TP    RA6         30000       ; Enter P.R. in "A" List
+10  RA    RA3         FC3         ; Adv. jn and add. in "A" List by one in "u" and "v"
+11  TJ    LV4         LA          ; "A" List too long?
+12  RJ    WA          WA1         ; Sent.# - print out
+13  TP    TO          UP3         ; Codeword -> alarm print
+14  RJ    UP2         UP          ; Alarm-"A" List too long [type: SENTENCE TOO LONG.]
+15  MJ    0           BQ6         ; Rewind tapes and stop
+16  EJ    RA6         LA20        ; Redundant P.R. = P.R. counter?
+17  MJ    0           LA          ; No
+20  RA    RA7         FC3         ; Adv. Nrp by 1 in "u" and "v"
+21  TP    FC          CT7         ; Set increment (I) to Zero
+22  MJ    0           LA
+CA LA23
+
+# Subroutine to Search for Dummy Instruction or Advance Dummy Tally in Exp. List (PX 1790 Vol. III, p. 1343)
+IA ES
+0   MJ    0           30000       ; Exit
+1   TU    RA4         ES2         ; jn for repeat -> NI
+2   RP    30000       ES10        ; Search Expanded List
+3   EJ    EL2         ES4         ; Dummy inst = prev. entry in Exp. List? yes; to ES4
+4   SN    Q           17          ; -jn+r -> "u" of A
+5   SA    ES2         0           ; +r -> "u" of A
+6   SA    ES3         0           ; EL+r -> "u" of A
+7   MJ    0           ES
+10  TP    FC36        A           ; Equality not met indicator -> A (i.e. A_71 = 1)
+11  MJ    0           ES
+12  RA    RA5         FC3         ; Adv. dummy tally for Exp. List by 1 in "u" and "v"
+13  TJ    LV5         ES          ; Expanded List too long? no; to exit
+14  RJ    WA          WA1         ; Yes; type sentence number
+15  TP    TO          UP3         ; Codeword -> alarm print
+16  RJ    UP2         UP          ; Alarm-Exp. List too long [type: SENTENCE TOO LONG.]
+17  MJ    0           BQ6         ; Rewind tapes and stop
+CA ES20
+
+# Dimension List Search (PX 1790 Vol. III, p. 1343)
+IA DS
+0   MJ    0           30000       ; Exit
+1   RP    30000       EP1         ; Search Dimension List (preset from f_6)
+2   EJ    DL          DS3         ; Callword in Dimension List? Alarm #1 if no.
+3   SN    Q           17          ; Yes; -jn+r -> "u" of A
+4   SA    DS1         0           ; +r -> "u" of A
+5   SA    DS2         0           ; DL+r -> "u" of A
+6   MJ    0           DS
+CA DS7
+
+# Subroutine to Decrease and Check Partial Result Counter (PX 1790 Vol. III, p. 1344)
+IA PR
+0   RS    RA6         FC1         ; Decrease partial result counter to new P.R. symbol
+1   TJ    LV6         PR3         ; Has P.R. counter reached minimum value? "v" if yes
+2   MJ    0           30000       ; No; to exit
+3   RJ    WA          WA1         ; Yes; type sentence number
+4   TP    TO          UP3         ; Codeword -> alarm print
+5   RJ    UP2         UP          ; Alarm-P.R. counter below minimum [type: SENTENCE TOO LONG]
+6   MJ    0           BQ6
+CA PR7
+
+# Subroutine to Check for 61___ Type Operands in Dummy Instruction (PX 1790 Vol. III, p. 1344)
+IA EK
+0   TP    FC77        Q           ; Mask -> Q
+1   QT    WT5         A           ; First two octal digits of "u" and "v" operands to "A"
+2   EJ    FC100       EK23        ; "u" and "v" operands = 61___type? yes; take "v"
+3   TP    FC104       Q           ; Mask for first two octal digits of "v" -> Q
+4   QT    WT5         A           ; First 2 octal digits of "v" operand to "A"
+5   EJ    FC102       EK20        ; "v" operand = 61___type? yes; take "v"
+6   TP    FC103       Q           ; Mask for first two octal digits of "u" to "Q"
+7   QT    WT5         A           ; "u" operand = 61___type? yes; take "v"
+10  EJ    FC101       EK12
+11  MJ    0           EK25        ; To exit
+12  RA    CT10        FC115       ; Adv. cond. ind. by 33_8 in op. code
+13  MJ    0           EK21
+14  TP    FC104       Q           ; Mask for first two octal digits of "v" to "Q"
+15  QT    WT5         A           ; First 2 octal digits of "v" operand to "A"
+16  EJ    FC102       EK12        ; "v" operand = 61___type? yes; take "v"
+17  MJ    0           EK25        ; To exit
+20  RA    CT10        FC105       ; Adv. cond. ind. by 35_8 in op. code
+21  RA    RA7         FC3         ; Adv. Nrp by 1 in "u" and "v"
+22  MJ    0           EK25        ; To exit
+23  RA    RA7         FC4         ; Adv. Nrp by 2 in "u" and "v"
+24  RA    CT10        FC106       ; Adv. cond. ind. by 31_8 in op. code
+25  MJ    0           30000       ; Exit
+CA EK26
+
+# Subroutine to Enter Current Partial Result Symbol in Expanded List and Operand List
+IA PP
+0   RJ    ES          ES12        ; Advance dummy tally (D) by 1 in "u" and "v"
+1   TP    RA5         RA4         ; Set gamma = D (advance gamma to add Dummy List to Exp. List)
+2   RJ    PR2         PR          ; Decrease P.R. counter -> new partial result (P.R. in A)
+3   TV    RA          PP4         ; Available address in Operand List (beta) -> "v" of NI
+4   TP    A           30000       ; P.R. value -> Operand List
+5   TV    RA4         PP6         ; Next address in Exp. List -> "v" of NI
+6   TP    A           30000       ; P.R. value -> Expanded List
+7   RJ    BR          BR4         ; Adv. add. in Operand List (beta) by 1 in "u" and "v"
+10  MJ    0           30000
+CA PP11
+
+# Subroutine to Store Partial Result Symbol for Subscript Operation in Exp. List and Oper. List
+IA SR
+0   TV    30000       WT1         ; Last subscript -> "v" of WT1
+1   TP    WT1         A           ; Last subscript -> "v" of A
+2   EJ    RA6         SR7         ; P.R. counter = last subscript (i.e. subscript in A)
+3   RA    RA7         FC3         ; No, advance Nrp by one
+4   RA    RA7         CT7         ; Advance Nrp by increment (I)
+5   MJ    0           SR11
+6   0     30000       30000       ; Vacant
+7   RA    CT10        FC5         ; Set condition indicator -> one (s.s. in A)
+10  RJ    LA          LA6         ; Enter P.R. value in "A" list
+11  RJ    ES          ES12        ; Advance dummy tally (D) by 1 in "u" and "v" to count P.R.
+12  TP    RA5         RA4         ; Set gamma = D (advance gamma to add Dummy List to Exp. List)
+13  RJ    PR2         PR          ; Decrease P.R. counter -> new partial result (P.R. in A)
+14  TV    RA          SR15        ; Available address in Operand List (beta) to "v" of NI
+15  TP    A           30000       ; P.R. value -> Operand List
+16  TV    RA4         SR17        ; Next address in Expanded List -> "v" of NI
+17  TP    A           30000       ; P.R. value -> Expanded List
+20  TV    WT4         SR23        ; Dummy inst. address -> "v" of QT
+21  RA    SR23        FC1         ; Advance add. of QS -> word following dummy inst.
+22  TP    FC36        Q           ; Mask for op. code -> Q
+23  QS    CT10        30000       ; Condition indicator -> op. code of word following dummy inst.
+24  RJ    BR          BR4         ; Advance address in Operand List (beta) by 1 in "u" and "v"
+25  MJ    0           30000
+CA SR26
+
+# Fixed Constants (PX 1790 Vol. III, pp. 1346-1347)
+IA FC
+0   0     0           0
+1   0     0           1
+2   0     1           0
+3   0     1           1
+4   0     2           2
+5   1     0           0           ; Subscript for "u" in A
+6   2     0           0           ; Subscript for "v" in A
+7   3     0           0           ; Operand for "u" in Q
+10  4     0           0           ; Operand for "v" in Q
+11  5     0           0
+12  10    0           0
+13  12    0           0
+14  17    0           0
+15  20    0           0
+16  22    0           0
+17  25    0           0
+20  30    0           0
+21  40    0           0
+22  70    0           0
+23  0     0           2
+24  0     3           3
+25  0     4           4
+26  0     5           5
+27  0     6           6
+30  0     0           7
+31  0     0           10
+32  0     0           77777
+33  0     77777       0
+34  0     07777       0
+35  0     77777       77777
+36  77    0           0
+37  77    0           77777
+40  77    77777       0
+41  07    77777       77777
+42  07    77000       0
+43  0     0           61000
+44  0     0           62000
+45  0     0           64000
+46  0     0           70000
+47  0     0           73000
+50  0     0           73777
+51  0     0           74000
+52  0     0           76777
+53  0     0           77000
+54  0     74777       0
+55  0     74000       0
+56  0     76777       0
+57  0     0           3
+60  0     0           76000
+61  0     0           75000
+62  11    0           0
+63  0     0           7
+64  0     0           50012       ; General power library routine callword
+65  20    14000       0           ; Floating point-one
+66  0     0           50051       ; Square root library routine callword
+67  0     0           50022       ; Int. x^y where |y| > 29
+70  6     0           0
+71  0     0           31000
+72  0     31000       0
+73  0     0           700
+74  0     0           77
+75  37    40000       0
+76  0     0           74777
+77  0     77000       77000
+100 0     61000       61000
+101 0     61000       0
+102 0     0           61000
+103 0     77000       0
+104 0     0           77000
+105 35    0           0
+106 31    0           0
+107 0     01000       01000
+110 0     20000       20000
+111 0     0           4
+112 0     0           50000
+113 MJ    0           0
+114 77    07777       77777
+115 33    0           0
+116 0     777         777
+117 0     0           16000
+120 0     0           16100
+121 0     7           7
+122 77    77777       77776
+CA FC123
+
+# Op. Codes Contain Operation Symbols for Expanded List; Relative Constants in "v" (p. 1348)
+IA RC
+0   0     0           PN34        ; to set H -> H2
+1   37    0           PN1         ; Subscript operator to set H -> H1
+2   52    0           PN15        ; Floating subtract to set G -> G1
+3   54    0           PN17        ; Floating divide to set G -> G2
+4   61    0           PN45        ; Library operator to set J -> J1
+5   62    0           PN47        ; Floating unary minus to set J -> J2
+6   64    0           PN51        ; Floating absolute value to set H -> H3
+7   66    0           SS          ; POW +2 to set H -> 1
+10  67    0           PN62        ; POW -2 to set M -> M1
+11  70    0           PN64        ; POW +3 to set M -> M2
+12  71    0           LN2         ; POW -3 to set S -> S2
+13  72    0           LN          ; POW 1/2 to set S -> S1
+14  73    0           LN4         ; POW -1/2 to set S -> S3
+15  74    0           LN12        ; POW (4 to 63) to set N -> N2
+16  75    0           RR50        ; POW (-4 to -63) to set T -> T1
+17  76    0           IQ31        ; POW -1 to set T -> T2
+20  77    0           PN74        ; Storage operator to set M -> M3
+21  41    0           0           ; Floating plus
+22  53    0           0           ; Floating multiply
+23  55    0           0           ; Fixed plus
+24  56    0           0           ; Fixed subtract
+25  57    0           0           ; Fixed multiply
+26  60    0           0           ; Fixed divide
+27  63    0           0           ; Fixed unary minus
+30  65    0           0           ; Fixed absolute value
+31  0     0           SO44
+32  0     0           SO54
+CA RC33
+
+# Alarm Text (PX 1790 Vol. III, p. 1348)
+IA TO
+0   40    TO1         3
+1   65    30506       63050       ; S E N T E N
+2   26    30016       65151       ; C E delta T O O
+3   01    46515       03222       ; delta L O N G .
+CA TO4
+
+# Initial Addresses (PX 1790 Vol. III, p. 1349)
+IA IA
+0   0     BL          BL          ; beta initial (initial add. Operand List)
+1   0     20000       FL2         ; Op. File 1 item (jn to search in "u" - init. cross ref. item in "v")
+2   0     20000       XQ          ; "Q" list (jn to search in "u" - init. add. "Q" List in "v")
+3   0     20000       XA          ; "A" list (jn to search in "u" - init. add. "A" List in "v")
+4   0     20000       EL1         ; Exp. list (jn to search in "u" - init. avail. add. -1 in "v")
+5   0     0           31000       ; Initial P.R. value in "v" +1
+6   0     01001       01001       ; Init. #lines in running prog +1000 in "u" and "v" (counts MJ exit)
+7   0     20000       RL          ; Red. P.R. List (jn to search in "u" - init. add. in Red. P.R. List in "v")
+10  0     SL3         0           ; alpha initial (initial address in Sorted List)
+11  0     EL2         0           ; Init. add. in Exp. List +2
+CA IA12
+
+# Limiting Addresses for Lists, etc. (PX 1790 Vol. III, p. 1349)
+IA LV
+0   0     BL177       BL177       ; Max. address in Oper. List in "u" and "v" (max. beta)
+1   0     20077       RL77        ; Max. jn in "u" and max. address in "v" for redundant P.R. List
+2   0     20175       FL177       ; Max. jn in "u" and max. address in "v" for Op. File 1 item
+3   0     20177       XQ177       ; Max jn in "u" and max. address in "v" for "Q" List
+4   0     20177       XA177       ; Max. jn in "u" and max. address in "v" for "A" List
+5   0     20675       EL677       ; Max. jn in "u" and max. address in "v" for Expanded List
+6   0     0           30000       ; Minimum P.R. value in "v"
+7   0     02002       02002       ; Max. #lines object prog. body (incl. jump to exit) +1001
+10  0     0           62000       ; Dummy callword for function input region
+11  0     0           63000       ; Dummy callword for pseudo operation input region
+CA LV12
+
+# Subroutine to Store in List 1, Callword of Library Routine and Cross-References (p. 1350)
+IA LS
+0   MJ    0           30000       ; Exit
+1   TU    LS26        LS13        ; Zero -> index C_3
+2   TP    FC          CT13
+3   EJ    LS25        LS11        ; Callword = 50012? yes; to LS11
+4   EJ    LS21        LS12        ; Callword = 50022? yes; to LS12
+5   RP    20003       LS14        ; Callword = 50031, 50041, or 50051?
+6   EJ    LS22        LS7         ; Yes; to LS7
+7   RJ    LR          LR1         ; 50031, 50041, or 50051 callword to List 1
+10  MJ    0           LS13        ; 50002 callword to list 1
+11  RA    CT13        FC23        ; Advance index by 2 in "v"
+12  RA    CT13        FC57        ; Advance index by 3 in "v"
+13  TP    30000       A           ; Callword -> A
+14  RJ    LR          LR1         ; Callword to list 1
+15  RA    LS13        FC2         ; Advance by 1 in "u" to address of next callword
+16  IJ    CT13        LS13        ; More callwords to store in list 1? yes; to LS13
+17  MJ    0           LS          ; No; to exit
+20  0     50002       0
+21  0     50022       0
+22  0     50031       0
+23  0     50041       0
+24  0     50051       0
+25  0     50012       0
+26  0     LS20        0
+CA LS27
+END.

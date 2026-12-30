@@ -1,0 +1,863 @@
+# 1961 UNICODE Resident Generation Subroutines (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.2, pp. 959-1010
+
+RE TN20
+RE GT21
+RE TH21
+RE UP421
+RE UQ443
+RE US453
+RE UW513
+RE EP537
+RE BR537
+RE BP564
+RE BQ632
+RE WA653
+RE WB677
+RE GP717
+RE RC735
+RE ES742
+RE RG755
+RE OP1047
+RE XP1126
+RE CW1211
+RE LW1250
+RE HI1306
+RE KI1336
+RE LS1465
+RE CG1530
+RE CH1642
+RE VX1670
+RE VE2044
+RE NP2052
+RE WL2242
+RE BK2242
+RE KB2512
+RE GN5360
+RE CI144
+
+# Generator Sizes on Drum
+RE DH612
+RE DI2604
+RE DJ2615
+RE DK763
+RE DM33
+RE DN461
+RE DO107
+RE DP430
+RE DQ174
+RE DR30
+RE DS425
+RE DT560
+RE DU766
+RE DV502
+RE DW34
+RE DX24
+RE DY551
+RE DZ53
+
+# Setup & Service Addresses
+RE ZZ7230
+RE DA7230
+RE ZA77000
+
+# Core/Drum Lists
+RE FC40001
+RE CB40101
+RE DL40102
+RE CL46101
+RE VF47101
+RE IZ47246
+RE JN47722
+RE RW50023
+RE LN50046
+
+# Initial Addresses of Generators on Drum
+RE CJ50212
+RE EA50242
+RE EB50275
+RE EC51260
+RE ED51367
+RE EF52140
+RE EY53126
+RE EH53322
+RE EI53356
+RE EJ54136
+RE EK54617
+RE EL55247
+RE EM55674
+RE EN55747
+RE EO55773
+RE ET56475
+RE EU57307
+RE EV62113
+
+# End-of-Tape Helper Routines
+RE IG2675
+RE UG2713
+RE EG2732
+RE BE2750
+RE BU2774
+
+# Machine Error Print (PX 1790 Vol. II, pp. 971-972)
+IA BR
+0   0     0           BR1
+1   RJ    BP          BQ
+2   RJ    BP          BQ
+3   RJ    BP          BQ
+4   RJ    BP          BQ
+5   RJ    BP          BQ
+6   RJ    BP          BQ
+7   RJ    BP          BQ
+10  RJ    BP          BQ
+11  RJ    BP          BQ
+12  RJ    BP          BQ
+13  RJ    BP          BQ
+14  RJ    BP          BQ
+15  RJ    BP          BQ
+16  RJ    BP          BQ
+17  RJ    BP          BQ
+20  RJ    BP          BQ
+21  RJ    BP          BQ
+22  RJ    BP          BQ
+23  RJ    BP          BQ
+24  RJ    BP          BQ
+CA BR25
+
+IA BQ
+0   TP    BP          A           ; Manipulation to get proper alarm number into print-out
+1   SS    BR          17
+2   AT    BP1         BQ3
+3   0     30000       30000
+4   TP    BP26        UP3         ; Print-out
+5   RJ    UP2         UP
+6   TP    BQ17        BQ20        ; Entry for rewind and stop only. Sets index for 7 Uniservos
+7   MJ    10000       BQ11        ; Bypasses next instruction if MJ1 is set
+10  TP    BQ16        BQ20        ; Sets index of rewinding tapes for 5 Uniservos
+11  TP    BP44        GT3         ; Rewind parameter to tape handler
+12  RJ    GT2         GT          ; Rewind Uniservo via tape handler subroutine
+13  RA    GT3         BP45        ; Increasing tape handler parameter to rewind next tape
+14  IJ    BQ20        BQ12        ; Jump back to rewind remaining tapes
+15  MS    0           ZA          ; Exit and stop
+16  0     0           4           ; Index Constant (Used by Read Generator also)
+17  0     0           6           ; Index Constant for 7 Uniservos
+20  0     0           0           ; Holds index for rewinding Uniservos
+CA BQ21
+
+IA BP
+0   0     0           30000       ; Set by entry return jump lines and used to compute alarm no.
+1   TP    BP1         BP30        ; Dummy instruction used to make up instruction BQ3
+2   04    77220       10126       ; 1. delta delta C
+3   05    77220       10126       ; 2. delta delta C
+4   06    77220       10126       ; 3. delta delta C
+5   07    77220       10126       ; 4. delta delta C
+6   10    77220       10126       ; 5. delta delta C
+7   11    77220       10126       ; 6. delta delta C
+10  12    77220       10126       ; 7. delta delta C
+11  13    77220       10126       ; 8. delta delta C
+12  14    77220       10126       ; 9. delta delta C
+13  04    03220       10126       ; 10. delta C
+14  04    04220       10126       ; 11. delta C
+15  04    05220       10126       ; 12. delta C
+16  04    06220       10126       ; 13. delta C
+17  04    07220       10126       ; 14. delta C
+20  04    10220       10126       ; 15. delta C
+21  04    11220       10126       ; 16. delta C
+22  04    12220       10126       ; 17. delta C
+23  04    13220       10126       ; 18. delta C
+24  04    14220       10126       ; 19. delta C
+25  05    03220       10126       ; 20. delta C
+26  0     BP27        15          ; Parameter for print-out
+27  24    46245       44701       ; A L A R M delta
+30  0     0           0           ; Filled in by alarm number computation coding
+31  51    47523       44624       ; O M P I L A
+32  66    34515       00134       ; T I O N delta I
+33  50    26515       06534       ; N C O N S I
+34  65    66305       02673       ; S T E N C Y
+35  01    17525       16565       ; delta ( P O S S
+36  34    25463       00126       ; I B L E delta C
+37  51    47526       76630       ; O M P U T E
+40  54    01305       45451       ; R delta E R R O
+41  54    43220       10154       ; R ) . delta delta R
+42  30    26514       75234       ; E C O M P I
+43  46    30227       77777       ; L E .
+44  10    1           0           ; Rewind parameter to tape handler
+45  0     1           0           ; Constant (Used in Read Generator also)
+CA BP46
+
+# Sentence Number Print-Out without Error Referencing (PX 1790 Vol. II, p. 974)
+IA WA
+0   MJ    0           30000       ; Exit
+1   MJ    0           WA2         ; Start
+2   TP    WL1         WB3         ; Line number to print-out storage
+3   TP    WL2         A           ; Sentence type to print-out storage and A
+4   TP    A           WB5
+5   TP    WB10        WB6
+6   EJ    WB15        WA15        ; Is type EQUATN?
+7   EJ    WB11        WA16        ; Is type EQUATI?
+10  EJ    WB16        WA20        ; Is type COMPUT?
+11  EJ    WB17        WA22        ; Is type DIMENS?
+12  TP    WB          UP3         ; Print-Out: Sentence ____ (____)
+13  RJ    UP2         UP
+14  MJ    0           WA
+15  TP    WB11        WB5         ; Load EQUATI / ON 77-77 into print-out storage
+16  TP    WB12        WB6
+17  MJ    0           WA12
+20  TP    WB13        WB6         ; Load E 77___77 into print-out storage
+21  MJ    0           WA12
+22  TP    WB14        WB6         ; Load ION 77-77 into print-out storage
+23  MJ    0           WA12
+CA WA24
+
+IA WB
+0   0     WB1         7           ; Parameter for print-out
+1   65    30506       63050       ; S E N T E N
+2   26    30010       17777       ; C E delta delta 77 77
+3   0     0           0           ; Line number
+4   01    01011       77777       ; delta delta ( 77 77
+5   0     0           0           ; Sentence name
+6   0     0           0
+7   43    01017       77777       ; ) delta 77 77 77
+10  77    77777       77777       ; Filler
+11  30    53672       46634       ; E Q U A T I
+12  51    50777       77777       ; O N 77 ___ 77
+13  30    77777       77777       ; E 77 ___ 77
+14  34    51507       77777       ; I O N 77-77
+15  30    53672       46650       ; E Q U A T N
+16  26    51475       26766       ; C O M P U T
+17  27    34473       05065       ; D I M E N S
+CA WB20
+
+# Op Control Subroutines (PX 1790 Vol. II, pp. 980-985)
+IA OP
+0   MJ    0           30000       ; Exit
+1   0     30000       30000       ; u = addr of 1st line of gen sub; v = addr of 1st line of Op File
+2   RJ    RG          RG1         ; VARY subroutine alters exit lines of routine being written
+3   TP    OP1         Q           ; Address of 1st line of Op File -> ES11
+4   QT    GP3         ES11
+5   SP    OP1         17          ; Number of lines in Op File -> ES1
+6   TU    A           OP10
+7   TP    GP3         Q
+10  QT    30000       ES1
+11  TP    ES          ES2         ; ES + ES1 -> ES2
+12  RA    ES2         ES1
+13  TJ    GP5         OP44        ; Does ES2 exceed 170?
+14  TP    GP5         A           ; Number of lines left to fill NP -> ES4
+15  ST    ES          ES4
+16  SA    GP6         17          ; Sets up u of repeat command OP25
+17  TU    A           OP25
+20  TP    ES          ES3         ; Sets up v of OP26
+21  RA    ES3         RC1
+22  TV    ES3         OP26
+23  SP    ES11        17          ; Sets up u of OP26 to correct beginning add.
+24  TU    A           OP26
+25  RP    30000       OP27        ; Transfers Op File items to fill up NP
+26  TP    30000       30000
+27  TP    RC          GT3         ; Writes completed NP onto a block of tape
+30  RJ    GT2         GT
+31  RA    ES5         GP10        ; Count of Op File blocks
+32  TP    GP7         ES          ; Clears ES storage
+33  RA    ES11        ES4         ; ES11 + ES4 -> ES11, next address of Op File item
+34  RS    ES1         ES4         ; ES1 - ES4 -> ES1, number of lines left in Op File item
+35  TJ    GP5         OP44        ; Is 170 > no. of lines left in Op File item?
+36  SP    ES11        17          ; Setting up u of OP41 to proper address
+37  TU    A           OP41
+40  RP    30170       OP42        ; Transferring 170 Op File items to NP
+41  TP    30000       NP
+42  TP    GP5         ES4         ; 170 -> ES4
+43  MJ    0           OP27
+44  TP    ES          ES3         ; Number lines in NP -> ES3
+45  TP    A           ES          ; Number of lines due to be in NP -> ES
+46  TP    ES1         A
+47  SA    GP6         17          ; Sets up u of repeat to proper value
+50  TU    A           OP55
+51  RA    ES3         RC1         ; Sets up v of OP56 to correct address
+52  TV    ES3         OP56
+53  SP    ES11        17          ; Sets up u of OP56 to correct address
+54  TU    A           OP56
+55  RP    30000       XP          ; Transfers last quantity of Op File items to NP
+56  TP    30000       30000
+CA OP57
+
+IA XP
+0   TU    OP1         XP2         ; Number of lines of subroutine -> ES12
+1   TP    GP3         Q
+2   QT    30000       ES12
+3   LQ    OP1         25          ; Address of 1st line of subroutines -> ES10
+4   QT    GP3         ES10
+5   TJ    GP6         XP22        ; If 30000 > address, subroutine is in core; else drum
+6   TP    ES12        A           ; Test to see if subroutine has fewer than 170 lines left
+7   TJ    GP5         XP40
+10  SP    ES10        17          ; Set-up u of XP13 to right address
+11  TU    A           XP13
+12  RP    30170       XP14        ; Transfer 170 lines of subroutines to GN
+13  TP    30000       GN
+14  TP    RC4         GT3         ; Write block on tape
+15  RJ    GT2         GT
+16  RA    ES6         GP10        ; Count of blocks
+17  RS    ES12        GP5         ; Reduce ES12 to no. of lines left in subrtne.
+20  RA    ES10        GP5         ; Increase ES10 to address of next line of subroutine
+21  MJ    0           XP6
+22  TP    ES12        A           ; Test for less than 170 lines in subroutine
+23  TJ    GP5         XP40
+24  DV    GP5         ES7         ; Number of blocks in subroutine -> ES7
+25  TP    A           ES12        ; Remainder or number lines in last partial block to ES12
+26  TP    ES7         A           ; Setting up parameter with correct number of blocks
+27  ST    GP10        A
+30  LA    A           25
+31  AT    RC4         GT3
+32  TV    ES10        GT3         ; Setting up correct referencing address of parameter
+33  RJ    GT2         GT          ; Writing blocks on tape
+34  RA    ES6         ES7         ; Count of blocks
+35  MP    ES7         GP5         ; Calculating number of lines written on tape
+36  AT    ES10        ES10        ; Correcting ES10 address to that of next line
+37  TP    ES12        A           ; Test to see if any lines left to be written of subroutine
+40  ZJ    XP41        OP
+41  SA    GP6         17          ; Setting up u of repeat to proper value
+42  TU    A           XP45
+43  SP    ES10        17          ; Setting up correct referencing address of next line
+44  TU    A           XP46
+45  RP    30000       XP47        ; Putting remaining lines of subroutine in GN
+46  TP    30000       GN
+47  TP    GP5         A           ; Setting up u of XP55 so remainder of GN gets Z's
+50  SS    ES12        17
+51  TU    A           XP55
+52  RA    XP55        GP4
+53  TV    ES12        XP56        ; Setting up v of XP56 so Z lines start at right place
+54  RA    XP56        RC3
+55  RP    10000       XP57        ; Filling up GN with Z's
+56  TP    GP2         30000
+57  TP    RC4         GT3         ; Parameter word -> generalized tape handler
+60  RJ    GT2         GT          ; To tape handler
+61  RA    ES6         GP10        ; Count of blocks
+62  MJ    0           OP          ; Exit
+CA XP63
+
+IA RC
+0   71    00105       NP          ; Parameter word to write 1 block on tape 5 from NP
+1   0     0           NP          ; Address of 1st line of Op File storage
+2   71    00104       GN          ; Tape 4 parameter write from GN
+3   0     0           GN          ; Address of 1st line of storage for partial block
+4   0     0           0           ; Parameter temporary used for writing from GN to tape 4 or 7
+CA RC5
+
+IA GP
+0   01    01015       15201       ; delta delta delta O P delta
+1   31    34463       00104       ; F I L E delta 1
+2   74    74747       47474       ; Line of Z's
+3   0     0           77777       ; Mask
+4   0     10000       0
+5   0     0           170
+6   0     0           30000
+7   0     0           0
+10  0     0           1
+11  01    65672       55451       ; delta S U B R O
+12  67    66345       03065       ; U T I N E S
+13  01    31344       63001       ; delta F I L E delta
+14  01    66245       23001       ; delta T A P E delta
+15  01    01323       05001       ; delta delta G E N delta
+CA GP16
+
+IA RG
+0   MJ    0           30000       ; Exit
+1   TU    OP1         RG3         ; Set address of routine into RG3
+2   TP    RG62        Q           ; u-mask -> Q
+3   QT    30000       A           ; Routine CW -> A
+4   TJ    RG63        RG7         ; 27000 > CW?
+5   TJ    RG64        RG12        ; No; 30000 > CW?
+6   MJ    0           RG          ; No; so out
+7   TJ    RG65        RG          ; 22000 > CW? If so, out
+10  TJ    RG66        RG12        ; No; 23000 > CW?
+11  MJ    0           RG          ; No; so out
+12  TP    RG62        RG71        ; Set QJ indicator bit = 0
+13  TU    VF          RG16        ; CW = 22--- or 27---
+14  TU    RG70        RG17        ; Set EJ initially
+15  TP    BK1         A           ; Sentence number -> A
+16  RP    30000       RG          ; Check for matching sentence number in Vary File
+17  EJ    30000       RG20
+20  SP    RG16        0           ; jn -> AR_u
+21  LQ    Q           17          ; jn - r -> Q_u
+22  TU    Q           RG16        ; Set RP for Continuing Search
+23  SS    Q           0           ; r -> AR_u
+24  SA    RG17        0           ; Add r to Starting Point of Previous Search
+25  TU    A           RG17        ; Reset EJ to continue search at next word
+26  TU    A           RG33        ; Set address of Vary CW in transfer command
+27  TU    A           RG56        ; Set Vary CW address in shift command
+30  LQ    OP1         25          ; Address of routine -> Q_v
+31  TV    Q           RG33        ; Set routine address in transfer command
+32  RA    RG33        RG67        ; Set to address of exit line
+33  TV    30000       30000       ; Transfer Vary CW to exit line of routine
+34  TP    RG71        Q           ; Determine if this Op File I item has been changed before
+35  QJ    RG56        RG36
+36  SP    OP1         17          ; No, so enter Op File address in A_u
+37  TU    A           RG43
+40  TU    A           RG50
+41  TU    A           RG52
+42  TU    A           RG54
+43  SP    30000       17          ; Enter # words of item in A_u
+44  SA    RG64        0           ; Add j = 3
+45  TU    A           RG53        ; Set into RP
+46  RS    OP1         GP10        ; Decrease Op File I address in parameter
+47  TV    A           RG54        ; Set transfer instruction to new address of Op File I item
+50  SA    30000       0           ; Set address for insertion of new cross reference
+51  TV    A           RG60
+52  RA    30000       GP10        ; Increase # words in Op File I item by one
+53  RP    30000       RG55        ; Move Op File I item up one location
+54  TP    30000       30000
+55  TP    RG          RG71        ; Set QJ indicator bit = 1
+56  SP    30000       17          ; Vary CW -> AR_u
+57  TP    RG62        Q           ; u-mask -> Q
+60  QT    A           30000       ; Enter Vary CW as Cross Reference in Op File I
+61  MJ    0           RG15        ; Back to continue search
+62  0     77777       0
+63  0     27000       0
+64  0     30000       0
+65  0     22000       0
+66  0     23000       0
+67  0     0           6
+70  0     VF1         0
+71  0     0           0
+72  CA    RG72
+
+# Call Word-Generation (PX 1790 Vol. II, p. 988)
+IA CW
+0   MJ    0           30000       ; Exit
+1   TU    10          CW2         ; Sets up u of repeat by using Constant List count in 10
+2   RP    30000       CW7         ; Checks to see if constant is in CL, Con. List
+3   EJ    CL          CW4
+4   SN    Q           17
+5   SA    10          0           ; r -> (AR)_u
+6   MJ    0           CW22
+7   TP    A           Q           ; Constant -> q
+10  TV    10          CW20        ; n -> v of CW17
+11  RA    10          CW27        ; Counter 10 increased by 1
+12  TJ    CW30        CW17        ; Is Call List <= 1000?
+13  RJ    WA          WA2         ; Gets sentence number print-out
+14  TP    CW26        UP3         ; Sends parameter to error print-out routine
+15  RJ    UP2         UP          ; Too Many Constants
+16  MJ    0           BQ6         ; Jump to rewind tapes and computer stop rtne.
+17  RA    CW20        CW36        ; (n + CL) -> v of CW20
+20  TP    Q           30000       ; Constant added to next position in list
+21  SP    10          17          ; n -> (AR)_u
+22  AT    CW31        Q           ; (r + 66777) -> q_u. Call word in q_u
+23  QT    CW35        Q           ; Extraneous material in q destroyed. Call word in A_u
+24  LQ    Q           25          ; Call word put in Q_v
+25  MJ    0           CW          ; Jump to exit
+26  40    CW32        3           ; Parameter word used in print-out
+27  0     1           1           ; Used also as a constant in LS and read generator
+30  0     21001       1001        ; Threshold check on size of CL
+31  0     66777       0           ; Base number from which call words are determined
+32  66    51510       14724       ; T O O delta M A
+33  50    73012       65150       ; N Y delta C O N
+34  65    66245       6665        ; S T A N T S
+35  0     77777       0           ; Mask
+36  0     0           CL          ; Address of 1st line of Constant List
+CA CW37
+
+# Referenced Line No. from List IZ (PX 1790 Vol. II, p. 991)
+IA LW
+0   MJ    0           30000       ; Exit
+1   TP    A           LW27        ; Entry. Storing line no. for possible print-out
+2   TU    11          LW3         ; Setting up repeat via Reference List Counter
+3   RP    30000       BR2         ; Search for line number in Line No. Call Word List
+4   EJ    IZ          LW5
+5   SN    Q           17
+6   SA    11          0           ; r -> A_u
+7   SA    LW23        0           ; r + IZ -> A_u
+10  TU    A           LW11        ; Setting up u of next instruction
+11  TP    30000       A           ; Call word of line no. -> A_v
+12  ZJ    LW13        LW16        ; Test if call word is there
+13  TP    A           Q           ; Call word -> Q_v
+14  LA    A           17          ; Call word -> A_u
+15  MJ    0           LW
+16  RJ    WA          WA2         ; Sentence no. Print-Out
+17  TP    LW22        UP3         ; Referenced No. -- Is not a Program Sentence.
+20  MJ    0           CW15        ; Jumps to computer stop after rewind tapes
+21  07    77777       77777       ; Used as a mask in LS routine
+22  40    LW24        11          ; Parameter for Print-Out
+23  0     IZ          0           ; Address of 1st line of line no. list
+24  54    30313       05430       ; R E F E R E
+25  50    26302       70150       ; N C E D delta N
+26  67    47253       05401       ; U M B E R delta
+27  0     0           0
+30  01    34650       15051       ; delta I S delta N O
+31  66    01240       15254       ; T delta A delta P R
+32  51    32542       44701       ; O G R A M delta
+33  65    30506       63050       ; S E N T E N
+34  26    30227       77777       ; C E .
+35  65    77777       77777       ; Unused
+CA LW36
+
+# Reference-List Line-Number Checking Routine (PX 1790 Vol. II, p. 994)
+IA HI
+0   MJ    0           30000       ; Exit
+1   TU    11          HI3         ; Sets up u of repeat by counter 11
+2   TP    BK1         A           ; Line no. to A
+3   RP    30000       HI          ; Is line no. in reference list IZ?
+4   EJ    IZ          HI5
+5   SN    Q           17
+6   SA    11          0
+7   SA    HI26        0           ; r + IZ -> A_u
+10  TU    A           HI12        ; Sets up instruction to get call word of line number
+11  LQ    HI12        Q25         ; Puts address in Q_v of line that should have CW
+12  TP    30000       A
+13  ZJ    HI          HI14        ; Exit if a call word is there
+14  TP    BK3         A           ; Call word of sentence to A
+15  TJ    HI27        HI23        ; Is [0 1 0] > (BK3). If so, call word is in v
+16  TV    Q           HI17        ; Sets up right ref.-list address in v of next inst.
+17  TU    BK3         30000       ; Call word to line following line no. in ref. list
+20  TU    HI12        HI21        ; Sets up same ref.-list address in next inst.
+21  LQ    30000       25          ; Transfers call word to v position
+22  MJ    0           HI
+23  TV    Q           HI24        ; Puts address into v of next instruction
+24  TP    BK3         30000       ; Call word to right line in ref. list
+25  MJ    0           HI
+26  0     IZ          0
+27  0     1           0
+CA HI30
+
+# Illegal Line Jump Check Routine (PX 1790 Vol. II, pp. 997-998)
+IA KI
+0   MJ    0           30000       ; Exit
+1   TP    BK1         KI57        ; Line No. to Print-Out Storage
+2   TJ    KI54        KI10        ; Is 40000 > call word of line no.?
+3   TP    KI46        UP3         ; Sentence ____ delta Jump delta
+4   RJ    UP2         UP
+5   TP    KI51        UP3         ; To heading of pseudo-op is not permitted
+6   RJ    UP2         UP
+7   MJ    0           BQ6         ; Jump to rewind of servos and computer stop
+10  QJ    KI11        KI14        ; Is sentence within pseudo-op?
+11  TJ    KI52        KI23        ; Is 23000 > call word of line no.?
+12  TP    KI45        UP3         ; Sentence ____ Jump to sentence outside pseudo op
+13  MJ    0           KI6
+14  TP    A           Q           ; Line no. call word Q_u
+15  TP    KI53        A           ; Is line no. call word > 22777?
+16  TJ    Q           KI
+17  TP    KI46        UP3         ; Sentence ____ Jump
+20  RJ    UP2         UP
+21  TP    KI47        UP3         ; To pseudo op sentence from outside pseudo op
+22  MJ    0           KI6
+23  TU    JN          KI24        ; Setting up u of next instruction for JN search
+24  RP    20000       KI41
+25  TJ    JN1         KI26
+26  TP    Q           KI126
+27  TU    JN          KI31
+30  SP    BK3         17          ; Getting call word of sentence to u of A
+31  RP    20000       KI43
+32  TJ    JN1         KI33
+33  TP    KI126       A
+34  EJ    Q           KI
+35  TP    KI46        UP3         ; Sentence ____ Jump
+36  RJ    UP2         UP
+37  TP    KI50        UP3         ; From 1 pseudo op to another is not permitted
+40  MJ    0           KI6
+41  TP    JN          KI126
+42  MJ    0           KI27
+43  TP    JN          Q
+44  MJ    0           KI33
+45  0     KI55        20
+46  0     KI55        4
+47  40    KI75        12
+50  40    KI107       10
+51  40    KI117       7
+52  0     23000       0
+53  0     22777       0
+54  0     40000       0
+55  65    30506       63050       ; S E N T E N
+56  26    30017       77777       ; C E delta
+57  0     0           0
+60  01    44674       75201       ; delta J U M P delta
+61  66    51016       53050       ; T O delta S E N
+62  66    30502       63001       ; T E N C E delta
+63  51    67666       53427       ; O U T S I D
+64  30    01526       53067       ; E delta P S E U
+65  27    51015       15201       ; D O delta O P delta
+66  31    54514       70171       ; F R O M delta W
+67  34    66333       45001       ; I T H I N delta
+70  52    65306       72751       ; P S E U D O
+71  01    51520       13465       ; delta O P delta I S
+72  01    50516       60101       ; delta N O T delta delta
+73  52    30544       73466       ; P E R M I T
+74  66    30272       27777       ; T E D .
+75  66    51015       26530       ; T O delta P S E
+76  67    27510       15152       ; U D O delta O P
+77  01    46345       03001       ; delta L I N E delta
+100 31    54514       70151       ; F R O M delta O
+101 67    66653       42730       ; U T S I D E
+102 01    52653       06727       ; delta P S E U D
+103 51    01515       20134       ; O delta O P delta I
+104 65    01505       16601       ; S delta N O T delta
+105 52    30544       73466       ; P E R M I T
+106 66    30272       27777       ; T E D .
+107 01    31545       14701       ; delta F R O M delta
+110 51    50300       15265       ; O N E delta P S
+111 30    67275       10151       ; E U D O delta O
+112 52    01665       10124       ; P delta T O delta A
+113 50    51663       33054       ; N O T H E R
+114 01    34650       15051       ; delta I S delta N O
+115 66    01523       05447       ; T delta P E R M
+116 34    66663       02722       ; I T T E D .
+117 66    51013       33024       ; T O delta H E A
+120 27    34503       20151       ; D I N G delta O
+121 31    01526       53067       ; F delta P S E U
+122 27    51015       15201       ; D O delta O P delta
+123 34    65015       05166       ; I S delta N O T
+124 01    52305       44734       ; delta P E R M I
+125 66    66302       72277       ; T T E D .
+126 0     0           0
+CA KI127
+
+# Library List Routine (PX 1790 Vol. II, p. 1001)
+IA LS
+0   MJ    0           30000       ; Exit
+1   TP    A           Q           ; Call Word -> q
+2   TJ    LS40        LS7         ; Is 50200 > call word? If so, Permanent Library
+3   RJ    LS3         LS5         ; Call word is >= 50200
+4   MJ    0           LS12
+5   CC    5           LS42        ; Puts indicator that library routine from Uniservo 2 is ref'd
+6   MJ    0           LS12
+7   RJ    LS7         LS11
+10  MJ    0           LS12
+11  CC    5           LS41        ; Puts indicator that Permanent Library Routine is ref'd
+12  TP    Q           A           ; Call Word -> A
+13  TU    5           LS14        ; Sets up u of repeat so library list may be compared
+14  RP    20000       LS16        ; If library routine is already in list, go to exit
+15  EJ    LN          LS
+16  TV    5           LS20        ; Putting library routine call word in list LN
+17  RA    LS20        LS37
+20  TP    Q           30000
+21  RA    5           CW27        ; Adding 0 1 1 to counter 5
+22  TP    LW21        Q           ; Putting mask 07 77777 77777 into q
+23  QT    5           A           ; Masking indicator bits out of 5 for transfer to A
+24  TJ    LS36        LS          ; Is 00 20100 00100 > A (n < 100_10)
+25  RJ    WA          WA2         ; Print-Out: SENTENCE ____ (____) TOO MANY LIBRARY ROUTINES
+26  TP    LS30        UP3
+27  MJ    0           CW15
+30  40    LS31        5           ; Parameter for print-out
+31  66    51510       14724       ; T O O delta M A
+32  50    73014       63425       ; N Y delta L I B
+33  54    24547       30154       ; R A R Y delta R
+34  51    67663       45030       ; O U T I N E
+35  65    77777       77777       ; S
+36  0     CI20000     CI          ; Threshold for number of library routines (CI = 100_10)
+37  0     0           LN          ; Address of 1st line of library list
+40  0     50200       0           ; Call word of 1st non-permanent library routine
+41  40    0           0           ; Indicator that Permanent Library Routine referenced
+42  20    0           0           ; Indicator that Uniservo 2 Library Routine referenced
+CA LS43
+
+# Control Generation Routine (PX 1790 Vol. II, pp. 966-968)
+IA CG
+0   TP    TN          A           ; Bringing in 1st block (for any one sentence) from tape 3/6
+1   AT    CH2         GT3
+2   RJ    GT2         GT
+3   TP    BK          A           ; Is input < 171?
+4   TJ    CH          CG10
+5   TP    TN          A           ; Bringing in 2nd block for same sentence to input region
+6   AT    CH3         GT3
+7   RJ    GT2         GT
+10  RJ    HI          HI1         ; Check if line no. is in ref. list and give it a call word
+11  TP    BK2         A           ; Name of sentence to A
+12  RP    20015       CG21        ; Determining if sentence is start, jump, if, print, etc.
+13  EJ    CH4         CG14
+14  SN    Q           0
+15  SA    CG34        1
+16  AT    CG35        A
+17  TV    A           CG20
+20  MJ    0           30000
+21  EJ    CH21        CG77        ; Is sentence an End of Tape?
+22  TP    CH1         A           ; Is call word > 40000? If so, it is a Pseudo-Op Heading
+23  TJ    BK3         CG75
+24  RP    DH30000     CG26        ; Translation for equation
+25  TP    ET          KB
+26  RJ    KB          KB1
+27  RP    DI30000     CG31        ; Redundancy check for equation
+30  TP    EU          KB
+31  RJ    KB          KB1
+32  RP    DJ30000     CG41        ; Transferring equation generator to core
+33  TP    EV          KB
+34  0     0           20015
+35  0     0           CG41
+36  0     0           0           ; Unused words
+37  0     0           0
+40  TP    BK1         2531        ; Putting line number into proper output line for Pseudo-Op
+41  RJ    KB          KB1         ; Standard return jump to any generator
+42  MJ    0           CG          ; Return to get next sentence
+43  RP    DR30000     CG41        ; Transfers Start generator from drum to core
+44  TP    CJ          KB
+45  RP    DM30000     CG41        ; Same with Jump
+46  TP    EA          KB
+47  RP    DK30000     CG41        ; Same with If
+50  TP    EB          KB
+51  RP    DO30000     CG41        ; Same with Print
+52  TP    EC          KB
+53  RP    DY30000     CG41        ; Same with Compute
+54  TP    ED          KB
+55  RP    DU30000     CG41        ; Same with Vary
+56  TP    EF          KB
+57  RP    DQ30000     CG41        ; Same with Resume
+60  TP    EY          KB
+61  RP    DW30000     CG41        ; Same with Exit
+62  TP    EH          KB
+63  RP    DT30000     CG41        ; Same with Type
+64  TP    EI          KB
+65  RP    DN30000     CG41        ; Same with List
+66  TP    EJ          KB
+67  RP    DP30000     CG41        ; Same with Read
+70  TP    EK          KB
+71  RP    DS30000     CG41        ; Same with Stop
+72  TP    EL          KB
+73  RP    DZ30000     CG41        ; Same with Dimension
+74  TP    EM          KB
+75  RP    DX30000     CG40        ; Brings in Pseudo-Op Heading Routine, jumps to CG40
+76  TP    EN          KB
+77  RP    DV30000     CG101       ; Brings in End of Tape generator
+100 TP    EO          KB
+101 TP    CH25        OP1         ; Sends End of Tape data to tape
+102 RJ    OP          OP2
+103 RJ    KB          KB1         ; Ref. generator: Calculates 14, closes out Op File, etc.
+104 RJ    UG          UG1         ; Puts Dimension List on tape
+105 RJ    IG          IG1         ; Puts Constant List on tape
+106 RJ    BU          BU1         ; Getting Excess-three symbol List
+107 RJ    EG          EG1         ; Rewind 3 and 4 or 6 and 7 and move backward on 5
+110 RJ    BE          BE1         ; Termination of gen. print-out
+111 MJ    0           ZA10        ; Exit to UNICODE control in drum
+CA CG112
+
+IA CH
+0   0     0           171
+1   0     0           40000
+2   50    103         BK          ; Parameter to read 1st block of any sentence string-out
+3   50    103         BK170       ; Parameter to read 2nd block of same sentence string-out
+4   65    66245       46677       ; S T A R T
+5   44    67475       27777       ; J U M P
+6   34    31777       77777       ; I F
+7   52    54345       6677        ; P R I N T
+10  26    26766       51475       ; C O M P U T
+11  70    37777       24547       ; V A R Y
+12  54    74730       30656       ; R E S U M E
+13  30    67777       72346       ; E X I T
+14  66    7777        73523       ; T Y P E
+15  46    67777       34656       ; L I S T
+16  54    30242       77777       ; R E A D
+17  65    66515       27777       ; S T O P
+20  27    34473       5065        ; D I M E N S
+21  30    50277       77777       ; E N D
+22  0     23000       2           ; Op File setup for End of Tape
+23  0     0           0
+24  0     23000       0           ; Gen. setup for End of Tape
+25  0     CH24        CH22        ; Parameter for referencing op routine for End of Tape
+CA CH26
+
+# Excess-Three to Flex Code Subroutine (PX 1790 Vol. II, pp. 1008-1010)
+IA VX
+0   MJ    0           VX5         ; Entry
+1   RJ    0           0
+2   MJ    0           30000       ; Exit
+3   0     0           0
+4   0     0           0
+5   TP    VX152       VE5         ; Set up input line character index
+6   RP    10005       VX10        ; Set up n-point distributor to beginning values
+7   TV    VX141       VX65
+10  TV    VX140       VX72
+11  TV    VX136       VX47        ; Set up to insure output starts with shift up or shift down
+12  TV    VX137       VX54
+13  TP    VX150       VE          ; Clear 2 addresses of working storage
+14  TP    VX150       VE1
+15  TP    VX4         Q           ; Parameter VX4 -> q
+16  QJ    VX17        VX21        ; Test to see if 40 is in operation code of q
+17  TP    VX153       VE2         ; [0 2 0] -> VE2
+20  MJ    0           VX22
+21  TP    VX147       VE2         ; [0 1 0] -> VE2
+22  TV    VX4         VE          ; Number of words of input -> VE
+23  TU    VX4         VX31        ; Address of 1st input line -> u of VX31
+24  TU    VX3         VE3         ; Address of 1st output line -> v of VE3
+25  LQ    VE3         25
+26  TV    VE3         VX102       ; Address of 1st output line -> v of VX102
+27  IJ    VE          VX31        ; Index jump for number words of input
+30  MJ    0           VX121
+31  TP    30000       VE4         ; Line of input -> VE4
+32  LQ    VE4         17          ; Initial shift of input line
+33  LQ    VE4         6           ; Puts character XY to be masked out in right side of u of VE4
+34  TP    VX142       A           ; [SP fc 0] + [0 xy 0] -> [SP fc+xy 0] -> VX36
+35  QA    VX143       VX36
+36  0     0           0
+37  EJ    VX151       VX115       ; If Flex code picked up is a 77, storing part is bypassed
+40  LA    A           44          ; A_R -> A_L
+41  SJ    VX42        VX45        ; Test if character is lower case. Negative means lower case
+42  LA    A           3           ; Left shift and split subtract to eliminate 4 from Flex code
+43  SS    A           0
+44  MJ    0           VX47        ; Jump to switch
+45  LA    A           3           ; Left shift to properly position Flex code at far left of AL
+46  MJ    0           VX54        ; Jump to switch
+47  RJ    VX54        VX55        ; Entry Switch to provide shift ups and shift downs
+50  RJ    VX54        VX52
+51  MJ    0           VX73        ; Exit, No action.
+52  SA    VX145       0
+53  MJ    0           VX60        ; Exit.
+54  RJ    VX47        VX50        ; Entry
+55  RJ    VX47        VX57
+56  MJ    0           VX73        ; Exit - no action.
+57  SA    VX144       0           ; Exit.
+60  LQ    VE1         6           ; When Switch has provided a 47 or 57, pack into output line
+61  SA    VE1         0
+62  TP    A           VE1
+63  SS    A           0           ; Clears AR
+64  RJ    VX64        VX65        ; N-Point Distributor used to determine when each output line
+65  RJ    VX64        VX101       ; has received its six Flex code characters
+66  RJ    VX64        VX101
+67  RJ    VX64        VX101
+70  RJ    VX64        VX101
+71  RJ    VX64        VX101
+72  MJ    0           VX102
+73  LA    A           6           ; A no-action exit transfers the Flex code character to output
+74  LQ    VE1         6
+75  SA    VE1         0
+76  TP    A           VE1
+77  SS    A           0
+100 MJ    0           VX64
+101 ZJ    VX73        VX115       ; When a = 0?, an excess-three character has had its Flex set used
+102 TP    VE1         30000       ; Completed output line is stored
+103 SA    VX102       0           ; v of instruction VX102 is increased by 1
+104 SA    VX146       0
+105 TP    A           VX102
+106 SS    A           0           ; Clears AR
+107 TP    VX150       VE1         ; Output line is cleared
+110 SA    VX3         0           ; Number of words of output is increased by 1
+111 SA    VX146       0
+112 TP    A           VX3
+113 SS    A           0
+114 MJ    0           VX101
+115 IJ    VE5         VX33        ; Index jump to determine when a line of input has been exhausted
+116 TP    VX152       VE5         ; Index is set up for next input line
+117 RA    VX31        VE2         ; VX31 is increased to take next line of input
+120 MJ    0           VX27        ; Jump back to input-word index
+121 TP    VE1         A           ; Test to see if output line is empty
+122 ZJ    VX123       VX2
+123 TV    VX134       VX72        ; Setting up n-point distributor to handle last line of output
+124 RP    10005       VX126
+125 TV    VX135       VX65
+126 LQ    VE1         6           ; Loop of left shifting until elements in VE1 are leftmost
+127 MJ    0           VX64
+130 TP    VX102       VX131       ; Putting last line into output
+131 0     0           0
+132 RA    VX3         VX146       ; Completing count of output lines
+133 MJ    0           VX2         ; Handling final line of output
+134 0     0           VX130
+135 0     0           VX126
+136 0     0           VX55
+137 0     0           VX50
+140 0     0           VX102
+141 0     0           VX101
+142 SP    FC          0
+143 0     77          0
+144 0     0           57
+145 0     0           47
+146 0     0           1
+147 0     1           0
+150 0     0           0
+151 07    70000       0
+152 0     0           5
+153 0     2           0           ; Constant (used also by Read Generator)
+CA VX154
+END.

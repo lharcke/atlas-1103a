@@ -1,0 +1,193 @@
+# 1961 UNICODE Generation Setup and Drum Loader (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.1, pp. 949-955
+
+RE DA7230
+RE RQ7256
+RE BF7325
+RE BG6250
+RE BH6250
+RE CJ50212
+RE CK56462
+RE CD3300
+RE CE3300
+RE CN600
+RE EX7350
+
+# Shared Generation Subroutine & Drum Overlay Regions (PX 1790 Vol. II pp. 959-960)
+RE TN20
+RE GT21
+RE UP421
+RE BR537
+RE GP717
+RE RC735
+RE ES742
+RE CG1530
+RE NP2052
+RE KB2512
+RE GN5360
+
+# Generator Sizes on Drum (u-field = word count for RP <SYM>30000)
+RE DH612
+RE DI2604
+RE DJ2615
+RE DK763
+RE DM33
+RE DN461
+RE DO107
+RE DP430
+RE DQ174
+RE DR30
+RE DS425
+RE DT560
+RE DU766
+RE DV502
+RE DW34
+RE DX24
+RE DY551
+RE DZ53
+
+# Initial Addresses of Generators Stored on Drum
+RE EA50242
+RE EB50275
+RE EC51260
+RE ED51367
+RE EF52140
+RE EY53126
+RE EH53322
+RE EI53356
+RE EJ54136
+RE EK54617
+RE EL55247
+RE EM55674
+RE EN55747
+RE EO55773
+RE ET56475
+RE EU57307
+RE EV62113
+
+IA DA
+0   RJ    BF          BF1         ; Print-Out: Pass II. Generation of Computer Code
+1   TP    DA21        GT3         ; To get subroutine generators on drum via core from tape
+2   RJ    GT2         GT
+3   RP    BG30000     DA5
+4   TP    BR          CJ
+5   TP    DA22        GT3
+6   RJ    GT2         GT
+7   RP    BH30000     DA11
+10  TP    BR          CK
+11  TP    DA23        GT3         ; To get generation subroutines from tape to core
+12  RJ    GT2         GT
+13  RJ    RQ          RQ1         ; To operate generation Op-Control set up routine
+14  TP    TN          A           ; Move forward tape 3 (or 6) 1 block (title block)
+15  AT    DA24        GT3
+16  RJ    GT2         GT
+17  MJ    0           DA20        ; Dummy jump instruction (replaces discarded "12" clearing inst.)
+20  MJ    0           CG          ; Jump to exit
+21  50    CD1         BR          ; Parameters for generators in 2 sect. (27 blocks)
+22  50    CE1         BR
+23  50    CN1         BR          ; Parameter for generation subroutines (6 blocks)
+24  30    103         0           ; Parameter for moving forward tape 3 1 block
+25  0     0           0           ; Excess storage of a zero formerly used in instruction 17
+CA DA26
+
+# Routine to Set Up Op Control Tape Write Routine and Write Title Blocks for Op File and Gen. Routines on Tapes
+IA RQ
+0   MJ    0           30000       ; Exit
+1   TP    GP7         ES          ; Clears 2 storage locations, ES = no. lines in Op File buffer
+2   TP    GP7         ES5         ; ES5 = no. of blocks of Op Files
+3   RP    10024       RQ5         ; Puts 20_8 lines of Z's into NP
+4   TP    GP2         NP
+5   TP    GP13        NP24        ; delta F I L E delta
+6   TP    GP14        NP25        ; delta T A P E delta
+7   RP    10142       RQ11        ; Filling remainder of NP with Z's
+10  TP    GP2         NP26
+11  TP    RC          GT3         ; Parameter -> generalized tape handler
+12  RJ    GT2         GT          ; Writing block on tape via tape hdlr.
+13  RA    ES5         GP10        ; Count of blocks
+14  TP    GP          NP          ; delta delta delta O P delta -> NP
+15  TP    GP1         NP1         ; F I L E delta 1
+16  RP    10166       RQ20        ; Filling rest of NP with Z's
+17  TP    GP2         NP2
+20  TP    RC          GT3
+21  RJ    GT2         GT          ; Using tape handler
+22  RA    ES5         GP10        ; Count of blocks
+23  TP    RC2         A           ; Putting proper parameter in RC4 depending on whether TN = 0 or 030
+24  AT    TN          RC4         ; The latter is for 7 servos
+25  TP    GP7         ES6         ; Clearing counter for no. blocks of generated subroutines
+26  RP    10024       RQ30        ; 20 lines of Z's to GN, buffer region of subroutines
+27  TP    GP2         GN
+30  TP    GP15        GN24        ; delta delta G E N delta -> GN
+31  TP    13          GN25        ; Count of no. blocks of corrected problem on tape 5
+32  RP    10142       RQ34        ; Filling GN with lines of Z's
+33  TP    GP2         GN26
+34  TP    RC4         GT3         ; Writing block on tape
+35  RJ    GT2         GT
+36  RA    ES6         GP10        ; Count of blocks
+37  TP    GP11        GN          ; delta S U B R O -> GN
+40  TP    GP12        GN1         ; U T I N E S
+41  RP    10166       RQ43        ; Filling GN with lines of Z's
+42  TP    GP2         GN2
+43  TP    RC4         GT3         ; Writing block on tape and counting blocks
+44  RJ    GT2         GT
+45  RA    ES6         GP10
+46  MJ    0           RQ          ; Jump to exit
+CA RQ47
+
+IA BF
+0   MJ    0           30000
+1   TP    BF4         UP3         ; Gives print-out: delta delta delta delta delta delta Pass II.
+2   RJ    UP2         UP          ; Generation of Computer Code
+3   MJ    0           BF
+4   0     BF5         10          ; Parameter
+5   01    01010       10101       ; delta delta delta delta delta delta
+6   52    24656       50134       ; P A S S delta I
+7   34    22010       10101       ; I . delta delta delta delta
+10  01    32305       03054       ; delta G E N E R
+11  24    66345       15001       ; A T I O N delta
+12  51    31012       65147       ; O F delta C O M
+13  52    67663       05401       ; P U T E R delta
+14  26    51273       07777       ; C O D E
+CA BF15
+
+# Routine used to load Generators from Core to Drum (used only in assembling initially
+# the UNICODE generators; operated by console manipulation).
+IA EX
+0   RP    DR30000     EX44        ; 7350 Start
+1   TP    KB          CJ
+2   RP    DM30000     EX44        ; 7352 Jump
+3   TP    KB          EA
+4   RP    DK30000     EX44        ; 7354 If
+5   TP    KB          EB
+6   RP    DO30000     EX44        ; 7356 Print
+7   TP    KB          EC
+10  RP    DY30000     EX44        ; 7360 Compute
+11  TP    KB          ED
+12  RP    DU30000     EX44        ; 7362 Vary
+13  TP    KB          EF
+14  RP    DQ30000     EX44        ; 7364 Resume
+15  TP    KB          EY
+16  RP    DW30000     EX44        ; 7366 Exit
+17  TP    KB          EH
+20  RP    DT30000     EX44        ; 7370 Type
+21  TP    KB          EI
+22  RP    DN30000     EX44        ; 7372 List
+23  TP    KB          EJ
+24  RP    DP30000     EX44        ; 7374 Read
+25  TP    KB          EK
+26  RP    DS30000     EX44        ; 7376 Stop
+27  TP    KB          EL
+30  RP    DZ30000     EX44        ; 7400 Dimens.
+31  TP    KB          EM
+32  RP    DX30000     EX44        ; 7402 Pseudo-Op Heading
+33  TP    KB          EN
+34  RP    DV30000     EX44        ; 7404 End of Tape
+35  TP    KB          EO
+36  RP    DH30000     EX44        ; 7406 Eq. 1 Listing
+37  TP    KB          ET
+40  RP    DI30000     EX44        ; 7410 Eq. 2 Redundancy
+41  TP    KB          EU
+42  RP    DJ30000     EX44        ; 7412 Eq. 3 Generator
+43  TP    KB          EV
+44  MS    0           EX2
+CA EX45
+END.

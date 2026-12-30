@@ -1,0 +1,410 @@
+# 1961 UNICODE End-of-Tape Generator (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.3, pp. 1178-1192
+
+# Shared Generation Subroutine Regions (PX 1790 Vol. II pp. 959-960)
+RE TN20
+RE GT21
+RE UP421
+RE BQ632
+RE RC735
+RE ES742
+RE GP717
+RE NP2052
+RE GN5360
+RE CB40101
+RE DL40102
+RE CL46101
+RE LN50046
+
+# End-of-Tape Generator Regions (PX 1790 Vol. II p. 1183)
+RE TE2512
+RE TF2565
+RE EW2573
+RE IW2610
+RE IG2675
+RE UG2713
+RE EG2732
+RE BE2750
+RE BU2774
+RE BY2777
+RE BX3012
+RE BV3052
+RE BM3104
+RE BN3123
+RE BO3154
+RE FS3214
+RE BZ3223
+RE BW4223
+
+IA TE
+0   MJ    0           30000       ; Exit
+1   TP    ES          A           ; Entry
+2   ZJ    TE3         TE16
+3   AT    RC1         A
+4   TV    A           TE12
+5   TP    GP5         A           ; Last block of Op File 1 filled with Z's
+6   SS    ES          17          ; and transferred to tape 5
+7   AT    GP4         A
+10  TU    A           TE11
+11  RP    10000       TE13
+12  TP    GP2         30000
+13  TP    RC          GT3
+14  RJ    GT2         GT
+15  RA    ES5         GP10
+16  RJ    BV          BV1         ; Set up code tape data word 14 and test length
+17  TP    TF          NP          ; End of entry block of Op File 1 with data
+20  TP    TF1         NP1         ; on 5-17 goes to Uniservo 5
+21  RP    30013       TE23
+22  TP    5           NP2
+23  RP    10153       TE25
+24  TP    GP2         NP15
+25  RJ    GT2         GT
+26  RA    ES5         GP10
+27  TP    TF          GN          ; End of entry block of subroutines for
+30  TP    TF1         GN1         ; Uniservo 4 or 7
+31  RP    10166       TE33
+32  TP    GP2         GN2
+33  TP    RC4         GT3
+34  RJ    GT2         GT
+35  RA    ES6         GP10
+36  TP    GP2         GN          ; 2 blocks of Z's following subroutines
+37  TP    GP2         GN1         ; on tape 4 or 7
+40  RJ    GT2         GT
+41  RA    ES6         GP10
+42  RJ    GT2         GT
+43  RA    ES6         GP10
+44  TP    ES5         FS5         ; Setting up counter of blocks from beginning of Op File
+45  TP    TF2         NP          ; Start of transfer of List I to tape 5
+46  TP    TF5         Q
+47  QT    5           NP1
+50  ZJ    TE51        TE
+51  RJ    EW4         EW
+52  MJ    0           EW5
+CA TE53
+
+IA TF
+0   30    50270       15131       ; E N D delta O F
+1   01    30506       65473       ; delta E N T R Y
+2   46    34656       60104       ; L I S T delta 1
+3   26    51506       56624       ; C O N S T A
+4   27    34473       05065       ; D I M E N S
+5   0     7777        0           ; Mask
+CA TF6
+
+IA EW
+0   RP    10166       EW2         ; Fill block with 2 title lines + Z's and transfer to tape 5
+1   TP    GP2         NP2
+2   TP    RC          GT3
+3   RJ    GT2         GT
+4   MJ    0           30000
+5   TP    EW14        IW64        ; Finish transferring List I of library CW's to tape 5
+6   TP    GP3         Q
+7   QT    5           FS2
+10  RJ    IW          IW1
+11  TP    FS          FS4         ; No. of blocks of library list goes to FS4
+12  RA    FS5         FS4         ; Adding in no. blocks of Library List I
+13  MJ    0           TE
+14  0     0           LN
+CA EW15
+
+# Subroutine Used to Transfer a List to Tape (PX 1790 Vol. II, pp. 1185-1186)
+IA IW
+0   MJ    0           30000       ; Exit
+1   TP    GP10        FS          ; Entry. Starting count of number of blocks with 1
+2   TP    IW64        A           ; Is list located in drum or core?
+3   TJ    GP6         IW20
+4   TP    FS2         A           ; Is 170 > no. lines left in list?
+5   TJ    GP5         IW35
+6   SP    IW64        17          ; Setting up transfer line for block transfer
+7   TU    A           IW11
+10  RP    30170       IW12        ; Transferring block lines to buffer in core
+11  TP    30000       NP
+12  TP    RC          GT3         ; Writing 1 block on tape
+13  RJ    GT2         GT
+14  RA    FS          GP10        ; Counting number of blocks
+15  RS    FS2         GP5         ; Subtracting no. lines transferred from FS2
+16  RA    IW64        GP5         ; Increasing address to next line to be transferred
+17  MJ    0           IW4         ; Jump back to continue transferring data, block by block
+20  TP    FS2         A           ; Is 170 > no. lines left in list?
+21  TJ    GP5         IW35
+22  DV    GP5         FS1         ; No. of whole blocks to be transferred -> FS1
+23  TP    A           FS2         ; Remainder -> FS2
+24  TP    FS1         A           ; Setting up parameter and transferring no. whole blocks
+25  SS    GP10        25
+26  AT    RC          GT3
+27  TV    IW64        GT3
+30  RJ    GT2         GT
+31  RA    FS          FS1         ; Upping block count
+32  MP    FS1         GP5         ; Updating address for next line to be transferred
+33  AT    IW64        IW64
+34  TP    FS2         A           ; No. lines left in list -> A
+35  ZJ    IW36        IW57
+36  SA    GP6         17          ; Setting up repeat lines to transfer remainder of data to NP
+37  TU    A           IW42
+40  SP    IW64        17
+41  TU    A           IW43
+42  RP    30000       IW44        ; Transferring data to NP
+43  TP    30000       NP
+44  TP    GP5         A           ; Calculating number of Z lines needed
+45  SS    FS2         17
+46  TU    A           IW52
+47  RA    IW52        GP4
+50  TV    FS2         IW53
+51  RA    IW53        RC1
+52  RP    10000       IW54        ; Transferring Z lines to buffer region to fill up block
+53  TP    GP2         30000
+54  TP    RC          GT3         ; Transferring final block to tape
+55  RJ    GT2         GT
+56  RA    FS          GP10        ; Upping block count
+57  TP    TF          NP          ; END delta OF / delta ENTRY to terminating block
+60  TP    TF1         NP1
+61  RJ    EW4         EW          ; Block to tape
+62  RA    FS          GP10        ; Upping block count of list
+63  MJ    0           IW
+64  0     0           0           ; Input line holds address of 1st line of list in v
+CA IW65
+
+# Routine to Put List of Constants on Tape 5 (PX 1790 Vol. II, pp. 1186-1187)
+IA IG
+0   MJ    0           30000       ; Exit
+1   TP    BO3         A           ; Entry
+2   ZJ    IG3         IG          ; If BO3 is zero, the list of constants is nonexistent
+3   TP    TF3         NP          ; CONSTA to title line of block
+4   TP    10          NP1         ; Counter to 2nd line of 1st blockette of block
+5   RJ    EW4         EW          ; Sends 1st block to tape (title block)
+6   TP    IG15        IW64        ; Sends input line to subroutine
+7   TP    GP3         Q           ; Masks out no. of words of constants to FS2
+10  QT    10          FS2
+11  RJ    IW          IW1         ; Sends list to tape via subroutine
+12  TP    FS          FS3         ; Count of blocks to FS3
+13  RA    FS5         FS3         ; Accumulative block counter updated
+14  MJ    0           IG
+15  0     0           CL
+CA IG16
+
+# Routine to Put Dimension List on Tape 5 (PX 1790 Vol. II, p. 1187)
+IA UG
+0   MJ    0           30000       ; Exit
+1   TP    BO4         A           ; If BO4 is zero, the dimension list is nonexistent
+2   ZJ    UG3         UG
+3   TP    TF4         NP          ; DIMENS / Counter 6 to title block
+4   TP    6           NP1
+5   RJ    EW4         EW          ; Title block to tape
+6   TP    UG16        IW64        ; Input line to subroutine IW
+7   TP    TF5         Q           ; Length of List masked out to FS2
+10  QT    6           FS2
+11  LQ    FS2         25
+12  RJ    IW          IW1         ; Send list to tape
+13  TP    FS          FS6         ; Count of blocks to FS6
+14  RA    FS5         FS6         ; Updating accumulative block counter
+15  MJ    0           UG
+16  0     0           DL
+CA UG17
+
+# Routine to Rewind Tapes 3 and 4 (or 6 and 7) and Move to Front of Op File 1 on Tape 5
+IA EG
+0   MJ    0           30000       ; Exit
+1   SP    EG13        0           ; Rewind Uniservo 3 or 6
+2   AT    TN          GT3
+3   RJ    GT2         GT
+4   SP    EG14        0           ; Rewind Uniservo 4 or 7
+5   AT    TN          GT3
+6   RJ    GT2         GT
+7   SP    FS5         25          ; Accumulative block counter (FS5) to right position
+10  AT    EG15        GT3         ; to add to parameter for generalized tape handler
+11  RJ    GT2         GT
+12  MJ    0           EG
+13  10    3           0           ; Parameter to rewind 3
+14  10    4           0           ; Parameter to rewind 4
+15  40    5           0           ; Parameter to move backward 5
+CA EG16
+
+# End of Generation Print-Out Routine (PX 1790 Vol. II, p. 1188)
+IA BE
+0   MJ    0           30000       ; Exit
+1   TP    BE10        UP3         ; Print-Out: END OF GENERATION. TO INTERRUPT
+2   RJ    UP2         UP          ; COMPILATION SET A NOT = 0. START.
+3   SP    BE7         0           ; Clears A
+4   MS    0           BE5         ; Stop with Next Instruction in PAK
+5   ZJ    BE6         BE          ; If A != 0, jump to rewind tapes and stop
+6   MJ    0           BQ6
+7   0     0           0
+10  0     BE11        13          ; Parameter for Print-Out
+11  30    50270       15131       ; E N D delta O F
+12  01    32305       03054       ; delta G E N E R
+13  24    66345       15022       ; A T I O N .
+14  01    01665       10134       ; delta delta T O delta I
+15  50    66305       45467       ; N T E R R U
+16  52    66012       65147       ; P T delta C O M
+17  52    34462       46634       ; P I L A T I
+20  51    50016       53066       ; O N delta S E T
+21  01    24015       05166       ; delta A delta N O T
+22  01    76032       20101       ; delta = 0 . delta delta
+23  65    66245       46622       ; S T A R T .
+CA BE24
+
+# Routine to Write Excess-Three Symbol List on Tape (Uniservo 5) (PX 1790 Vol. II, p. 1188)
+IA BU
+0   MJ    0           30000       ; Exit
+1   TP    7           A           ; If 7 is zero, there are no single-valued variables
+2   ZJ    BU3         BU
+3   TP    A           FS2         ; Length of List to FS2
+4   TP    BU14        NP          ; SYMBOL / Counter 7 to title block
+5   TP    7           NP1
+6   RJ    EW4         EW          ; Title block to tape
+7   RJ    BX          BX1         ; Builds excess-three symbol list
+10  TP    BU15        IW64        ; Input line to subroutine IW
+11  RJ    IW          IW1         ; List to tape with end of entry block
+12  RA    FS5         FS          ; Cumulative count of blocks updated
+13  MJ    0           BU
+14  65    73472       55146       ; S Y M B O L
+15  0     0           BZ          ; Initial address of excess-three symbol list
+CA BU16
+
+# Routine to Build Excess-Three Symbol List (PX 1790 Vol. II, p. 1189)
+IA BX
+0   MJ    0           30000       ; Exit
+1   TP    7           BX1         ; One less than number of words in final list -> BX1
+2   IJ    BX1         BX4         ; If number of words is zero, bypass the routine
+3   MJ    0           BX
+4   TP    BX30        Q           ; Adjust to start first tnf after the Dimension List
+5   QT    6           A
+6   AT    BX11        BX11
+7   TN    BX31        Q           ; Mask -> Q for search
+10  RP    BY30001     BX12        ; One segment -> core
+11  TP    CB1         BW
+12  RA    BX11        BX36        ; Set up to get next block and start this one
+13  TU    BX37        BX15
+14  TP    BX33        BX2
+15  QT    30000       A           ; Mask all but last 4 digits -> A
+16  EJ    BX34        BX22        ; If = 0 0 60000 -> BX22
+17  RA    BX15        BX32        ; Advance address
+20  IJ    BX2         BX15        ; Recycle to continue search
+21  MJ    0           BX10        ; Recycle to load a second segment
+22  TU    BX15        BX24        ; Assemble the final list
+23  RS    BX24        BX32
+24  TP    30000       BZ
+25  RA    BX24        BX35
+26  IJ    BX1         BX17        ; Check for completion
+27  MJ    0           BX          ; Exit
+30  0     7777        0           ; Four-digit extractor
+31  0     0           7777        ; Negative of mask used for search
+32  0     1           0           ; u advance
+33  0     0           BY          ; Length of segment - 1
+34  0     0           60000       ; Used for EJ test
+35  0     0           1           ; v advance
+36  0     BY1         0           ; Length of segment
+37  0     BW          0           ; Segment location
+CA BX40
+
+# Code Word for Tape Data Subroutines (PX 1790 Vol. II, pp. 1189-1191)
+IA BV
+0   MJ    0           30000       ; Exit
+1   RP    10005       BV3         ; Clear temporaries
+2   TP    BO          BO3
+3   TP    BO          14          ; Clear 14
+4   TP    10          Q           ; Constant pool
+5   QT    BO1         A
+6   ZJ    BV7         BV16        ; (A) = 0 = No constant pool
+7   DV    BO2         BO3         ; (A) != 0 - Divide and store q
+10  ZJ    BV13        BV11        ; (A) = 0 = No remainder
+11  RA    BO3         BO11        ; Quotient + label + end
+12  MJ    0           BV14
+13  RA    BO3         BO14        ; (A) != 0 = remainder - add 1 + label + end
+14  SP    BO3         41
+15  TP    A           14          ; -> 14_36,35,34
+16  TP    6           Q           ; Dimension List
+17  QT    BO12        A
+20  ZJ    BV21        BM          ; (A) = 0 = No Dimension List
+21  LQ    A           25          ; (A) != 0 shift to v position for divide
+22  DV    BO2         BO4         ; Divide and store Q
+23  ZJ    BV26        BV24        ; (A) = 0 = No remainder
+24  RA    BO4         BO11        ; Add quotient + label + end
+25  MJ    0           BV27
+26  RA    BO4         BO14        ; (A) != 0 = remainder add quotient + 1 + label + end
+27  SP    BO4         33
+30  AT    14          14
+31  MJ    0           BM
+CA BV32
+
+IA BM
+0   TP    7           Q           ; Symbol List
+1   QT    BO1         A
+2   ZJ    BM3         BM12        ; (A) = 0 = No symbol List. Go to next step
+3   DV    BO2         BO5         ; (A) != 0 divide by 170
+4   ZJ    BM7         BM5         ; (A) = 0 = no remainder
+5   RA    BO5         BO11        ; Add quotient + label + end
+6   MJ    0           BM10        ; add quotient + 1
+7   RA    BO5         BO14        ; (A) != 0 = remainder + label + end
+10  SP    BO5         25          ; Shift
+11  AT    14          14          ; Symbol List blks -> 14
+12  TP    12          Q           ; Read List indicator
+13  QT    BO13        A
+14  ZJ    BM15        BN          ; (A) = 0 = No Read List indicators
+15  AT    14          14          ; (A) != 0 add -> 14
+16  MJ    0           BN
+CA BM17
+
+IA BN
+0   TP    13          Q           ; Number blocks corrected problem
+1   QT    BO1         A
+2   AT    ES5         BO6         ; Corr. prob. + (ES5) -> temp. (Op File 1)
+3   RA    BO6         BO10        ; " " + 1 -> temp.
+4   TP    5           Q           ; List 1
+5   QT    BO1         A
+6   ZJ    BN7         BN15        ; (A) = 0 = No List 1
+7   DV    BO2         BO7         ; No. blks List 1 -> temp.
+10  ZJ    BN14        BN11        ; Add quotient + label + end
+11  RA    BO7         BO11        ; (A) = 0 = No remainder
+12  RA    BO7         BO6         ; Subtotal
+13  MJ    0           BN16        ; add quotient + 1 + label + end
+14  RA    BO7         BO14        ; (A) != 0 = remainder
+15  RA    BO7         BO6         ; Subtotal
+16  RA    BO7         BO3         ; Add constant pool
+17  RA    BO7         BO4         ; Add Dimension List
+20  SP    BO7         0
+21  AT    14          14          ; Totals thru constant pool -> 14_v
+22  TP    14          Q
+23  QT    BO1         A
+24  AT    BO5         A           ; (A) = 14_v + Symbol List
+25  TJ    BO15        BV          ; (u) > (A) its o.k. exit
+26  TP    BO16        UP3         ; (u) not > (A) print warning
+27  RJ    UP2         UP
+30  MJ    0           BV          ; Exit
+CA BN31
+
+IA BO
+0   0     0           0
+1   0     0           77777       ; Mask
+2   0     0           170         ; Words_8 1 blk
+3   0     0           0           ; Constant pool
+4   0     0           0           ; Dimension List
+5   0     0           0           ; Symbol List
+6   0     0           0           ; Corr. prob. + (ES5) + 1
+7   0     0           0           ; Temp.
+10  0     0           1
+11  0     0           2           ; Label + end
+12  0     7777        0           ; Mask
+13  0     3           0           ; Mask
+14  0     0           3           ; Remainder + label + end
+15  0     0           4705        ; 2500_10 + 1
+16  0     BO17        21          ; Parameter for print
+17  71    24545       03450       ; W A R N I N
+20  32    22010       16750       ; G . delta delta U N
+21  34    65305       47051       ; I S E R V O
+22  01    10012       72466       ; delta 5 delta D A T
+23  24    01713       44646       ; A delta W I L L
+24  01    30722       63030       ; delta E X C E E
+25  27    01051       00303       ; D delta 2 5 0 0
+26  01    25465       12645       ; delta B L O C K
+27  65    22010       12466       ; S . delta delta A T
+30  66    30475       26601       ; T E M P T delta
+31  25    30345       03201       ; B E I N G delta
+32  47    24273       00166       ; M A D E delta T
+33  51    01010       10101       ; O delta delta delta delta delta
+34  01    01265       15066       ; delta delta C O N T
+35  34    50673       00126       ; I N U E delta C
+36  51    47523       44624       ; O M P I L A
+37  66    34515       02277       ; T I O N .
+CA BO40
+END.

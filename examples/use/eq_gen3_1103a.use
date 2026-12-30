@@ -1,0 +1,1661 @@
+# 1961 UNICODE Equation Generation No. 3 — Code Generator (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section IV.3, pp. 1403-1457
+
+# General Subroutines (resident in core)
+RE UP421
+RE EP537
+RE BQ632
+RE WA653
+RE OP1047
+RE CW1211
+
+# Equation Generation No. 3 Regions (PX 1790 Vol. III pp. 1403-1404)
+RE BG2512
+RE GE2542
+RE EG2603
+RE GY2730
+RE GZ3030
+RE NZ3120
+RE ZZ3150
+RE GF3176
+RE GG3262
+RE GH3357
+RE GI3457
+RE GJ3564
+RE GK3624
+RE GL3661
+RE GM3713
+RE GN3764
+RE GP4043
+RE GQ4131
+RE GR4210
+RE GW4277
+RE GX4376
+RE GA4472
+RE GB4545
+RE GS4600
+RE GT4716
+RE GU5014
+RE GV5073
+RE SI5133
+RE TR5154
+RE GC5171
+RE TI5245
+RE II5245
+RE TO5316
+RE LG5322
+
+# Temporaries, Buffers, and Lists
+RE TT5324
+RE RB5360
+RE RA5550
+RE XQ5561
+RE XA5761
+RE RL6161
+RE EL6261
+RE FL7161
+RE CI7361
+RE DL40102
+RE RI65000
+
+# Begin Generation (PX 1790 Vol. III, p. 1405)
+IA BG
+0   MJ    0           30000       ; Exit from phase
+1   TP    GC50        RA4         ; Preset initial relative constant callword (10000_8)
+2   TP    GC51        RA5         ; Preset initial redundancy temp callword less 1
+3   TP    GC52        RA6         ; Preset initial reusable temp callword less 1
+4   TP    GC52        RA7         ; Set highest temp CW = initial reus. temp CW less 1
+5   TP    EL          RB          ; EQ. CW & # lines subj. add. mod. -> 1st line of prelude
+6   TP    GC17        RB3         ; #inputs = Zero -> 4th line of prelude
+7   TP    GC17        RB4         ; #outputs = Zero -> 5th line of prelude
+10  TP    EL1         RB5         ; Sentence number -> 6th line of prelude
+11  TP    II50        RB6         ; Exit line -> 1st line of Generated routine
+12  TV    GC20        SI1         ; Preset add. in routine buffer for 2nd line Gen. routine
+13  TP    GC27        SI6         ; Preset initial address in routine image
+14  TP    GC30        SI12        ; Preset initial address in relative constant image
+15  TV    GC21        GG45        ; Preset switch A
+16  TP    GC17        TT          ; Zeroize temp 0
+17  TP    GC17        TT1         ; Zeroize temp 1
+20  TV    GC41        GI42        ; Preset switch B
+21  TU    RA2         ZZ5         ; Preset repeat to search Redundant Partial Result List
+22  TU    RA1         ZZ14        ; Preset repeat to search "A" List
+23  TU    RA1         GZ24        ; Preset repeat to search "A" List
+24  TU    RA2         TR2         ; Preset repeat to search Redundant Partial Result List
+25  TU    RA1         NZ          ; Preset repeat to search "A" List
+26  TU    RA2         NZ21        ; Preset repeat to search Redundant Partial Result List
+27  MJ    0           GE
+CA BG30
+
+# Generator Symbol Search (PX 1790 Vol. III, pp. 1406-1407)
+IA GE
+0   TU    RA10        GE2         ; Preset address of next word in Expanded List
+1   RA    RA10        GC6         ; Advance address in Expanded List by one
+2   SP    30000       0           ; Dummy instruction from Expanded List -> A
+3   TP    A           TT5         ; Dummy instruction to temp 5
+4   LT    6           Q           ; Get operator symbol from Op. code of dummy instruction
+5   SP    Q           17          ; Operator symbol to "u" of A
+6   AT    II16        A           ; Form MJ [symbol] 0 -> A
+7   RP    30027       GE40        ; Search list for operator symbol
+10  TJ    GE11        GE11        ; Jump according to symbol
+11  MJ    37          GY          ; Symbol for subscript manipulation
+12  MJ    41          GF          ; Symbol for floating plus
+13  MJ    52          GF2         ; Symbol for floating subtract
+14  MJ    53          GF4         ; Symbol for floating multiply
+15  MJ    54          GF6         ; Symbol for floating divide
+16  MJ    55          GZ          ; Symbol for fixed plus
+17  MJ    56          GZ3         ; Symbol for fixed subtract
+20  MJ    57          GZ5         ; Symbol for fixed multiply
+21  MJ    60          GZ16        ; Symbol for fixed divide
+22  MJ    61          GL          ; Symbol for library operator
+23  MJ    62          GN          ; Symbol for floating unary minus (neg)
+24  MJ    63          GZ26        ; Symbol for fixed unary minus (neg)
+25  MJ    64          GN2         ; Symbol for floating Abs. value
+26  MJ    65          GZ30        ; Symbol for fixed Abs. value
+27  MJ    66          GP          ; Symbol for POW + 2
+30  MJ    67          GP2         ; Symbol for POW - 2
+31  MJ    70          GQ          ; Symbol for POW + 3
+32  MJ    71          GQ2         ; Symbol for POW - 3
+33  MJ    72          GX          ; Symbol for POW 1/2
+34  MJ    73          GX2         ; Symbol for POW - 1/2
+35  MJ    74          GW          ; Symbol for POW (4 to 63)
+36  MJ    75          GW2         ; Symbol for POW (-4 to -63)
+37  MJ    76          GR          ; Symbol for POW -1
+40  MJ    77          GA          ; Symbol for storage operator
+CA GE41
+
+# End Generation of Equation (PX 1790 Vol. III, pp. 1407-1409)
+IA EG
+0   RS    RA3         GC53        ; Number lines in object program body to A
+1   TJ    LG1         EG6         ; Is number of lines in object prog. body more than 1001_8?
+2   RJ    WA          WA1         ; Yes; Type: SENTENCE ____ (EQUATION)
+3   TP    TO          UP3         ; Parameter for alarm text to type routine
+4   RJ    UP2         UP          ; Type: SENTENCE TOO LONG.
+5   MJ    0           BQ6         ; Rewind tapes and stop
+6   RS    RA4         GC50        ; Number of relative constants for object program to A
+7   TJ    GC44        EG11        ; Is number of relative constants more than 1000_8?
+10  MJ    0           EG2         ; Yes, jump to type alarm
+11  RS    RA2         GC45        ; Number of redundancy temps for object program to A.
+12  TJ    GC44        EG14        ; Is number of redundancy temps more than 1000_8?
+13  MJ    0           EG2         ; Yes, jump to type alarm
+14  TP    RA7         A
+15  ST    GC52        RA6         ; Number of reusable temps for object program to A
+16  TJ    GC23        EG20        ; Is number of reusable temps more than 776_8?
+17  MJ    0           EG2         ; Yes, jump to type alarm
+20  SA    RA2         0           ; Number reusable temps + number redundancy temps
+21  SA    RA4         0           ; Add number of relative constants
+22  SA    RA3         0           ; Add number of lines in object program body
+23  TV    A           FL1         ; Number lines in object prog. including temps to Op. File 1
+24  SP    RA4         6           ; Form codeword containing number of redundancy temps,
+25  TV    A           RA6         ; number of reusable temps and number of relative constants
+26  TU    RA2         TT          ; for third line of prelude for routine.
+27  SP    TT          11
+30  SA    RA6         3
+31  TP    A           RA5         ; Store codeword temporarily
+32  TP    II47        TT2         ; [MJ 0 1000] to temp 2 (jump to exit)
+33  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+34  TP    SI6         A
+35  EJ    GC27        EG41        ; Number of instructions in generated routine <= 170_8?
+36  TP    SI12        A           ; No
+37  ST    GC30        TT3         ; Number of relative constants in relative constant image to A
+40  MJ    0           EG45
+41  TP    SI12        A
+42  ST    GC30        TT3         ; Number of relative constants in relative constant image to A
+43  SA    SI1         0
+44  TJ    GC42        EG101       ; Number lines in Gen. routine including rel. const. <= 170_8?
+45  TP    SI1         A           ; No
+46  ST    GC24        TT4
+47  SA    GC31        17
+50  TU    A           EG52
+51  TV    SI6         EG53
+52  RP    30000       EG54        ; Generated Instructions from routine buffer
+53  TP    RB          30000       ; to current address in routine image on drum
+54  TP    TT3         A
+55  SA    GC31        17
+56  TU    A           EG62
+57  TV    TT4         TT1
+60  TV    SI6         EG63
+61  RA    EG63        TT1
+62  RP    30000       EG64        ; Relative constants from relative constant image
+63  TP    CI          30000       ; to routine image on drum following generated instructions
+64  TV    EG63        EG53
+65  RA    TT3         EG53
+66  SS    GC27        0
+67  TV    A           RI          ; Number lines in prelude & routine to 1st line of prelude
+70  ST    GC40        RI1         ; Number lines subject to address modification to 2nd line
+71  TP    RA5         RI2         ; Codeword to third line of prelude for routine
+72  TP    EL          A           ; Sentence callword from first word in Expanded List to A
+73  TJ    GC46        EG75        ; Is callword for equation in pseudo operation? (22---)
+74  TJ    GC15        EG77        ; No, is callword for separate equation? (24--- or 25---)
+75  RA    RA7         GC2         ; No, advance highest reusable temp callword by two
+76  TV    A           RI6         ; Callword to "v" of exit line for Generated Routine
+77  TP    GC16        OP1         ; Send parameter to write Generated Routine from drum
+100 MJ    0           EG123
+101 TP    TT3         A           ; Number of relative constants in rel. const. image to A
+102 SA    GC31        17
+103 TU    A           EG105
+104 TV    SI1         EG106
+105 RP    30000       EG107       ; Relative constants from relative constant image
+106 TP    CI          30000       ; to routine buffer in core following generated instructions
+107 TV    EG106       SI1
+110 RA    TT3         SI1
+111 SS    GC24        0
+112 TV    A           RB          ; Number lines in prelude and routine to 1st line of prelude
+113 ST    GC40        RB1         ; Number lines subject to address modification to 2nd line
+114 TP    RA5         RB2         ; Codeword to third line of prelude for routine
+115 TP    EL          A           ; Sentence callword from first word in Expanded List to A
+116 TJ    GC46        EG120       ; Is callword for equation in Pseudo operation? (22---)
+117 TJ    GC15        EG122       ; No, is callword for separate equation? (24--- or 25---)
+120 RA    RA7         GC2         ; No, advance highest reusable temp callword by two
+121 TV    A           RB6         ; Callword to "v" of exit line for Generated Routine
+122 TP    GC43        OP1         ; Send parameter to write Generated Routine from core
+123 RJ    OP          OP2         ; Write generated routine and Op. File 1 item on tape
+124 MJ    0           BG          ; Jump to exit from phase
+CA EG125
+
+# Generate Subscript Instructions (PX 1790 Vol. III, pp. 1410-1411)
+IA GY
+0   RJ    GS5         GS          ; Next word from Expanded List to temp 6
+1   LQ    A           25          ; Indicator from Op. code of word to "u" of A
+2   AT    II16        A           ; MJ INDICATOR 00000 -> A
+3   RP    30007       GY14        ; Search list for indicator
+4   TJ    GY5         GY5         ; Jump according to indicator
+5   MJ    0           GY15        ; Ind = 0
+6   MJ    1           GY20        ; Ind = 1
+7   MJ    2           GY22        ; Ind = 2
+10  MJ    3           GY30        ; Ind = 3
+11  MJ    4           GY34        ; Ind = 4
+12  MJ    5           GY42        ; Ind = 5
+13  MJ    6           GY47        ; Ind = 6
+14  MJ    7           GY61        ; Ind = 7
+15  RA    RA3         GC1         ; Adv. current rel. address by 3 in "u" and "v"
+16  RJ    GS12        GV31        ; To R7
+17  MJ    0           GY73
+20  RA    RA3         GC2         ; Adv. current rel. address by 2 in "u" and "v"
+21  MJ    0           GY73
+22  RA    RA3         GC          ; Adv. current rel. address by 4 in "u" and "v"
+23  RA    RA10        GC6         ; Adv. add. in Exp. List by 1 -> Add. of P.R. value
+24  TU    A           GV2         ; Add. of word following last subs. in Exp. List -> "u" of TP
+25  RJ    GV21        GV11        ; To R4
+26  RJ    GS12        GV7         ; To R2
+27  MJ    0           GY56
+30  RA    RA3         GC1         ; Adv. current rel. address by 3 in "u" and "v"
+31  TU    RA10        GV2         ; Add. of last S.S. in Exp. List -> "u" of TP
+32  RA    RA10        GC6         ; Adv. Add. in Exp. List by 1 -> add. of P.R. value
+33  MJ    0           GY67
+34  RA    RA3         GC4         ; Adv. current rel. address by 5 in "u" and "v"
+35  RA    RA10        GC36        ; Adv. Add. in Exp. List by 2 -> Add. of P.R. value
+36  TU    A           GV2         ; Add. of word following last S.S. in Exp. List -> "u" of TP
+37  RJ    GV21        GV11        ; To R4
+40  RJ    GS12        GV7         ; To R2
+41  MJ    0           GY55
+42  RA    RA3         GC          ; Adv. current rel. add. by 4 in "u" and "v"
+43  RA    RA10        GC36        ; Adv. add. in Exp. List by 2 -> Add. of P.R. value
+44  SS    GC6         0           ; Dec. "u" of A by one -> Add. last subs. in Exp. List
+45  TU    A           GV2         ; Add. of last S.S. in Exp. List -> "u" of TP
+46  MJ    0           GY66
+47  RA    RA3         GC5         ; Adv. current rel. add. by 6 in "u" and "v"
+50  RA    RA10        GC37        ; Adv. add. in Exp. List by 3 -> Add. of P.R. value
+51  TU    A           GV2         ; Add. of word following last S.S. in Exp. List -> "u" of TP
+52  RJ    GV21        GV11        ; To R4
+53  RJ    GS12        GV7         ; To R2
+54  RJ    GS12        GV          ; To R1
+55  RJ    GS12        GV          ; To R1
+56  TP    TT3         TT2         ; Generated [SA - 0] inst -> temp 2
+57  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+60  MJ    0           GY70
+61  RA    RA3         GC4         ; Adv. current rel. add. by 5 in "u" and "v"
+62  RA    RA10        GC37        ; Adv. add. in Exp. List by 3 -> add. of P.R. value
+63  SS    GC6         0           ; Dec. "u" of A by one -> add. of last S.S. in Exp. list
+64  TU    A           GV2         ; Add. of last S.S. in Exp. List -> "u" of TP
+65  RJ    GS12        GV          ; To R1
+66  RJ    GS12        GV          ; To R1
+67  RJ    GS12        GV          ; To R1
+70  TU    RA10        GY71        ; Add of P.R. value in Exp. List -> "u" of NI
+71  TP    30000       TT6         ; P.R. value -> "v" of temp 6
+72  RA    RA10        GC6         ; Adv. add. in Exp. List by 1 in "u"
+73  RJ    GS12        GV22        ; To R5
+74  RJ    GS12        GV27        ; To R6
+75  TP    II42        TT2         ; [TP A 30000] -> Temp 2
+76  RJ    ZZ13        ZZ2
+77  MJ    0           ZZ22
+CA GY100
+
+# Generate Fixed Point Inst. (PX 1790 Vol. III, pp. 1412-1413)
+IA GZ
+0   TP    II12        TT3         ; [AT 30000 A] -> Temp 3
+1   RJ    GZ53        GZ40        ; To Z1
+2   MJ    0           ZZ22
+3   TP    II13        TT3         ; [ST 30000 A] -> Temp 3
+4   MJ    0           GZ1
+5   RJ    GS5         GS          ; Next word from Expanded List to temp 6
+6   TP    II24        TT2         ; [MP A 30000] -> temp 2
+7   ZJ    GZ12        GZ10        ; Check indicator from op. code of word in temp 6
+10  RJ    GT27        GT21        ; Indicator = 0 (to S33)
+11  MJ    0           GZ12
+12  RJ    GT13        GT5         ; Indicator = 1 (to S29)
+13  RA    RA3         GC3         ; Adv. current relative address by one
+14  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+15  MJ    0           GY75
+16  TP    II37        TT3         ; [DV 30000 A] -> temp 3
+17  RJ    GZ53        GZ40        ; To Z1
+20  RA    RA3         GC3         ; Adv. current rel. address by 1 in "u" and "v"
+21  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+22  TP    II41        TT2         ; [TP Q A] -> temp 2
+23  TP    TT1         A           ; Partial result symbol -> "A" register
+24  RP    30000       GE          ; Is partial result symbol in "A" List?
+25  EJ    XA          ZZ22        ; Yes -> ZZ22; No -> GE
+26  TP    II31        TT2         ; [TN A A] -> temp 2
+27  MJ    0           GZ31
+30  TP    II44        TT2         ; [TM A A] -> temp 2
+31  RJ    GS5         GS          ; Next word from Expanded List to temp 6
+32  ZJ    GZ34        GZ33        ; Check Indicator from op. code of word in temp 6
+33  RJ    GT27        GT21        ; Indicator = 0 (to S33)
+34  TV    TT6         TT1         ; Ind. = 1; P.R. symbol -> "v" of temp 1
+35  TP    TT1         A           ; P.R. -> "v" of A
+36  MJ    0           NZ
+40  RJ    GS5         GS          ; Next word from Expanded List to temp 6
+41  ZJ    GZ54        GZ42        ; Check indicator in op. code of word (to GZ42 if ind = 0)
+42  RA    RA3         GC3         ; Adv. current relative address by one
+43  SP    TT5         17          ; Operand symbol from "v" of temp 5 to "u" of temp 0
+44  TU    A           TT
+45  RJ    GT27        GT22        ; To S34
+46  TU    A           TT3         ; Operand or temp callword to "u" of temp 3
+47  TP    II1         TT2         ; [TP 30000 A] -> temp 2
+50  RJ    GS12        GT17        ; To S32A
+51  TP    TT3         TT2         ; Instruction from temp 3 to temp 2
+52  RJ    ZZ13        ZZ
+53  MJ    0           30000
+54  TJ    GC14        GZ64        ; To GZ64 if indicator = 1
+55  TP    II31        TT2         ; Ind = 2; [TN A A] to temp 2
+56  RJ    SI          SI1         ; Store instruction in temp 2 in routine image
+57  TU    TT5         TT          ; Operand symbol from "u" of temp 5 to "u" of temp 0
+60  RA    RA3         GC3         ; Advance current relative address by one
+61  TP    II12        TT2         ; [AT 30000 A] -> temp 2
+62  RJ    GT27        GT22        ; To S34
+63  MJ    0           GZ52
+64  SP    TT5         17          ; Ind = 1
+65  TU    A           TT          ; Operand symbol from "v" of temp 5 to "u" of temp 0
+66  TP    TT3         TT2         ; Instruction from temp 3 to temp 2
+67  MJ    0           GZ62
+CA GZ70
+
+IA NZ
+0   RP    30000       NZ11        ; Is partial result symbol in "A" List?
+1   EJ    XA          NZ2         ; Yes -> NZ2; no -> NZ11
+2   RA    RA3         GC3         ; Advance current relative address by one
+3   RJ    SI          SI1         ; Store instruction in temp 2 in routine image
+4   TP    II31        TT4         ; Set register indicator to "A" in "u" and "v"
+5   TP    II42        TT2         ; [TP A 30000] -> temp 2
+6   TP    TT1         A           ; Partial result symbol -> "v" of A
+7   RJ    NZ21        NZ21        ; To Z2 (search Redundant P.R. List for P.R.)
+10  MJ    0           GE          ; Exit - P.R. in "A" List and not in Redundant P.R. List
+11  RJ    NZ21        NZ21        ; To Z2 (search Red. P.R. List when P.R. not in "A" List)
+12  RA    RA6         GC3         ; Advance current reusable temp callword by one
+13  TJ    RA7         NZ15        ; Is highest temp callword used > current callword?
+14  TP    A           RA7         ; No; retain current temp callword as highest used
+15  TV    A           TT2         ; Reusable temp callword -> "v" of temp 2
+16  RA    RA3         GC3         ; Advance current relative address by one
+17  RJ    SI          SI1         ; Store instruction in temp 2 in routine image
+20  MJ    0           GE
+21  RP    30000       30000       ; Is partial result symbol in Redundant P.R. List?
+22  EJ    RL          NZ23        ; Yes -> NZ23; No -> repeat exit
+23  TP    RA2         A           ; jn -> "u" & "v" of A
+24  SS    Q           0           ; jn - (jn - r) -> "v" of A
+25  SA    RA5         0           ; Base redundancy temp callword + r -> "v" of A
+26  TV    A           TT2         ; Redundancy temp callword to "v" of temp 2
+27  MJ    0           NZ16
+CA NZ30
+
+IA ZZ
+0   TV    GZ25        ZZ15
+1   MJ    0           ZZ3
+2   TV    GC22        ZZ15
+3   TV    TT6         TT1         ; Partial result symbol to "v" of temp 1
+4   TP    TT1         A           ; P.R. symbol -> "v" of A
+5   RP    30000       ZZ14        ; Is P.R. in Redundant P.R. List?
+6   EJ    RL          ZZ7         ; Yes to ZZ7; no to ZZ14
+7   TP    RA2         A           ; jn -> "u" and "v" of A
+10  SS    Q           0           ; jn - (jn - r) -> "v" of A
+11  SA    RA5         0           ; Base redundancy temp. callword + r -> "v" of A
+12  TV    A           TT2         ; Redundancy temp. callword -> "v" of temp 2
+13  MJ    0           30000       ; Exit
+14  RP    30000       ZZ16        ; Is partial result symbol in "A" List?
+15  EJ    XA          30000       ; No to ZZ16
+16  RA    RA6         GC3         ; Adv. current reusable temp callword by one
+17  TJ    RA7         ZZ21        ; Is highest temp used > current temp?
+20  TP    A           RA7         ; No, retain current temp callword as highest used
+21  TV    A           TT2         ; Current temp. callword -> "v" of temp 2
+22  RA    RA3         GC3         ; Advance current relative address by one
+23  RJ    SI          SI1         ; Store inst. in temp. 2 in routine image
+24  TP    II31        TT4         ; Set register indicator to "A" in "u" and "v"
+25  MJ    0           GE
+CA ZZ26
+
+# Generate Floating Point Inst. (PX 1790 Vol. III, pp. 1416-1419)
+IA GF
+0   TP    II20        TT3         ; [FA 30000 30000] -> temp 3
+1   MJ    0           GF7
+2   TP    II21        TT3         ; [FS 30000 30000] -> temp 3
+3   MJ    0           GF7
+4   TP    II22        TT3         ; [FM 30000 30000] -> temp 3
+5   MJ    0           GF7
+6   TP    II23        TT3         ; [FD 30000 30000] -> temp 3
+7   RJ    GS5         GS          ; Next word from Expanded List to temp 6
+10  LQ    A           25          ; Indicator from op. code of word to "u" of A
+11  AT    II16        A           ; MJ INDICATOR 00000 -> A
+12  RP    30047       GF63        ; Search list for indicator
+13  TJ    GF14        GF14        ; Jump according to indicator
+14  MJ    0           GG          ; Ind. = 0
+15  MJ    1           GG6         ; Ind. = 1
+16  MJ    2           GG10        ; Ind. = 2
+17  MJ    3           GG15        ; Ind. = 3
+20  MJ    4           GG17        ; Ind. = 4
+21  MJ    5           GG41        ; Ind. = 5
+22  MJ    6           GG55        ; Ind. = 6
+23  MJ    7           GG46        ; Ind. = 7
+24  MJ    10          GG50        ; Ind. = 10
+25  MJ    11          GH          ; Ind. = 11
+26  MJ    12          GH5         ; Ind. = 12
+27  MJ    13          GH10        ; Ind. = 13
+30  MJ    14          GH14        ; Ind. = 14
+31  MJ    15          GH21        ; Ind. = 15
+32  MJ    16          GH24        ; Ind. = 16
+33  MJ    17          GH40        ; Ind. = 17
+34  MJ    20          GH45        ; Ind. = 20
+35  MJ    21          GH50        ; Ind. = 21
+36  MJ    22          GH56        ; Ind. = 22
+37  MJ    23          GH66        ; Ind. = 23
+CA GF40
+
+IA GF40
+40  MJ    24          GH72        ; Ind. = 24
+41  MJ    25          GJ          ; Ind. = 25
+42  MJ    26          GJ6         ; Ind. = 26
+43  MJ    27          GJ11        ; Ind. = 27
+44  MJ    30          GJ20        ; Ind. = 30
+45  MJ    31          GJ27        ; Ind. = 31
+46  MJ    32          GJ32        ; Ind. = 32
+47  MJ    33          GI          ; Ind. = 33
+50  MJ    34          GI7         ; Ind. = 34
+51  MJ    35          GI13        ; Ind. = 35
+52  MJ    36          GI21        ; Ind. = 36
+53  MJ    40          GI25        ; Ind. = 40
+54  MJ    42          GI33        ; Ind. = 42
+55  MJ    43          GI36        ; Ind. = 43
+56  MJ    44          GI43        ; Ind. = 44
+57  MJ    45          GI50        ; Ind. = 45
+60  MJ    46          GI54        ; Ind. = 46
+61  MJ    47          GI61        ; Ind. = 47
+62  MJ    50          GI65        ; Ind. = 50
+63  MJ    51          GI71        ; Ind. = 51
+CA GF64
+
+IA GG
+0   RJ    GS12        GS42        ; To S11
+1   RA    RA3         GC          ; Adv. current rel. add. by 4 in "u" and "v"
+2   RJ    GS12        GS6         ; To S2
+3   RJ    GS12        GS27        ; To S6
+4   RJ    GS12        GT2         ; To S28
+5   MJ    0           GK
+6   RJ    GS12        GS45        ; To S12
+7   MJ    0           GG1
+10  RJ    GS12        GS42        ; To S11
+11  RA    RA3         GC1         ; Adv. current rel. add. by 3 in "u" and "v"
+12  RJ    GS12        GS32        ; To S7
+13  RJ    GS12        GT60        ; To S44
+14  MJ    0           GK
+15  RJ    GS12        GS45        ; To S12
+16  MJ    0           GG11
+17  RA    RA3         GC          ; Adv. current rel. add. by 4 in "u" and "v"
+20  TP    II21        A           ; [FS 30000 30000] -> A
+21  EJ    TT3         GG27        ; Is floating subtract inst. in temp 3?
+22  RJ    GS12        GS42        ; No; to S11
+23  RJ    GS12        GS6         ; To S2
+24  RJ    GS12        GS27        ; To S6
+25  RJ    GS12        GT70        ; To S46
+26  MJ    0           GK
+27  RJ    GS12        GS60        ; To S16
+30  TP    II5         TT2         ; [TV A 30000] -> temp 2
+31  RJ    GS12        GS7         ; To S2A
+32  TP    II6         TT2         ; [RA 30000 30000] -> temp 2
+33  TU    RA3         TT2         ; Current relative address to "u" of temp 2
+34  RJ    GS12        GV4         ; To R3
+35  TP    II40        TT2         ; [FA Q 30000] -> temp 2
+36  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+37  MJ    0           GK
+CA GG40
+
+IA GG40
+40  MJ    0           GK
+41  RA    RA3         GC1         ; Adv. current rel. address by 3 in "u" and "v"
+42  RJ    GS12        GS62        ; To S17
+43  RJ    GS12        GS32        ; To S7
+44  RJ    GS12        GT64        ; To S45
+45  MJ    0           30000       ; Switch A
+46  RA    RA3         GC2         ; Adv. current rel. address by 2 in "u" and "v"
+47  MJ    0           GG43
+50  RA    RA3         GC1         ; Adv. current rel. address by 3 in "u" and "v"
+51  RJ    GS12        GS62        ; To S17
+52  RJ    GS12        GS32        ; To S7
+53  RJ    GS12        GT52        ; To S42
+54  MJ    0           GG45        ; To switch A
+55  TP    II21        A           ; [FS 30000 30000] -> A
+56  EJ    TT3         GG64        ; Is floating subt. inst. in temp 3?
+57  RA    RA3         GC1         ; No, advance current relative address by three
+60  RJ    GS12        GS42        ; To S11
+61  RJ    GS12        GS32        ; To S7
+62  RJ    GS12        GT50        ; To S41
+63  MJ    0           GK
+64  RA    RA3         GC          ; Adv. current rel. address by 4 in "u" and "v"
+65  RJ    GS12        GS60        ; To S16
+66  RJ    GS12        GS70        ; To S20
+67  RJ    GS12        GS32        ; To S7
+70  TP    II40        TT3         ; [FA Q 30000] -> temp 3
+71  LQ    TT5         25
+72  TV    Q           TT3         ; Operand symbol from "u" of temp 5 to "v" of temp 3
+73  RJ    GS12        GT43        ; To S39A
+74  MJ    0           GK
+CA GG75
+
+# Generate Floating Point (cont.) (PX 1790 Vol. III, pp. 1420-1421)
+IA GH
+0   RA    RA3         GC1         ; Adv. current rel. address by 3 in "u" and "v"
+1   RJ    GS12        GS13        ; To S3
+2   RJ    GS12        GT73        ; To S47
+3   RJ    GS12        GT16        ; To S32
+4   MJ    0           GG45        ; To switch A
+5   RA    RA3         GC3         ; Adv. current rel. address by 1 in "u" and "v"
+6   RJ    GS12        GT54        ; To S43
+7   MJ    0           GK3
+10  RA    RA3         GC1         ; Adv. current rel. address by 3 in "u" and "v"
+11  RJ    GS12        GS13        ; To S3
+12  RJ    GS12        GS27        ; To S6
+13  MJ    0           GH3
+14  RA    RA3         GC1         ; Adv. current rel. address by 3 in "u" and "v"
+15  RJ    GS12        GS13        ; To S3
+16  RJ    GS12        GT73        ; To S47
+17  RJ    GS12        GT30        ; To S35
+20  MJ    0           GG45        ; To switch A
+21  RA    RA3         GC3         ; Adv. current rel. address by 1 in "u" and "v"
+22  RJ    GS12        GT33        ; To S36
+23  MJ    0           GK3
+24  TP    II21        A           ; [FS 30000 30000] -> A
+25  EJ    TT3         GH31        ; Is floating subt. inst. in temp 3?
+26  RA    RA3         GC3         ; No, advance current relative address by one
+27  RJ    GS12        GT36        ; To S37
+30  MJ    0           GK3
+31  RA    RA3         GC2         ; Adv. current rel. address by 2 in "u" and "v"
+32  RJ    GS12        GS60        ; To S16
+33  TP    II40        TT2         ; [FA Q 30000] -> temp 2
+34  LQ    TT5         25          ; Operand symbol from "u" of temp 5 to "v" of temp 5
+35  RJ    GT13        GT5         ; To S29
+36  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+37  MJ    0           GK3
+CA GH40
+
+IA GH40
+40  RA    RA3         GC          ; Adv. current rel. address by 4 in "u" and "v"
+41  RJ    GS12        GS42        ; To S11
+42  RJ    GS12        GS47        ; To S13
+43  RJ    GS12        GS32        ; To S7
+44  MJ    0           GH54
+45  RA    RA3         GC          ; Adv. current rel. address by 4 in "u" and "v"
+46  RJ    GS12        GS45        ; To S12
+47  MJ    0           GH42
+50  RA    RA3         GC          ; Adv. current rel. address by 4 in "u" and "v"
+51  RJ    GS12        GS35        ; To S9
+52  RJ    GS12        GS42        ; To S11
+53  RJ    GS12        GS40        ; To S10
+54  RJ    GS12        GT41        ; To S38
+55  MJ    0           GG45        ; To switch A
+56  RA    RA3         GC5         ; Adv. current rel. address by 6 in "u" and "v"
+57  RJ    GS12        GS42        ; To S11
+60  RJ    GS12        GS47        ; To S13
+61  RJ    GS12        GS6         ; To S2
+62  RJ    GS12        GS13        ; To S3
+63  RJ    GS12        GS27        ; To S6
+64  RJ    GS12        GT14        ; To S31
+65  MJ    0           GG45        ; To switch A
+66  RA    RA3         GC5         ; Adv. current rel. address by 6 in "u" and "v"
+67  RJ    GS12        GS45        ; To S12
+70  RJ    GS12        GS47        ; To S13
+71  MJ    0           GH61
+72  RA    RA3         GC5         ; Adv. current rel. address by 6 in "u" and "v"
+73  RJ    GS12        GS6         ; To S2
+74  RJ    GS12        GS53        ; To S14
+75  RJ    GS12        GS17        ; To S4
+76  RJ    GS12        GS42        ; To S11
+77  MJ    0           GH63
+CA GH100
+
+# Generate Floating Pt. (Function 61--- type) (PX 1790 Vol. III, pp. 1422-1423)
+IA GI
+0   RA    RA3         GC4         ; Adv. current rel. add. by 5 in "u" and "v"
+1   RJ    GS12        GS6         ; To S2
+2   RJ    GS12        GS42        ; To S11
+3   RJ    GS12        GS13        ; To S3
+4   RJ    GS12        GS27        ; To S6
+5   RJ    GS12        GT14        ; To S31
+6   MJ    0           GG45        ; To switch A
+7   RA    RA3         GC4         ; Adv. current rel. add. by 5 in "u" and "v"
+10  RJ    GS12        GS6         ; To S2
+11  RJ    GS12        GS45        ; To S12
+12  MJ    0           GI3
+13  RA    RA3         GC          ; Adv. current rel. add. by 4 in "u" and "v"
+14  RJ    GS12        GS72        ; To S21
+15  RJ    GS12        GS42        ; To S11
+16  RJ    GS12        GS32        ; To S7
+17  RJ    GS12        GT46        ; To S40
+20  MJ    0           GG45        ; To switch A
+21  RA    RA3         GC          ; Adv. current rel. add. by 4 in "u" and "v"
+22  RJ    GS12        GS72        ; To S21
+23  RJ    GS12        GS45        ; To S12
+24  MJ    0           GI16
+25  RA    RA3         GC          ; Adv. current rel. add. 4 in "u" and "v"
+26  RJ    GS12        GS23        ; To S8
+27  RJ    GS12        GS62        ; To S17
+30  RJ    GS12        GS32        ; To S7
+31  RJ    GS12        GT42        ; To S39
+32  MJ    0           GG45        ; To switch A
+33  RA    RA3         GC1         ; Adv. current rel. add. by 3 in "u" and "v"
+34  RJ    GS12        GS23        ; To S8
+35  MJ    0           GI30
+36  RA    RA3         GC1         ; Adv. current rel. add. by 3 in "u" and "v"
+37  RJ    GS12        GS6         ; To S2
+CA GI40
+
+IA GI40
+40  RJ    GS12        GS13        ; To S3
+41  RJ    GS12        GT14        ; To S31
+42  MJ    0           30000       ; Switch B
+43  RA    RA3         GC          ; Adv. current rel. add. by 4 in "u" and "v"
+44  RJ    GS12        GS6         ; To S2
+45  RJ    GS12        GS13        ; To S3
+46  RJ    GS12        GT73        ; To S47
+47  MJ    0           GH64
+50  RA    RA3         GC2         ; Adv. current rel. add. by 2 in "u" & "v"
+51  RJ    GS12        GS6         ; To S2
+52  RJ    GS12        GT2         ; To S28
+53  MJ    0           GK3
+54  RA    RA3         GC          ; Adv. current rel. add. by 4 in "u" and "v"
+55  RJ    GS12        GS6         ; To S2
+56  RJ    GS12        GS13        ; To S3
+57  RJ    GS12        GS27        ; To S6
+60  MJ    0           GH64
+61  RA    RA3         GC2         ; Adv. current rel. add. by 2 in "u" and "v"
+62  RJ    GS12        GS13        ; To S3
+63  RJ    GS12        GT16        ; To S35
+64  MJ    0           GI42        ; To switch B
+65  RA    RA3         GC2         ; Adv. current rel. add. by 2 in "u" and "v"
+66  RJ    GS12        GS13        ; To S2
+67  RJ    GS12        GT30        ; To S19
+70  MJ    0           GI42        ; To switch B
+71  TP    II21        A           ; [FS 30000 30000] -> A
+72  EJ    TT3         GI77        ; Is floating subtract inst. in temp 3?
+73  RA    RA3         GC2         ; No, advance current relative address by two
+74  RJ    GS12        GS6         ; To S2
+75  RJ    GS12        GT70        ; To S46
+76  MJ    0           GK3
+77  RA    RA3         GC1         ; Adv. current rel. add. by 3 in "u" and "v"
+CA GI100
+
+IA GI100
+100 RJ    GS12        GS101       ; To S23
+101 RJ    GS12        GS60        ; To S16
+102 TP    II40        TT2         ; [FA Q 30000] -> temp 2
+103 RJ    SI          SI1         ; Store instruction in temp 2 in routine image
+104 MJ    0           GK3
+CA GI105
+
+# Generate Floating Point (cont.) (PX 1790 Vol. III, pp. 1424-1425)
+IA GJ
+0   RA    RA3         GC4         ; Adv. current rel. address by 5 in "u" and "v"
+1   RJ    GS12        GS42        ; To S11
+2   RJ    GS12        GS47        ; To S13
+3   RJ    GS12        GS23        ; To S8
+4   RJ    GS12        GS32        ; To S7
+5   MJ    0           GJ16
+6   RA    RA3         GC4         ; Adv. current rel. address by 5 in "u" and "v"
+7   RJ    GS12        GS45        ; To S12
+10  MJ    0           GJ2
+11  RA    RA3         GC4         ; Adv. current rel. address by 5 in "u" and "v"
+12  RJ    GS12        GS32        ; To S7
+13  RJ    GS12        GS6         ; To S2
+14  RJ    GS12        GS42        ; To S11
+15  RJ    GS12        GS27        ; To S6
+16  RJ    GS12        GT42        ; To S39
+17  MJ    0           GG45        ; To switch A
+20  RA    RA3         GC4         ; Adv. current rel. address by 5 in "u" and "v"
+21  RJ    GS12        GS42        ; To S11
+22  RJ    GS12        GS47        ; To S13
+23  RJ    GS12        GS72        ; To S21
+24  RJ    GS12        GS32        ; To S7
+25  RJ    GS12        GT46        ; To S40
+26  MJ    0           GG45        ; To Switch A
+27  RA    RA3         GC4         ; Adv. current rel. address by 5 in "u" and "v"
+30  RJ    GS12        GS45        ; To S12
+31  MJ    0           GJ22
+32  RA    RA3         GC4         ; Adv. current rel. address by 5 in "u" and "v"
+33  RJ    GS12        GS72        ; To S21
+34  RJ    GS12        GS35        ; To S9
+35  RJ    GS12        GS42        ; To S11
+36  RJ    GS12        GS40        ; To S10
+37  MJ    0           GJ25
+CA GJ40
+
+IA GK
+0   TU    RA10        GK2         ; Address of next word in Expanded List -> "u" of TV
+1   RA    RA10        GC6         ; Advance address in Expanded List by 1 in "u"
+2   TV    30000       TT6         ; Partial result symbol from Expanded List to "v" of temp 6
+3   TP    II33        TT4         ; Set register indicator to "Q" in "u" and "v"
+4   TP    II41        TT3         ; [TP Q A] -> temp 3
+5   RJ    GK34        GK13        ; To K1
+6   TP    TT3         A           ; Inst. in temp 3 -> A
+7   EJ    II41        GK12        ; Is inst. in temp 3 = [TP Q A]?
+10  RA    RA3         GC3         ; No; advance current relative address by one
+11  RJ    GS12        GT14        ; To S31 (store instruction in temp 3 in routine image)
+12  MJ    0           GE
+13  TV    TT6         TT1         ; Partial result symbol from "v" of temp 6 to "v" of temp 1
+14  TU    RA2         GK16        ; Preset repeat to search Redundant P.R. List
+15  TP    TT1         A           ; Partial result symbol to "v" of A
+16  RP    30000       GK25        ; Is partial result symbol in Redundant P.R. List?
+17  EJ    RL          GK20        ; Yes, to GK20; no, to GK25
+20  TP    RA2         A           ; jn to "u" and "v" of A
+21  SS    Q           0           ; jn - (jn - r) to "v" of A
+22  SA    RA5         0           ; Base redundancy temp callword + r to "v" of A
+23  TV    A           TT3         ; Redundancy temp callword to "v" of temp 3
+24  MJ    0           GK34
+25  TU    RA          GK26        ; Preset repeat to search "Q" List
+26  RP    30000       GK30        ; Is partial result symbol in "Q" List?
+27  EJ    XQ          GK34        ; Yes, to GK34; no, to GK30
+30  RA    RA6         GC3         ; Advance current reusable temp callword by one
+31  TJ    RA7         GK33        ; Is highest temp callword used > current callword?
+32  TP    A           RA7         ; No, retain current temp callword as highest used
+33  TV    A           TT3         ; Reusable temp callword to "v" of temp 3
+34  MJ    0           30000       ; Exit
+CA GK35
+
+# Generate Library Routine Reference (PX 1790 Vol. III, p. 1426)
+IA GL
+0   TP    GC7         Q           ; Mask for rightmost octal digit of "v" -> Q
+1   QT    TT5         TT7         ; Number of arguments for library routine to temp 7
+2   TP    GC32        A           ; [10 0 3] -> A
+3   AT    TT7         TT10        ; Set 10 line counter -> 10 line for last argument
+4   IJ    TT7         GL16        ; Have all arguments been generated?
+5   RA    RA3         GC3         ; Yes, advance current relative address by one
+6   TP    II14        TT2         ; [RJ __ __] -> temp 2
+7   SP    TT5         17          ; Library routine callword from "v" of temp 5 to "u" of A
+10  TU    A           TT2         ; Library callword to "u" of RJ in temp 2
+11  TV    TT5         TT2         ; Library callword to "v" of RJ in temp 2
+12  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+13  TP    II43        TT2         ; [10 00002 00000] to temp 2
+14  RJ    SI          SI1         ; Store "10" line in temp 2 in routine image
+15  MJ    0           GK
+16  RJ    GS5         GS          ; Next word from Expanded List to temp 6
+17  LQ    A           25          ; Indicator from op. code of word to "u" of A
+20  AT    II16        A           ; MJ indicator 00000 to "A" register
+21  RP    30006       GL31        ; Search list for indicator
+22  TJ    GL23        GL23        ; Jump according to indicator
+23  MJ    0           GM          ; Ind. = 0
+24  MJ    1           GM12        ; Ind. = 1
+25  MJ    2           GM17        ; Ind. = 2
+26  MJ    3           GM25        ; Ind. = 3
+27  MJ    4           GM30        ; Ind. = 4
+30  MJ    5           GM43        ; Ind. = 5
+31  MJ    33          GM46        ; Ind. = 33
+CA GL32
+
+# Generate Library Routine Ref. (cont.) (PX 1790 Vol. III, pp. 1427-1428)
+IA GM
+0   RA    RA3         GC3         ; Adv. current rel. add. by 1 in "u" and "v"
+1   TP    II1         TT2         ; [TP 30000 A] -> temp 2
+2   TV    TT5         TT2         ; Library routine callword to "v" of TP inst. in temp 2
+3   TU    TT6         TT          ; Argument callword from "u" of temp 6 to "u" of temp 1
+4   RJ    GT27        GT22        ; To S34
+5   RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+6   TP    TT10        TT2         ; "10" line for argument to temp 2
+7   RJ    SI          SI1         ; Store "10 line" in temp 2 in routine image
+10  RS    TT10        GC11        ; Decrease "10" line counter by one
+11  MJ    0           GL4
+12  RA    RA3         GC3         ; Adv. current rel. add. by 1 in "u" and "v"
+13  TP    II1         TT2         ; [TP 30000 A] -> temp 2
+14  TU    TT4         TT2         ; "u" of register indicator to "u" of TP inst. in temp 2
+15  TV    TT5         TT2         ; Library routine callword to "v" of TP inst. in temp 2
+16  MJ    0           GM5
+17  RA    RA3         GC          ; Adv. current rel. add. by 4 in "u" and "v"
+20  RJ    GS12        GS56        ; To S15
+21  RJ    GS12        GS106       ; To S2
+22  RJ    GS12        GS27        ; To S6
+23  TP    II1         TT2         ; [TP 30000 A] -> temp 2
+24  MJ    0           GM15
+25  RA    RA3         GC          ; Adv. current rel. address by 4 in "u" and "v"
+26  RJ    GS12        GS45        ; To S12
+27  MJ    0           GM21
+30  RA    RA3         GC1         ; Adv. current rel. add. by 3 in "u" and "v"
+31  RJ    GS12        GS56        ; To S15
+32  RJ    GS12        GS32        ; To S7
+33  TP    II1         TT3         ; [TP 30000 A] -> temp 3
+34  TU    TT6         TT3         ; Argument callword to "u" of TP inst. in temp 3
+35  TV    TT5         TT3         ; Library routine callword to "v" of TP inst. in temp 3
+36  RJ    GS12        GT43        ; To S39A (inst. in temp 3 to relative constant image)
+37  TP    TT10        TT3         ; "10" line for argument to temp 3
+CA GM40
+
+IA GM40
+40  RJ    SI          SI12        ; "10" line in temp 3 to relative constant image
+41  RS    TT10        GC11        ; Decrease "10" line counter by one
+42  MJ    0           GL4
+43  RA    RA3         GC1         ; Adv. current rel. add. by 3 in "u" and "v"
+44  RJ    GS12        GS45        ; To S12
+45  MJ    0           GM32
+46  RA    RA3         GC2         ; Adv. current rel. add. by 2 in "u" and "v"
+47  RJ    GS12        GS106       ; To S25
+50  MJ    0           GM23
+CA GM51
+
+# Generate Floating Neg. and Abs. Value (PX 1790 Vol. III, pp. 1429-1430)
+IA GN
+0   TP    II3         TT3         ; [TN 30000 Q] -> temp 3
+1   MJ    0           GN3
+2   TP    II2         TT3         ; [TM 30000 Q] -> temp 3
+3   RJ    GS5         GS          ; Next word from Expanded List to temp 6
+4   LQ    A           25          ; Indicator from op. code of word to "u" of A
+5   AT    II16        A           ; Form MJ [indicator] 00000 in A
+6   RP    30006       GN16        ; Search list for indicator
+7   TJ    GN10        GN10        ; Jump according to indicator
+10  MJ    0           GN17        ; Ind. = 0
+11  MJ    1           GN26        ; Ind. = 1
+12  MJ    2           GN30        ; Ind. = 2
+13  MJ    3           GN37        ; Ind. = 3
+14  MJ    12          GN41        ; Ind. = 12
+15  MJ    15          GN45        ; Ind. = 15
+16  MJ    45          GN47        ; Ind. = 45
+17  RJ    GS12        GV36        ; To S48
+20  RA    RA3         GC          ; Adv. current rel. address by 4 in "u" and "v"
+21  RJ    GS12        GS6         ; To S7
+22  RJ    GS12        GS27        ; To S6
+23  RJ    GN56        GN52        ; To N1
+24  RJ    GS12        GT14        ; To S31 (store instruction in temp 3 in routine image)
+25  MJ    0           GE
+26  RJ    GS12        GS45        ; To S12
+27  MJ    0           GN20
+30  RJ    GS12        GS36        ; To S48
+31  RA    RA3         GC1         ; Adv. current rel. address by 3 in "u" and "v"
+32  RJ    GS12        GS32        ; To S7
+33  TU    TT5         TT3         ; Operand callword from "u" of temp 5 to "u" of temp 3
+34  RJ    GN56        GN52        ; To N1
+35  RJ    GS12        GT43        ; To S39A (inst. from temp 3 to relative constant image)
+36  MJ    0           GE
+37  RJ    GS12        GS45        ; To S12
+CA GN40
+
+IA GN40
+40  MJ    0           GN31
+41  RJ    GT27        GT21        ; To S33
+42  TU    TT2         TT3         ; Operand or temp callword to "u" of temp 3
+43  RA    RA3         GC3         ; Advance current relative address by one
+44  MJ    0           GN23
+45  TU    TT4         TT3         ; "u" of register indicator to "u" of temp 3
+46  MJ    0           GN43
+47  RA    RA3         GC2         ; Advance current relative address by two
+50  RJ    GS12        GS6         ; To S2
+51  MJ    0           GN23
+52  RJ    GK34        GK13        ; To K1
+53  TV    TT3         TT4         ; Set "v" of register indicator
+54  SP    TT3         17
+55  TU    A           TT4         ; Set "u" of register indicator
+56  MJ    0           30000
+CA GN57
+
+# Generate Int. Power Inst. (+2, -2) (PX 1790 Vol. III, pp. 1431-1432)
+IA GP
+0   RJ    GP65        GP5         ; To P2
+1   MJ    0           GK3
+2   RJ    GP65        GP5         ; To P2
+3   RJ    GS12        GU          ; To S49
+4   MJ    0           GK3
+5   RJ    GS5         GS          ; Next word from Expanded List to temp 6
+6   LQ    A           25          ; Indicator from op. code of word to "u" of A
+7   AT    II16        A           ; Form MJ [indicator] 00000 in "A"
+10  RP    30005       GP17        ; Search list for indicator
+11  TJ    GP12        GP12        ; Jump according to indicator
+12  MJ    0           GP20        ; Ind. = 0
+13  MJ    4           GP23        ; Ind. = 4
+14  MJ    5           GP35        ; Ind. = 5
+15  MJ    10          GP46        ; Ind. = 10
+16  MJ    11          GP57        ; Ind. = 11
+17  MJ    33          GP61        ; Ind. = 33
+20  RA    RA3         GC3         ; Adv. current rel. address by 1 in "u" and "v"
+21  RJ    GS12        GU34        ; To S56
+22  MJ    0           GP65
+23  RA    RA3         GC          ; Adv. current rel. address by 4 in "u" and "v"
+24  RJ    GS12        GV36        ; To S48
+25  RJ    GS12        GU54        ; To S59
+26  RJ    GS12        GS32        ; To S7
+27  TP    II22        TT3         ; [FM 30000 30000] -> temp 3
+30  TU    TT5         TT3         ; Operand callword to "u" of FM inst. in temp 3
+31  LQ    TT5         25
+32  TV    Q           TT3         ; Same callword to "v" of FM inst. in temp 3
+33  RJ    GS12        GT43        ; To S39A (inst. from temp 3 to relative constant image)
+34  MJ    0           GP65
+35  RA    RA3         GC1         ; Advance current rel. address by 3 in "u" and "v"
+36  RJ    GS12        GU24        ; To S54
+37  RJ    GS12        GS21        ; To S5
+CA GP40
+
+IA GP40
+40  RJ    GS12        GS64        ; To S18
+41  RA    RA3         GC3         ; Adv. current rel. address by 1 in "u" and "v"
+42  TP    II34        TT2         ; [FM A A] to temp 2
+43  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+44  RJ    GU33        GU27        ; To S55
+45  MJ    0           GP65
+46  RJ    GS12        GS66        ; To S19
+47  RA    RA3         GC          ; Adv. current rel. address by 4 in "u" and "v"
+50  RJ    GS12        GS76        ; To S22
+51  RJ    GS12        GS21        ; To S5
+52  RJ    GS12        GS64        ; To S18
+53  RA    RA3         GC3         ; Adv. current rel. address by 1 in "u" and "v"
+54  TP    II34        TT2         ; [FM A A] to temp 2
+55  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+56  MJ    0           GP65
+57  RA    RA3         GC1         ; Adv. current rel. address by 3 in "u" and "v"
+60  MJ    0           GP50
+61  RA    RA3         GC1         ; Adv. current rel. address by 3 in "u" and "v"
+62  RJ    GS12        GS6         ; To S2
+63  RJ    GS12        GS101       ; To S23
+64  RJ    GS12        GU52        ; To S58
+65  MJ    0           30000       ; Exit
+CA GP66
+
+# Generate Int. Power Inst. (+3, -3) (PX 1790 Vol. III, pp. 1433-1434)
+IA GQ
+0   RJ    GQ54        GQ5         ; To P3
+1   MJ    0           GK3
+2   RJ    GQ54        GQ5         ; To P3
+3   RJ    GS12        GU          ; To S49
+4   MJ    0           GK3
+5   RJ    GS5         GS          ; Next word from Expanded List to temp 6
+6   LQ    A           25          ; Indicator from op. code of word to "u" of A
+7   AT    II16        A           ; Form MJ [indicator] 00000 in "A"
+10  RP    30005       GQ17        ; Search list for indicator
+11  TJ    GQ12        GQ12        ; Jump according to indicator
+12  MJ    0           GQ20        ; Ind. = 0
+13  MJ    4           GQ25        ; Ind. = 4
+14  MJ    5           GQ34        ; Ind. = 5
+15  MJ    10          GQ42        ; Ind. = 10
+16  MJ    11          GQ46        ; Ind. = 11
+17  MJ    33          GQ51        ; Ind. = 33
+20  RA    RA3         GC2         ; Adv. current rel. address by 2 in "u" and "v"
+21  RJ    GS12        GU34        ; To S56
+22  TU    II33        TT2         ; "Q" address to "u" of instruction in temp 2
+23  RJ    SI          SI1         ; Store instruction in temp 2 in routine image
+24  MJ    0           GQ54
+25  RA    RA3         GC1         ; Adv. current rel. address by 3 in "u" and "v"
+26  RJ    GS12        GV36        ; To S48
+27  RJ    GS12        GS32        ; To S7
+30  RJ    GS12        GU14        ; To S52
+31  RA    RA3         GC2         ; Advance current rel. address by 2 in "u" and "v"
+32  RJ    GS12        GU10        ; To S51
+33  MJ    0           GQ55
+34  RA    RA3         GC1         ; Adv. current rel. address by 3 in "u" and "v"
+35  RJ    GS12        GU24        ; To S54
+36  RJ    GU33        GU27        ; To S55
+37  RJ    GS12        GS21        ; To S5
+CA GQ40
+
+IA GQ40
+40  RJ    GS12        GU20        ; To S53
+41  MJ    0           GQ31
+42  RA    RA3         GC          ; Adv. current rel. address by 4 in "u" and "v"
+43  RJ    GS12        GS66        ; To S19
+44  RJ    GS12        GS76        ; To S22
+45  MJ    0           GQ37
+46  RA    RA3         GC1         ; Adv. current rel. add. by 3 in "u" and "v"
+47  RJ    GS12        GS76        ; To S22
+50  MJ    0           GQ37
+51  RA    RA3         GC2         ; Adv. current rel. address by 2 in "u" and "v"
+52  RJ    GS12        GS6         ; To S2
+53  MJ    0           GQ40
+54  MJ    0           30000       ; Exit
+55  RJ    GS12        GU4         ; To S50
+56  MJ    0           GQ54
+CA GQ57
+
+# Generate Int. Power Inst. (-1) (PX 1790 Vol. III, pp. 1435-1436)
+IA GR
+0   RJ    GS5         GS          ; Next word from Expanded List to temp 6
+1   LQ    A           25          ; Indicator from op. code of word to "u" of A
+2   AT    II16        A           ; From MJ [indicator] 00000 to "A"
+3   RP    30006       GR13        ; Search list for indicator
+4   TJ    GR5         GR5         ; Jump according to indicator
+5   MJ    0           GR14        ; Ind. = 0
+6   MJ    1           GR21        ; Ind. = 1
+7   MJ    4           GR25        ; Ind. = 4
+10  MJ    5           GR36        ; Ind. = 5
+11  MJ    10          GR50        ; Ind. = 10
+12  MJ    11          GR53        ; Ind. = 11
+13  MJ    33          GR57        ; Ind. = 33
+14  TP    II23        TT2         ; [FD 30000 30000] -> temp 2
+15  LQ    TT5         25          ; Operand callword from "u" of temp 5 to "v" of temp 5
+16  RJ    GT13        GT5         ; To S29
+17  RA    RA3         GC3         ; Advance current relative address by one
+20  MJ    0           GR45
+21  RA    RA3         GC3         ; Advance current relative address by one
+22  TP    II23        TT2         ; [FD 30000 30000] -> temp 2
+23  TV    TT4         TT2         ; "v" of register indicator -> "v" of temp 2
+24  MJ    0           GR45
+25  RA    RA3         GC1         ; Advance current relative address by three
+26  RJ    GS12        GS66        ; To S19
+27  RJ    GS12        GS32        ; To S7
+30  TP    II23        TT3         ; [FD 30000 30000] -> temp 3
+31  TU    TT6         TT3         ; Constant callword for floating point one to "u" of temp 3
+32  LQ    TT5         25
+33  TV    Q           TT3         ; Operand callword to "v" of FD inst. in temp 3
+34  RJ    GS12        GT43        ; To S39A (inst. from temp 3 to relative constant image)
+35  MJ    0           GK3
+36  RA    RA3         GC1         ; Advance current relative address by three
+37  TP    II32        TT2         ; [SA 30000 0] -> temp 2
+CA GR40
+
+IA GR40
+40  TU    RA4         TT2         ; Relative constant callword to "u" of temp 2
+41  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+42  RJ    GS12        GS17        ; To S4
+43  RJ    GU33        GU27        ; To S55
+44  TP    II23        TT2         ; [FD 30000 30000] -> temp 2
+45  TU    TT6         TT2         ; Constant callword for floating point one to "u" of temp 2
+46  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+47  MJ    0           GK3
+50  RA    RA3         GC1         ; Adv. current rel. add. by 3 in "u" and "v"
+51  RJ    GS12        GS101       ; To S23
+52  MJ    0           GR62
+53  RA    RA3         GC1         ; Adv. current rel. add. by 3 in "u" and "v"
+54  RJ    GS12        GS114       ; To S26
+55  RJ    GS12        GS17        ; To S4
+56  MJ    0           GR44
+57  RA    RA3         GC2         ; Adv. current rel. address by 2 in "u" and "v"
+60  RJ    GS12        GS101       ; To S23
+61  MJ    0           GR44
+62  TP    II6         TT2         ; [RA 30000 30000] to temp 2
+63  RJ    GT13        GT5         ; To S29
+64  TU    RA3         TT2         ; Current relative address to "u" of temp 2
+65  RJ    SI          SI1         ; Store instruction in temp 2 in routine image
+66  MJ    0           GR44
+CA GR67
+
+# Generate Int. Power Inst. (4 to 63), (-4 to -63) (PX 1790 Vol. III, pp. 1437-1438)
+IA GW
+0   RJ    GW64        GW10        ; To P4
+1   MJ    0           GK
+2   RJ    GW64        GW10        ; To P4
+3   TU    RA10        GW5         ; Address of next word in Expanded List -> "u" of TP
+4   RA    RA10        GC6         ; Advance address in Expanded List by 1 in "u"
+5   TP    30000       TT6         ; Next word in Expanded List to temp 6
+6   RJ    GS12        GU          ; To S49
+7   MJ    0           GK3
+10  RJ    GW73        GW65        ; Next word from Expanded List to temp 6
+11  LQ    A           25          ; Indicator from op. code of next word to "u" of A
+12  AT    II16        A           ; Form MJ [indicator] 00000 in "A"
+13  RP    30005       GW22        ; Search list for indicator
+14  TJ    GW15        GW15        ; Jump according to indicator
+15  MJ    0           GW23        ; Ind. = 0
+16  MJ    4           GW34        ; Ind. = 4
+17  MJ    5           GW46        ; Ind. = 5
+20  MJ    10          GW53        ; Ind. = 10
+21  MJ    11          GW57        ; Ind. = 11
+22  MJ    33          GW61        ; Ind. = 33
+23  RA    RA3         GC1         ; Adv. current rel. address by 3
+24  RJ    GS12        GU34        ; To S56
+25  RJ    GS12        GU42        ; To S57
+26  TP    II35        TT2         ; [FM Q 30000] -> temp 2
+27  LQ    TT5         25
+30  TV    Q           TT1         ; Operand callword from "u" of temp 5 to "v" of temp 1
+31  RJ    GT13        GT6         ; To S30
+32  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+33  MJ    0           GW64
+34  RA    RA3         GC1         ; Advance current relative address by three
+35  RJ    GS12        GV36        ; To S48
+36  RJ    GS12        GS32        ; To S7
+37  MJ    0           GW74
+CA GW40
+
+IA GW40
+40  RA    RA3         GC1         ; Adv. current rel. address by 3 in "u" and "v"
+41  RJ    GS12        GU20        ; To S53
+42  RJ    GS12        GU10        ; To S51
+43  RJ    GS12        GU42        ; To S57
+44  RJ    GS12        GU4         ; To S50
+45  MJ    0           GW64
+46  RA    RA3         GC1         ; Adv. current address by 3 in "u" and "v"
+47  RJ    GS12        GU24        ; To S54
+50  RJ    GU33        GU27        ; To S55
+51  RJ    GS12        GS21        ; To S5
+52  MJ    0           GW40
+53  RA    RA3         GC          ; Adv. current rel. add. by 4 in "u" and "v"
+54  RJ    GS12        GV31        ; To R7
+55  RJ    GS12        GS76        ; To S22
+56  MJ    0           GW51
+57  RA    RA3         GC1         ; Adv. current rel. address by 3 in "u" and "v"
+60  MJ    0           GW55
+61  RA    RA3         GC2         ; Adv. current rel. address by 2 in "u" and "v"
+62  RJ    GS12        GS6         ; To S2
+63  MJ    0           GW40
+64  MJ    0           30000       ; Exit
+65  TU    RA10        GW67        ; Preset address of next word in Expanded List
+66  RA    RA10        GC6         ; Advance address in Expanded List by one
+67  TP    30000       TT6         ; Next word in Expanded List to temp 6
+70  TU    RA10        GW72        ; Preset address of next word in Expanded List
+71  TP    GC10        Q
+72  QT    30000       A           ; Indicator from op. code of this word to op. code of A
+73  MJ    0           30000
+74  RJ    GS12        GU14        ; To S52
+75  RA    RA3         GC1         ; Advance current relative address by three
+76  MJ    0           GW42
+CA GW77
+
+# Generate Int. Power Inst. (1/2, -1/2) (PX 1790 Vol. III, pp. 1439-1440)
+IA GX
+0   RJ    GX67        GX5         ; To P1
+1   MJ    0           GK3
+2   RJ    GX67        GX5         ; To P1
+3   RJ    GS12        GU          ; To S49
+4   MJ    0           GK3
+5   TP    GC32        TT10        ; Preset "10" line counter to [10 00000 00003]
+6   RJ    GS5         GS          ; Next word from Expanded List to temp 6
+7   LQ    A           25          ; Indicator from op. code of this word to "u" of A
+10  AT    II16        A           ; Form MJ [indicator] 00000 in A
+11  RP    30006       GX21        ; Search list for indicator
+12  TJ    GX13        GX13        ; Jump according to indicator
+13  MJ    0           GX22        ; Ind. = 0
+14  MJ    1           GX26        ; Ind. = 1
+15  MJ    4           GX32        ; Ind. = 4
+16  MJ    5           GX44        ; Ind. = 5
+17  MJ    10          GX46        ; Ind. = 10
+20  MJ    11          GX47        ; Ind. = 11
+21  MJ    33          GX53        ; Ind. = 33
+22  RA    RA3         GC3         ; Adv. current rel. address by 1 in "u" and "v"
+23  TP    II30        TT2         ; [TP 30000 50051] -> temp 2
+24  RJ    GT27        GT21        ; To S33
+25  MJ    0           GX56
+26  RA    RA3         GC3         ; Advance current relative address by one
+27  TP    II30        TT2         ; [TP 30000 50051] -> temp 2
+30  TU    TT4         TT2         ; "u" of register indicator to "u" of temp 2
+31  MJ    0           GX56
+32  RA    RA3         GC1         ; Adv. current rel. add. by 3 in "u" and "v"
+33  RJ    GS12        GV36        ; To S48
+34  RJ    GS12        GS32        ; To S7
+35  TP    II30        TT3         ; [TP 30000 50051] -> temp 3
+36  TU    TT5         TT3         ; Operand callword from "u" of temp 5 to "u" of temp 3
+37  RJ    GS12        GT43        ; To S39A (Inst. from temp 3 to relative constant image)
+CA GX40
+
+IA GX40
+40  RA    TT10        GC11        ; Advance "10" line counter by one
+41  TP    A           TT3         ; "10" line in "A" to temp 3
+42  RJ    SI          SI12        ; "10" line in temps 3 to relative constant image
+43  MJ    0           GX62
+44  RJ    GS12        GU24        ; To S54
+45  MJ    0           GX72
+46  RJ    GS12        GX70        ; To S54 / GV31
+47  RJ    GS12        GS76        ; To S22
+50  RA    RA3         GC1         ; Advance current relative address by three
+51  RJ    GS12        GS21        ; To S5
+52  MJ    0           GX55
+53  RA    RA3         GC2         ; Advance current relative address by two
+54  RJ    GS12        GS6         ; To S2
+55  TP    II30        TT2         ; [TP 30000 50051] to temp 2
+56  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+57  RA    TT10        GC11        ; Advance "10" line counter by one in "v"
+60  TP    A           TT2         ; "10" line in A to temp 2
+61  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+62  RA    RA3         GC3         ; Advance current relative address by one
+63  TP    II14        TT2         ; [RJ 50051 50051] to temp 2
+64  RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+65  TP    II43        TT2         ; [10 00002 00000] to temp 2
+66  RJ    SI          SI1         ; Store "10" line in temp 2 in routine image
+67  MJ    0           30000       ; Exit
+70  RA    RA3         GC3         ; Advance current relative address by one
+71  MJ    0           GV31        ; To R7
+72  RJ    GU33        GU27        ; To S55
+73  MJ    0           GX50
+CA GX74
+
+# Generate Store (by or =) Instruction (PX 1790 Vol. III, pp. 1441-1442)
+IA GA
+0   TP    II46        TT3         ; [TP 30000 30000] instruction to temp 3
+1   TV    GC33        GG45        ; Set switch A
+2   TV    GC33        GI42        ; Set switch B
+3   RJ    GS5         GS          ; Next word from Expanded List to temp 6
+4   LQ    A           25          ; Indicator from op. code of this word to "u" of A
+5   AT    II16        A           ; Form MJ [indicator] 00000 in A
+6   RP    30042       GA52        ; Search list for indicator
+7   TJ    GA10        GA10        ; Jump according to indicator
+10  MJ    0           GB          ; Ind. = 0
+11  MJ    1           GB10        ; Ind. = 1
+12  MJ    2           GB12        ; Ind. = 2
+13  MJ    3           GB17        ; Ind. = 3
+14  MJ    5           GG41        ; Ind. = 5
+15  MJ    7           GG46        ; Ind. = 7
+16  MJ    10          GG50        ; Ind. = 10
+17  MJ    11          GH          ; Ind. = 11
+20  MJ    12          GB27        ; Ind. = 12
+21  MJ    13          GH10        ; Ind. = 13
+22  MJ    14          GH14        ; Ind. = 14
+23  MJ    15          GB21        ; Ind. = 15
+24  MJ    17          GH40        ; Ind. = 17
+25  MJ    20          GH45        ; Ind. = 20
+26  MJ    21          GH50        ; Ind. = 21
+27  MJ    22          GH56        ; Ind. = 22
+30  MJ    23          GH66        ; Ind. = 23
+31  MJ    24          GH72        ; Ind. = 24
+32  MJ    25          GJ          ; Ind. = 25
+33  MJ    26          GJ6         ; Ind. = 26
+34  MJ    30          GJ20        ; Ind. = 30
+35  MJ    31          GJ27        ; Ind. = 31
+36  MJ    32          GJ32        ; Ind. = 32
+37  MJ    33          GI          ; Ind. = 33
+CA GA40
+
+IA GA40
+40  MJ    34          GI7         ; Ind. = 34
+41  MJ    35          GI13        ; Ind. = 35
+42  MJ    36          GI21        ; Ind. = 36
+43  MJ    40          GI25        ; Ind. = 40
+44  MJ    42          GI33        ; Ind. = 42
+45  MJ    43          GI36        ; Ind. = 43
+46  MJ    44          GI43        ; Ind. = 44
+47  MJ    45          GB24        ; Ind. = 45
+50  MJ    46          GI54        ; Ind. = 46
+51  MJ    47          GI61        ; Ind. = 47
+52  MJ    50          GI65        ; Ind. = 50
+CA GA53
+
+IA GB
+0   RJ    GS12        GS42        ; To S11
+1   RA    RA3         GC          ; Advance current relative address by four
+2   RJ    GS12        GS6         ; To S2
+3   RJ    GS12        GS27        ; To S6
+4   TV    TT5         TT3         ; Callword of variable defined by equation to "v" of temp 3
+5   TP    TT3         TT2         ; Generated inst. to store result to temp 2
+6   RJ    SI          SI1         ; Store inst. in temp 2 in routine image
+7   MJ    0           EG
+10  RJ    GS12        GS45        ; To S12
+11  MJ    0           GB1
+12  RJ    GS12        GS42        ; To S11
+13  RA    RA3         GC1         ; Advance current relative address by three
+14  RJ    GS12        GS32        ; To S7
+15  RJ    GS12        GT41        ; To S38
+16  MJ    0           EG
+17  RJ    GS12        GS45        ; To S12
+20  MJ    0           GB13
+21  RA    RA3         GC3         ; Advance current relative address by one
+22  TU    TT4         TT3         ; "A" or "Q" address from register indicator to "u" of temp 3
+23  MJ    0           GB4
+24  RA    RA3         GC2         ; Advance current relative address by two
+25  RJ    GS12        GS6         ; To S2
+26  MJ    0           GB4
+27  RA    RA3         GC3         ; Advance current relative address by one
+30  TV    TT5         TT3
+31  RJ    GS12        GT16        ; To S32
+32  MJ    0           EG
+CA GB33
+
+# Equation Generation Subroutines (PX 1790 Vol. III, pp. 1443-1445)
+IA GS
+0   TU    RA10        GS2         ; Address of next word in Expanded List to "u" of TP
+1   RA    RA10        GC6         ; Advance address in Expanded List by 1 in "u"
+2   TP    30000       TT6         ; Next word in Expanded List to temp 6
+3   TP    GC10        Q           ; Mask for op. code to Q
+4   QT    TT6         A           ; Indicator from op. code of temp 6 to op. code of A
+5   MJ    0           30000       ; Exit
+6   TP    II4         TT2         ; [TU A 30000] -> temp 2
+7   TU    TT5         TT2         ; Callword from "u" of temp 5 to "u" of temp 2
+10  TV    RA3         TT2         ; Current relative address to "v" of temp 2
+11  RJ    SI          SI1         ; Store instruction in temp 2 in routine image
+12  MJ    0           30000       ; Common exit
+13  TP    II5         TT2         ; [TV A 30000] -> temp 2
+14  SP    TT5         17          ; Callword from "v" of temp 5 to "u" of temp 2
+15  TU    A           TT2
+16  MJ    0           GS10
+17  TP    II5         TT2         ; [TV A 30000] -> temp 2
+20  MJ    0           GS10
+21  TP    II4         TT2         ; [TU A 30000] -> temp 2
+22  MJ    0           GS10
+23  TP    II4         TT2         ; [TU A 30000] -> temp 2
+24  TU    TT5         TT2         ; Callword from "u" of temp 5 to "u" of temp 2
+25  TV    RA4         TT2         ; Relative constant callword to "v" of temp 2
+26  MJ    0           GS11
+27  TP    II33        TT2         ; [AT Q Q] -> temp 2
+30  TU    RA3         TT2         ; Current relative address to "u" of temp 2
+31  MJ    0           GS10
+32  TP    II33        TT2         ; [AT Q Q] -> temp 2
+33  TU    RA4         TT2         ; Relative constant callword to "u" of temp 2
+34  MJ    0           GS10
+35  TP    II33        TT2         ; [AT Q Q] -> temp 2
+36  TU    RA4         TT2         ; Relative constant callword to "u" of temp 2
+37  MJ    0           GS11
+CA GS40
+
+IA GS40
+40  TP    II33        TT2         ; [AT Q Q] -> temp 2
+41  MJ    0           GS10
+42  TP    II7         TT2         ; [SP A 17] -> temp 2
+43  TU    TT6         TT          ; Callword from "u" of temp 6 to "u" of temp 0
+44  MJ    0           GV34
+45  TP    II7         TT2         ; [SP A 17] -> temp 2
+46  MJ    0           GS11
+47  TP    II32        TT2         ; [SA 30000 0] -> temp 2
+50  SP    TT6         17          ; Callword from "v" of temp 6 to "u" of A
+51  TU    A           TT          ; "u" of A to "u" of temp 2
+52  MJ    0           GV34
+53  TP    II32        TT2         ; [SA 30000 0] -> temp 2
+54  SP    TT5         17          ; Callword from "v" of temp 5 to "u" of A
+55  MJ    0           GS112
+56  TP    II7         TT2         ; [SP A 17] -> temp 2
+57  MJ    0           GS50
+60  TP    II45        TT2         ; [TN Q Q] -> temp 2
+61  MJ    0           GS11
+62  TP    II1         TT2         ; [TP 30000 A] -> temp 2
+63  MJ    0           GS50
+64  TP    II1         TT2         ; [TP 30000 A] -> temp 2
+65  MJ    0           GS11
+66  TP    II1         TT2         ; [TP 30000 A] -> temp 2
+67  MJ    0           GV32
+70  TP    II1         TT2         ; [TP 30000 A] -> temp 2
+71  MJ    0           GS43
+72  TP    II5         TT2         ; [TV A 30000] -> temp 2
+73  SP    TT5         17          ; Callword from "v" of temp 5 to "u" of A
+74  TU    A           TT2         ; "u" of A to "u" of temp 2
+75  MJ    0           GS25
+76  TP    II10        TT2         ; [SA 30000 17] -> temp 2
+77  TU    TT5         TT2         ; Callword from "u" of temp 5 to "u" of temp 2
+CA GS100
+
+IA GS100
+100 MJ    0           GS11
+101 TP    II5         TT2         ; [TV A 30000] -> temp 2
+102 MJ    0           GS7
+103 TP    II4         TT2         ; [TU A 30000] -> temp 2
+104 TV    RA3         TT2         ; Current relative address to "v" of temp 2
+105 MJ    0           GS111
+106 TP    II4         TT2         ; [TU A 30000] -> temp 2
+107 TU    TT6         TT2         ; Callword from "u" of temp 6 to "u" of temp 2
+110 MJ    0           GS10
+111 SP    TT6         17          ; Callword from "v" of temp 6 to "u" of A
+112 TU    A           TT2         ; "u" of A to "u" of temp 2
+113 MJ    0           GS11
+114 TP    II32        TT2         ; [SA 30000 0] -> temp 2
+115 MJ    0           GS77
+CA GS116
+
+# Generator Subroutines (cont.) (PX 1790 Vol. III, pp. 1446-1447)
+IA GT
+0   TP    II5         TT2         ; [TV A 30000] -> temp 2
+1   MJ    0           GS24
+2   TP    TT3         TT2         ; [F_ 30000 30000] from temp 3 -> temp 2
+3   RJ    GT13        GT5         ; To S29
+4   MJ    0           GS11
+5   TV    TT5         TT1         ; Callword from "v" of temp 5 to "v" of temp 1
+6   TP    TT1         A           ; Callword from "v" of temp 1 to "v" of A
+7   TJ    GC34        GT11        ; Is callword partial result symbol? (i.e., 30---)
+10  MJ    0           GT12        ; No
+11  RJ    TR          TR2         ; Yes; pertinent temporary storage callword to "v" of A
+12  TV    A           TT2         ; Operand or temp callword to "v" of temp 2
+13  MJ    0           30000       ; Exit
+14  TP    TT3         TT2         ; [F_ 30000 30000] from temp 3 -> temp 2
+15  MJ    0           GS11
+16  TP    TT3         TT2         ; [F_ 30000 30000] from temp 3 -> temp 2
+17  RJ    GT27        GT21
+20  MJ    0           GS11
+21  TU    TT5         TT          ; Callword from "u" of temp 5 to "u" of temp 0
+22  TP    TT          A           ; Callword from "u" of temp 0 to "u" of A
+23  TJ    GC35        GT25        ; Is callword partial result symbol? (i.e., 30---)
+24  MJ    0           GT26        ; No
+25  RJ    TR          TR1         ; Yes, pertinent temporary storage callword to "u" of A
+26  TU    A           TT2         ; Operand or temp callword to "u" of temp 2
+27  MJ    0           30000       ; Exit
+30  TP    TT3         TT2         ; [F_ 30000 30000] from temp 3 -> temp 2
+31  TU    TT4         TT2         ; "u" of register indicator to "u" of temp 2
+32  MJ    0           GS11
+33  TP    TT3         TT2         ; [F_ 30000 30000] from temp 3 -> temp 2
+34  RJ    GT13        GT5
+35  MJ    0           GT31
+36  TP    TT3         TT2         ; [F_ 30000 30000] from temp 3 -> temp 2
+37  TV    TT4         TT2         ; "v" of register indicator to "v" of temp 2
+CA GT40
+
+IA GT40
+40  MJ    0           GT17
+41  TU    TT5         TT3         ; Callword from "u" of temp 5 to "u" of temp 3
+42  TV    TT5         TT3         ; Callword from "v" of temp 5 to "v" of temp 3
+43  RJ    SI          SI11        ; Inst. in temp 3 to relative constant image
+44  TP    II          TT2         ; [00 30000 30000] -> temp 2
+45  MJ    0           GS11
+46  TU    TT5         TT3         ; Callword from "u" of temp 5 to "u" of temp 3
+47  MJ    0           GT43
+50  TV    TT4         TT3         ; "v" of register indicator to "v" of temp 3
+51  MJ    0           GT46
+52  TU    TT4         TT3         ; "u" of register indicator to "u" of temp 3
+53  MJ    0           GT42
+54  TP    TT3         TT2         ; [F_ 30000 30000] from temp 3 -> temp 2
+55  RJ    GT13        GT5         ; To S29
+56  RJ    GT27        GT21        ; To S33
+57  MJ    0           GS11
+60  TU    TT5         TT3         ; Callword from "u" of temp 5 to "u" of temp 3
+61  RJ    GT13        GT5         ; To S29
+62  TV    A           TT3         ; Callword of variable, constant or temp to "v" of temp 3
+63  MJ    0           GT43
+64  TV    TT5         TT3         ; Callword from "v" of temp 5 to "v" of temp 3
+65  RJ    GT27        GT21        ; To S33
+66  TU    A           TT3         ; Callword of variable, constant or temp to "u" of temp 3
+67  MJ    0           GT43
+70  TP    TT3         TT2         ; [F_ 30000 30000] from temp 3 -> temp 2
+71  TV    TT4         TT2         ; "v" of register indicator to "v" of temp 2
+72  MJ    0           GS11
+73  TP    II6         TT2         ; [RA 30000 30000] -> temp 2
+74  TU    RA3         TT2         ; Current relative address to "u" of temp 2
+75  MJ    0           GV4
+CA GT76
+
+# Generator Subroutine (Int. Power) (PX 1790 Vol. III, pp. 1448-1449)
+IA GU
+0   RA    RA3         GC3         ; Advance current rel. address by 1 in "u" and "v"
+1   TP    II36        TT2         ; [FD 30000 Q] -> temp 2
+2   TU    TT6         TT2         ; Callword from "u" of temp 6 to "u" of temp 2
+3   MJ    0           GS11
+4   TP    II35        TT2         ; [FM Q 30000] -> temp 2
+5   TV    RA6         TT2         ; Current reusable temp callword to "v" of temp 2
+6   RS    RA6         GC3         ; Decrease current reusable temp callword by one
+7   MJ    0           GS11
+10  TP    II22        TT2         ; [FM 30000 30000] -> temp 2
+11  TU    RA6         TT2         ; Current reusable temp callword to "u" of temp 2
+12  TV    RA6         TT2         ; Current reusable temp callword to "v" of temp 2
+13  MJ    0           GS11
+14  TP    II1         TT3         ; [TP 30000 A] -> temp 3
+15  TU    TT5         TT3         ; Callword from "u" of temp 5 to "u" of temp 3
+16  RJ    GK34        GK30        ; Callword of available reusable temp to "v" of temp 3
+17  MJ    0           GT43
+20  TP    II1         TT3         ; [TP 30000 A] -> temp 3
+21  RJ    GK34        GK30        ; Callword of available reusable temp to "v" of temp 3
+22  TP    TT3         TT2         ; Instruction from temp 3 to temp 2
+23  MJ    0           GS11
+24  TP    II10        TT2         ; [SA 30000 17] -> temp 2
+25  TU    RA4         TT2         ; Relative constant callword to "u" of temp 2
+26  MJ    0           GS11
+27  TU    TT5         TT          ; Callword from "u" of temp 5 to "u" of temp 0
+30  SP    TT          25
+31  LT    0           TT3         ; Callword from "u" of temp 0 to "v" of temp 3
+32  RJ    SI          SI11        ; Inst. in temp 3 to relative constant image
+33  MJ    0           30000       ; Exit
+34  TP    II22        TT2         ; [FM 30000 30000] -> temp 2
+35  RJ    GT27        GT21        ; To S33
+36  SP    TT2         25
+37  LT    0           A
+CA GU40
+
+IA GU40
+40  TV    A           TT2         ; Callword from "u" of temp 2 to "v" of temp 2
+41  MJ    0           GS11
+42  TP    II27        TT2         ; [RP 30000 30000] -> temp 2
+43  TP    GC12        Q           ; Mask for rightmost "two" octal digits of "v" -> Q
+44  QT    TT6         A           ; Exponent from temp 6 to "v" of A
+45  SS    GC13        17          ; Exponent less two to "u" of A
+46  TU    A           TT2         ; jn to "u" of repeat instruction in temp 2
+47  TV    RA3         TT2         ; Current relative address to "v" of RP inst. in temp 2
+50  RA    TT2         GC11        ; Advance "v" of RP inst. in temp 2 by one
+51  MJ    0           GS11
+52  TP    II22        TT2         ; [FM 30000 30000] -> temp 2
+53  MJ    0           GS11
+54  TP    GC47        Q           ; Mask for op. code and "v" to Q
+55  QS    II32        TT2         ; [32 ___ 00000] to op. code and "v" of temp 2
+56  MJ    0           GS11
+CA GU57
+
+# Generator Subroutines (Subscript Operator) (PX 1790 Vol. III, p. 1450)
+IA GV
+0   TP    II25        TT2         ; [MA 30000 30000] -> temp 2
+1   RS    GV2         GC6         ; Decrease "u" of next instruction by one
+2   TP    30000       TT6         ; Next subscript word from Expanded List to temp 6
+3   TU    TT6         TT2         ; Callword of multiplier from "v" of temp 6 to "v" of temp 2
+4   TV    TT6         TT1         ; Callword of subscript from "v" of temp 6 to "v" of temp 1
+5   RJ    GT13        GT6         ; To S30
+6   MJ    0           GS11
+7   TP    II24        TT2         ; [MP 30000 30000] -> temp 2
+10  MJ    0           GV1
+11  TP    II32        TT2         ; [SA 30000 0] -> temp 2
+12  RS    GV2         GC6         ; Decrease by one in "u"
+13  TU    A           GV14        ; Preset address of next subscript word in Expanded List
+14  TP    30000       TT6         ; Next subscript word from Expanded List to temp 6
+15  SP    TT6         17
+16  TU    A           TT          ; Callword of subscript from "v" of temp 6 to "u" of temp 0
+17  RJ    GT27        GT22        ; To S34
+20  TP    TT2         TT3         ; Generated Instruction to temp 3
+21  MJ    0           30000
+22  TP    II15        TT2         ; [TJ 30000 30000] -> temp 2
+23  TV    RA3         TT2         ; Current relative address to "v" of temp 2
+24  RA    TT2         GC11        ; Advance "v" of temp 2
+25  TU    TT5         TT2         ; Callword from "u" of temp 5 to "u" of temp 2
+26  MJ    0           GS11
+27  TP    II26        TT2         ; [DV 30000 Q] -> temp 2
+30  MJ    0           GV25
+31  TP    II1         TT2         ; [TP 30000 A] -> temp 2
+32  SP    TT5         17          ; Callword from "v" of temp 5 to "u" of A
+33  TU    A           TT          ; Callword from "u" of A to "u" of temp 0
+34  RJ    GT27        GT22        ; To S34
+35  MJ    0           GS11
+36  TP    II7         TT2         ; [SP A 17] -> temp 2
+37  MJ    0           GV32
+CA GV40
+
+# Store inst. in Routine Image or Relative Constant Image (PX 1790 Vol. III, p. 1451)
+IA SI
+0   MJ    0           30000       ; Exit
+1   TP    TT2         30000       ; Inst. in temp 2 to current address in Routine Buffer
+2   RA    SI1         GC11        ; Advance current address in routine buffer by one
+3   TJ    GC25        SI          ; Are there 170_8 words in routine buffer? Exit if no.
+4   TV    GC24        SI1         ; Yes; reset current address in routine buffer to initial address
+5   RP    30170       SI7         ; Transfer 170_8 generated Inst. from routine buffer
+6   TP    RB          30000       ; to current address in routine image on drum
+7   RA    SI6         GC26        ; Advance current address in routine image by 170_8
+10  MJ    0           SI          ; To Exit
+11  RA    RA4         GC3         ; Advance current relative constant callword by one
+12  TP    TT3         30000       ; Relative constant (or "10" line) in temp 3 to rel. const. image
+13  RA    SI12        GC11        ; Advance current address in relative constant image by one
+14  TJ    LG          SI          ; Are there more than 77_8 relative constants? Exit if no.
+15  RJ    WA          WA1         ; Yes, type SENTENCE ____ (equation)
+16  TP    TO          UP3         ; Parameter for alarm text to type routine
+17  RJ    UP2         UP          ; Type: SENTENCE TOO LONG.
+20  MJ    0           BQ6         ; Rewind tapes and stop
+CA SI21
+
+# Obtain Redundancy or Reusable Temp Callword for Partial Result (PX 1790 Vol. III, p. 1452)
+IA TR
+0   MJ    0           30000       ; Exit
+1   LT    25          A           ; Partial result symbol to "v" of A
+2   RP    30000       TR12        ; Is partial result symbol in Redundant Partial Result List?
+3   EJ    RL          TR4         ; Yes; to TR4. No; to TR12
+4   SP    Q           17          ; jn - r -> "u" of A
+5   AT    Q           Q           ; jn - r -> "u" & "v" of Q
+6   TP    RA2         A           ; jn -> "u" & "v" of A
+7   SS    Q           0           ; +r -> "u" & "v" of A
+10  SA    RA5         0           ; Callword of redundancy temp for partial result to "u" and "v" of A
+11  MJ    0           TR          ; To exit
+12  RS    RA6         GC3         ; Decrease current reusable temp callword by one
+13  SA    GC3         0           ; Callword of reusable temp for partial result to "u" and "v" of A
+14  MJ    0           TR          ; To exit
+CA TR15
+
+# Generator Constants (Fixed) (PX 1790 Vol. III, pp. 1453-1454)
+IA GC
+0   0     4           4
+1   0     3           3
+2   0     2           2
+3   0     1           1
+4   0     5           5
+5   0     6           6
+6   0     1           0
+7   0     0           7
+10  77    0           0
+11  0     0           1
+12  0     0           77
+13  0     0           2
+14  02    0           0
+15  0     26000       0
+16  0     RI          FL          ; Parameter to write generated routine from drum to tape
+17  0     0           0
+20  0     0           RB7
+21  0     0           GK          ; To set switch A
+22  0     0           ZZ24
+23  0     00777       00777
+24  TP    TT2         RB          ; Initial address in routine buffer in "v"
+25  TP    TT2         RB170
+26  0     0           170
+27  TP    RB          RI          ; Initial address in routine image on drum in "v"
+30  TP    TT3         CI          ; Initial address in relative constant image in "v"
+31  0     0           30000
+32  10    0           3
+33  0     0           EG          ; To set switch A and B
+34  0     0           31000
+35  0     31000       0
+36  0     2           0
+37  0     3           0
+CA GC40
+
+IA GC40
+40  0     0           6
+41  0     0           GK3         ; To switch B
+42  TP    TT2         RB171
+43  0     RB          FL          ; Parameter to write generated routine from core to tape
+44  0     1000        1000
+45  0     20000       20000
+46  0     23000       0
+47  77    0           77777
+50  0     10000       10000       ; Initial relative constant callword
+51  0     57777       57777       ; Initial redundancy temp callword less 1
+52  0     67777       67777       ; Initial reusable temp callword less 1
+53  0     776         776
+CA GC54
+
+# Dummy Instructions (PX 1790 Vol. III, p. 1455)
+IA II
+0   00    30000       30000
+1   11    30000       A
+2   12    30000       Q
+3   13    30000       Q
+4   15    A           30000
+5   16    A           30000
+6   21    30000       30000
+7   31    A           17
+10  32    30000       17
+11  34    30000       30000
+12  35    30000       A
+13  36    30000       A
+14  37    50051       50051       ; Callword of "Square Root" Library Routine (SQRT) in "u" and "v"
+15  42    30000       30000
+16  45    0           0
+17  56    0           30000
+20  64    30000       30000
+21  65    30000       30000
+22  66    30000       30000
+23  67    30000       30000
+24  71    A           30000
+25  72    30000       30000
+26  73    30000       Q
+27  75    30000       30000
+30  11    30000       50051       ; Callword of "Square Root" Library Routine (SQRT) in "v"
+31  13    A           A
+32  32    30000       0
+33  35    Q           Q
+34  66    A           A
+35  66    Q           30000
+36  67    30000       Q
+37  73    30000       A
+CA II40
+
+IA II40
+40  64    Q           30000
+41  11    Q           A
+42  11    A           30000
+43  10    2           0
+44  12    A           A
+45  13    Q           Q
+46  11    30000       30000
+47  45    0           01000
+50  45    0           30000
+CA II51
+
+# Alarm Text (PX 1790 Vol. III, p. 1456)
+IA TO
+0   40    TO1         3           ; Parameter for alarm text
+1   65    30506       63050       ; S E N T E N
+2   26    30016       65151       ; C E delta T O O
+3   01    46515       03222       ; delta L O N G .
+CA TO4
+
+# Limiting Values (PX 1790 Vol. III, p. 1456)
+IA LG
+0   TP    TT3         CI100       ; Maximum address in relative constant image + 1
+1   0     1002        1002        ; Maximum number of lines in object program body + 1
+CA LG2
+END.
