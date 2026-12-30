@@ -1,5 +1,10 @@
 2026-12-29  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/README: Document Pass I core/drum memory map alignments,
+	  Pass I vs. Tape Merge LN separation, and u5.tap ZZZZZZ trailer format.
+
+2026-12-29  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/README: Document examples/use/pass1_ln_1103a.use, clarify
 	  examples/use/line_num_1103a.use (Tape Merge LN, pp. 283-287), and
 	  reference make test-unicode-pass1 (run_pass1_test.py).

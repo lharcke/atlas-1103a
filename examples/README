@@ -67,3 +67,43 @@ stpaulasm (or convert to 80-column SLAP/USE via tools/use2uasm.py).
 See Makefile targets test-unicode-th through test-unicode-pseudoop for
 individual module checks, and test-unicode-pass1 (run_pass1_test.py)
 for end-to-end Pass I compilation from u5.tap to u3.tap String-Out.
+
+Pass I Memory Map & Regional Alignment Notes (PX 1790 Vol. I & II)
+-----------------------------------------------------------------
+When the 1961 UNICODE Pass I modules were assembled together for end-to-end
+execution (make test-unicode-pass1 / run_pass1_test.py), several initial
+placeholder addresses and transcription artifacts were aligned to the canonical
+memory map published in PX 1790 Vol. I pp. 318-320:
+
+1. Separation of Pass I LN vs. Tape Merge LN:
+   PX 1790 Vol. I contains two distinct Line-Number Processor (LN) listings:
+   - Tape Merge LN (Sec. III.2, pp. 283-287, examples/use/line_num_1103a.use):
+     Assembles at RE LN2340..CD2575 and routes line-number alarms to Tape
+     Merge's SV routines (SV6, SV10, SV12, SV14, SV56).
+   - Pass I Translation LN (Sec. III.3.A, pp. 428-433, examples/use/pass1_ln_1103a.use):
+     In Pass I, core 02146-02171 is occupied by OT (02146) and RA (02156).
+     Accordingly, PX 1790 Vol. I p. 318 places LN's sub-regions into exact
+     unused pockets in core (DR757-01000, LN2037-02051, MR2052-02145,
+     RC2221-02236, UC3033-03057, WS3203-03206) and drum (PA50752-51006,
+     CD51007-51064) with PA/WA error exits.
+
+2. Setup Translation Phase Region Offsets (trans_setup_1103a.use):
+   Region ZZ (07230-07275, 46 octal words) extends through 07275; CE, ZY,
+   and ZC were shifted by +6 words to RE CE7276, RE ZY7337, and RE ZC7403
+   so CE0-CE5 do not overwrite ZZ40-ZZ45 (07270-07275).
+
+3. Shared Subroutine RE Tables Across Statement Translators:
+   External RE headers in the 15 statement translators (dim1_trans through
+   pseudo_op) were updated from preliminary placeholder offsets (SY00510,
+   TS01134, TF00500, WB00542, VD03460) to the canonical Vol. I pp. 318-319
+   addresses (SY02466, TS02762, TF02702, WB00563, VD03116, EW01010, RH02265,
+   RD02237) so drum overlays (04000-07773) call the true core entry points.
+
+4. Equation Translator Symbol Pair Checker (eq_trans_1103a.use):
+   Restored PC10 (QT 30000 A) and bit 17 (040000 octal, "=" column) in
+   PD3-PD12 (72035, 72034, 51435) so valid "=" and space-period pairs pass.
+
+5. Problem Tape (u5.tap) End-of-Tape Sentinel Block:
+   Get Next Sentence (GS25: EJ KA10 CT34) detects physical end-of-tape via
+   a 120-word trailer block filled with Z characters (747474747474 octal)
+   following the END . sentence block.
