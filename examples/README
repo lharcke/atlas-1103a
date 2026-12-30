@@ -27,7 +27,8 @@ Remington Rand / ERA 1103A system software listings:
   examples/use/tape_merge_1103a.use      1961 UNICODE Tape Merge & Correction Routine (PX 1790 Vol. I, pp. 217-287)
   examples/use/print_text_1103a.use      1961 UNICODE Print Text & Flex Codes (PX 1790 Vol. I, pp. 383-384, 426-427)
   examples/use/trans_conv_1103a.use      1961 UNICODE Excess-3 Conversion & Constant CW (PX 1790 Vol. I, pp. 417-422)
-  examples/use/line_num_1103a.use        1961 UNICODE Line Number Processor (LN, PX 1790 Vol. I, pp. 428-433)
+  examples/use/line_num_1103a.use        1961 UNICODE Tape Merge Line Number Processor (LN, PX 1790 Vol. I, pp. 283-287)
+  examples/use/pass1_ln_1103a.use        1961 UNICODE Pass I Line Number Processor (LN, PX 1790 Vol. I, pp. 428-433)
   examples/use/trans_subs_1103a.use      1961 UNICODE Resident Translation Subroutines (PX 1790 Vol. I, pp. 355-425)
   examples/use/trans_setup_1103a.use     1961 UNICODE Setup Translation Phase (PX 1790 Vol. I, pp. 350-354)
   examples/use/trans_errors_1103a.use    1961 UNICODE Drum Error Text Tables (FA-NO, PX 1790 Vol. I, pp. 406-413)
@@ -58,10 +59,11 @@ Transcribed from the 1957 Lockheed Missile Systems Division 1103AF
 Operational System Listing (1103AF-SUBR-00003S). Evaluates sqrt(2.0)
 (201552023631 octal at 40011) and sqrt(9.0) (202600000000 octal at 40012).
 
-1961 UNICODE System & Service Routines (examples/use/*.use)
------------------------------------------------------------
+1961 UNICODE Compiler & Service Routines (examples/use/*.use)
+-------------------------------------------------------------
 Transcribed from Remington Rand Univac, "UNICODE Compiler Technical
-Manual, Volume I" (PX 1790, April 1961). Convert to 80-column SLAP/USE
-source via tools/use2uasm.py and assemble with u1103asm (see Makefile
-targets test-unicode-th, test-unicode-monitor, test-unicode-loader, and
-test-unicode-systape).
+Manual, Volumes I & II" (PX 1790, April 1961). Assemble natively with
+stpaulasm (or convert to 80-column SLAP/USE via tools/use2uasm.py).
+See Makefile targets test-unicode-th through test-unicode-pseudoop for
+individual module checks, and test-unicode-pass1 (run_pass1_test.py)
+for end-to-end Pass I compilation from u5.tap to u3.tap String-Out.

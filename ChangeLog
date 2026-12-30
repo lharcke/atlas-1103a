@@ -1,5 +1,11 @@
 2026-12-29  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/README: Document examples/use/pass1_ln_1103a.use, clarify
+	  examples/use/line_num_1103a.use (Tape Merge LN, pp. 283-287), and
+	  reference make test-unicode-pass1 (run_pass1_test.py).
+
+2026-12-29  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/pass1_ln_1103a.use, examples/use/line_num_1103a.use:
 	  Separate the two 1961 UNICODE Line-Number Processor variants from
 	  PX 1790 Vol. I: transcribe Pass I LN/MR/RC/UC/WS/PA/CD (Sec. III.3.A,
