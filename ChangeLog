@@ -1,5 +1,21 @@
 2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/gen_setup_1103a.use, examples/use/gen_subs_1103a.use,
+	  examples/use/start_gen_1103a.use, examples/use/stop_gen_1103a.use,
+	  examples/use/eot_gen_1103a.use, examples/use/eq_gen1_1103a.use,
+	  examples/use/eq_gen2_1103a.use, examples/use/eq_gen3_1103a.use:
+	  Transcribe 1961 UNICODE Pass II (Generation of Computer Code) from
+	  PX 1790 Vols. II-III: Generation Setup (DA/RQ), Resident Generation
+	  Subroutines (BR-VX), Start, Stop, End-of-Tape, and 3-stage Equation
+	  Generators (ET/EU/EV); fix PX 1790 typos PT13/CG102 (RJ OP OP2) and
+	  BG12 (TV GC20 SI1).
+	* run_pass2_test.py: Add end-to-end Pass I -> Pass II compiler test
+	  executing START, X = 1.5, Y = X + 2.0, STOP, and END through Pass II
+	  (u4.tap generated routines and u5_work.tap Op File I, Constant List,
+	  and Excess-Three Symbol List) to BE4 (END OF GENERATION).
+
+2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/README: Document 5-servo (MJ1 = 0) Uniservo unit assignments
 	  across Passes I-V and the required Servo 4/5 tape swap between Pass I
 	  and Pass II.
