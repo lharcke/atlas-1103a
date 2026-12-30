@@ -1,3 +1,11 @@
+2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
+
+	* Version 0.7.4 released (native St. Paul RECO/UNICODE regional
+	  assembler stpaulasm and end-to-end 1961 UNICODE PX 1790 Pass I
+	  Translation & String-Out compiler execution).
+	* atlas.h, atlas.1, use2uasm.1, docs/atlas.pdf, docs/use2uasm.pdf,
+	  README.md: Bump version to 0.7.4.
+
 2026-12-29  Leif Harcke  <lharcke@stanfordalumni.org>
 
 	* examples/README: Clarify that the +6-word CE/ZY/ZC shift in
