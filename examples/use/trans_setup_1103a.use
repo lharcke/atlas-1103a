@@ -2,9 +2,9 @@
 # Remington Rand Univac PX 1790 Vol. I, Sec. III.3.a.(10)(a), pp. 318-320, 350-354
 
 RE ZZ7230
-RE CE7270
-RE ZY7331
-RE ZC7375
+RE CE7276
+RE ZY7337
+RE ZC7403
 
 RE BB7116
 RE CR5075
@@ -53,20 +53,20 @@ IA ZZ
 6     TP    CE32        BB2         ; Read in 2nd blk
 7     RJ    BB          BB1
 10    TP    CE36        CE35        ; Set index
-11    TV    CE37        ZZ7         ; Set address
+11    TV    CE37        ZZ15         ; Set address
 12    TP    CE3         ZC2         ; Read 30_10 of S.O. -> drum
 13    RJ    ZC          ZC1
-14    RP    OV          ZZ10
+14    RP    OV          ZZ16
 15    TP    1           (30000)
-16    RA    ZZ7         CE40        ; Increase address
-17    IJ    CE35        ZZ4         ; Read 90_10 blks -> drum
+16    RA    ZZ15        CE40        ; Increase address
+17    IJ    CE35        ZZ12         ; Read 90_10 blks -> drum
 20    TP    CE4         ZC2         ; Last of S.O. -> drum
 21    RJ    ZC          ZC1
-22    RP    OY          ZZ16
+22    RP    OY          ZZ24
 23    TP    1           OZ
 24    TP    CE33        BB2         ; FC -> drum
 25    RJ    BB          BB1
-26    RP    30100       ZZ22
+26    RP    30100       ZZ30
 27    TP    TI          FC
 30    TP    CE5         ZC2         ; Read in S.O.S.
 31    RJ    ZC          ZC1

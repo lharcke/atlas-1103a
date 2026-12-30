@@ -185,31 +185,31 @@ RE GZ74510
 
 # String-Out Subroutines & Working Regions (PX 1790 pp. 350-433)
 RE CT00714
-RE EW03000
-RE VD03460
-RE WB00537
+RE EW01010
+RE VD03116
+RE WB00563
 RE WL03507
-RE SY00510
-RE SZ00524
+RE SY02466
+RE SZ02530
 RE TE02663
-RE TF00500
+RE TF02702
 RE WA00537
 RE UP00421
-RE TA01000
-RE TD01025
-RE TS01134
-RE TK01050
-RE VB03450
-RE RH00603
-RE VL03400
-RE RD00657
+RE TA02546
+RE TD02654
+RE TS02762
+RE TK02742
+RE VB03111
+RE RH02265
+RE VL50200
+RE RD02237
 RE RS02350
-RE GW02370
-RE RB00637
-RE GG02370
-RE SS02120
-RE CJ03677
-RE FI03700
+RE GW01457
+RE RB02172
+RE GG01134
+RE SS03207
+RE CJ00676
+RE FI50673
 
 IA FR
 0   MJ    0           CT          ; Setups: Exit
@@ -350,7 +350,7 @@ IA PC
 5   TP    30000       Q
 6   TV    PC3         PC7         ; Shift bit -> A
 7   SP    PD          30000
-10  QT    A           A           ; Ind. -> A
+10  QT    30000       A           ; Ind. -> A
 11  ZJ    PC12        PC21        ; OK -> PC21 / No -> PC12
 12  RJ    WA          WA1         ; E52
 13  RP    30003       PC15        ; Left sym.
@@ -368,14 +368,14 @@ IA PD
 0   0     0           1           ; Shift bit
 1   0     PD2         PD2         ; 1st address of code words
 2   0     0           67642       ; (
-3   0     1           12035       ; ) or | (closed)
-4   0     1           12035       ; Var. or const.
-5   0     1           12034       ; Sub. Var.
-6   0     1           12034       ; FTN
+3   0     1           72035       ; ) or | (closed)
+4   0     1           72035       ; Var. or const.
+5   0     1           72034       ; Sub. Var.
+6   0     1           72034       ; FTN
 7   0     0           67642       ; , or ;
 10  0     0           47742       ; + or -
 11  0     0           67642       ; * or /
-12  0     1           11435       ; Up const.
+12  0     1           51435       ; Up const.
 13  0     1           57377       ; Up -
 14  0     1           77377       ; Up /
 15  0     0           47642       ; POW

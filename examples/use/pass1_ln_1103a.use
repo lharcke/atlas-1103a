@@ -1,0 +1,241 @@
+# Pass I Line Number Processor (1103A) - PX 1790 Vol. I, Section III.3.A, pp. 428-433
+RE LN2037
+RE DR757
+RE MR2052
+RE RC2221
+RE UC3033
+RE WS3203
+RE PA50752
+RE CD51007
+RE UP00421
+RE WA00537
+RE UZ03067
+
+IA LN
+0   MJ    0           LN5         ; Case I entry
+1   MJ    0           LN7         ; Case II entry
+2   MJ    0           30000       ; Exit
+3   00    30000       30000       ; Output
+4   00    30000       30000       ; Input
+5   TV    RC14        PA1         ; Set alarm switch to Case I
+6   MJ    0           DR          ; Process line number
+7   TV    RC15        PA1         ; Set alarm switch to Case II
+10  MJ    0           DR          ; Process line number
+11  TP    LN4         LN3         ; Enter here after alarm print and put input line number in output line
+12  MJ    0           LN2         ; Exit
+CA LN13
+
+IA DR
+0   TV    RC6         MR27        ; Preset ".delta delta" one shot switch
+1   TV    DR          DR15        ; Preset ".delta delta" one shot switch in driver
+2   RJ    MR12        MR12        ; Preset 3-point distributor
+3   RJ    MR43        MR43        ; Preset 2-point distributor
+4   TP    UC23        LN3         ; Prestore output word
+5   TP    UC4         WS3         ; Prestore master counter
+6   TP    LN4         WS          ; Set up line number in temporary
+7   TV    RC10        MR3         ; Set Exit 1 to master counter
+10  TV    RC13        MR4         ; Set Exit 2 to period routine
+11  TV    RC12        MR5         ; Set Exit 3 to integral part = 0
+12  TV    RC11        MR7         ; Set Exit 4 to integral part != 0
+13  TV    RC1         MR16        ; Set ADD/NO ADD switch to NO ADD
+14  IJ    WS3         MR          ; Master counter
+15  RJ    DR15        30000       ; One shot switch to add ".delta delta"
+16  TP    LN3         A           ; Determine if input line number has at least one nonzero digit; if not
+17  EJ    UC23        PA30        ; ALARM 4
+20  EJ    UC24        PA30
+21  MJ    0           LN2         ; Input line number O.K., exit
+CA DR22
+
+IA MR
+0   LQ    WS          6           ; Shift line number 6 and pick up next character in A
+1   QT    UC20        A
+2   RP    20004       MR4
+3   EJ    UC14        30000       ; Exit 1 delta, /', (, )
+4   EJ    UC13        30000       ; Exit 2 .
+5   EJ    UC1         30000       ; Exit 3 0
+6   RP    20011       PA11        ; Alarm 1: ILLEGAL CHARACTER
+7   EJ    UC2         30000       ; Exit 4 1, 2, 3, 4, 5, 6, 7, 8, 9
+10  TV    RC          MR16        ; Set ADD/NO ADD switch to ADD
+11  TV    RC2         MR3         ; Set Exit 1 to "delta" routine
+12  RJ    MR12        MR13        ; 3-Point Distributor I
+13  RJ    MR12        MR22
+14  RJ    MR12        MR22        ; II
+15  MJ    0           MR24        ; III
+16  MJ    0           30000       ; ADD/NO ADD switch
+17  SA    LN3         6           ; Add char. to Output and exit
+20  TP    A           LN3
+21  MJ    0           30000
+22  RJ    MR21        MR16        ; I = II Add digit if it is significant
+23  MJ    0           DR14        ; Jump to master counters
+24  TV    RC3         MR5         ; III Set Exit 3 and 4 to Alarm 2
+25  TV    RC3         MR7
+26  RJ    MR21        MR16        ; Add digit if it is significant
+27  RJ    MR27        30000       ; One shot switch, set initially to MR31
+30  MJ    0           DR14        ; Jump to master counter
+31  SP    LN3         0           ; Output -> A
+32  SA    UC13        6           ; Add .
+33  SA    UC14        6           ; Add delta
+34  AT    UC14        LN3         ; Add delta and replace in LN3
+35  MJ    0           DR14        ; Jump to master counter
+36  TV    RC2         MR3         ; Set Exit 1 to delta routine
+37  TV    RC5         MR4         ; Set Exit 2 to Alarm 4
+40  TV    RC7         MR5         ; Set Exit 3 to fract. part
+41  TV    RC7         MR7         ; Set Exit 4 to fract. part
+42  MJ    0           MR27        ; Jump to one-shot add in ".delta delta"
+43  RJ    MR43        MR44        ; 2-Point Distributor I
+44  RJ    MR43        MR46
+45  MJ    0           MR60        ; II
+46  EJ    UC1         MR55        ; I Is this digit zero? No, -> MR47
+47  LA    A           6           ; Shift to 2nd position "----X-"
+50  TP    UC21        Q           ; Mask -> Q
+51  QS    A           LN3         ; Mask digit into LN3 = Output
+52  TP    UC          WS1         ; Clear TEMP
+53  TP    UC20        WS2         ; Set Mask
+54  MJ    0           DR14        ; Jump to master counter
+55  LT    10006       WS1         ; Digit is zero: shift to "----X-" and store in TEMP
+56  TP    UC22        WS2         ; Set Mask
+57  MJ    0           DR14        ; Jump to master counter
+60  TV    RC4         MR5         ; II Set Exits 3, 4 to Alarm 3
+61  TV    RC4         MR7
+62  EJ    UC1         DR14        ; Is this digit zero? Yes, -> master counter
+63  AT    WS1         WS1         ; No: add digit to TEMP
+64  TP    WS2         Q           ; Mask -> Q
+65  QS    WS1         LN3         ; Mask digit or digits into Output
+66  MJ    0           DR14        ; Jump to master counter
+67  TV    RC10        MR3         ; Set Exit 1 to master counter
+70  TV    RC5         MR4         ; Set Exit 2 to Alarm 4
+71  TV    RC5         MR5         ; Set Exit 3 to Alarm 4
+72  TV    RC5         MR7         ; Set Exit 4 to Alarm 4
+73  MJ    0           DR14        ; Jump to master counter
+CA MR74
+
+IA RC
+0   0     0           MR17        ; Sets ADD/NO ADD switch to ADD
+1   0     0           MR21        ; Sets ADD/NO ADD switch to NO ADD
+2   0     0           MR67        ; Sets Exit 1 to delta routine
+3   0     0           PA16        ; Alarm 2 entry
+4   0     0           PA23        ; Alarm 3 entry
+5   0     0           PA30        ; Alarm 4 entry
+6   0     0           MR31        ; Sets add ".delta delta" one-shot switch
+7   0     0           MR43        ; Fractional part routine entry
+10  0     0           DR14        ; Sets Exit 1 to master counter
+11  0     0           MR10        ; Integral part entry != 0
+12  0     0           MR11        ; Integral part entry = 0
+13  0     0           MR36        ; Period routine entry
+14  0     0           PA3         ; Case I alarm switch
+15  0     0           PA5         ; Case II alarm switch
+CA RC16
+
+IA UC
+0   0     0           0
+1   0     0           3           ; 0
+2   0     0           4           ; 1
+3   0     0           5           ; 2
+4   0     0           6           ; 3
+5   0     0           7           ; 4
+6   0     0           10          ; 5
+7   0     0           11          ; 6
+10  0     0           12          ; 7
+11  0     0           13          ; 8
+12  0     0           14          ; 9
+13  0     0           22          ; .
+14  0     0           1           ; delta
+15  0     0           77          ; /'
+16  0     0           17          ; (
+17  0     0           43          ; )
+20  0     0           77          ; Masks
+21  0     0           7700
+22  0     0           7777
+23  1     1010        10100       ; delta delta delta delta 0 0
+24  1     1012        20101       ; delta delta delta . delta delta
+CA UC25
+
+IA WS
+0   0     30000       30000       ; "TEMP" to take apart input line number
+1   0     30000       30000       ; Temporary to store fractional part of digits
+2   0     30000       30000       ; Holds mask for inserting fractional part of digits
+3   0     30000       30000       ; Master counter (set to 6)
+CA WS4
+
+IA PA
+0   RJ    UZ0         UZ1         ; Reference error routine
+1   MJ    0           0           ; Switch to case I or case II
+2   MJ    0           0           ; Sub sub-routine exit
+3   RJ    WA          WA2         ; Print error heading case I
+4   MJ    0           PA2         ; Exit to print alarm comment
+5   TP    LN4         CD3         ; Fill input Line Number in heading case II
+6   TP    CD          UP3         ; Print heading with Uniprint
+7   RJ    UP2         UP
+10  MJ    0           PA2         ; Exit to print alarm comment
+11  RJ    PA2         PA          ; Print (alarm 1 entry)
+12  TP    LN4         CD15        ; Alarm comment 1
+13  TP    CD5         UP3
+14  RJ    UP2         UP
+15  MJ    0           LN11
+16  RJ    PA2         PA          ; Print (alarm 2 entry)
+17  TP    LN4         CD27        ; Alarm comment 2
+20  TP    CD17        UP3
+21  RJ    UP2         UP
+22  MJ    0           LN11
+23  RJ    PA2         PA          ; Print (alarm 3 entry)
+24  TP    LN4         CD42        ; Alarm comment 3
+25  TP    CD31        UP3
+26  RJ    UP2         UP
+27  MJ    0           LN11
+30  RJ    PA2         PA          ; Print (alarm 4 entry)
+31  TP    LN4         CD54        ; Alarm comment 4
+32  TP    CD44        UP3
+33  RJ    UP2         UP
+34  MJ    0           LN11
+CA PA35
+
+IA CD
+0   00    CD1         4           ; Parameter - Heading
+1   65    30506       63050       ; SENTEN
+2   26    30010       17777       ; CE delta delta
+3   01    01010       10101       ; Input Line Number
+4   01    01017       77777       ; delta delta delta
+5   40    CD6         11          ; Parameter - Comment 1
+6   34    46463       03224       ; ILLEGA
+7   46    01263       32454       ; L delta CHAR
+10  24    26663       05401       ; ACTER delta
+11  34    50016       53050       ; IN delta SEN
+12  66    30502       63001       ; TENCE delta
+13  50    67472       53054       ; NUMBER
+14  01    77777       77717       ; delta (
+15  01    01010       10101       ; Input Line Number
+16  43    77777       77777       ; )
+17  40    CD20        11          ; Parameter - Comment 2
+20  30    72665       42401       ; EXTRA delta
+21  34    50663       03254       ; INTEGR
+22  24    46012       73432       ; AL delta DIG
+23  34    66650       13450       ; ITS delta IN
+24  01    65305       06630       ; delta SENTE
+25  50    26300       15067       ; NCE delta NU
+26  47    25305       40117       ; MBER delta (
+27  01    01010       10101       ; Input Line Number
+30  43    77777       77777       ; )
+31  40    CD32        12          ; Parameter - Comment 3
+32  30    72665       42401       ; EXTRA delta
+33  31    54242       66634       ; FRACTI
+34  51    50244       60127       ; ONAL delta D
+35  34    32346       66501       ; IGITS delta
+36  34    50016       53050       ; IN delta SEN
+37  66    30502       63001       ; TENCE delta
+40  50    67472       53054       ; NUMBER
+41  01    77777       77717       ; delta (
+42  01    01010       10101       ; Input Line Number
+43  43    77777       77777       ; )
+44  40    CD45        11          ; Parameter - Comment 4
+45  34    46463       03224       ; ILLEGA
+46  46    01653       05367       ; L delta SEQU
+47  30    50263       00134       ; ENCE delta I
+50  50    01653       05066       ; N delta SENT
+51  30    50263       00150       ; ENCE delta N
+52  67    47253       05401       ; UMBER delta
+53  17    77777       77777       ; (
+54  01    01010       10101       ; Input Line Number
+55  43    77777       77777       ; )
+CA CD56
+
+END.

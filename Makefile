@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p u1103asm stpaulasm
 MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1 stpaulasm.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
+.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-unicode-pass1 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
 
 all: atlas $(TOOLS)
 
@@ -278,12 +278,12 @@ test-unicode-conv: all
 
 test-unicode-linenum: all
 	@rm -f md tw ln_harness.use ln_harness.lst ln_body.lst
-	./stpaulasm examples/use/line_num_1103a.use -b 2037 --drum-load 42037 -d md -o ln_body.lst 2>&1 | { ! grep -E "Error|Warning"; }
-	printf "RE ST40600\nIA ST\n0   RP    30152       ST2\n1   TP    42037       02037\n2   RP    30016       ST4\n3   TP    42221       02221\n4   RP    30025       ST6\n5   TP    43033       03033\n6   RP    30004       ST10\n7   TP    43203       03203\n10  TP    ST17        02043\n11  RJ    02041       02040\n12  TP    02042       ST21\n13  TP    ST20        02043\n14  RJ    02041       02040\n15  TP    02042       ST22\n16  MS    0           ST\n17  03    05062       20703\n20  17    01040       10143\n21  00    00000       00000\n22  00    00000       00000\nCA ST23\nEND.\n" > ln_harness.use
+	./stpaulasm examples/use/pass1_ln_1103a.use -b 2037 --drum-load 42037 -d md -o ln_body.lst 2>&1 | { ! grep -E "Error|Warning"; }
+	printf "RE ST40600\nIA ST\n0   RP    30107       ST2\n1   TP    42037       02037\n2   RP    30022       ST4\n3   TP    40757       00757\n4   RP    30016       ST6\n5   TP    42221       02221\n6   RP    30025       ST10\n7   TP    43033       03033\n10  RP    30004       ST12\n11  TP    43203       03203\n12  TP    ST21        02043\n13  RJ    02041       02040\n14  TP    02042       ST23\n15  TP    ST22        02043\n16  RJ    02041       02040\n17  TP    02042       ST24\n20  MS    0           ST\n21  03    05062       20703\n22  17    01040       10143\n23  00    00000       00000\n24  00    00000       00000\nCA ST25\nEND.\n" > ln_harness.use
 	./stpaulasm ln_harness.use -b 40600 -d md -o ln_harness.lst 2>&1 | { ! grep -E "Error|Warning"; }
-	printf "00000 450000000000\npak 40600\nstart\nshow 40621\nshow 40622\nquit\n" | ./atlas > ln_harness.lst
-	grep -q "40621   01 05062 20701" ln_harness.lst
-	grep -q "40622   01 01042 20101" ln_harness.lst
+	printf "00000 450000000000\npak 40600\nstart\nshow 40623\nshow 40624\nquit\n" | ./atlas > ln_harness.lst
+	grep -q "40623   01 05062 20701" ln_harness.lst
+	grep -q "40624   01 01042 20101" ln_harness.lst
 	@rm -f md tw ln_harness.use ln_harness.lst ln_body.lst
 	@echo "1961 UNICODE Line Number Processor (LN, PX 1790 pp. 428-433) test passed!"
 
@@ -301,7 +301,7 @@ test-unicode-transsetup: all
 	@rm -f tsu_test.lst
 	./stpaulasm examples/use/trans_setup_1103a.use -b 7230 -o tsu_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	grep -q "07230  45 00000 07236" tsu_test.lst
-	grep -q "07331  45 00000 30000" tsu_test.lst
+	grep -q "07337  45 00000 30000" tsu_test.lst
 	@rm -f tsu_test.lst
 	@echo "1961 UNICODE Setup Translation Phase (PX 1790 pp. 350-354) test passed!"
 
@@ -344,7 +344,7 @@ test-unicode-dim1: all
 	grep -q "04424  11 05022 32000" d1_test.lst
 	grep -q "04502  37 04640 30000" d1_test.lst
 	grep -q "04564  75 10007 04566" d1_test.lst
-	grep -q "04622  37 00510 00511" d1_test.lst
+	grep -q "04622  37 02466 02467" d1_test.lst
 	grep -q "04643  37 04626 30000" d1_test.lst
 	grep -q "04707  00 00000 00000" d1_test.lst
 	@rm -f d1_test.lst
@@ -366,7 +366,7 @@ test-unicode-compute: all
 	./stpaulasm examples/use/compute_str_1103a.use -b 4400 -o cs_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	grep -q "04400  45 00000 00714" cs_test.lst
 	grep -q "04410  11 06004 32000" cs_test.lst
-	grep -q "05234  37 01134 01135" cs_test.lst
+	grep -q "05234  37 02762 02763" cs_test.lst
 	grep -q "05770  00 00001 00000" cs_test.lst
 	grep -q "06114  00 06115 00000" cs_test.lst
 	grep -q "06631  00 06633 00006" cs_test.lst
@@ -400,8 +400,8 @@ test-unicode-list: all
 	@rm -f ls_test.lst
 	./stpaulasm examples/use/list_str_1103a.use -b 4000 -o ls_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	grep -q "04000  45 00000 00714" ls_test.lst
-	grep -q "04013  37 00510 00511" ls_test.lst
-	grep -q "04503  11 03003 07624" ls_test.lst
+	grep -q "04013  37 02466 02467" ls_test.lst
+	grep -q "04503  11 01013 07624" ls_test.lst
 	grep -q "05011  00 00000 00001" ls_test.lst
 	grep -q "05675  40 05676 00016" ls_test.lst
 	grep -q "07550  40 07551 00020" ls_test.lst
@@ -422,12 +422,12 @@ test-unicode-printstr: all
 test-unicode-if: all
 	@rm -f if_test.lst
 	./stpaulasm examples/use/if_str_1103a.use -b 4417 -o if_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
-	grep -q "04417  11 03510 00542" if_test.lst
+	grep -q "04417  11 03510 00566" if_test.lst
 	grep -q "04565  45 00000 00714" if_test.lst
 	grep -q "05617  45 00000 30000" if_test.lst
 	grep -q "05676  45 00000 30000" if_test.lst
 	grep -q "06042  00 00000 00000" if_test.lst
-	grep -q "06702  11 00512 06724" if_test.lst
+	grep -q "06702  11 02470 06724" if_test.lst
 	@rm -f if_test.lst
 	@echo "1961 UNICODE IF String-Out Translator (PX 1790 pp. 646-723) test passed!"
 
@@ -437,9 +437,9 @@ test-unicode-vary: all
 	grep -q "04400  45 00000 00714" vs_test.lst
 	grep -q "04566  45 00000 30000" vs_test.lst
 	grep -q "05310  45 00000 30000" vs_test.lst
-	grep -q "05613  11 00512 05635" vs_test.lst
+	grep -q "05613  11 02470 05635" vs_test.lst
 	grep -q "06573  45 00000 30000" vs_test.lst
-	grep -q "06735  11 06743 00500" vs_test.lst
+	grep -q "06735  11 06743 02702" vs_test.lst
 	@rm -f vs_test.lst
 	@echo "1961 UNICODE VARY Translation Routine (PX 1790 pp. 724-772) test passed!"
 
@@ -453,10 +453,10 @@ test-unicode-ctrl: all
 	./stpaulasm examples/use/start_str_1103a.use -b 4400 -o su_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
 	grep -q "04400  45 00000 00714" rt_test.lst
 	grep -q "04700  45 00000 00714" sj_test.lst
-	grep -q "04400  37 00510 00511" sv_test.lst
+	grep -q "04400  37 02466 02467" sv_test.lst
 	grep -q "04400  45 00000 77010" tv_test.lst
-	grep -q "04400  37 00510 00511" sw_test.lst
-	grep -q "04400  21 03460 04417" su_test.lst
+	grep -q "04400  37 02466 02467" sw_test.lst
+	grep -q "04400  21 03116 04417" su_test.lst
 	@rm -f rt_test.lst sj_test.lst sv_test.lst tv_test.lst sw_test.lst su_test.lst
 	@echo "1961 UNICODE Resume/Jump/Stop/End-of-Tape/Exit/Start String-Out (PX 1790 pp. 773-795) test passed!"
 
@@ -466,7 +466,7 @@ test-unicode-eq: all
 	grep -q "04000  45 00000 00714" eq_test.lst
 	grep -q "05067  45 00000 30000" eq_test.lst
 	grep -q "05762  45 00000 30000" eq_test.lst
-	grep -q "06444  11 03460 32000" eq_test.lst
+	grep -q "06444  11 03116 32000" eq_test.lst
 	grep -q "07364  37 05762 05763" eq_test.lst
 	grep -q "73047  40 73050 00015" eq_test.lst
 	grep -q "74510  40 74511 00007" eq_test.lst
@@ -524,7 +524,7 @@ test-u1519-ch3: all
 	@echo "U-1519 Chapter 3 Master Clear, Print-Fault, and MCT-Fault test passed!"
 
 
-test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
+test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-unicode-pass1 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
 	./as2md cpu_diag.txt >/dev/null
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	@echo "CPU diagnostic routine (cpu_diag.txt) test passed!"
@@ -598,3 +598,6 @@ test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-re
 
 clean:
 	rm -f $(OBJS) atlas $(TOOLS) md tw ptr ptp uniservo_test.tap multiblock.tap tapemark.tap
+
+test-unicode-pass1: atlas stpaulasm
+	python3 run_pass1_test.py

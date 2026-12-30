@@ -404,7 +404,7 @@ IA GN
 45    TP    KA12        GN6         ; Read 1 blk. of raw data
 46    TP    KA6         TH3
 47    RJ    TH2         TH
-50    TP    KA34        GN2         ; Address = 0 BF BF
+50    TP    KA          GN2         ; Address = 0 BF BF
 51    RA    13          KA16        ; Count blks
 52    MJ    0           GN25        ; -> Return
 CA GN53

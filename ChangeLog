@@ -1,5 +1,24 @@
 2026-12-29  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/pass1_ln_1103a.use, examples/use/line_num_1103a.use:
+	  Separate the two 1961 UNICODE Line-Number Processor variants from
+	  PX 1790 Vol. I: transcribe Pass I LN/MR/RC/UC/WS/PA/CD (Sec. III.3.A,
+	  pp. 428-433, native RE LN2037/DR757/MR2052/RC2221/UC3033/WS3203) into
+	  pass1_ln_1103a.use and restore Tape Merge LN (Sec. III.2, pp. 283-287,
+	  RE LN2340..CD2575 with SV error exits) in line_num_1103a.use.
+	* examples/use/trans_setup_1103a.use, examples/use/trans_subs_1103a.use,
+	  examples/use/trans_errors_1103a.use, examples/use/eq_trans_1103a.use,
+	  examples/use/*.use: Align shared RE region tables across all Pass I
+	  statement translators with PX 1790 Vol. I pp. 318-320, shift CE/ZY/ZC
+	  (RE CE7276/ZY7337/ZC7403) past ZZ40-ZZ45, and fix Equation Translator
+	  Symbol Pair Checker PC10 (QT 30000 A) and PD bitmasks (72035/72034/51435).
+	* run_pass1_test.py, Makefile (test-unicode-pass1, test): Add end-to-end
+	  1961 UNICODE Pass I compiler test building u1.tap/u2.tap/u5.tap,
+	  translating START/EQUATION/STOP/END sentences into 6-block u3.tap
+	  String-Out records with zero syntax errors, and reaching Pass II handoff.
+
+2026-12-29  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* ChangeLog: Completed line-by-line audit of all 14 PX 1790 Vol. I
 	  modules in examples/use/ (comp_service, obj_loader, sys_tape,
 	  rw_tape, service_44600, sentinel_blocks, tape_merge, trans_setup,
