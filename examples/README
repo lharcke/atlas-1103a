@@ -35,6 +35,14 @@ Remington Rand / ERA 1103A system software listings:
   examples/use/service_44600_1103a.use   1961 UNICODE Reconstructed Console Service Routines (44600-45525, PX 1790 pp. 123-127)
   examples/use/sys_tape_1103a.use      1961 UNICODE System Tape Package (PX 1790 Vol. I, pp. 123-139)
   examples/use/rw_tape_1103a.use       1961 UNICODE System Tape Read-Write Subpackage (PX 1790 Vol. I, pp. 140-150)
+  examples/use/gen_setup_1103a.use     1961 UNICODE Pass II Setup Generation Phase (PX 1790 Vol. II, pp. 947-958)
+  examples/use/gen_subs_1103a.use      1961 UNICODE Pass II Resident Generation Subroutines (PX 1790 Vol. II, pp. 959-1010)
+  examples/use/start_gen_1103a.use     1961 UNICODE Pass II Start Generator (PX 1790 Vol. II, pp. 1014-1015)
+  examples/use/stop_gen_1103a.use      1961 UNICODE Pass II Stop Generator (PX 1790 Vol. II, pp. 1161-1173)
+  examples/use/eot_gen_1103a.use       1961 UNICODE Pass II End-of-Tape Generator (PX 1790 Vol. II, pp. 1178-1192)
+  examples/use/eq_gen1_1103a.use       1961 UNICODE Pass II Equation Generator No. 1 (PX 1790 Vol. III, pp. 1193-1229)
+  examples/use/eq_gen2_1103a.use       1961 UNICODE Pass II Equation Generator No. 2 (PX 1790 Vol. III, pp. 1297-1351)
+  examples/use/eq_gen3_1103a.use       1961 UNICODE Pass II Equation Generator No. 3 (PX 1790 Vol. III, pp. 1403-1457)
   examples/sys/md               Drum 4 multi-unit Uniservo bootstrap image
   examples/sys/lib.aws          Pre-built system library tape (BOSS / SLAP)
 
@@ -62,11 +70,12 @@ Operational System Listing (1103AF-SUBR-00003S). Evaluates sqrt(2.0)
 1961 UNICODE Compiler & Service Routines (examples/use/*.use)
 -------------------------------------------------------------
 Transcribed from Remington Rand Univac, "UNICODE Compiler Technical
-Manual, Volumes I & II" (PX 1790, April 1961). Assemble natively with
+Manual, Volumes I-III" (PX 1790, April 1961). Assemble natively with
 stpaulasm (or convert to 80-column SLAP/USE via tools/use2uasm.py).
 See Makefile targets test-unicode-th through test-unicode-pseudoop for
-individual module checks, and test-unicode-pass1 (run_pass1_test.py)
-for end-to-end Pass I compilation from u5.tap to u3.tap String-Out.
+individual module checks, test-unicode-pass1 (run_pass1_test.py) for
+Pass I compilation (u5.tap -> u3.tap), and test-unicode-pass2
+(run_pass2_test.py) for end-to-end Pass I -> Pass II compilation.
 
 Pass I Memory Map & Regional Alignment Notes (PX 1790 Vol. I & II)
 -----------------------------------------------------------------
@@ -137,3 +146,22 @@ Required Operator Tape Swap Between Pass I and Pass II:
      with no further operator tape swaps until the executable Object Program
      Tape is completed on Servo 5. (For optional Pass V Listing, swap Servo 2
      from the Library Tape to a blank High-Speed Printer listing tape.)
+
+Pass II Generation & Manual Errata Notes (PX 1790 Vols. II & III)
+-----------------------------------------------------------------
+Pass II (make test-unicode-pass2 / run_pass2_test.py) loads gen_setup_1103a.use
+(07230-07414) via ZA10 (77010), stages the generator overlays onto drum
+50212-64731 and resident generation subroutines into core 00537-02056, and
+compiles String-Out sentences from Servo 3 into relocatable 1103A routines on
+Servo 4 (u4.tap) plus Op File I, Constant List, Dimension List, and Excess-Three
+Symbol List on Servo 5 (u5_work.tap). Three printing errata in PX 1790 Vols. II-III
+were corrected for exact 1103A execution:
+- start_gen_1103a.use (PT13, Vol. II p. 1015) and gen_subs_1103a.use (CG102,
+  Vol. II p. 968): restored canonical operand order RJ OP OP2 (matching SG164
+  and EG123) so the return address is stored in OP (01047) rather than
+  overwriting OP2 (01051).
+- eq_gen3_1103a.use (BG12, Vol. III p. 1405): changed TP GC20 SI1 to
+  TV GC20 SI1 so presetting SI1's v-address to RB7 preserves the TP TT2 opcode
+  and u-address at SI1 (05134).
+- stop_gen_1103a.use (Vol. II pp. 1170-1172): assigned IA PG (2702), IA RL
+  (3017), and IA CN (3024) to their declared regional origins.

@@ -1,5 +1,13 @@
 2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* Makefile (test-unicode-pass2, test): Wire run_pass2_test.py into
+	  make test-unicode-pass2 and the full make test suite.
+	* examples/README: Document Pass II modules (gen_setup_1103a.use through
+	  eq_gen3_1103a.use), make test-unicode-pass2, and PX 1790 Vols. II-III
+	  errata corrections.
+
+2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/gen_setup_1103a.use, examples/use/gen_subs_1103a.use,
 	  examples/use/start_gen_1103a.use, examples/use/stop_gen_1103a.use,
 	  examples/use/eot_gen_1103a.use, examples/use/eq_gen1_1103a.use,

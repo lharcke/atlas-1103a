@@ -229,6 +229,11 @@ if os.path.exists("tw"):
 for tf in ["u3.tap", "u4.tap", "u5_work.tap"]:
     print(f"{tf}: {os.path.getsize(tf) if os.path.exists(tf) else 0} bytes")
 
+assert "MSjv: manually selective stop j = 0" in res.stdout, "Pass II did not reach BE4 stop"
+assert os.path.exists("u4.tap") and os.path.getsize("u4.tap") == 9438, "Unexpected u4.tap size"
+assert os.path.exists("u5_work.tap") and os.path.getsize("u5_work.tap") == 15972, "Unexpected u5_work.tap size"
+print("1961 UNICODE Pass I -> Pass II (Generation, PX 1790 Vols. II-III) test passed!")
+
 for tmp_f in ["p1_tmp.lst", "pass1_md", "pass2_md", "u1.tap", "u1_pass2.tap", "u2.tap", "u3.tap", "u4.tap", "u5.tap", "u5_work.tap", "tw", "md"]:
     if os.path.exists(tmp_f):
         os.remove(tmp_f)
