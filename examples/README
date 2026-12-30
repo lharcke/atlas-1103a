@@ -111,3 +111,29 @@ memory map published in PX 1790 Vol. I pp. 318-320:
    Get Next Sentence (GS25: EJ KA10 CT34) detects physical end-of-tape via
    a 120-word trailer block filled with Z characters (747474747474 octal)
    following the END . sentence block.
+
+5-Servo UNICODE Compiler Tape Assignments & Operator Swaps (MJ1 = 0)
+--------------------------------------------------------------------
+With Manual Jump switch MJ1 off (default 5-servo configuration, TN = 0),
+each pass of the 1961 UNICODE compiler assigns Uniservo units 1-5 as follows:
+
+  Pass                   Servo 1    Servo 2      Servo 3       Servo 4     Servo 5
+  ---------------------  ---------  -----------  ------------  ----------  ----------------
+  Pass I (Translation)   System     Library      String-Out    (scratch)   Problem Tape (in)
+  Pass II (Generation)   System     Library      String-Out    Gen. Rtns   Op File I (out)
+  Pass III (Allocation)  System     Library      Op File II    Gen. Rtns   Op File I (in)
+  Pass IV (Processing)   System     Library      Op File II    Gen. Rtns   Object Prog (out)
+  Pass V (Listing)       System     HSP Listing  (scratch)     (scratch)   Object Prog (in)
+
+Required Operator Tape Swap Between Pass I and Pass II:
+  At the end of Pass I (eot_str_1103a.use, address 04400 -> MJ 0 77010),
+  Servo 3 (String-Out) and Servo 5 (Problem Tape) are rewound to BOT.
+  Before resuming into Pass II (77010 / ZA10):
+  1. Unmount the Problem Tape from Servo 5 (ut 5) and mount a blank scratch
+     tape on Servo 5 (mt 5 u5_work) so Pass II can write Op File I without
+     overwriting the original source program tape.
+  2. Mount a blank scratch tape on Servo 4 (mt 4 u4) for Generated Routines.
+  3. Passes II, III, and IV then chain automatically through ZA10 (77010)
+     with no further operator tape swaps until the executable Object Program
+     Tape is completed on Servo 5. (For optional Pass V Listing, swap Servo 2
+     from the Library Tape to a blank High-Speed Printer listing tape.)

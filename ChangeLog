@@ -1,5 +1,11 @@
 2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/README: Document 5-servo (MJ1 = 0) Uniservo unit assignments
+	  across Passes I-V and the required Servo 4/5 tape swap between Pass I
+	  and Pass II.
+
+2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* Version 0.7.4 released (native St. Paul RECO/UNICODE regional
 	  assembler stpaulasm and end-to-end 1961 UNICODE PX 1790 Pass I
 	  Translation & String-Out compiler execution).
