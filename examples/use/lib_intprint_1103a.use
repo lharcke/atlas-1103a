@@ -1,0 +1,70 @@
+# 1961 UNICODE Permanent Library: Integer Conversion & Print-Out (50112)
+# Remington Rand Univac PX 1790 Vol. I, Sec. II.B, pp. 118-120
+      RE    CI1000
+      RE    IC1000
+      IA    CI    IC
+0     0     50112       77          ; Call word; no. of lines prelude + routine
+1     0     0           42          ; No. of lines for address modification
+2     0     0           27          ; No. of unmodifiable constants
+3     0     0           2           ; No. of inputs
+4     0     0           0           ; No. of outputs
+5     34    50662       67066       ; Name (INTCVT)
+IC0   MJ    0           IC5         ; Entrance
+1     RJ    30000       30000
+2     MJ    0           30000       ; Exit
+3     0     30000       30000       ; Binary Integer Input
+4     0     30000       30000       ; Line Index Address
+5     PR    0           IC22        ; Switch to lower case
+6     TU    IC4         IC27        ; Set line index address
+7     TV    IC4         IC31
+10    TP    IC3         A56         ; Binary integer -> A
+11    SJ    IC13        IC12        ; Negative?
+12    ZJ    IC14        IC34        ; Zero?
+13    PR    0           IC10        ; Print minus sign
+14    TM    A           IC72        ; Non-zero, send positive integer to working space
+15    TP    IC53        IC71        ; Set divide index to 10 decimal
+16    TP    IC41        IC25        ; Set switch to suppress zeros
+17    TU    IC16        IC22        ; Initialize divide
+20    RA    IC22        IC70        ; Prepare for next power of 10
+21    TP    IC72        A45         ; Remainder -> A
+22    DV    30000       Q57         ; Divide by 10^n
+23    TP    A           IC72        ; Store remainder
+24    SP    Q           0           ; Quotient -> A
+25    0     30000       30000       ; ZJ IC35 IC32; AT IC37 IC26
+26    0     30000       30000       ; PR 0 IC55+n
+27    IJ    30000       IC32        ; Test for end of line
+30    PR    0           IC21        ; Carriage return
+31    TP    IC67        30000       ; Reset index
+32    IJ    IC71        IC20        ; Test for end of digits
+33    MJ    0           IC2         ; To exit
+34    TP    A           IC71        ; Set divide index to zero
+35    TP    IC40        IC25        ; Set switch to commence printing
+36    MJ    0           IC25
+37    PR    0           IC55
+40    AT    IC37        IC26
+41    ZJ    IC35        IC32
+42    11    24027       62000       ; 10^10
+43    0     73465       45000       ; 10^9
+44    0     5753        60400       ; 10^8
+45    0     461         13200       ; 10^7
+46    0     36          41100       ; 10^6
+47    0     3           03240       ; 10^5
+50    0     0           23420       ; 10^4
+51    0     0           1750        ; 10^3
+52    0     0           144         ; 10^2
+53    0     0           12          ; 10^1
+54    0     0           1           ; 10^0
+55    0     0           37          ; Flex code 0
+56    0     0           52          ; 1
+57    0     0           74          ; 2
+60    0     0           70          ; 3
+61    0     0           64          ; 4
+62    0     0           62          ; 5
+63    0     0           66          ; 6
+64    0     0           72          ; 7
+65    0     0           60          ; 8
+66    0     0           33          ; 9
+67    0     0           117
+70    0     1           0
+71    CA    CI77
+      END.

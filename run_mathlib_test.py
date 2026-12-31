@@ -250,7 +250,10 @@ try:
     opf_blk = (opf_words[:36] + [Z] * 120)[:120]
 
     perm_lib_blocks = []
-    for name in ["flexpt", "genpow", "varexp", "ln", "exp", "sqrt"]:
+    for name in [
+        "flexpt", "genpow", "varexp", "ln", "exp", "sqrt",
+        "fpprint", "inner_list", "inner_read", "intprint",
+    ]:
         run(f"./stpaulasm examples/use/lib_{name}_1103a.use -t tmp_lib.tap -o p1_tmp.lst")
         ws = read_tap_words("tmp_lib.tap")
         os.remove("tmp_lib.tap")

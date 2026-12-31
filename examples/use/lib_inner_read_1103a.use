@@ -1,0 +1,412 @@
+# 1961 UNICODE Permanent Library: "Inner" Read Routine (50100)
+# Remington Rand Univac PX 1790 Vol. I, Sec. II.B, pp. 102-117 & Sec. III.3 pp. 418-420
+      RE    NI1000
+      RE    IN1000
+      RE    DR1012
+      RE    BM1101
+      RE    ST1131
+      RE    PS1146
+      RE    SC1233
+      RE    MF1243
+      RE    TB1252
+      RE    EP1264
+      RE    GG1303
+      RE    CF1473
+      RE    NT1551
+      RE    XX1552
+      RE    CC1557
+      RE    FX71000
+      RE    TN71003
+      RE    BF610
+      RE    GT210
+      RE    PR77250
+      IA    NI    IN
+0     0     50100       557         ; Call word; no. of lines prelude & routine
+1     0     0           473         ; No. of lines for address modification
+2     0     0           56          ; No. of unmodifiable constants
+3     77    77777       77775       ; No. of inputs (-2 for Processor)
+4     0     0           0           ; No. of outputs
+5     54    30242       75450       ; Name (READRN)
+IN0   MJ    0           30000       ; Exit
+1     0     30000       30000       ; Input line
+2     MJ    0           PS          ; Entry for tape positioning
+3     TP    CF13        GG4         ; Entry for data extraction; clear GG input lines
+4     TP    CF13        GG5
+5     TP    CF3         CC          ; 1 to ST word index (2 input lines only)
+6     TV    DR56        DR53        ; Set switches for GG conversion only
+7     TV    DR62        DR60
+10    TP    ST14        ST1         ; Initialize ST
+11    RJ    ST12        ST10
+      CA    IN12
+      IA    DR
+0     RJ    BM27        BM          ; Obtain one character
+1     EJ    CF3         BM          ; Discard leading space
+2     EJ    CF22        BM          ; Discard E
+3     EJ    CF20        DR6         ; If , end line
+4     EJ    CF23        DR6         ; If ; end line
+5     MJ    0           DR11        ; O.K. - or digit
+6     TP    CF13        XX          ; Start new line
+7     TP    CF13        XX1
+10    MJ    0           BM          ; Continue search for start
+11    TJ    CF1         DR21        ; Start. - sign?
+12    RJ    ST12        ST          ; No, digit, store
+13    RJ    BM27        BM          ; Get next character
+14    EJ    CF3         DR51        ; If space, out
+15    EJ    CF22        DR25        ; If E, go process exp.
+16    EJ    CF20        DR47        ; If , end line, out
+17    EJ    CF23        DR47        ; If ; end line, out
+20    MJ    0           DR12        ; Otherwise, go store
+21    TV    DR64        DR60        ; - seen, enable complementation
+22    RJ    BM27        BM          ; Discard any space between - and digits
+23    EJ    CF3         BM
+24    MJ    0           DR15
+25    TV    DR63        DR53        ; E seen, enable exponentiation
+26    TP    DR65        DR57        ; Assume +ve exponent
+27    TP    CF13        XX4         ; Zeroize exponent store
+30    RJ    BM27        BM          ; Discard space between E and exp. digit
+31    EJ    CF3         BM
+32    TJ    CF1         DR45        ; - sign?
+33    ST    CF1         Q           ; No, form exponent
+34    SP    XX4         2
+35    SA    XX4         1
+36    AT    Q           XX4
+37    RJ    BM27        BM          ; Get next character
+40    TJ    CF1         DR51        ; If space or -, out
+41    EJ    CF20        DR47        ; If , clear, out
+42    EJ    CF23        DR47        ; If ; clear, out
+43    EJ    CF21        DR51        ; If ., out
+44    MJ    0           DR33        ; Otherwise, back
+45    TP    DR66        DR57        ; - exp. seen. Set FD
+46    MJ    0           DR30
+47    TP    CF13        XX          ; Zeroize shift index
+50    TP    CF13        XX1         ; Zeroize word index
+51    RJ    GG2         GG          ; Go convert
+52    TP    GG3         Q           ; Output -> Q
+53    MJ    0           30000
+54    LA    XX4         17          ; [Exp] -> A_u
+55    TU    A           DR56
+56    RP    0           DR60
+57    0     30000       30000       ; Apply exponent
+60    MJ    0           30000
+61    TN    Q           Q
+62    MJ    0           IN          ; And out
+63    0     0           DR54
+64    0     0           DR61
+65    FM    Q           CF25
+66    FD    Q           CF25
+      CA    DR67
+      IA    BM
+0     IJ    XX          BM21        ; Jump on shift index
+1     IJ    XX1         BM16        ; Jump on word index
+2     IJ    XX2         BM13        ; Jump on line index
+3     SP    TN          17
+4     AT    CF37        GT3         ; Read one block (forward)
+5     RJ    GT2         GT
+6     TP    CF26        A           ; Z--Z -> A
+7     EJ    BF          EP5         ; If Sentinel, go to probable error routine
+10    EJ    BF1         EP5
+11    TP    CF2         XX2         ; 5 to line index
+12    TP    BM21        XX3         ; Initialize to BF
+13    TU    XX3         BM16
+14    RA    XX3         CF17        ; Inc. by 20 (u)
+15    TP    CF23        XX1         ; 19_10 -> word index
+16    TP    30000       BF
+17    RA    BM16        CF4         ; Inc. by 1 (u)
+20    TP    CF2         XX          ; 5 -> shift index
+21    LQ    BF          6           ; Extract 1 frame
+22    QT    CF          A
+23    EJ    CF13        BM          ; If 00 (i) discard
+24    TJ    CF24        BM27        ; If < 15_8, O.K.
+25    RP    20004       BM          ; >= 15 - check for permitted , ; . E
+26    EJ    CF20        BM27
+27    MJ    0           30000       ; Exit
+      CA    BM30
+      IA    ST
+0     0     30000       30000       ; LA A n (or MJ 0 ST12)
+1     0     30000       30000       ; AT GGr GGr
+2     RS    ST          CF27        ; Decrease shift by 6
+3     IJ    CC1         ST12        ; Count down on character index
+4     IJ    CC          ST7         ; Insure not more than two words of input
+5     TP    ST6         ST          ; Yes, set entrance skip
+6     MJ    0           ST12        ; And out
+7     RA    ST1         CF30        ; Augment u and v, to input 2nd line
+10    TP    CF2         CC1         ; Reset index to 5
+11    TP    ST13        ST          ; Reset 1st instruction
+12    MJ    0           30000       ; Exit
+13    LA    A           36          ; Constant
+14    AT    GG4         GG4         ; Constant
+      CA    ST15
+      IA    PS
+0     TU    FX1         SC          ; Set up RP
+1     TU    FX          SC1         ; Set up EJ
+2     TP    IN1         A           ; Variable required
+3     RJ    SC7         SC
+4     TP    A           CC          ; Store synonym of variable requested
+5     TP    SC6         CC1         ; Save order containing syn. address
+6     LQ    Q           17
+7     TU    Q           SC          ; Set up RP for continued scan
+10    TU    SC6         SC1         ; Set up EJ for continued scan
+11    TP    CF33        A           ; "  TAPE " -> A
+12    RJ    SC7         SC
+13    TP    A           TN          ; Note tape number
+14    RA    SC6         CF4         ; Form address of indicator
+15    TU    A           PS25        ; And set up order
+16    SS    CC1         0
+17    SA    CF41        0           ; Add 17774 in u, forming jn for repeat
+20    TU    A           PS31
+21    RA    CC1         PS35        ; Increment by 2 in u field
+22    TU    A           PS32
+23    LQ    PS25        Q25
+24    TV    Q           TB6         ; Set up subroutine with address of indicator
+25    TP    30000       A           ; Indicator syn. -> A
+26    EJ    CF34        PS33        ; = DATA ? (at start of tape?)
+27    EJ    CC          PS55        ; = Required Synonym?
+30    EJ    CF35        PS36        ; = END 0? (at end of tape?)
+31    RP    0           PS33        ; None of these. Scan L(Syn)->L(TAPE)
+32    EJ    30000       PS36
+33    RJ    MF6         MF          ; Go read forward
+34    EJ    CF35        EP          ; Sentinel seen, incorrect one
+35    MJ    2           PS33
+36    SP    TN          17          ; Read 1 block backwards
+37    AT    CF40        GT3
+40    RJ    GT2         GT
+41    RJ    TB11        TB
+42    MJ    0           PS36        ; Return here if no Sentinel seen
+43    MJ    0           PS46        ; Return here if correct syn seen
+44    EJ    CF34        EP          ; Incorrect syn, check not start of tape
+45    MJ    0           PS36
+46    SP    BF3         0           ; Test for 1st set
+47    EJ    CF32        PS51
+50    MJ    0           PS36        ; Not 1st set, so go back and read more
+51    SP    TN          14          ; Now move 1 block forward
+52    SA    CF36        0
+53    EF    0           A
+54    MJ    0           PS57        ; Go to normal exit (modified)
+55    RJ    MF6         MF          ; Read forward until next Sentinel
+56    MJ    0           EP13        ; Incorrect syn; end of data
+57    RA    IN          CF3         ; Normal (modified) exit
+60    TP    CF13        XX          ; Clear shift index
+61    TP    CF13        XX1         ; Clear word index
+62    TP    CF2         XX2         ; 5 -> line index
+63    TP    CF52        XX3         ; Erasable address store to BF24
+64    MJ    0           IN          ; And out
+      CA    PS65
+      IA    SC
+0     RP    0           EP          ; Scan index as specified
+1     EJ    30000       SC2
+2     SN    Q           17
+3     SA    FX1         0
+4     SA    FX          0
+5     TU    A           SC6
+6     TP    30000       A
+7     MJ    0           30000       ; Exit
+      CA    SC10
+      IA    MF
+0     SP    TN          17          ; Read in one block
+1     AT    CF37        GT3
+2     RJ    GT2         GT
+3     RJ    TB11        TB          ; Go perform tests
+4     MJ    0           MF          ; No Z--Z Sentinel, read more
+5     MJ    0           PS57        ; Required synonym, go modify exit
+6     MJ    0           30000       ; Incorrect synonym - exit
+      CA    MF7
+      IA    TB
+0     TP    CF26        A           ; Z--Z -> A
+1     RP    20002       TB11        ; If either of 1st two words all Z's, accept
+2     EJ    BF          TB3
+3     RA    TB11        CF3
+4     AT    CF3         TB10
+5     TP    BF2         A           ; Examine syn. of this data, place in indicator
+6     TP    A           30000
+7     EJ    CC          TB11        ; = Required synonym?
+10    0     30000       30000       ; Exit 3
+11    MJ    0           30000       ; Exits 1 and 2
+      CA    TB12
+      IA    EP
+0     TP    EP4         Q           ; Data cannot be found on tape
+1     RJ    CF55        CF53        ; (DATA INDEX ERROR)
+2     TP    IN1         Q
+3     MS    0           PS
+4     0     CF42        4
+5     RA    IN          CF1         ; Inadequate data. Set abnormal exit
+6     TP    EP12        Q           ; Print out
+7     RJ    CF55        CF53
+10    TP    IN1         Q
+11    MS    0           EP13
+12    0     CF46        4
+13    SP    TN          14          ; Back up tape 1 block
+14    SA    CF31        0
+15    EF    0           A
+16    MJ    0           IN          ; And exit
+      CA    EP17
+      IA    GG
+0     MJ    0           GG6         ; Entrance (XS3 to FP, PX 1790 pp. 418-420)
+1     RJ    0           0           ; Alarm exit not used
+2     MJ    0           30000       ; Exit
+3     0     0           0           ; Floating point output
+4     0     0           0           ; Input in excess-three decimal
+5     0     0           0
+6     TP    CF2         CC          ; Set indexes
+7     TP    CF3         CC1
+10    TP    CF6         CC2         ; Set divisor at 12_8
+11    RP    10006       GG13        ; Clear 6 places of working storage
+12    TP    CF13        CC3         ; CC3-CC11
+13    TU    GG165       GG15        ; Put GG4 in u part of GG15
+14    TV    GG164       GG33        ; Put CC13 in v part of GG33
+15    LQ    GG4         6           ; Mask out character and put in CC12
+16    QT    CF          CC12
+17    RS    CC12        CF1         ; Subtract 3
+20    SJ    GG21        GG24        ; Below zero end-of-digits check
+21    TP    CC3         A           ; Test for zero number of significant digits
+22    AT    CC4         A
+23    ZJ    GG66        GG162
+24    EJ    CF16        GG56        ; Test for decimal point
+25    ZJ    GG30        GG26        ; Test for zero
+26    TP    CC3         A
+27    ZJ    GG32        GG35
+30    RS    A           CF6         ; Test for above-9 end-of-digits character
+31    SJ    GG32        GG21
+32    RA    CC3         CF3         ; Count of digits before decimal point
+33    TP    CC12        CC13        ; Storage of digits in consecutive addresses
+34    RA    GG33        CF3         ; Modify previous v to next address
+35    IJ    CC          GG15        ; 6-character index jump
+36    IJ    CC1         GG40        ; 2-line index jump
+37    MJ    0           GG64        ; Jump to conversion at end of input assembly
+40    TU    GG166       GG15        ; Set u of GG15 to GG5 for second input line
+41    TP    CF2         CC          ; Restore 6-character index to 5
+42    MJ    0           GG15        ; Jump to assembly of second input line
+43    TP    GG15        GG44
+44    0     0           0
+45    QT    CF          CC12
+46    RS    CC12        CF1
+47    SJ    GG21        GG50
+50    RS    A           CF6
+51    SJ    GG52        GG21
+52    RA    CC4         CF3
+53    TP    GG33        GG54
+54    0     0           0
+55    RA    GG33        CF3
+56    IJ    CC          GG43
+57    IJ    CC1         GG61
+60    MJ    0           GG64
+61    TU    GG166       GG15
+62    TP    CF2         CC
+63    MJ    0           GG43
+64    TP    CC3         A           ; Computing index CC11 for octal conversion
+65    AT    CC4         A
+66    ST    CF3         CC11
+67    MP    CC7         CF6
+70    TP    A           CC1
+71    MP    CC10        CF6
+72    AT    CC13        A
+73    LT    0           CC12
+74    LT    10000       CC10
+75    TP    CC12        A
+76    AT    CC1         CC7
+77    RA    GG72        CF4
+100   IJ    CC11        GG67
+101   TU    GG167       GG72        ; Restoring CC13 to u part of GG72
+102   TP    CC4         A           ; Test for zero digits after decimal point
+103   ZJ    GG104       GG132
+104   EJ    CF7         GG113       ; Test for 11 digits after decimal point
+105   ST    CF3         CC11
+106   IJ    CC11        GG110
+107   MJ    0           GG114
+110   MP    CF6         CC2
+111   TP    A           CC2
+112   MJ    0           GG106
+113   TP    CF11        CC2         ; 10^11 / 8 -> CC2
+114   TP    CF6         A           ; Computation of dividend shift
+115   ST    CC3         CC
+116   MP    CC          CF1
+117   TP    A           CC5
+120   SP    CC7         44          ; Octal number -> A with proper shift
+121   TV    CC5         GG122
+122   SA    CC10        0
+123   DV    CC2         CC26        ; Division by power of 10
+124   TP    CC4         A
+125   EJ    CF7         GG127
+126   MJ    0           GG130
+127   LA    CC26        105
+130   TP    CC26        A
+131   MJ    0           GG134
+132   SP    CC7         44
+133   SA    CC10        0
+134   SF    A           CC1         ; Scaling for number size
+135   AT    CF10        CC          ; Rounding off
+136   TP    CC          Q
+137   QJ    GG140       GG143
+140   LQ    CC          33
+141   TP    CF3         CC6
+142   MJ    0           GG144
+143   LQ    CC          34
+144   TP    CF12        Q
+145   QT    CC          CC
+146   TP    CC          GG3
+147   TP    CC6         CC3
+150   RA    CC3         CF5
+151   RS    CC3         CC5
+152   SA    CC1         33
+153   TP    A           CC4
+154   TP    CC1         A
+155   EJ    CF14        GG162
+156   TJ    CF14        GG160
+157   RS    CC4         CF15
+160   RA    GG3         CC4
+161   MJ    0           GG2
+162   TP    CF13        GG3
+163   MJ    0           GG2
+164   0     0           CC13
+165   0     GG4         0
+166   0     GG5         0
+167   0     CC13        0
+      CA    GG170
+      IA    CF
+0     0     0           77
+1     0     0           3
+2     0     0           5
+3     0     0           1
+4     0     1           0
+5     0     0           243
+6     0     0           12
+7     0     0           13
+10    0     0           200
+11    13    51035       56400
+12    00    07777       77777
+13    0     0           0
+14    0     0           45
+15    11    0           0
+16    0     0           17
+17    0     24          0
+20    0     0           21          ; ,
+21    0     0           22          ; .
+22    0     0           30          ; E
+23    0     0           23          ; ; (also 19_10)
+24    0     0           15
+25    DE    1.0 1 F                 ; 10 (floating pt)
+26    74    74747       47474       ; Z--Z
+27    0     0           6
+30    0     1           1
+31    02    14          1           ; Move backward one block
+32    01    65662       45466       ; DELTA START
+33    01    66245       23001       ; DELTA TAPE DELTA
+34    01    27246       62401       ; DELTA DATA DELTA
+35    01    30502       70151       ; DELTA END DELTA 0
+36    02    4           1           ; Move forward one block
+37    50    00100       BF          ; Read forward
+40    60    00100       BF167       ; Read backward
+41    0     17774       0
+42    45    47223       00130       ; cr up DATA
+43    04    14062       22027       ; DELTA INDEX
+44    04    20121       20312       ; DELTA ERROR
+45    44    24202       00435       ; . SEE DELTA Q
+46    45    47140       63022       ; cr up INAD
+47    20    35343       00120       ; EQUATE
+50    04    22300       13044       ; DELTA DATA.
+51    04    24202       00435       ; DELTA SEE DELTA Q
+52    0     BF24        0
+53    TP    Q           PR3
+54    RJ    PR2         PR
+55    MJ    0           30000
+      CA    CF56
+      END.

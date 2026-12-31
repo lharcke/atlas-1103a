@@ -1,0 +1,139 @@
+# 1961 UNICODE Permanent Library: Floating-Point Conversion & Print-Out (50062)
+# Remington Rand Univac PX 1790 Vol. I, Sec. II.B, pp. 88-91
+      RE    VC1000
+      RE    CV1000
+      IA    VC    CV
+0     0     50062       204         ; Call word; no. of lines prelude + routine
+1     0     0           142         ; No. of lines for address modification
+2     0     0           34          ; No. of unmodifiable constants
+3     0     0           2           ; No. of inputs
+4     0     0           0           ; No. of outputs
+5     31    46662       67066       ; Name (FLTCVT)
+CV0   MJ    0           CV5         ; Entrance
+1     RJ    30000       30000
+2     MJ    0           30000       ; Exit
+3     0     30000       30000       ; Quantity for conversion
+4     0     30000       30000       ; Line index address
+5     PR    0           CV10        ; Shift down
+6     TU    CV4         CV134       ; Set up line index address
+7     TV    CV4         CV136
+10    TP    CV3         A57         ; Quantity -> A
+11    ZJ    CV15        CV12        ; Zero?
+12    PR    0           CV163       ; Yes, Print Zero
+13    RJ    CV137       CV134       ; Go count
+14    MJ    0           CV2         ; And out
+15    TP    CV142       CV176       ; Zeroize dec. exp. store
+16    TM    A           Q56         ; |q| -> Q
+17    SJ    CV20        CV22        ; Negative?
+20    PR    0           CV16        ; Yes, print - sign
+21    RJ    CV137       CV134       ; Count
+22    SP    Q           0           ; |q| -> A
+23    TJ    CV146       CV32        ; Test v. MIN. Jump if too small
+24    TJ    CV151       CV36        ; Test v. MAX.+1. Jump if O.K.
+25    FD    A           CV150       ; Too big, divide by 10
+26    RA    CV176       CV162       ; Increase dec. exp. by 1
+27    SP    Q           0
+30    TJ    CV150       CV36        ; Test v. 10. If <, then O.K.
+31    MJ    0           CV25
+32    FM    A           CV150       ; Too small, so multiply by 10
+33    RS    CV176       CV162       ; Decrease exponent by 1
+34    SP    Q           0
+35    TJ    CV147       CV32        ; If < 1, back again
+36    TP    A           CV177       ; O.K., in scale now. Send to erasable
+37    UP    CV177       A42         ; Characteristic -> A
+40    SS    CV145       55          ; C - 119 -> A_v
+41    TV    A           CV42
+42    SP    CV177       0           ; Position point between A_L, A_R
+43    TP    A           CV177       ; Save fractional part
+44    LT    0           A4          ; Integral part -> A_R
+45    TP    CV143       CV200       ; 8 -> index, as 9 digits wanted (in ALL)
+46    ZJ    CV52        CV47        ; Integral part zero?
+47    PR    0           CV163       ; Yes, so print
+50    RJ    CV137       CV134       ; Count
+51    MJ    0           CV57        ; Jump to process fractional part
+52    TU    CV140       CV116       ; Non-zero integral part. Start dividing by 10^8
+53    TP    CV143       CV201       ; 9 powers of 10 to be used (8 -> index)
+54    RJ    CV127       CV113       ; Go convert
+55    TP    CV200       A20         ; If digit index -ve, no fractional part wanted
+56    SJ    CV2         CV57        ; and if so, out
+57    PR    0           CV37        ; Otherwise, print decimal point
+60    RJ    CV137       CV134       ; Go Count
+61    SP    CV177       2           ; 4f
+62    ZJ    CV63        CV72        ; Zero?
+63    SA    CV177       1           ; No, then digit formed in A_L
+64    TP    A           CV177       ; Preserve remainder
+65    LT    0           A45         ; Digit to A_R
+66    AT    CV12        CV67        ; Form print order
+67    0     30000       30000
+70    RJ    CV137       CV134       ; Count
+71    IJ    CV200       CV61        ; Back for 9 digits in all
+72    TP    CV176       A           ; How about decimal exponent?
+73    ZJ    CV74        CV2         ; If zero, out
+74    PR    0           CV44        ; Print space
+75    RJ    CV137       CV134       ; Count
+76    PR    0           CV55        ; Print E
+77    RJ    CV137       CV134       ; Count
+100   PR    0           CV44        ; Print space
+101   RJ    CV137       CV134       ; Count
+102   TP    CV176       A           ; Exp -> A again
+103   SJ    CV104       CV107       ; Sign?
+104   PR    0           CV16        ; Negative, so print
+105   RJ    CV137       CV134       ; Count
+106   TM    CV176       A           ; |exp| -> A
+107   TU    CV141       CV116       ; Start dividing with 10^1
+110   TP    CV162       CV201       ; 2 powers of 10
+111   RJ    CV127       CV113       ; Convert exponent
+112   MJ    0           CV2         ; And out
+113   TP    A           CV202       ; Int -> working store
+114   TP    CV132       CV122       ; Set switch to suppress leading zeros
+115   SP    CV202       0           ; Prepare to divide
+116   DV    30000       Q           ; Divide by 10^n
+117   TP    A           CV202       ; Save remainder
+120   RA    CV116       CV175       ; Modify divisor address
+121   SP    Q           0           ; Examine quotient
+122   0     30000       30000       ; ZJ CV130 CV126; AT CV12 CV123
+123   0     30000       30000       ; PR 0 CV163+n
+124   RJ    CV137       CV134       ; Count across line
+125   RS    CV200       CV162       ; Count 1 output digit
+126   IJ    CV201       CV115       ; Count 1 power 10
+127   MJ    0           30000       ; Exit
+130   TP    CV133       CV122       ; Set switch to commence printing
+131   MJ    0           CV122
+132   ZJ    CV130       CV126       ; Instructional constants
+133   AT    CV12        CV123
+134   IJ    30000       CV137       ; Count down on line index
+135   PR    0           CV65        ; Carriage return
+136   TP    CV144       30000       ; Reset index
+137   MJ    0           30000       ; And out
+140   0     CV152       0           ; Address of 10^8
+141   0     CV161       0           ; Address of 10^1
+142   0     0           0           ; Zero
+143   0     0           10          ; 8
+144   0     0           117         ; 79
+145   16    70000       0           ; 119 in ch. field
+146   DE    1.0 -1 F                ; Min.
+147   DE    1.0 0 F                 ; 1
+150   DE    1.0 1 F                 ; 10
+151   DE    1.0 9 F                 ; Max. +1
+152   0     5753        60400       ; 10^8
+153   0     461         13200       ; 10^7
+154   0     36          41100       ; 10^6
+155   0     3           03240       ; 10^5
+156   0     0           23420       ; 10^4
+157   0     0           1750        ; 10^3
+160   0     0           144         ; 10^2
+161   0     0           12          ; 10^1
+162   0     0           1           ; 10^0
+163   0     0           37          ; Flex code 0
+164   0     0           52          ; 1
+165   0     0           74          ; 2
+166   0     0           70          ; 3
+167   0     0           64          ; 4
+170   0     0           62          ; 5
+171   0     0           66          ; 6
+172   0     0           72          ; 7
+173   0     0           60          ; 8
+174   0     0           33          ; 9
+175   0     1           0
+176   CA    VC204
+      END.

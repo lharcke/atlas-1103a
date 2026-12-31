@@ -1,0 +1,152 @@
+# 1961 UNICODE Permanent Library: "Inner" List Routine (50077)
+# Remington Rand Univac PX 1790 Vol. I, Sec. II.B, pp. 92-93, 98-101
+      RE    WI1000
+      RE    IW1000
+      RE    XE1147
+      RE    RV1157
+      RE    TZ1200
+      RE    GT210
+      RE    BI71004
+      RE    BF71005
+      RE    TN71003
+      IA    WI    IW
+0     0     50077       206         ; u is call word, v is words in routine + prelude
+1     0     0           157         ; Number of lines for address modification
+2     0     0           21          ; Number of unmodifiable constants
+3     77    77777       77775       ; Number inputs (-2 for Processor)
+4     0     0           0           ; Number outputs
+5     46    34656       65450       ; Name (LISTRN)
+IW0   MJ    0           IW4         ; Entry for floating-point conversion
+1     MJ    0           IW101       ; Entry for fixed-point conversion
+2     MJ    0           IW125       ; Entry for buffer emptying
+3     MJ    0           30000       ; Exit
+4     RP    10032       IW6         ; Clear 24 digit code stores, one sign, one exp.
+5     TP    RV          TZ
+6     TP    RV7         TZ13        ; Insert point code
+7     ZJ    IW12        IW10        ; Quantity zero?
+10    TP    RV3         TZ12        ; Yes, insert zero code
+11    MJ    0           IW111       ; Go pack
+12    SJ    IW13        IW15        ; Non-zero, test sign
+13    TP    RV2         TZ30        ; Negative, so note
+14    TM    A           A
+15    TJ    RV17        IW24        ; Test v. Min., jump if too small
+16    TJ    RV20        IW30        ; Test v. Max. +1, jump if O.K.
+17    FD    A           RV16        ; Too big, divide by 10
+20    RA    TZ31        RV1         ; Increase exponent by 1
+21    SP    Q           0
+22    TJ    RV16        IW30        ; If now < 10.0, O.K.
+23    MJ    0           IW17        ; Otherwise, divide again
+24    FM    A           RV16        ; Too small, multiply by 10
+25    RS    TZ31        RV1         ; Decrease exponent by 1
+26    SP    Q           0
+27    TJ    RV15        IW24        ; If > 1.0, O.K., otherwise back
+30    TP    A           TZ33        ; Now in range
+31    UP    TZ33        A           ; Biased char. -> A_CH
+32    SS    RV13        55          ; Position binary point between A_L and A_R
+33    TV    A           IW34
+34    SP    TZ33        30000
+35    TP    A           TZ33        ; Save fractional part
+36    LT    0           A           ; Integral part to A_R
+37    TP    RV5         TZ32        ; Set index to 8
+40    ZJ    IW44        IW41        ; Or is integral part zero?
+41    TP    RV3         TZ12        ; Yes, insert zero code
+42    TP    TZ30        TZ11        ; Place sign in position
+43    MJ    0           IW51        ; Go process fractional part
+44    TV    IW41        IW143       ; Units position is 11th digit code store
+45    RJ    IW146       IW137       ; Go convert integral part
+46    TV    IW143       IW47        ; Find sign position
+47    TP    TZ30        30000       ; And insert it
+50    SJ    IW111       IW51        ; If A < 0, no fractional digits (or exponent)
+51    TV    XE7         IW56        ; 1st fractional position is 13th digit code store
+52    SP    TZ33        2
+53    ZJ    IW54        IW61        ; Fractional loop
+54    SA    TZ33        1
+55    LT    44          TZ33
+56    AT    RV3         30000       ; Form and store code
+57    RA    IW56        RV1
+60    IJ    TZ32        IW52
+61    TP    TZ31        A           ; Now process decimal exponent
+62    ZJ    IW63        IW111
+63    TV    IW56        IW64        ; Find address for E
+64    TP    RV10        30000       ; Store E code
+65    TP    RV          TZ30        ; Clear sign code temp. store
+66    SJ    IW67        IW70        ; Note negative sign if wanted
+67    TP    RV2         TZ30
+70    SP    IW64        0           ; Units position of decimal exponent
+71    SA    RV3         0           ; is 3 beyond E store
+72    TV    A           IW143
+73    TP    RV1         TZ32        ; 1 to index
+74    TM    TZ31        Q
+75    RJ    IW146       IW140       ; Go count
+76    TV    IW143       IW77        ; Insert sign code as required
+77    TP    TZ30        30000
+100   MJ    0           IW111       ; Jump to pack
+101   RP    10031       IW103       ; Fixed-point entry. Clear 24_10 digit + sign
+102   TP    RV          TZ
+103   ZJ    IW106       IW104       ; Quantity zero
+104   TP    RV3         TZ21        ; Yes, so note
+105   MJ    0           IW111       ; Jump to pack
+106   RJ    XE6         XE          ; Patch correction
+107   TV    IW143       IW110       ; Negative sign in excess three added if < 0
+110   TP    TZ30        30000
+111   TP    RV3         TZ32        ; 3 to 1st index
+112   TU    XE7         IW116       ; Initialize
+113   TP    RV11        Q           ; Mask -> Q
+114   TP    RV4         TZ30        ; 5 to 2nd index
+115   LA    TZ33        6
+116   QS    30000       TZ33
+117   RA    IW116       RV12
+120   IJ    TZ30        IW115
+121   TP    TZ33        30000       ; Store one word in buffer
+122   RA    IW121       RV1         ; Increment buffer address
+123   IJ    TZ32        IW114
+124   MJ    0           IW3         ; Jump to exit
+125   SP    RV          0           ; Buffer emptying entry
+126   RP    20012       IW135       ; If 1st 10 stores not > 0, buffer empty
+127   TJ    BF          IW130
+130   SP    TN          17          ; Tape number to u of A
+131   AT    RV14        GT3         ; Send parameter to GTH and write block
+132   RJ    GT2         GT
+133   RP    10171       IW135       ; Clear buffer
+134   TP    RV          BI
+135   TV    RV14        BI          ; Reset buffer index
+136   MJ    0           IW3         ; Out
+137   TP    A           Q           ; Integer -> Q
+140   SP    Q           0
+141   ZJ    IW142       IW146
+142   DV    RV6         0           ; Divide by 10
+143   AT    RV3         30000       ; Form and store code
+144   RS    IW143       RV1
+145   IJ    TZ32        IW140
+146   MJ    0           30000       ; Exit
+      CA    IW147
+      IA    XE
+0     TV    IW104       IW143       ; Units position is 18th temp. store
+1     TP    RV6         TZ32        ; Set index to 10_10
+2     SJ    XE3         XE5         ; Is number negative?
+3     TP    RV2         TZ30        ; Yes, put XS3 code in temporary
+4     TM    A           A           ; Take absolute value of number
+5     RJ    IW146       IW137       ; Go convert
+6     MJ    0           30000
+7     0     TZ          TZ14        ; u=TZ, v=TZ14
+      CA    XE10
+      IA    RV
+0     0     0           0
+1     0     0           1
+2     0     0           2           ; Negative code
+3     0     0           3
+4     0     0           5
+5     0     0           10
+6     0     0           12
+7     0     0           22          ; Code for period
+10    0     0           30          ; Code for E
+11    0     0           77
+12    0     1           0
+13    16    70000       0           ; 119 in ch. field
+14    74    20100       1005        ; GTH code
+15    DE    1.0 0 F                 ; 1.0
+16    DE    1.0 1 F                 ; 10.
+17    DE    1.0 -1 F                ; 0.1 (Min.)
+20    DE    1.0 9 F                 ; Max. +1
+      CA    RV21
+      END.

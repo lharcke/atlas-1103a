@@ -581,6 +581,9 @@ int main(int argc, char *argv[]) {
                 Region *r = find_region(cur_reg);
                 if (r) cur_base = r->base;
                 ia_off = (sl->ntok >= 3 && find_region(sl->tok[2])) ? roff : 0;
+                exec_reg[0] = '\0';
+                if (sl->ntok >= 3 && find_region(sl->tok[2]))
+                    strncpy(exec_reg, sl->tok[2], sizeof(exec_reg) - 1);
                 cur_idx = roff; in_region = 1;
             }
             fprintf(lst, "%s\n", sl->raw);
