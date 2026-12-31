@@ -1,5 +1,13 @@
 2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* Version 0.7.5 released (complete 4-pass 1961 UNICODE PX 1790 compiler
+	  pipeline: Translation, Generation, Segmentation, Allocation, Processing,
+	  and live 1103A Object Program execution).
+	* atlas.h, atlas.1, use2uasm.1, docs/atlas.pdf, docs/use2uasm.pdf,
+	  README.md: Bump version to 0.7.5.
+
+2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* run_pass34_test.py, Makefile (test-unicode-pass34, test-stpaulasm, test):
 	  Add end-to-end 4-pass 1961 UNICODE compiler and execution test
 	  (Pass I Translation -> Pass II Generation -> Pass III Segmentation &
