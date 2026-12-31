@@ -1,5 +1,14 @@
 2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/unicode/matinv.uni, examples/unicode/fixsub.uni,
+	  examples/unicode/simplex.uni, uni2tap.c, examples/README: Add all
+	  three 1961 UNICODE Sample Coding programs from PX 1790 Vol. I
+	  (pp. 153-158: Matrix Inversion, Floating-to-Fixed Sub-Program, and
+	  Original Dantzig Simplex Linear Programming) and map '^' (035) in
+	  uni2tap.c; verify all four .uni decks with uni2tap.
+
+2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* uni2tap.c, uni2tap.1, docs/uni2tap.pdf, Makefile, .gitignore,
 	  README.md, examples/README: Add ASCII UNICODE (.uni) source deck to
 	  Excess-Three .tap Problem Tape converter (uni2tap, supporting both

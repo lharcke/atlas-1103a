@@ -51,7 +51,9 @@ Remington Rand / ERA 1103A system software listings:
   examples/use/proc_setup_1103a.use    1961 UNICODE Pass IV Setup Processing Phase (PX 1790 Vol. III, pp. 1665-1668)
   examples/use/proc_1103a.use          1961 UNICODE Pass IV Processing & Address Modification (PX 1790 Vol. III, pp. 1669-1745)
   examples/unicode/hello.uni     Minimal 1961 UNICODE arithmetic deck (START, X=1.5, Y=X+2.0, END)
-  examples/unicode/matinv.uni    1961 UNICODE Matrix Inversion sample deck (PX 1790 Vol. I, p. 154)
+  examples/unicode/matinv.uni    1961 UNICODE Matrix Inversion sample deck (PX 1790 Vol. I, pp. 153-154)
+  examples/unicode/fixsub.uni    1961 UNICODE Floating-to-Fixed Sub-Program deck (PX 1790 Vol. I, p. 155)
+  examples/unicode/simplex.uni   1961 UNICODE Dantzig Simplex Linear Programming deck (PX 1790 Vol. I, pp. 156-158)
   examples/sys/md               Drum 4 multi-unit Uniservo bootstrap image
   examples/sys/lib.aws          Pre-built system library tape (BOSS / SLAP)
 

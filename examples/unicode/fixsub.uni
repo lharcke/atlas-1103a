@@ -1,0 +1,9 @@
+50.   COMPUTE FIX (Z(J)) .
+51.   I = KK .
+100.  FIX (Q(KA)) .
+101.  ZZ = !Q(KA)! .
+102.  VARY KK 0(1) 999999 WITH ZZ ZZ(-1) -2 SENTENCE 103 .
+103.  IF ZZ < 0.5 JUMP TO 104 .
+104.  IF Q(KA) > = 0 JUMP TO 106 .
+105.  KK = -KK .
+106.  EXIT .
