@@ -258,12 +258,13 @@ assert len(u5_words) // 120 == 15, f"Expected 15 blocks on u5_work.tap, got {len
 assert u5_words[10 * 120] == 0o313446300106, f"Missing FILE 3 sentinel: {oct(u5_words[10 * 120])}"
 
 u3_words = read_tap_words("u3.tap")
-assert len(u3_words) // 120 == 13, f"Expected 13 blocks on u3.tap, got {len(u3_words) // 120}"
-seg_hdr = u3_words[9 * 120 : 9 * 120 + 7]
+assert len(u3_words) // 120 == 12, f"Expected 12 blocks on u3.tap, got {len(u3_words) // 120}"
+obj_words = u3_words[-4 * 120 :]
+seg_hdr = obj_words[0:7]
 assert seg_hdr[0] == 0o653032473050 and seg_hdr[1] == 0o660101010101, "Missing SEGMENT header in Pass IV output"
 assert seg_hdr[5] == 0o000001301000, f"Unexpected segment descriptor: {oct(seg_hdr[5])}"
 
-compiled_code = u3_words[10 * 120 : 10 * 120 + 11]
+compiled_code = obj_words[120 : 120 + 11]
 assert compiled_code[3] == 0o110777607774, f"Expected TP 07776 07774, got {oct(compiled_code[3])}"
 assert compiled_code[6] == 0o640777407777, f"Expected FA 07774 07777, got {oct(compiled_code[6])}"
 assert compiled_code[7] == 0o113100007775, f"Expected TP Q 07775, got {oct(compiled_code[7])}"
