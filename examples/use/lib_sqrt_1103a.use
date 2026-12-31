@@ -39,7 +39,7 @@ SR0   MJ    0           SR5
 32    AT    SR52        SR52
 33    SP    SR3         37
 34    DV    SR52        A
-35    AT    SR52        SR52
+35    AT    SR52        SR3
 36    SP    SR4         0
 37    SA    SR5         33
 40    NP    SR3         A
