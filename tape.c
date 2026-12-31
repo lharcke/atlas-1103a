@@ -271,6 +271,7 @@ static uint16_t tape_read_group_back(uint8_t *buf, Uniservo *u) {
 
 /* 0x406213: write 6-byte header + len bytes to tape */
 uint16_t tape_write_block(void *buf, uint16_t len, Uniservo *u) {
+  fseek(u->fp, 0, SEEK_CUR); /* ISO C: synchronize stream before switching read -> write */
   u->prev_len = u->cur_len;
   u->cur_len = len;
   u->flags = 0xa0; /* data block + written bit */

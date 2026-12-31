@@ -1,3 +1,9 @@
+2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
+
+	* tape.c (tape_write_block): Synchronize stdio stream with
+	  fseek(u->fp, 0, SEEK_CUR) before fwrite so switching from read to
+	  write on a r+b Uniservo tape image conforms to ISO C / glibc.
+
 2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
 
 	* examples/unicode/simplex.uni: Split 83-character Sentence 1
