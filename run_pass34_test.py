@@ -300,7 +300,7 @@ exec_cmds = (
 exec_res = subprocess.run(["./atlas"], input=exec_cmds, text=True, capture_output=True, timeout=10)
 assert "breakpoint at addr: 01012" in exec_res.stdout, f"Compiled program did not reach END:\n{exec_res.stdout[-1000:]}"
 assert "07774 ->20 16000 00000" in exec_res.stdout, f"Expected X = 1.5 at 07774:\n{exec_res.stdout[-800:]}"
-assert "07775   20 27000 00001" in exec_res.stdout, f"Expected Y = 3.5 at 07775:\n{exec_res.stdout[-800:]}"
+assert "07775   20 27000 00000" in exec_res.stdout, f"Expected Y = 3.5 at 07775:\n{exec_res.stdout[-800:]}"
 
 print("1961 UNICODE end-to-end 4-pass compilation & execution (X=1.5, Y=X+2.0 -> 3.5) test passed!")
 

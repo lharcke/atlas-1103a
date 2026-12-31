@@ -1,5 +1,16 @@
 2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* fpu.c (fp_finish, fpu_exec NPuv): Round at bit A34 (half-LSB of
+	  A61..A35) per U-1519 2-133d p. 2-54 instead of A35, and leave the
+	  packed NPuv result in Q unconditionally per U-1519 2-159 p. 2-69.
+	* fpu_diag.uasm, run_pass34_test.py, examples/README, Makefile:
+	  Update expected rounded values (e.g., hello.uni Y=3.5 ->
+	  20 27000 00000, mathlib.uni G=3^4 -> 207504000000 exact), NPuv Q
+	  check in fpu_diag.uasm, and test-stpaulasm A42 expectation
+	  (32042). Full `make test` passes.
+
+2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* fpu.c (fpu_exec, NPuv): Fix 35-bit mantissa mask
 	  (0377777777777ULL) and shift left 27 with exp+8 per UNIVAC 1103A
 	  Manual 2-159 / Paprotny 1958 p. 97 so unnormalized mantissas with

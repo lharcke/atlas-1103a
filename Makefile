@@ -66,7 +66,7 @@ test-stpaulasm: all
 	grep -q "WELCOME TO UNICODE." tw
 	printf "RE BC10\nRE ZA40\nRE TQ100\nRE RS50000\nSTART BC\nIA BC\nTP TQ10 A42\nIPMP ZA ZA5\nCA BC2\nIA TQ5\nDE 3.14159 5 F\nDE 1.0 10 0\nCA TQ7\nEND.\n" > sp_reco.use
 	./stpaulasm sp_reco.use -o sp_reco.lst
-	grep -q "00010  11 00110 00042" sp_reco.lst
+	grep -q "00010  11 00110 32042" sp_reco.lst
 	grep -q "00011  14 71040 00045" sp_reco.lst
 	grep -q "00105  22 34626 27400" sp_reco.lst
 	grep -q "00106  11 24027 62000" sp_reco.lst

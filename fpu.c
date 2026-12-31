@@ -67,9 +67,9 @@ static void fp_finish(int exp, uint64_t mag62, int neg, int allow_neff) {
         exp--;
     }
 
-    /* Round at A35 (bit 35 of 72-bit A) unless NEFF=1 */
+    /* Round at A34 (half-LSB of A61..A35, U-1519 2-133d p. 2-54) unless NEFF=1 */
     if (!neff) {
-        mag62 += (1ULL << 35);
+        mag62 += (1ULL << 34);
     }
 
     /* Final left shift to place MSB at A62 unless rounding carried into A62 */
@@ -326,7 +326,6 @@ void fpu_exec(unsigned int op) {
         uw = is_a(uak) ? ar : (is_q(uak) ? q : readaddr(uak));
         vw = is_a(vak) ? ar : (is_q(vak) ? q : readaddr(vak));
         {
-            uint64_t saved_q = q;
             int neg = (uw & BIT35) ? 1 : 0;
             uint64_t mag = (neg ? (uw ^ WORD_MASK) : uw) & 0377777777777ULL;
             int exp = (int)((vw >> 27) & 0377ULL);
@@ -340,10 +339,8 @@ void fpu_exec(unsigned int op) {
                     x = packed;
                     dx();
                     add();
-                    q = saved_q;
                 } else {
                     writeaddr(uak, packed, WORD_MASK);
-                    q = saved_q;
                 }
             }
         }

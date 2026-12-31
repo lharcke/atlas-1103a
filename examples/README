@@ -203,7 +203,7 @@ floating-point machine code:
 - Live Object Program Execution (obj_loader_1103a.use):
   Loads the compiled Segment 1 image and Constant Pool into core at 77300
   and executes on the 1103A CPU/FPU, producing X = 1.5 (20 16000 00000 octal)
-  at 07774 and Y = 3.5 (20 27000 00001 octal) at 07775.
+  at 07774 and Y = 3.5 (20 27000 00000 octal) at 07775.
 
 Permanent Library Math Test (examples/unicode/mathlib.uni / run_mathlib_test.py)
 --------------------------------------------------------------------------------
