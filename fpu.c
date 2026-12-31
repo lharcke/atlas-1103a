@@ -322,15 +322,15 @@ void fpu_exec(unsigned int op) {
         }
         break;
 
-    case 004: /* NPuv (Paprotny 1958 p. 97: 35-bit unnormalized mantissa, char in bits 34..27) */
+    case 004: /* NPuv (Paprotny 1958 p. 97 / 1103A manual 2-159 p. 2-69) */
         uw = is_a(uak) ? ar : (is_q(uak) ? q : readaddr(uak));
         vw = is_a(vak) ? ar : (is_q(vak) ? q : readaddr(vak));
         {
             uint64_t saved_q = q;
             int neg = (uw & BIT35) ? 1 : 0;
-            uint64_t mag = (neg ? (uw ^ WORD_MASK) : uw) & 037777777777ULL;
+            uint64_t mag = (neg ? (uw ^ WORD_MASK) : uw) & 0377777777777ULL;
             int exp = (int)((vw >> 27) & 0377ULL);
-            fp_finish(exp, mag << 35, neg, 0);
+            fp_finish(mag ? (exp + 8) : exp, mag << 27, neg, 0);
             if (run_flag) {
                 uint64_t packed = q;
                 if (is_q(uak)) {

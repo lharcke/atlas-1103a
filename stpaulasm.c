@@ -76,6 +76,9 @@ static int num_syms = 0;
 
 static uint64_t mem_word[MEM_WORDS];
 static uint8_t mem_used[MEM_WORDS];
+typedef struct { uint32_t after_addr; uint64_t word; } FlagWord;
+static FlagWord flag_words[1024];
+static int num_flag_words = 0;
 static int err_count = 0;
 static int warn_count = 0;
 static void trim_right(char *s) {
@@ -220,7 +223,7 @@ static uint32_t eval_operand(const char *raw, uint32_t cur_addr, int pass, int l
     } else if (is_octal_str(base_tok)) {
         bval = (uint32_t)strtoul(base_tok, NULL, 8);
     } else if (base_tok[0] == 'A' && is_octal_str(base_tok + 1) && !find_sym(base_tok)) {
-        bval = (uint32_t)strtoul(base_tok + 1, NULL, 8);
+        bval = 032000U + (uint32_t)strtoul(base_tok + 1, NULL, 8);
     } else if (base_tok[0] == 'Q' && is_octal_str(base_tok + 1) && !find_region("Q")) {
         bval = 031000U + (uint32_t)strtoul(base_tok + 1, NULL, 8);
     } else {
@@ -343,7 +346,18 @@ static void write_tap_blocks(const char *tap_path) {
     }
     if (first > last) { fclose(tf); return; }
 
-    uint32_t total_words = last - first + 1;
+    /* Flatten memory words with any inline 10 u v relocation flag words attached */
+    static uint64_t stream[MEM_WORDS * 2];
+    uint32_t total_words = 0;
+    for (uint32_t a = first; a <= last; a++) {
+        stream[total_words++] = (a < MEM_WORDS) ? mem_word[a] : 0ULL;
+        for (int f = 0; f < num_flag_words; f++) {
+            if (flag_words[f].after_addr == a) {
+                stream[total_words++] = flag_words[f].word;
+            }
+        }
+    }
+
     uint32_t nblocks = (total_words + 119U) / 120U;
     for (uint32_t b = 0; b < nblocks; b++) {
         uint8_t hdr[6] = { 0xd0, 0x02, 0x00, 0x00, 0xa0, 0x00 };
@@ -351,8 +365,8 @@ static void write_tap_blocks(const char *tap_path) {
         uint8_t rec[720];
         memset(rec, 0, sizeof(rec));
         for (uint32_t w = 0; w < 120; w++) {
-            uint32_t addr = first + b * 120U + w;
-            uint64_t word = (addr < MEM_WORDS) ? mem_word[addr] : 0ULL;
+            uint32_t idx = b * 120U + w;
+            uint64_t word = (idx < total_words) ? stream[idx] : 0ULL;
             for (int k = 0; k < 6; k++)
                 rec[w * 6 + k] = (uint8_t)((word >> (30 - 6 * k)) & 077U);
         }
@@ -432,7 +446,7 @@ int main(int argc, char *argv[]) {
     fclose(in);
 
     char cur_reg[16] = "", exec_reg[16] = "";
-    uint32_t cur_base = default_base, cur_idx = 0, ia_off = 0;
+    uint32_t cur_base = default_base, cur_idx = 0, ia_off = 0, emit_off = 0;
     int in_region = 0;
 
     for (int i = 0; i < num_lines; i++) {
@@ -584,6 +598,17 @@ int main(int argc, char *argv[]) {
             continue;
         }
         if (in_region && (sl->raw[0] == ' ' || sl->raw[0] == '\t') && strcmp(sl->tok[0], "10") == 0) {
+            if (sl->ntok >= 3 && num_flag_words < (int)(sizeof(flag_words) / sizeof(flag_words[0]))) {
+                uint32_t fu = eval_operand(sl->tok[1], (cur_base + cur_idx) & ADDR_MASK, 2, sl->line_no);
+                uint32_t fv = eval_operand(sl->tok[2], (cur_base + cur_idx) & ADDR_MASK, 2, sl->line_no);
+                uint64_t fw = (((uint64_t)010U) << 30) | (((uint64_t)(fu & ADDR_MASK)) << 15) | ((uint64_t)(fv & ADDR_MASK));
+                uint32_t prev_addr = ((cur_base + cur_idx + emit_off - 1U) & ADDR_MASK);
+                if (has_drum_load && prev_addr < DRUM_BASE)
+                    prev_addr = (((drum_load_base + (prev_addr - default_base)) & ADDR_MASK)) & ADDR_MASK;
+                flag_words[num_flag_words].after_addr = prev_addr;
+                flag_words[num_flag_words].word = fw;
+                num_flag_words++;
+            }
             fprintf(lst, "       %s\n", sl->raw);
             continue;
         }
@@ -597,11 +622,14 @@ int main(int argc, char *argv[]) {
                 p_idx = 1;
             } else if (split_reg_oct(sl->tok[0], rname, sizeof(rname), &roff, &has_dig) && has_dig) {
                 if (exec_reg[0] && strcmp(rname, exec_reg) == 0 && find_region(exec_reg)) {
-                    ia_off = (find_region(exec_reg)->base - cur_base) & ADDR_MASK;
+                    uint32_t ebase = find_region(exec_reg)->base;
+                    if (ebase == cur_base && emit_off == 0 && cur_idx > 0) emit_off = cur_idx;
+                    ia_off = (ebase - cur_base) & ADDR_MASK;
                     cur_idx = ia_off + roff;
                     p_idx = 1;
                 } else if (strcmp(rname, cur_reg) == 0) {
                     cur_idx = roff;
+                    emit_off = 0;
                     p_idx = 1;
                 }
             }
@@ -643,7 +671,7 @@ int main(int argc, char *argv[]) {
                  | ((uint64_t)(v_val & ADDR_MASK));
         }
 
-        uint32_t store_addr = addr;
+        uint32_t store_addr = (addr + emit_off) & ADDR_MASK;
         if (has_drum_load && addr < DRUM_BASE)
             store_addr = (((drum_load_base + (addr - default_base)) & ADDR_MASK)) & ADDR_MASK;
         if (store_addr < MEM_WORDS) {

@@ -1,0 +1,8 @@
+  10. START .
+  20. X = 2.0 .
+  30. S = SQRT X .
+  40. Z = LN X .
+  50. E = EXP 1.0 .
+  60. V = X POW 3.5 .
+  70. G = 3.0 POW 4.0 .
+  80. END .

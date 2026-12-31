@@ -51,6 +51,7 @@ Remington Rand / ERA 1103A system software listings:
   examples/use/proc_setup_1103a.use    1961 UNICODE Pass IV Setup Processing Phase (PX 1790 Vol. III, pp. 1665-1668)
   examples/use/proc_1103a.use          1961 UNICODE Pass IV Processing & Address Modification (PX 1790 Vol. III, pp. 1669-1745)
   examples/unicode/hello.uni     Minimal 1961 UNICODE arithmetic deck (START, X=1.5, Y=X+2.0, END)
+  examples/unicode/mathlib.uni   1961 UNICODE Permanent Library math test (SQRT, LN, EXP, POW)
   examples/unicode/matinv.uni    1961 UNICODE Matrix Inversion sample deck (PX 1790 Vol. I, pp. 153-154)
   examples/unicode/fixsub.uni    1961 UNICODE Floating-to-Fixed Sub-Program deck (PX 1790 Vol. I, p. 155)
   examples/unicode/simplex.uni   1961 UNICODE Dantzig Simplex Linear Programming deck (PX 1790 Vol. I, pp. 156-158)
@@ -203,3 +204,22 @@ floating-point machine code:
   Loads the compiled Segment 1 image and Constant Pool into core at 77300
   and executes on the 1103A CPU/FPU, producing X = 1.5 (20 16000 00000 octal)
   at 07774 and Y = 3.5 (20 27000 00001 octal) at 07775.
+
+Permanent Library Math Test (examples/unicode/mathlib.uni / run_mathlib_test.py)
+--------------------------------------------------------------------------------
+make test-unicode-mathlib (run_mathlib_test.py) compiles and executes
+examples/unicode/mathlib.uni (START, X=2.0, S=SQRT X, Z=LN X, E=EXP 1.0,
+V=X POW 3.5, G=3.0 POW 4.0, END) through all 4 compiler passes with the real
+1961 Permanent Library (PX 1790 Vol. I pp. 66-87):
+- Tape layout: Per PX 1790, Permanent ("Fixed") Library Op File I (PF0-PF35)
+  follows seg2 on Uniservo 1 (u1_pass3a.tap), the 6 routine bodies (FLEXPT
+  50002, GENPOW 50012, VAREXP 50022, LN 50031, EXP 50041, SQRT 50051) follow
+  proc_main on Uniservo 1 (u1_pass4.tap), and u2.tap carries the WFUA05-format
+  catalog and empty user library headers (PX 1790 Vol. I pp. 49-64).
+- Relocation & execution: Pass IV automatically links and relocates all 6
+  Permanent Library routines into Segment 1 (01000-01565, 0566 octal / 374
+  words). Because the stock obj_loader_1103a.use occupies 01500-01663 and
+  overlaps the tail of the linked segment, run_mathlib_test.py assembles a
+  relocated copy at LD02000/LE02064/LT02124, loads obj.tap on Uniservo 1, and
+  runs to END (01041), verifying X=2.0 (07765), S=sqrt(2) (07766), Z=ln(2)
+  (07767), E=exp(1) (07770), V=2^3.5 (07771), and G=3^4=81 (07772).

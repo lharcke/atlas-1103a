@@ -1,5 +1,26 @@
 2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* fpu.c (fpu_exec, NPuv): Fix 35-bit mantissa mask
+	  (0377777777777ULL) and shift left 27 with exp+8 per UNIVAC 1103A
+	  Manual 2-159 / Paprotny 1958 p. 97 so unnormalized mantissas with
+	  bits 29-34 set no longer overflow uint64_t.
+	* stpaulasm.c: Encode A<octal> operands as register A (032000+octal,
+	  matching Q<octal>) so packed constants such as SQRT SR5 (A71) and
+	  LA VHIGH_MASK targets such as LN LG30 (A1) assemble correctly; emit
+	  inline `10 u v` inter-library relocation flag words into .tap output
+	  matching PX 1790 prelude lengths; preserve body-region 01000-relative
+	  symbol addressing via emit_off when RE prelude and body share base.
+	* examples/use/lib_flexpt_1103a.use, lib_genpow_1103a.use,
+	  lib_varexp_1103a.use, lib_ln_1103a.use, lib_exp_1103a.use,
+	  lib_sqrt_1103a.use: Align body region definitions to RE <reg>1000
+	  per PX 1790 Vol. I p. 68 for Pass IV address modification.
+	* examples/unicode/mathlib.uni, run_mathlib_test.py, Makefile,
+	  examples/README: Add end-to-end 4-pass mathlib.uni compilation,
+	  Permanent Library linking, relocated Object Program loader execution
+	  (LD02000), and test-unicode-mathlib target verifying X, S, Z, E, V, G.
+
+2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* tape.c (tape_write_block): Synchronize stdio stream with
 	  fseek(u->fp, 0, SEEK_CUR) before fwrite so switching from read to
 	  write on a r+b Uniservo tape image conforms to ISO C / glibc.
