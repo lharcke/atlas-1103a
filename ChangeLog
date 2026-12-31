@@ -1,5 +1,12 @@
 2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* uni2tap.c: Pack unnumbered title lines preceding Sentence 1 into
+	  Block 0 so Sentence 1 (DIMENSION) starts at Block 1 Slot 0; verified
+	  all 46 sentences of examples/unicode/matinv.uni translate through
+	  Pass I with zero diagnostics.
+
+2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/unicode/matinv.uni, examples/unicode/fixsub.uni,
 	  examples/unicode/simplex.uni, uni2tap.c, examples/README: Add all
 	  three 1961 UNICODE Sample Coding programs from PX 1790 Vol. I

@@ -17,8 +17,8 @@ static uint8_t xs3_code(int ch) {
         case 'A': return 024; case 'B': return 025; case 'C': return 026;
         case 'D': return 027; case 'E': return 030; case 'F': return 031;
         case 'G': return 032; case 'H': return 033; case 'I': return 034;
-        case '^': return 035;
-        case '<': return 037; case '|': case '!': case ':': return 042;
+        case '^': return 035; case '<': return 037;
+        case '|': case '!': case ':': return 042;
         case ')': case '%': return 043;
         case 'J': return 044; case 'K': return 045; case 'L': return 046;
         case 'M': return 047; case 'N': return 050; case 'O': return 051;
@@ -49,6 +49,13 @@ static uint64_t pack6(const char s[6]) {
     return v;
 }
 
+static void pack_slot(uint64_t blk[120], int slot, const char lno[7], const char stmt[115]) {
+    int base = slot * 20;
+    blk[base] = pack6(lno);
+    for (int w = 0; w < 19; w++)
+        blk[base + 1 + w] = pack6(stmt + w * 6);
+}
+
 int main(int argc, char **argv) {
     if (argc < 2 || argc > 3) {
         fprintf(stderr, "Usage: uni2tap <input.uni> [output.tap]\n");
@@ -68,13 +75,15 @@ int main(int argc, char **argv) {
     FILE *out = fopen(out_path, "wb");
     if (!out) { perror(out_path); fclose(in); return 1; }
 
-    uint64_t blk[120];
-    memset(blk, 0, sizeof(blk));
-    write_block(out, blk); /* Block 0 header */
-
+    uint64_t title_blk[120], blk[120];
+    memset(title_blk, 0, sizeof(title_blk));
     for (int i = 0; i < 120; i++) blk[i] = 0010101010101ULL;
+
+    int seen_numbered = 0;
+    int title_slot = 0;
     int slot = 0;
     char line[256];
+
     while (fgets(line, sizeof(line), in)) {
         size_t len = strlen(line);
         while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) line[--len] = '\0';
@@ -87,22 +96,32 @@ int main(int argc, char **argv) {
         memset(stmt, ' ', 114);
         stmt[114] = '\0';
 
-        if (isdigit((unsigned char)*p) || *p == '.') {
+        int has_num = (isdigit((unsigned char)*p) || *p == '.');
+        if (has_num) {
             int n = 0;
             while (*p && *p != ' ' && *p != '\t' && n < 6) lno[n++] = *p++;
             while (*p == ' ' || *p == '\t') p++;
         }
         for (int i = 0; p[i] && i < 114; i++) stmt[i] = p[i];
 
-        int base = slot * 20;
-        blk[base] = pack6(lno);
-        for (int w = 0; w < 19; w++) blk[base + 1 + w] = pack6(stmt + w * 6);
-        if (++slot == 6) {
+        if (!seen_numbered && !has_num) {
+            if (title_slot < 6)
+                pack_slot(title_blk, title_slot++, lno, stmt);
+            continue;
+        }
+        if (!seen_numbered) {
+            write_block(out, title_blk); /* Flush Block 0 title header before Sentence 1 */
+            seen_numbered = 1;
+        }
+
+        pack_slot(blk, slot++, lno, stmt);
+        if (slot == 6) {
             write_block(out, blk);
             for (int i = 0; i < 120; i++) blk[i] = 0010101010101ULL;
             slot = 0;
         }
     }
+    if (!seen_numbered) write_block(out, title_blk);
     if (slot > 0) write_block(out, blk);
     for (int i = 0; i < 120; i++) blk[i] = 0747474747474ULL; /* ZZZZZZ EOT sentinel */
     write_block(out, blk);
