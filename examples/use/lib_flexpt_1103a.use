@@ -1,0 +1,42 @@
+      RE    TP1000
+      RE    PT1006
+      IA    TP    PT
+0     0     50002       45
+1     0     0           31
+2     0     0           6
+3     0     0           2
+4     0     0           0
+5     31    46307       25266
+PT0   MJ    0           PT5
+1     RJ    30000       30000
+2     MJ    0           30000
+3     0     30000       30000
+4     0     30000       30000
+5     TP    PT31        PT37
+6     TV    PT3         PT37
+7     TU    PT3         PT14
+10    TU    PT4         PT22
+11    TV    PT4         PT24
+12    IJ    PT37        PT14
+13    MJ    0           PT2
+14    TP    30000       Q
+15    LQ    Q           6
+16    PR    0           Q45
+17    QT    PT32        PT40
+20    EJ    PT33        PT25
+21    EJ    PT34        PT25
+22    IJ    30000       PT25
+23    PR    0           PT16
+24    TP    PT35        30000
+25    RS    Q           PT40
+26    ZJ    PT15        PT27
+27    RA    PT14        PT36
+30    MJ    0           PT12
+31    0     0           0
+32    0     0           77
+33    0     0           47
+34    0     0           57
+35    0     0           117
+36    0     1           0
+37    CA    TP45
+      END.

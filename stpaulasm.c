@@ -500,8 +500,21 @@ int main(int argc, char *argv[]) {
         }
         if (strcmp(sl->tok[0], "END") == 0 || strcmp(sl->tok[0], "END.") == 0) break;
         if (strcmp(sl->tok[0], "START") == 0) continue;
-        if (in_region && is_octal_str(sl->tok[0]) && sl->ntok >= 2)
-            cur_idx = ia_off + (uint32_t)strtoul(sl->tok[0], NULL, 8);
+        if (in_region && (sl->raw[0] == ' ' || sl->raw[0] == '\t') && strcmp(sl->tok[0], "10") == 0) continue;
+        int col1_lbl = (sl->raw[0] != ' ' && sl->raw[0] != '\t');
+        if (in_region && col1_lbl && sl->ntok >= 2) {
+            char rname[16]; uint32_t roff = 0; int has_dig = 0;
+            if (is_octal_str(sl->tok[0])) {
+                cur_idx = ia_off + (uint32_t)strtoul(sl->tok[0], NULL, 8);
+            } else if (split_reg_oct(sl->tok[0], rname, sizeof(rname), &roff, &has_dig) && has_dig) {
+                if (exec_reg[0] && strcmp(rname, exec_reg) == 0 && find_region(exec_reg)) {
+                    ia_off = (find_region(exec_reg)->base - cur_base) & ADDR_MASK;
+                    cur_idx = ia_off + roff;
+                } else if (strcmp(rname, cur_reg) == 0) {
+                    cur_idx = roff;
+                }
+            }
+        }
         if (in_region) {
             uint32_t addr = (cur_base + cur_idx) & ADDR_MASK;
             char lbl[24];
@@ -570,11 +583,28 @@ int main(int argc, char *argv[]) {
             fprintf(lst, "%s\n", sl->raw);
             continue;
         }
+        if (in_region && (sl->raw[0] == ' ' || sl->raw[0] == '\t') && strcmp(sl->tok[0], "10") == 0) {
+            fprintf(lst, "       %s\n", sl->raw);
+            continue;
+        }
 
         int p_idx = 0;
-        if (in_region && is_octal_str(sl->tok[0]) && sl->ntok >= 2) {
-            cur_idx = ia_off + (uint32_t)strtoul(sl->tok[0], NULL, 8);
-            p_idx = 1;
+        int col1_lbl = (sl->raw[0] != ' ' && sl->raw[0] != '\t');
+        if (in_region && col1_lbl && sl->ntok >= 2) {
+            char rname[16]; uint32_t roff = 0; int has_dig = 0;
+            if (is_octal_str(sl->tok[0])) {
+                cur_idx = ia_off + (uint32_t)strtoul(sl->tok[0], NULL, 8);
+                p_idx = 1;
+            } else if (split_reg_oct(sl->tok[0], rname, sizeof(rname), &roff, &has_dig) && has_dig) {
+                if (exec_reg[0] && strcmp(rname, exec_reg) == 0 && find_region(exec_reg)) {
+                    ia_off = (find_region(exec_reg)->base - cur_base) & ADDR_MASK;
+                    cur_idx = ia_off + roff;
+                    p_idx = 1;
+                } else if (strcmp(rname, cur_reg) == 0) {
+                    cur_idx = roff;
+                    p_idx = 1;
+                }
+            }
         }
 
         uint32_t addr = (cur_base + cur_idx) & ADDR_MASK;

@@ -55,9 +55,13 @@ static void fp_finish(int exp, uint64_t mag62, int neg, int allow_neff) {
         return;
     }
 
-    /* Pseudo-normalize so MSB reaches bit 61 (0x2000000000000000ULL) */
+    /* Pseudo-normalize so MSB reaches bit 61 (Paprotny 1958 pp. 94, 97) */
     const uint64_t bit61 = (1ULL << 61);
     const uint64_t bit62 = (1ULL << 62);
+    while (mag62 >= bit62) {
+        mag62 >>= 1;
+        exp++;
+    }
     while ((mag62 & (bit61 | bit62)) == 0) {
         mag62 <<= 1;
         exp--;
@@ -291,12 +295,12 @@ void fpu_exec(unsigned int op) {
         }
         break;
 
-    case 003: /* UPuv */
+    case 003: /* UPuv (Paprotny 1958 p. 96: characteristic in bits 34..27) */
         uw = readaddr(uak);
         {
             int neg = (uw & BIT35) ? 1 : 0;
             uint64_t comp = neg ? (uw ^ WORD_MASK) : uw;
-            uint64_t uc_word = ((comp >> 27) & 0377ULL);
+            uint64_t uc_word = comp & ~MANT_MASK & ~BIT35;
             uint64_t um_word = (uw & MANT_MASK) | (neg ? (~MANT_MASK & WORD_MASK) : 0ULL);
 
             if (is_a(uak)) {
@@ -318,14 +322,14 @@ void fpu_exec(unsigned int op) {
         }
         break;
 
-    case 004: /* NPuv */
+    case 004: /* NPuv (Paprotny 1958 p. 97: 35-bit unnormalized mantissa, char in bits 34..27) */
         uw = is_a(uak) ? ar : (is_q(uak) ? q : readaddr(uak));
         vw = is_a(vak) ? ar : (is_q(vak) ? q : readaddr(vak));
         {
             uint64_t saved_q = q;
             int neg = (uw & BIT35) ? 1 : 0;
-            uint64_t mag = (neg ? (uw ^ WORD_MASK) : uw) & MANT_MASK;
-            int exp = (int)(vw & 0377ULL);
+            uint64_t mag = (neg ? (uw ^ WORD_MASK) : uw) & 037777777777ULL;
+            int exp = (int)((vw >> 27) & 0377ULL);
             fp_finish(exp, mag << 35, neg, 0);
             if (run_flag) {
                 uint64_t packed = q;
