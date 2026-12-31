@@ -1,5 +1,12 @@
 2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/unicode/simplex.uni: Split 83-character Sentence 1
+	  DIMENSION across sentences 1 and 1.5 so all lines fit within
+	  80 columns; verified all 79 sentences of simplex.uni translate
+	  through Pass I with zero diagnostics (7 String-Out blocks).
+
+2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* uni2tap.c: Pack unnumbered title lines preceding Sentence 1 into
 	  Block 0 so Sentence 1 (DIMENSION) starts at Block 1 Slot 0; verified
 	  all 46 sentences of examples/unicode/matinv.uni translate through
