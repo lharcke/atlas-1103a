@@ -1,0 +1,27 @@
+# 1961 UNICODE Pass III Segmentation Set-Up (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section V.1.a, p. 1463
+
+RE ZS7230
+RE ZZ7230
+RE SA674
+RE SL1100
+RE TH21
+RE UP421
+
+IA ZS
+0   TP    ZZ6         UP3         ; Print: PASS III. ALLOCATION OF STORAGE.
+1   RJ    UP2         UP
+2   TP    ZZ5         TH3         ; Read Segmentation Phase to H.S.S.
+3   RJ    TH2         TH
+4   MJ    0           SA          ; Enter Segmentation Phase.
+5   50    SL1         SA          ; Tape handler code word (Read).
+6   0     ZZ7         7           ; Code word for UP
+7   01    01010       10101       ; delta delta delta delta delta delta
+10  52    24656       50134       ; P A S S delta I
+11  34    34220       10101       ; I I . delta delta delta
+12  01    24464       65126       ; delta A L L O C
+13  24    66345       15001       ; A T I O N delta
+14  51    31016       56651       ; O F delta S T O
+15  54    24323       02201       ; R A G E . delta
+CA ZS16
+END.

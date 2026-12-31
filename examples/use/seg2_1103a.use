@@ -1,0 +1,909 @@
+# 1961 UNICODE Pass III Segmentation Phase II (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section V.1.b, pp. 1502-1548
+
+# Shared & External Regions (PX 1790 Vol. III pp. 1502-1503)
+RE VV2764
+RE MB1242
+RE CF2627
+RE LM2641
+RE FA4260
+RE ZA77000
+RE BQ632
+RE BR537
+RE ST653
+RE GK1000
+RE TN20
+RE UP421
+RE TH21
+RE TI3274
+RE DI3464
+RE SD4156
+RE FD40101
+RE FP7660
+RE OP45215
+RE LI4160
+RE TE1300
+RE DA1012
+RE TT1241
+
+# Segmentation Phase II Regions (PX 1790 Vol. III p. 1503)
+RE BB1373
+RE CC1520
+RE CD1536
+RE CE1567
+RE PT1600
+RE DD1602
+RE EE1617
+RE EF1657
+RE EG1672
+RE EH1724
+RE EI1754
+RE EJ1766
+RE EK2001
+RE EL2004
+RE EM2017
+RE EN2031
+RE EO2064
+RE EP2067
+RE EQ2106
+RE ER2117
+RE ES2124
+RE ET2131
+RE EV2135
+RE EW2150
+RE EX2153
+RE EY2156
+RE EZ2163
+RE LL2165
+RE FF2173
+RE FG2266
+RE GG2273
+RE GH2325
+RE GI2360
+RE GJ2404
+RE GL2407
+RE HH2414
+RE RC2464
+RE FC2472
+RE WN2567
+RE BU2572
+RE EU2606
+RE FU2614
+RE FB7660
+
+# Limit & Register Constants
+RE WS0
+RE SO10000
+RE SM7660
+RE SN10000
+
+# Entrance Phase II (PX 1790 Vol. III, pp. 1504-1507)
+IA BB
+0   MJ    0           BB3         ; Jump to start
+1   MJ    0           BQ6         ; Alarm exit
+2   MJ    0           ZA10        ; Normal exit
+3   TP    FC12        Q           ; 10000 / 20000 - (00010)_v -> 00010_v / 30000
+4   QT    10          TE26
+5   TP    FC63        A
+6   ST    TE26        A
+7   TV    A           10
+10  MJ    0           BB14
+11  QT    7           TE26        ; Is (7)_v zero? Yes, clear 7
+12  EJ    FC7         BB123
+13  MJ    0           BB20
+14  QT    10          A           ; File 7_u
+15  SS    7           17
+16  TU    A           7
+17  MJ    0           GI          ; Go to form segm. length for this probl.
+20  TU    FD          BB73        ; Set RP command
+21  RA    BB73        FC10
+22  TU    SD          BB42        ; Set MD address of first statement
+23  RP    10005       BB25        ; Clear temporaries
+24  TP    FC7         TE22
+25  RP    10021       BB27
+26  TP    FC7         TE
+27  TP    FC17        TE5         ; Set alpha and beta to same fixed Op File IIa addr.
+30  TP    FC17        TE6
+31  TP    FC20        TE7         ; Set gamma to fixed Op File IIb addr.
+32  TP    FC7         FP          ; Clear first word of Op File IIb area
+33  RP    13400       BB35        ; Clear Op File IIa area
+34  TP    FC7         FA
+35  TU    BB42        BB37        ; Come from BB34 or EE34
+36  TP    FC45        A           ; Set u of repeat command BB41
+37  SA    30000       17
+40  TU    A           BB41
+41  RP    30000       BB43        ; Transfer next statement Op File item to drum
+42  TP    30000       DI
+43  TP    DI          TE10        ; Record 1st word of statement Op File in Temp 1
+44  TV    DI1         TE1         ; # of lines in this statement rout. -> t and t_2
+45  TV    DI1         TE4
+46  TV    TE5         BB47        ; alpha address to NI
+47  TU    TE10        30000       ; Statement call word -> Op File IIa
+50  TV    TE5         BB52        ; alpha address to BB52
+51  RA    BB52        FC5         ; alpha + 1
+52  TV    DI1         30000       ; # of lines in routine -> alpha + 1
+53  RJ    CE1         CE          ; Advance alpha and K by 2 and check exceeded region
+54  RA    TE2         FC13
+55  MJ    0           BB56        ; Free but needed
+56  TP    FC3         Q           ; Is CW 26---?
+57  QT    TE10        A
+60  EJ    FC46        DD
+61  TV    DI          TE15        ; Come from BB60 or BB120
+62  RS    TE15        FC6         ; Set index for # of cross ref.
+63  TV    FC47        TE11        ; Set addr. of first cross ref -> TE11
+64  IJ    TE15        CC          ; Are all cross references handled?
+65  MJ    0           BB66        ; Free but needed
+66  RA    TE6         FC6         ; Adv beta by 2
+67  EJ    TE5         EE          ; beta = alpha ? yes, go to switch
+70  SP    A           17          ; Do handl. of beta's
+71  TU    A           BB72        ; Next CW to be processed for beta -> A
+72  SP    30000       0           ; Set by BB71
+73  RP    30000       BB75        ; Set by BB20, 21
+74  EJ    FD1         BB77        ; Search Directory I for call word at addr. beta
+75  MJ    0           BR5         ; Go to alarm 5 (Directory incorrect)
+76  0     2           0
+77  SN    Q           17          ; -j-n+r in u
+100 SA    BB73        0           ; Set u of BB103 r + FD1
+101 SA    BB74        0
+102 TU    A           BB103
+103 SP    30000       17          ; Set by BB102
+104 TU    A           BB112       ; Set this Directory I addr. into u of BB112
+105 TU    BB112       BB107
+106 TP    FC45        A           ; 30000 in v of A; Set u address of BB112
+107 SA    30000       17          ; Set by BB105
+110 TU    A           BB111
+111 RP    30000       BB113       ; Set by BB110 transfer cross ref. Op File I item
+112 TP    30000       DI          ; Set by BB104 from MD to drum image
+113 RA    TE1         DI1         ; Add # of lines in this routine to t
+114 TV    TE6         BB116
+115 RA    BB116       FC5         ; Enter # of lines in this routine in Op File IIa
+116 TP    DI1         30000
+117 SP    DI          0           ; Is 77000 > CW? If no, then 77___
+120 TJ    FC3         BB61        ; -> 4 go to set index for handl. cross ref.
+121 RJ    CF11        CF          ; Go to handle 77___ case
+122 MJ    0           BB66        ; -> 6 (has no cross ref., therefore no index needed)
+123 TP    FC7         7           ; Come from BB13
+124 MJ    0           BB20        ; Setting of 00007 in case no single valued variables
+CA BB125
+
+IA CC
+0   SP    TE11        17          ; Come from BB64
+1   TU    A           CC2         ; Put CW at addr. given by TE11 in NI
+2   TP    30000       TE20        ; Save found CW in TE20
+3   TP    FC3         Q           ; Mask
+4   QT    TE20        A
+5   EJ    FC53        CC14        ; 27---?
+6   EJ    FC46        CC14        ; 26---?
+7   TP    FC54        Q           ; 4----?
+10  QT    TE20        A
+11  EJ    FC55        HH
+12  RJ    CD13        CD          ; None of the three cases for Op File IIa
+13  MJ    0           BB64        ; 26--- or 27---
+14  RJ    CD30        CD14        ; Case for Op File IIb
+15  MJ    0           BB64
+CA CC16
+
+IA CD
+0   TU    TE2         CD3         ; Set n in u of RP command CD3
+1   RA    CD3         FC10
+2   SP    TE20        0           ; Check whether CW already in Op File IIa
+3   RP    30000       CD5
+4   EJ    FA2         CD11
+5   TV    TE5         CD6         ; Set v of NI
+6   TP    A           30000       ; Place CW in Op File IIa
+7   RJ    CE1         CE          ; Adv. by 2 in v and check overflow and take care of 77 case
+10  RA    TE2         FC13        ; Adv. by 2 in u
+11  RJ    CD11        CD12        ; Exit possible for Vary (DD region)
+12  RA    TE11        FC5         ; Adv. to next cross ref. address
+13  MJ    0           30000       ; Exit for RJ
+14  SP    TE7         0           ; Next addr. in Op File IIb
+15  SS    FC20        17          ; Subtract first addr. and shift to u
+16  TU    A           CD21        ; Set n in u of RP command CD21
+17  RA    CD21        FC10        ; Check whether CW already in Op File IIb
+20  SP    TE20        0
+21  RP    30000       CD23
+22  EJ    FP1         CD26
+23  TV    TE7         CD24        ; Set v of NI
+24  TP    A           30000       ; Place CW in Op File IIb and adv.
+25  RJ    CE5         CE4
+26  RJ    CD26        CD27        ; Exit possible for Vary
+27  RA    TE11        FC5         ; Adv. to next cross ref. address
+30  MJ    0           30000       ; Exit of RJ
+CA CD31
+
+IA CE
+0   RA    TE5         FC6         ; Adv. next addr. for Op File IIa by 2 and check region
+1   TJ    FC64        30000
+2   MJ    0           EW
+3   0     0           0           ; Free
+4   RA    TE7         FC5         ; Adv. next addr. for Op File IIb by 1 and check region
+5   TJ    FC65        30000
+6   MJ    0           EW
+7   0     0           0           ; Free
+CA CE10
+
+IA PT
+0   TJ    TE1         EH10        ; Patch: Come from EH3
+1   MJ    0           EQ2
+CA PT2
+
+IA CF
+0   RA    TE12        DI1         ; Adv. TE12
+1   SP    MB1         1           ; Is # of elements > 17776?
+2   TJ    DI1         CF6
+3   SP    MB1         0           ; Is # of elements > 7777?
+4   TJ    DI1         CF7
+5   MJ    0           CF10
+6   RA    TE22        FC5         ; Adv. TE22
+7   RA    TE22        FC5
+10  RA    TE22        FC5
+11  MJ    0           30000       ; Exit used only in RJ, by BB121
+CA CF12
+
+IA DD
+0   TP    FC12        Q           ; Mask out # of lines
+1   QT    TE10        A
+2   EJ    FC57        DD5         ; Is it 4? Or 5? Go NI
+3   TP    DI4         TE20        ; Store (after check) library rout. in Op File IIa
+4   RJ    CD11        CD
+5   TP    DI3         TE20        ; Store (after check) last (jump out) CW in Op File IIb
+6   RJ    CD26        CD14
+7   TV    FC61        EE          ; Set switch
+10  RJ    DD10        DD12        ; Chance for jumping once in Vary start
+11  MJ    0           BB66        ; Exit to 6
+12  TP    DI2         TE31        ; Save CW of last statem in Vary loop
+13  TV    BB47        TE23        ; Save addr. in Op F IIa of first statem CW in Vary loop
+14  MJ    0           DD11        ; Done once in Vary loop
+CA DD15
+
+IA EE
+0   MJ    0           EE1         ; Switch for Vary set by DD7 to EF (Vary), restored by EE30
+1   RA    TE          TE1         ; Come from EE or EF11 form T + t -> T
+2   SP    TE          0
+3   TJ    TE21        EE35        ; Is M > T?
+4   RS    TE          TE1         ; T - t -> T
+5   ZJ    EE6         EG2         ; Is T = 0? (i.e. are we at beginning of segment?)
+6   TP    TE21        A
+7   TJ    TE1         EE14        ; Is t > M?
+10  SP    TE13        17          ; Case t < M and next T would be > M
+11  TU    A           EE12        ; Record latest statem. CW into first word Op File IIb
+12  TP    30000       FB
+13  MJ    0           EI          ; Go and make segment with settings before
+14  TP    FC61        A           ; Come from EE7 are we in Vary loop?
+15  EJ    EE          EK          ; Yes; go to handl. Vary case
+16  MJ    0           EG5         ; No; go to alarm (statem. too big)
+17  TV    FC62        EE          ; Come from EE3, case M > T; Restore switch to Non-Vary case
+20  TV    FC50        DD10        ; Reset RJ to beginning position for Vary loop
+21  TP    TE5         TE13        ; alpha -> Temp 4 = TE13
+22  TP    TE7         TE14        ; gamma -> Temp 5 = TE14
+23  TP    TE12        FA1         ; TE12 = Temp 3 -> second word in Op File IIa
+24  RA    TE3         TE4         ; T2 + t2 -> T2
+25  TP    FC12        Q           ; Mask 0 0 77777 -> Q
+26  QT    TE10        A
+27  SP    A           17          ; Adv. u portion of transfer command by # words in Op File item
+30  AT    BB42        BB42        ; Set u in BB42
+31  TP    FC11        Q           ; Have all statem. CW's been processed?
+32  QT    A           A
+33  EJ    SD1         FF
+34  MJ    0           BB35        ; No, go back to handle next CW
+35  TP    FC7         TE30        ; Patch, clear TE30 and save TE22 in TE40
+36  TP    TE22        TE40
+37  MJ    0           EE17
+CA EE40
+
+IA EF
+0   RA    TE24        TE1         ; t_4 + t = t_4
+1   RA    TE25        TE4         ; t_5 + t_2 = t_5
+2   TP    FC11        Q           ; Mask 0 77777 0 -> Q
+3   QT    TE31        TE26
+4   QT    TE10        A           ; Are we at end of Vary loop?
+5   EJ    TE26        EF7         ; Yes
+6   MJ    0           EE25        ; No (skip saving alpha and gamma)
+7   TP    TE24        TE1         ; t_4 -> t
+10  TP    TE25        TE4         ; t_5 -> t_2
+11  RP    10002       EE1         ; Clear t_4 and t_5
+12  TP    FC7         TE24
+CA EF13
+
+IA EG
+0   RJ    EG          EG1         ; Come from EO1. RJ exit for EP15
+1   MJ    0           EN31        ; Patch to EO. Exit after region check when region not exceeded
+2   TP    FC3         Q           ; Come from EE5 or EW2
+3   QT    FA2         A           ; Is CW at beginning of Op File IIa a 26---?
+4   EJ    FC46        EJ
+5   TU    BU          WN          ; Go to alarm (segm. too big)
+6   MJ    0           WN
+7   TP    FC7         TE27        ; Clear t_1 and t_3
+10  TP    FC7         TE30
+11  RJ    EG11        EG12        ; Inserted for jump out of EK
+12  TV    TE5         EG14        ; Come from EG11 or EH11 or EG27
+13  RA    EG14        FC5         ; t_1 + (alpha + 1) -> t_2
+14  RA    TE27        30000
+15  TV    EG14        EG16        ; T + (alpha + 1) -> T
+16  RA    TE          30000
+17  TP    TE21        A           ; Is T > M? -> (37)
+20  TJ    TE          EH12
+21  MJ    0           EX          ; Adv. alpha by 2 taken out here, see EG30 now
+22  LA    A           17
+23  TU    A           EG25
+24  TP    FC3         Q           ; Is CW at alpha a 26---?
+25  QT    30000       A
+26  EJ    FC46        EH
+27  MJ    0           EG12
+30  RA    TE5         FC6         ; Patch, come from EM7 adv. alpha by 2
+31  MJ    0           EG22
+CA EG32
+
+IA EH
+0   RA    TE30        FC5         ; Set t_3 = 1. Index for Vary within Vary
+1   RS    TE1         TE27        ; Come from EK2 or EH: t - t_1 = t
+2   TP    TE21        A           ; Is t > M?
+3   TJ    TE1         EH10
+4   SP    TE5         17          ; Case t < M
+5   TU    A           EH6         ; Record statem. CW into first CW of Op File IIb
+6   TP    30000       FP
+7   MJ    0           EI2         ; Go to D, exit to write on tape
+10  RA    TE1         TE27        ; t + t_1 = t restore t since it is still too big
+11  MJ    0           EG12        ; Go to (34)
+12  TV    TE5         EH14        ; Come from EG20 or EH27
+13  RA    EH14        FC5         ; T - (alpha + 1) -> T
+14  RS    TE          30000
+15  SP    TE5         17          ; CW at alpha = 26---?
+16  TU    A           EH20
+17  TP    FC3         Q
+20  QT    30000       A
+21  EJ    FC46        EQ          ; Vary beginning, OK, go and form segment
+22  EJ    FC53        EH24        ; CW at alpha = 27---? Statem. CW, go check Vary inside Vary
+23  MJ    0           EM3         ; Other CW (for inst. libr. rout.) go farther back
+24  TP    TE30        A           ; Is t_3 = 0? != 0 Vary in Vary, = 0 not so
+25  ZJ    ES          EQ1
+26  RS    TE5         FC6         ; Reduce alpha by 2
+27  MJ    0           EV          ; Jump to try with reduced length after hdl. 26, 27 case
+CA EH30
+
+IA EI
+0   RJ    ET3         GI13        ; Set addr. BB42
+1   MJ    0           EI6         ; Jump to restoring Vary settings
+2   TP    TE5         TE13        ; Come from EH7; save alpha
+3   RJ    ET3         ET          ; Set addr BB42
+4   TP    TE12        FA1         ; Save 77 count
+5   TP    TE7         TE14        ; Save gamma
+6   TP    FC7         TE30        ; Restore Vary settings
+7   TV    FC62        EE
+10  TV    FC50        DD10
+11  MJ    0           FF          ; Jump to write segment on tape
+CA EI12
+
+IA EJ
+0   TP    FC17        TE5         ; Save TE7 = gamma in TE32 and set counters back to segment start
+1   TP    TE7         TE32
+2   TP    FC20        TE7
+3   TP    FC7         TE12
+4   MJ    0           EJ11        ; Jump to clearing TE22, t_1, t_3 and exit
+5   TP    TE13        TE5         ; Come from EK; Save TE7 = gamma in TE32 and back to Vary start
+6   TP    TE7         TE32
+7   TP    TE14        TE7
+10  TP    FA1         TE12
+11  TP    FC7         TE22        ; Clear TE22
+12  MJ    0           EG7         ; Jump to clearing t_1 and t_3 and to exit from RJ
+CA EJ13
+
+IA EK
+0   RJ    EG11        EJ5         ; Do resetting of counters
+1   TP    TE40        TE22        ; Reset TE22
+2   MJ    0           EH1
+CA EK3
+
+IA EL
+0   TP    FC3         Q           ; Come from LL1 or LL3
+1   SP    TE5         17          ; Is CW at hand a 77----?
+2   TU    A           EL3
+3   QT    30000       A
+4   EJ    FC3         EL6
+5   MJ    0           30000       ; Not 77---, skip changing TE12 and TE22 (set to ER or EL12)
+6   0     0           0           ; Adv. resp. reduce TE22
+7   TV    TE5         EL11        ; Adv. resp. reduce TE12 by # of instructions
+10  RA    EL11        FC5
+11  0     0           0           ; Used!!!
+12  0     0           0           ; Jump back to rout.
+CA EL13
+
+IA EM
+0   TV    FC74        EL5         ; Set "ER" in v of EL5
+1   RP    30002       LL          ; Entrance for going forward
+2   TP    EM6         EL11
+3   TV    ER2         EL5         ; Set "EL12" in v of EL5
+4   RP    30002       LL2         ; Entrance for going backward
+5   TP    EM10        EL11
+6   RA    TE12        30000       ; Const. for EL11, EL12 in forward case
+7   MJ    0           EG30
+10  RS    TE12        30000       ; Const. for EL11, EL12 in backward case
+11  MJ    0           EH26
+CA EM12
+
+IA LL
+0   TP    LL4         EL6         ; Come from EM1
+1   MJ    0           EL          ; Forward
+2   TP    LL5         EL6         ; Come from EM4
+3   MJ    0           EL          ; Backward
+4   RJ    LM14        LM          ; Const. for forward
+5   RJ    LM20        LM15        ; Const. for backward
+CA LL6
+
+IA LM
+0   TP    FC5         A           ; Entrance for forward
+1   SA    TE5         17
+2   TU    A           LM3         ; Is # of inst. > 17776?
+3   TP    30000       TE34
+4   SP    MB1         1
+5   TJ    TE34        LM11
+6   SP    MB1         0           ; Is # of inst. > 7777?
+7   TJ    TE34        LM12
+10  MJ    0           LM13
+11  RA    TE22        FC5         ; Adv. resp. reduce TE22
+12  RA    TE22        FC5
+13  RA    TE22        FC5
+14  MJ    0           30000       ; Exit, used in RJ from EL6 for forward case
+15  RP    20003       LM17        ; Entrance for backward
+16  RA    LM11        BB76        ; Change RA to RS in LM11-13
+17  RJ    LM14        LM          ; Handle TE22 for 77... when going backward
+20  RP    20003       30000       ; Exit, used in RJ from EL6 for backward case
+21  RS    LM11        BB76
+CA LM22
+
+IA EN
+0   TP    TE16        A           ; Are we finished with all CW's in Op File IIa?
+1   EJ    TE5         EH4         ; Exit
+2   SP    TE16        17
+3   TU    A           EN5
+4   TP    BB73        EN6         ; Search Dir. I for CW given at new alpha
+5   SP    30000       0           ; Set by EN3
+6   0     0           0           ; Set by EN4. RP ... BB75 exit to alarm
+7   EJ    FD1         EN10
+10  SN    Q           17          ; Set u addr. in EN14
+11  SA    EN6         0
+12  SA    EN7         0
+13  TU    A           EN14
+14  SP    30000       17          ; Set by EN13
+15  RJ    EN15        EN16        ; Set u of EN24. RJ for use in addr. ET1
+16  TU    A           EN24
+17  TU    EN24        EN21
+20  TP    FC45        A           ; Set u of EN23
+21  SA    30000       17          ; Set by EN17
+22  TU    A           EN23
+23  RP    30000       EN25        ; Transfer Op File I item to drum image
+24  TP    30000       DI
+25  TP    FC3         Q           ; Is CW 26---?
+26  QT    DI          A
+27  EJ    FC46        EO          ; Go to handle IIb 26---
+30  EJ    FC53        EP          ; Is CW 27---? Go to handle IIb 27---
+31  RA    TE16        FC6         ; Adv. new alpha addr. by 2
+32  MJ    0           EN          ; Go back in loop
+CA EN33
+
+IA EO
+0   RA    TE7         FC5         ; Adv. Op File IIb address
+1   TJ    FC65        EG          ; Did we exceed region? No, go via patch EG-EG1 to EN31
+2   MJ    0           EY          ; Yes; jump to make segment
+CA EO3
+
+IA EP
+0   TP    FC12        Q           ; Mask out # of lines
+1   QT    DI          A
+2   ST    FC6         TE17        ; Set index for # of cross ref. (1 too high, pre-done)
+3   TU    DD12        EP6         ; Preset EP6 to DI2
+4   IJ    TE17        EP6         ; Are all done?
+5   MJ    0           EN31        ; Yes
+6   TP    30000       TE20        ; (Starts with DI2)
+7   TP    FC3         Q           ; Mask out CW code
+10  QT    TE20        A
+11  EJ    FC46        EP15        ; CW = 26---?
+12  EJ    FC53        EP15        ; CW = 27---?
+13  RA    EP6         FC51        ; Adv. addr of cross ref.
+14  MJ    0           EP4         ; Go to handle next cross ref.
+15  RJ    EG          EO          ; Put CW in Op File IIb resp. adv., Op File IIb addr.
+16  MJ    0           EP13
+CA EP17
+
+IA EQ
+0   RS    TE30        FC5         ; Subtract indicator for Vary in Vary by 1
+1   RJ    EQ1         EQ2         ; Inserted for RJ use by EY
+2   TP    FC20        A           ; Has anything been in Op File IIb before we went back?
+3   EJ    TE32        EH4         ; No, skip the part EQ (TE32 set by EJ1 or EJ6)
+4   TJ    TE7         EQ7         ; Is gamma > FC20? (0 0 FP1)
+5   TP    FC17        TE16        ; Case T was = 0: Set new alpha in either case to starting addr.
+6   MJ    0           EQ10
+7   TP    TE13        TE16        ; Case T was != 0
+10  MJ    0           EN          ; Go to handle case Op File IIb
+CA EQ11
+
+IA ER
+0   EJ    FC46        ER3         ; Is CW 26---?
+1   EJ    FC53        ER3         ; Is CW 27---?
+2   MJ    0           EL12        ; Skip changing TE3 = T2
+3   TU    FC74        EL11        ; Change in EL11 the TE12 -> TE3
+4   MJ    0           EL7         ; Jump to change TE3 (but not TE22!)
+CA ER5
+
+IA ES
+0   TV    TE5         ES2         ; Handle TE3 for going backward
+1   RA    ES2         FC5
+2   RS    TE3         30000
+3   RJ    ES3         ES4         ; Inserted for use in RJ by EV
+4   MJ    0           EH26
+CA ES5
+
+IA ET
+0   SP    TE13        17          ; Set addr. BB42
+1   RJ    EN15        EN3
+2   TU    A           BB42
+3   MJ    0           30000
+CA ET4
+
+IA EV
+0   SP    TE5         17          ; CW at alpha = 26---?
+1   TU    A           EV3
+2   TP    FC3         Q
+3   QT    30000       A
+4   EJ    FC46        EV11
+5   EJ    FC53        EV7         ; CW at alpha = 27---?
+6   MJ    0           EH12        ; Exit after handling either case
+7   TP    TE30        A           ; Is TE30 = 0?
+10  ZJ    EV6         EV11
+11  RJ    ES3         ES          ; Reduce TE3 for going backward
+12  MJ    0           EV6
+CA EV13
+
+IA EW
+0   TP    FC7         A           ; Is T = 0?
+1   TJ    TE          EE10        ; No; make segment (with restor. BB42 from TE13)
+2   MJ    0           EG2         ; Yes; start normal Vary way for T = 0
+CA EW3
+
+IA EX
+0   TP    TE5         A           ; Is Op File IIa exceeded?
+1   TJ    FC64        EM          ; No
+2   MJ    0           EH12        ; Yes; go backward where segm. can be made
+CA EX3
+
+IA EY
+0   RS    TE5         FC6         ; Reduce alpha by 2
+1   RJ    EQ1         EH12        ; Go back to next possible break off point
+2   TP    TE5         A           ; Is alpha farther back than TE16?
+3   TJ    TE16        EZ          ; Yes; break off
+4   MJ    0           EY1         ; No; go back in loop
+CA EY5
+
+IA EZ
+0   TP    FC20        TE7         ; Do setting for final Op File IIb and jump to handling Op File IIb
+1   MJ    0           EQ5
+CA EZ2
+
+IA FF
+0   RJ    GJ2         GJ          ; Jump first to set TE41, later set by FF1 to MJ 0 FF12
+1   TP    RC1         FF          ; Set switch in FF to MJ 0 FF12
+2   RP    10024       FF4         ; Set Z's in beginning of first block
+3   TP    FC35        TI
+4   TP    FC27        TI24        ; Set FILE delta delta TWO delta delta delta
+5   TP    FC30        TI25
+6   RP    10142       FF10        ; Fill up with Z's
+7   TP    FC35        TI26
+10  RJ    FG2         FG          ; Set tape hdl. code for right tape (3 or 6)
+11  RJ    TH2         TH          ; Write first block
+12  TP    FC31        TI          ; Set "TWO delta A delta SEGMT" in first 2 words of tape
+13  TP    FC32        TI1
+14  SP    TE13        0           ; Set length of Op File IIa for this segm. in 3rd word of tape
+15  ST    FC17        TI2
+16  TP    FA1         TI3         ; Set # of 77--- lines in 4th word of tape
+17  SP    TE          0           ; # of lines in statements + Routines + 2 to 5th word of tape
+20  SS    FA1         0
+21  AT    FC6         TI4
+22  SP    TE41        0           ; Address for IP command (N + T_2 + 1)
+23  AT    TE3         TI5
+24  RP    10162       FF71        ; Fill first block up with Z's
+25  TP    FC35        TI6
+26  RJ    TH2         TH          ; Write first block on tape 3
+27  SP    TI2         0           ; Set index how many more
+30  DV    FC21        TE16
+31  TP    A           TE17        ; Remainder saved for # of words left over
+32  TP    RC2         FF70
+33  TU    FC26        FF37        ; Set beginning addr. FA2 (Op File IIa) in FF37
+34  IJ    TE16        FF36        ; Are all complete blocks written?
+35  MJ    0           FF43        ; Yes; go to handle last fractional block
+36  RP    30170       FF40        ; Come from FF34
+37  TP    30000       TI          ; [FA2] in beginning set by FF33
+40  RJ    TH2         TH          ; Write next block
+41  RA    FF37        FC22        ; Adv. addr. Op File II
+42  MJ    0           FF34        ; Go back in loop for next block
+43  SP    TE17        0           ; Come from FF35 after all whole blocks written.
+44  ZJ    FF45        FF63        ; Are there words for partial block?
+45  SP    A           17          ; Set last words in partial block
+46  AT    RC4         FF50
+47  TU    FF37        FF51
+50  RP    30000       FF52
+51  TP    30000       TI
+52  SP    TE17        17          ; Fill rest of block with Z's
+53  SS    FC22        0
+54  SN    A           0
+55  AT    RC5         FF57
+56  RA    FF60        TE17
+57  RP    30000       FF61
+60  TP    FC35        TI
+61  RS    FF60        TE17        ; Restore last instr.
+62  RJ    TH2         TH          ; Write last data block
+63  TP    FC36        TI          ; Place end of entry
+64  TP    FC37        TI1
+65  RP    10166       FF67        ; Fill up with Z's
+66  TP    FC35        TI2
+67  RJ    TH2         TH          ; Write last block
+70  0     0           0           ; Set by FF32 to MJ 0 GG or by GG14 to MJ 0 GG16
+71  TP    TI4         TE37        ; Patch: Save first TI4 for forming segment table
+72  MJ    0           FF26
+CA FF73
+
+IA FG
+0   SP    FC40        0           ; Set code word for tape 3 resp. 6 with TN != 0
+1   AT    TN          TH3         ; Set code for: WRITE 1 BLOCK OF TAPE
+2   MJ    0           30000
+3   SP    FC41        0           ; Set code for: (only used in RJ) REWIND TAPE
+4   MJ    0           FG1
+CA FG5
+
+IA GG
+0   TP    FC33        TI          ; Put TWO delta B delta SEGMT delta in TI and TI1
+1   TP    FC34        TI1
+2   SP    TE14        0           ; Put # of entries in TI2
+3   SS    FC20        0
+4   AT    FC5         TI2
+5   RP    10165       GG7         ; Fill rest of first block with Z's
+6   TP    FC35        TI3
+7   RJ    TH2         TH          ; Write one block
+10  SP    TI2         0           ; Set counter for # of blocks
+11  DV    FC21        TE16
+12  TP    A           TE17        ; Save remainder for addr. to fill with Z's
+13  TU    FC4         FF37        ; Restore first addr. of Op File IIb in transfer command
+14  TP    RC3         FF70        ; Set switch E to E2 (MJ 0 GG16)
+15  MJ    0           FF34        ; Jump to write rest of blocks
+16  TP    FC11        Q           ; Come from switch FF70. Mask 0 77777 0 -> Q
+17  QT    BB42        A           ; Have all statem. CW's been processed?
+20  EJ    SD1         GI22        ; Yes; go to handle segm. table for last segm. and finish up
+21  MJ    0           GH          ; Go back to beginning for next segm. after segm. table
+22  TP    FC35        TI          ; Write sentinel block
+23  TP    FC35        TI1
+24  RJ    TH2         TH
+25  RJ    TH2         TH          ; Write second sentinel block
+26  RJ    FG2         FG3         ; Rewind tape for Op File III
+27  RJ    TH2         TH
+30  TP    FC42        TH3         ; Transfer parameter to read in Phase III
+31  MJ    0           BB2         ; Go to: EXIT OUT OF SEGMENTATION
+CA GG32
+
+IA GH
+0   RJ    GH          GI15        ; Jump (only once) to set ST and do presettings
+1   SP    TE22        0           ; (A + 2 x # of 77 CW's in Op File IIa) / 170
+2   AT    TE37        A
+3   DV    FC21        TE34
+4   ZJ    GH5         GH6         ; Is there remainder?
+5   RA    TE34        FC5         ; Add 1 for remainder of (A + B)/170
+6   RA    TE34        FC5         ; Add 1 for sentinel block
+7   SP    TE22        1           ; (2 x # of 77 CW's in Op File IIa) / 170
+10  DV    FC21        TE26
+11  ZJ    GH12        GH13
+12  RA    TE26        FC5         ; Add 1 for remainder of B/170
+13  RA    TE34        TE26        ; Add both terms = # of blocks -> TE34
+14  TP    TE33        Q           ; Mask (event. shifted) -> Q
+15  SP    TE34        33          ; Mask the # of blocks into segm. table
+16  QS    A           ST2
+17  RA    GH16        FC5         ; Adv. last instr. by 1 in v
+20  IJ    TE35        GH32        ; Go to Exit (handl. next segm); Ind 17_8 down?
+21  TP    FC73        TE35        ; Res. ind.
+22  TV    GI21        GH16        ; Set GH16 to ST1 in v
+23  LQ    TE33        33          ; Shift mask
+24  RS    GH15        FC72        ; Reduce shift count by 11
+25  IJ    TE36        GH32        ; Go to Exit; Ind 3_8 down?
+26  TP    GH32        A           ; Was this last segm.?
+27  EJ    FC71        GH32        ; Yes -> GH32
+30  TU    EU          WN          ; No -> alarm MORE THAN 63 SEGMENTS
+31  MJ    0           WN
+32  MJ    0           BB23        ; Gets changed with last segm. in RJ to MJ 0 GI23
+CA GH33
+
+IA GI
+0   TP    12          A           ; Indicator for READ, LIST, BOTH in u -> A
+1   EJ    FC7         GI5         ; Zero?
+2   EJ    FC51        GI10        ; One? only LIST
+3   EJ    FC13        GI11        ; Two? only READ
+4   SP    FC          0           ; Three assumed
+5   AT    FC67        ST          ; Add space for Tape Hdl + Contr + 1 + Term buffer -> ST
+6   TV    A           12          ; Set v part of 12
+7   MJ    0           GL          ; After ST set, do preliminary settings
+10  RS    GI11        FC51        ; Case only LIST
+11  SP    FC2         0           ; Case only READ
+12  MJ    0           GI5
+13  TP    TE40        TE22        ; Come from EI set # of 77 CW's for forming segm.
+14  MJ    0           ET          ; Go to setting BB42
+15  TP    FC70        TE33        ; Come from GH (only once) put mask in TE33
+16  TP    FC73        TE35        ; Set ind. for first time 17 (20 rows)
+17  TP    FC25        TE36        ; Set ind. 3 (4 words per row)
+20  RP    10020       GH1         ; Clear rest of segm. table and jump to GH1
+21  TP    FC7         ST1
+22  RJ    GH32        GH          ; Come from GG20
+23  MJ    0           GG22        ; Case we have last segment
+CA GI24
+
+IA GJ
+0   TP    ST          A           ; Set once for whole program N in TE41 to FN + 1
+1   AT    FC5         TE41
+2   MJ    0           30000       ; Used only once in RJ from FF
+CA GJ3
+
+IA GL
+0   SP    7           25          ; Set TE21 segment length
+1   LT    0           A
+2   ST    ST          TE21
+3   RS    TE21        FC6
+4   MJ    0           BB11
+CA GL5
+
+IA HH
+0   TU    TE2         HH3         ; Come from CC11 Case CW 4----
+1   RA    HH3         FC10
+2   SP    TE20        0           ; Is this 4---- CW already in Op File IIa?
+3   RP    30000       HH7         ; No
+4   EJ    FA2         HH5         ; Yes
+5   RA    TE11        FC5         ; Adv. to next cross ref.
+6   MJ    0           BB64        ; See whether all handled?
+7   TU    BB73        HH10        ; Search Directory I and store drum address in TE26(v)
+10  RP    30000       HH12
+11  EJ    FD1         HH14
+12  TU    FU          WN          ; Not found -> Go to alarm
+13  MJ    0           WN
+14  SN    Q           17          ; Found, put drum address -> TE26
+15  SA    HH10        0
+16  SA    HH11        0
+17  TU    A           HH20
+20  TP    30000       TE26
+21  TV    TE5         HH22        ; Place CW in Op File IIa
+22  TP    TE20        30000
+23  RJ    CE1         CE          ; Adv. by 2 in v and check exceeded region
+24  RA    TE2         FC13        ; Adv. by 2 in u
+25  TP    FC12        Q           ; v mask -> Q
+26  LA    TE26        17          ; Adv. to next wanted Op File I address
+27  TU    A           HH30
+30  QT    30000       A
+31  AT    TE26        TE26
+32  LA    A           17          ; Put CW in u of TE20
+33  TU    A           HH34
+34  TU    30000       TE20
+35  TP    FC3         Q           ; Mask 0 77000 0 -> Q
+36  QT    TE20        A           ; Is CW 23----?
+37  EJ    FC56        HH5
+40  TP    FC54        Q           ; Mask 0 70000 0 -> Q
+41  QT    TE20        A           ; Is CW 4-----?
+42  EJ    FC55        HH5
+43  TU    TE2         HH46        ; None of them: Is CW already in Op File IIa?
+44  RA    HH46        FC10
+45  SP    TE20        0
+46  RP    30000       HH21
+47  EJ    FA2         HH25
+CA HH50
+
+# Constants for Switches & Alarm Routines (PX 1790 Vol. III, pp. 1542-1543)
+IA RC
+0   MJ    0           FF1
+1   MJ    0           FF12
+2   MJ    0           GG
+3   MJ    0           GG16
+4   RP    30000       FF52
+5   RP    10000       FF60
+CA RC6
+
+IA WN
+0   TP    30000       UP3
+1   RJ    UP2         UP
+2   MJ    0           BB1
+CA WN3
+
+IA BU
+0   0     BU1         0           ; Alarm: ONE STATEMENT WITH ALL REFERENCES IS TOO LARGE FOR SEGMENT.
+1   0     BU2         12
+2   51    50300       16566       ; O N E delta S T
+3   24    66304       73050       ; A T E M E N
+4   66    01713       46633       ; T delta W I T H
+5   01    24464       60154       ; delta A L L delta R
+6   30    31305       43050       ; E F E R E N
+7   26    30650       13465       ; C E S delta I S
+10  01    66515       10146       ; delta T O O delta L
+11  24    54323       00131       ; A R G E delta F
+12  51    54016       53032       ; O R delta S E G
+13  47    30506       62277       ; M E N T .
+CA BU14
+
+IA EU
+0   0     EU1         0           ; Alarm: MORE THAN 63 SEGMENTS.
+1   0     EU2         4
+2   47    51543       00166       ; M O R E delta T
+3   33    24500       11106       ; H A N delta 6 3
+4   01    65303       24730       ; delta S E G M E
+5   50    66652       27777       ; N T S . 77 77
+CA EU6
+
+IA FU
+0   0     FU1         0           ; Alarm: PSEUDO OPERATION IS REFERENCED BUT DOES NOT APPEAR.
+1   0     FU2         11
+2   52    65306       72751       ; P S E U D O
+3   01    51523       05424       ; delta O P E R A
+4   66    34515       00134       ; T I O N delta I
+5   65    01543       03130       ; S delta R E F E
+6   54    30502       63027       ; R E N C E D
+7   01    25676       60127       ; delta B U T delta D
+10  51    30650       15051       ; O E S delta N O
+11  66    01245       25230       ; T delta A P P E
+12  24    54227       77777       ; A R . 77 77 77
+CA FU13
+
+# Constants (PX 1790 Vol. III, pp. 1544-1546)
+IA FC
+0   0     0           344         ; 5 + 103_10 + 120_10 for both
+1   0     0           175         ; 5 + 120_10 for list alone
+2   0     0           151         ; 2 + 103_10 for read alone
+3   0     77000       0
+4   0     FP          0
+5   0     0           1
+6   0     0           2
+7   0     0           0
+10  0     20000       0
+11  0     77777       0
+12  0     0           77777
+13  0     2           0
+14  0     0           DI
+15  0     0           DI1
+16  0     FD1         0
+17  0     0           FA2
+20  0     0           FP1
+21  0     0           170
+22  0     170         0
+23  RJ    DA11        DA          ; Used for patch of Phase I, ML1
+24  MJ    0           TT
+25  0     0           3
+26  0     FA2         0
+27  31    34463       00101
+30  66    71510       10101
+31  66    71510       12401
+32  65    30324       76601
+33  66    71510       12501
+34  65    30324       76601
+35  74    74747       47474
+36  30    50270       15131
+37  01    30506       65473
+40  71    00103       TI
+41  10    3           0
+42  50    1           1100
+43  0     0           22
+44  0     0           24
+45  0     0           30000
+46  0     26000       0
+47  0     0           DI2
+50  0     0           DD12
+51  0     1           0
+52  0     0           BB46
+53  0     27000       0
+54  0     70000       0
+55  0     40000       0
+56  0     23000       0
+57  0     0           4
+60  0     0           TE31
+61  MJ    0           EF
+62  0     0           EE1
+63  0     0           SO
+64  0     0           SM
+65  0     0           SN
+66  0     0           5
+67  0     0           GK
+70  77    70000       00000
+71  MJ    0           GI23
+72  0     0           11
+73  0     0           17
+74  0     TE3         ER
+CA FC75
+END.

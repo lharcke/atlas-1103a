@@ -1,5 +1,19 @@
 2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* run_pass34_test.py, Makefile (test-unicode-pass34, test-stpaulasm, test):
+	  Add end-to-end 4-pass 1961 UNICODE compiler and execution test
+	  (Pass I Translation -> Pass II Generation -> Pass III Segmentation &
+	  Allocation -> Pass IV Processing -> obj_loader_1103a.use execution),
+	  compiling START ., X = 1.5 ., Y = X + 2.0 ., END . into absolute
+	  1103A floating-point code and verifying X = 1.5 (20 16000 00000) at
+	  07774 and Y = 3.5 (20 27000 00001) at 07775; exempt eq_gen2_1103a.use
+	  from -D IA=77300 in test-stpaulasm.
+	* examples/README: Document Pass III (seg_setup, seg1, seg2, alloc_setup,
+	  alloc_1103a) and Pass IV (proc_setup, proc_1103a) modules, LD/TL storage
+	  limits, and make test-unicode-pass34.
+
+2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* Makefile (test-unicode-pass2, test): Wire run_pass2_test.py into
 	  make test-unicode-pass2 and the full make test suite.
 	* examples/README: Document Pass II modules (gen_setup_1103a.use through

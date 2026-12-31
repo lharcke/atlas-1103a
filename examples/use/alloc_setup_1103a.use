@@ -1,0 +1,138 @@
+# 1961 UNICODE Pass III Allocation Setup (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section V.2.a, pp. 1554-1560
+
+# Region for Allocation Setup (PX 1790 Vol. III p. 1554)
+RE DC22
+RE TH21
+RE DD40101
+RE BR537
+RE ZI7230
+RE ZZ7270
+RE ZR7354
+RE ZX7362
+RE ZT7403
+RE WS674
+RE ZY2705
+RE LC674
+RE MA700
+RE LA7064
+
+# Allocation Setup (PX 1790 Vol. III, pp. 1555-1556)
+IA ZI
+0   TP    ZX          Q           ; Is there a Dimension List?
+1   QT    14          A
+2   ZJ    ZI3         ZI24
+3   LT    11          A           ; # blocks Dimension List -> temp.
+4   ST    ZX1         ZT
+5   TP    ZX2         TH3         ; Read one block and check label for DIMENS.
+6   RJ    TH2         TH
+7   TP    ZY          A
+10  EJ    ZX3         ZI12
+11  MJ    0           BR12        ; Tape #5 positioned incorrectly.
+12  SP    ZT          0           ; Will Dimension List exceed buffer area?
+13  TJ    ZX4         ZI16
+14  RS    ZT          ZX4         ; Reduce block count by buffer length.
+15  TU    ZI13        ZR          ; Set to read full buffer of Dimension List.
+16  RJ    ZZ63        ZZ          ; To build modified Dimension List.
+17  TP    ZX2         TH3         ; Read one block and check label for E N D delta O F
+20  RJ    TH2         TH
+21  TP    ZY          A
+22  EJ    ZX17        ZI25
+23  MJ    0           BR12        ; Tape #5 positioned incorrectly
+24  TP    6           15          ; Large Dimension List counter -> 15.
+25  SP    14          0           ; # blocks in Constant Pool
+26  LT    3           A
+27  LQ    14          Q17         ; Add # blocks in Symbol List
+30  QA    ZX13        A
+31  SP    A           25          ; Move Uniservo #5 forward past Constant Pool and Symbol List.
+32  AT    ZX15        TH3
+33  RJ    TH2         TH
+34  TP    ZX16        TH3         ; Read Allocation Phase to H.S.S.
+35  RJ    TH2         TH
+36  MJ    0           LC          ; Jump to Allocation Phase.
+CA ZI37
+
+IA ZZ
+0   TV    6           ZZ3         ; Set index to # items in Dimension List
+1   IJ    ZZ3         ZZ6         ; Reduce index by one
+2   MJ    0           ZZ63        ; To exit
+3   0     0           0           ; Index
+4   RA    ZZ10        ZX11        ; Advance address within buffer.
+5   TJ    ZX12        ZZ7         ; Still in buffer?
+6   RJ    ZR5         ZR          ; No; so go to read in next block
+7   TP    ZX6         Q           ; Bit 29 mask -> Q
+10  QT    30000       A           ; Bit 29 of word -> A
+11  ZJ    ZZ12        ZZ4         ; If = 0, recycle
+12  TU    ZZ10        ZZ13        ; If not = 0, store first word (drum address)
+13  TP    30000       WS10
+14  RA    ZZ13        ZX7         ; Advance to next word
+15  TV    ZZ13        ZZ40
+16  RA    ZZ13        ZX7         ; Set address of 1st word for next variable
+17  TP    ZX10        WS          ; Set index for character count.
+20  RP    10005       ZZ22        ; Fill with XS3 spaces
+21  TP    ZX7         WS2
+22  RA    ZZ10        ZX11        ; Test for end of buffer area
+23  TJ    ZX12        ZZ25
+24  RJ    ZR5         ZR          ; Read in 2nd buffer load
+25  TU    ZZ10        ZZ26        ; Set to address of symbol word
+26  LQ    30000       6
+27  QT    ZX13        WS7         ; One digit -> WS7
+30  EJ    ZX13        ZZ34        ; If = 77, go to assemble digits
+31  RP    30006       ZZ33        ; If != 77, move digits up one word in the image.
+32  TP    WS2         WS1
+33  IJ    WS          ZZ26        ; 6 digits?
+34  SP    WS1         6           ; Assemble digits in A_R
+35  RP    20004       ZZ37
+36  SA    WS2         6
+37  SA    WS6         0
+40  TP    A           30000       ; Store assembled word.
+41  IJ    ZZ3         ZZ4         ; Recycle to get all arrays
+42  TV    ZZ13        ZZ53        ; Set addresses to calculate and store final word
+43  RS    ZZ40        ZX7
+44  TV    A           ZZ52
+45  TP    ZZ2         ZZ25
+46  RJ    ZZ25        ZZ22
+47  RJ    ZZ25        ZZ22
+50  TU    ZZ10        ZZ51
+51  TU    30000       ZZ3         ; Form and store final word.
+52  RA    ZZ3         30000
+53  TP    A           30000
+54  RP    32001       ZZ56        ; Store modified Dimension List.
+55  TP    WS10        DD
+56  TP    6           15          ; Save counter for large dimension list.
+57  TP    ZX14        Q           ; Adjust (00006) for modified Dimension List.
+60  SP    6           20
+61  SA    ZX11        0
+62  QS    A           6
+63  MJ    0           30000
+CA ZZ64
+
+IA ZR
+0   SP    ZT          25          ; Read Dimension List to buffer
+1   AT    ZX5         TH3
+2   RJ    TH2         TH
+3   TU    ZX20        ZZ10        ; Set beginning address for processing
+4   TU    ZI12        ZR
+5   MJ    0           30000
+CA ZR6
+
+IA ZX
+0   07    70000       0
+1   0     0           2
+2   50    105         ZY
+3   27    34473       05065       ; D I M E N S
+4   0     0           DC
+5   50    5           ZY          ; Read Parameter (except # blocks.)
+6   0     40000       0
+7   0     0           1
+10  0     0           5
+11  0     1           0
+12  QT    LA1         A           ; LA = last word of buffer area
+13  0     0           77
+14  0     7777        0
+15  30    5           0
+16  50    MA1         LC
+17  30    50270       15131       ; E N D delta O F
+20  0     ZY          0
+CA ZX21
+END.

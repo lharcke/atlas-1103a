@@ -1,0 +1,469 @@
+# 1961 UNICODE Pass III Segmentation Phase I (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section V.1.b, pp. 1481-1501
+
+# Shared & External Regions (PX 1790 Vol. III p. 1481)
+RE ZA77000
+RE BQ632
+RE BR537
+RE ST653
+RE GK1000
+RE TN20
+RE UP421
+RE TH21
+RE TI3274
+RE DI3464
+RE SD4156
+RE FD40101
+RE FA4260
+RE FP7660
+RE OP45215
+RE LI4160
+RE VV2764
+RE TE1300
+RE PP1373
+
+# Segmentation Phase I Regions (PX 1790 Vol. III p. 1481)
+RE HG674
+RE HH677
+RE HB723
+RE ML747
+RE BB756
+RE BC772
+RE DD1000
+RE BD1003
+RE DA1012
+RE DB1024
+RE DC1035
+RE DF1055
+RE DG1060
+RE DH1070
+RE EE1105
+RE EA1113
+RE EB1120
+RE EC1131
+RE ED1135
+RE FF1145
+RE FB1170
+RE FC1210
+RE MM1223
+RE TT1241
+RE MB1242
+RE CC1260
+RE WM1347
+RE FT1352
+RE HT1360
+RE VC2472
+RE BE76777
+RE EF45213
+RE DE5161
+RE LF3274
+
+# Entrance Phase I (PX 1790 Vol. III, pp. 1482-1483)
+IA HG
+0   MJ    0           HH          ; Jump to start
+1   MJ    0           BQ6         ; Alarm exit
+2   MJ    0           PP          ; Jump to Phase II
+CA HG3
+
+IA HH
+0   RP    15014       HH2         ; Clear core from 2764-7777
+1   TP    CC23        VV
+2   RP    17777       HH4
+3   TP    CC23        40101
+4   RA    HH3         MB1         ; Clear drum from 40101-76277
+5   IJ    MB          HH2
+6   RP    11702       HH10
+7   TP    CC23        70076
+10  TP    CC25        VV          ; Set K = OP
+11  TP    CC25        VV1         ; Set b = OP
+12  TV    CC31        EB          ; Set addresses of first directory
+13  TV    CC32        EB1
+14  TV    CC33        MM11        ; Set address of List 1
+15  TV    CC36        HB23        ; A -> A1
+16  TV    CC37        BB13        ; B -> B1
+17  TV    CC40        EE5         ; C -> C1
+20  TV    CC41        EE4         ; D -> C2
+21  TV    CC42        EB7         ; E -> E1
+22  TV    CC51        BB12        ; Enable boxes 3 and 4
+23  MJ    0           HB
+CA HH24
+
+IA HB
+0   TP    CC          TH3         ; Read 1 block Uniservo 5
+1   RJ    TH2         TH
+2   TP    TI24        A
+3   EJ    CC11        HB5         ; Identification of delta FILE (delta TAPE delta)
+4   MJ    0           BR12        ; Alarm
+5   RJ    TH2         TH          ; Come from HB3 or MB14, read next block
+6   TP    TI1         A
+7   EJ    CC4         HB11        ; Identification of (delta delta OP delta) FILE delta 1
+10  MJ    0           BR12        ; Alarm
+11  RJ    TH2         TH          ; Read next block
+12  TP    TI1         A
+13  EJ    CC6         HB15        ; Identification of (END delta OF) delta ENTRY
+14  MJ    0           BB          ; Not finished yet, go to 5
+15  RP    30013       HB17        ; Fill constants 5-17 inclusive
+16  TP    TI2         5
+17  MJ    10000       HB22        ; Do setting for 5 or 7 tapes depending MJ1 test
+20  TP    CC23        TN          ; TN = 0 0 0 (5 tapes)
+21  MJ    0           HB23
+22  TP    CC57        TN          ; TN = 0 3 0 (7 tapes)
+23  MJ    0           30000       ; Set by HH15 to ML, after all Op Files 1 read in
+CA HB24
+
+IA BB
+0   TP    CC24        A
+1   TJ    VV2         DD          ; Is Op File I longer than 1 block?
+2   EJ    VV2         DD          ; equal?
+3   TP    VV2         VV3         ; Smaller?
+4   SP    VV3         17          ; Store j (length of Op File 1 item within block)
+5   TP    A           VV5
+6   AT    CC47        VV4         ; TI 0 + j -> VV4 in u
+7   TU    VV4         BB10        ; Set NI
+10  TP    30000       A           ; Place first "CW + # of addresses" of next Op File item -> VV6
+11  TP    A           VV6
+12  EJ    CC12        30000       ; Is there another Op File I following?
+13  MJ    0           30000       ; Set by HH16 to EE0 later by MB10 to ED0. Yes.
+CA BB14
+
+IA BC
+0   TP    CC15        Q           ; Mask 0 07777 0
+1   QS    VV5         BC4         ; Set RP command for bringing Op File to drum.
+2   TV    VV1         BC5
+3   RJ    BD4         BD          ; Advance and check whether it exceeds region.
+4   RP    30000       HB11        ; Set by BC1 or DD1
+5   TP    TI          30000       ; Set by BC2
+CA BC6
+
+IA BD
+0   RA    VV1         VV3         ; Advance
+1   QT    BC4         Q           ; CC15 mask is already in Q
+2   SP    BC5         17          ; Does Op File I exceed region?
+3   SA    Q           71
+4   TJ    CC55        30000       ; Set by RJ in BC3 to BC4
+5   TU    FT          WM          ; Go to alarm (region exceeded)
+6   MJ    0           WM
+CA BD7
+
+IA DA
+0   TP    CC61        TH3         ; Read 1 block of Tape 1 into buffer
+1   RJ    TH2         TH
+2   TP    CC15        Q           ; Set RP for comparison with List 1
+3   QS    5           DB
+4   QT    5           A           ; Set right addr. for first addition to List 1 and index List 1
+5   LA    A           71
+6   TP    A           VV14
+7   RA    DB2         VV14        ; Set addr. for next item -> List 1
+10  RS    VV14        CC62        ; Set index for # of addresses in List 1
+11  MJ    0           DC
+CA DA12
+
+IA DB
+0   RP    20000       DB2         ; Set by DA3. Already in List 1?
+1   EJ    LI1         DB10        ; Yes, do nothing.
+2   TP    A           LI          ; Set by DA7. No, place CW in List 1.
+3   RA    DB          CC53        ; Adv. u in RP command.
+4   RA    VV14        CC62        ; Adv. index for List 1 elements.
+5   RA    DB2         CC62        ; Adv. addr. in List 1 for next CW.
+6   TJ    CC60        DB10        ; Have we exceeded region?
+7   MJ    0           MM14        ; Alarm (too many libr. rout. referenced)
+10  MJ    0           30000
+CA DB11
+
+IA DC
+0   TN    CC14        Q           ; Mask 77 77777 0 to Q.
+1   QT    TI          A           ; CW of Op File 1 fixed libr. -> u of A.
+2   EJ    LI          DH          ; Equal CW in List 1? Yes, go to further handl.
+3   TP    CC14        Q           ; No
+4   TU    DC1         DC5         ; Set next addr. for comparison.
+5   QT    30000       A
+6   LA    A           17
+7   AT    DC1         DC1
+10  TU    DC1         DC11        ; Is next word "74 74747 47474"?
+11  TP    30000       A
+12  EJ    CC12        DC14
+13  MJ    0           DC          ; No, go back in loop.
+14  RA    DC2         CC53        ; Yes, do settings for next CW in List 1.
+15  TU    CC33        DC1         ; Reset DC1 to first CW in Op File 1.
+16  IJ    VV14        DC          ; Are we thru with List 1? No, go back in loop.
+17  MJ    0           MB2         ; Yes, go to rout. for handl. normal libr. Tape
+CA DC20
+
+IA DD
+0   RS    VV2         CC24        ; Form words in Op File 1 minus 170
+1   TU    CC36        BC4         ; Set RP command BC4
+2   MJ    0           BC2
+CA DD3
+
+IA DF
+0   RJ    EB7         EB          ; Place CW and drum addr. -> Direct 1 and adv. counters.
+1   TP    CC14        Q           ; Restore mask in Q.
+2   MJ    0           DC14        ; Back to handl. next List 1 word.
+CA DF3
+
+IA DG
+0   TU    DC1         DG4         ; Set addr. of Op File CW in DG4 (after equality).
+1   RA    DG4         CC53        ; Adv. by 1.
+2   RA    DG4         CC53        ; Adv. by 1.
+3   TP    CC13        Q           ; Put cross reference -> A.
+4   QT    30000       A
+5   RJ    DB10        DB          ; Go to handl. cross reference.
+6   IJ    VV15        DG2         ; Are all cross ref. handled? No, back in loop.
+7   MJ    0           DF          ; Yes, go to handl. CW.
+CA DG10
+
+IA DH
+0   TU    DC1         DH11        ; Set RP command.
+1   TU    DC1         DH3         ; Set addr. DH3.
+2   TP    CC14        Q           ; Mask
+3   TP    30000       VV6         ; Save CW + # of lines in Op File item in VV6.
+4   QT    VV6         VV15        ; Save # of lines in Op File item in VV15.
+5   TV    VV1         DH11        ; Place next drum addr. for Op File item in v of DH11
+6   SP    VV15        17          ; Set addr. DH7
+7   AT    CC63        DH10
+10  0     0           0           ; Place Op File item -> drum.
+11  TP    30000       30000
+12  RA    VV1         VV15        ; Adv. drum addr.
+13  RS    VV15        CC64        ; Subtr. 3 from # of lines to get index for cross ref.
+14  SJ    DF          DG          ; Ind. neg; skip hdl. cross ref., pos. go to hdl. cross ref.
+CA DH15
+
+IA EA
+0   SP    VV          17          ; K -> 1st word Direct. II drum addr. of first statem.
+1   TU    A           SD          ; CW in Op File I -> u of SD
+2   TV    CC41        EE5         ; C -> C2
+3   TV    CC45        EE4         ; D -> D2
+4   MJ    0           EB
+CA EA5
+
+IA EB
+0   TU    VV6         30000       ; Set by HH12 to [FD1] CW -> FD1
+1   TV    VV          30000       ; Set by HH13 to [FD2] K -> FD2
+2   RA    FD          CC22        ; Adv. counter in FD by 2 in u
+3   TV    VV6         VV2         ; v of j'th word -> temp 1
+4   RA    VV          VV2         ; K + temp 1 -> K. Updates drum addr. next item.
+5   RP    20002       EB7         ; Adv. addr. in Dir. I for next CW.
+6   RA    EB          CC21
+7   TJ    CC56        30000       ; Set by HH21 to FB, later by MB12 to FF
+10  MJ    0           BD5         ; Jump to alarm: THE PROBLEM IS TOO LONG.
+CA EB11
+
+IA EC
+0   SP    VV          17          ; K -> 2nd word Directory II
+1   TU    A           SD1
+2   TV    CC41        EE4         ; D -> C2 set in order to skip this region later
+3   MJ    0           EB
+CA EC4
+
+IA ED
+0   TP    CC15        A           ; Fill u of RP
+1   QS    5           ED4
+2   TU    VV6         VV7         ; CW -> A
+3   TP    VV7         A
+4   RP    20000       ED6         ; Is CW in List 1?
+5   EJ    LI          EE
+6   TV    VV6         VV2         ; v of j'th word -> temp 1
+7   MJ    0           FC11
+CA ED10
+
+IA EE
+0   TP    CC16        Q           ; Is first CW in Op File item 26--- Or 27---?
+1   QT    VV6         A
+2   EJ    CC17        EE5
+3   EJ    CC20        EE5
+4   MJ    0           30000       ; Set by HH20 to EB, later by EA3 to EC and by EC2 to EB
+5   MJ    0           30000       ; Set by HH20 to EA, later by EA4 to EB
+CA EE6
+
+IA FB
+0   TP    VV2         A           ; Temp 1 + j -> VV10
+1   AT    VV3         VV10
+2   TP    CC24        A
+3   TJ    VV10        FB6         ; Temp 1 + j >= 120 -> FB6
+4   EJ    VV10        FB6
+5   MJ    0           FC11        ; No -> 10
+6   TV    VV1         FB10        ; Case when file exceeds block TI -> drum
+7   RP    30170       FB11
+10  TP    TI          30000
+11  RA    VV1         CC24        ; G + 120 -> G
+12  TP    VV2         A
+13  AT    VV3         A           ; Temp 1 - (120 - j) -> temp 1
+14  ST    CC24        VV2
+15  TP    CC23        VV3         ; j = 0
+16  RJ    TH2         TH          ; Bring next block to core
+17  MJ    0           FB
+CA FB20
+
+IA FC
+0   SP    VV2         17
+1   TP    A           VV13        ; RP 3 (temp 1)
+2   TP    CC15        Q           ; TP TI + j [drum addr.]
+3   QS    VV13        FC6
+4   TV    VV1         FC7
+5   TU    VV4         FC7
+6   RP    30000       FC10        ; Bring Op File I item to drum
+7   TP    30000       30000
+10  RA    VV1         VV2
+11  RA    VV2         VV3         ; Come from FC10 or FB5 or ED7
+12  MJ    0           HB12
+CA FC13
+
+IA FF
+0   TP    VV2         A
+1   AT    VV3         VV10        ; Temp 1 + j -> VV10
+2   TP    CC24        A
+3   TJ    VV10        FF6         ; Temp 1 + j >= 120 -> FF6
+4   EJ    VV10        FF6
+5   MJ    0           FC          ; No -> 9
+6   TP    CC50        A           ; Case file exceeds block
+7   ST    VV5         VV11
+10  TP    CC15        Q
+11  QS    VV11        FF14        ; Library Op File -> drum
+12  TU    VV4         FF15
+13  TV    VV1         FF15
+14  RP    30000       FF16
+15  TP    30000       30000
+16  RA    VV1         VV11        ; G + (120 - j) -> G
+17  RS    VV2         VV11        ; Temp 1 - (120 - j) -> temp 1
+20  TP    CC23        VV3         ; j = 0
+21  RJ    TH2         TH
+22  MJ    0           FF
+CA FF23
+
+IA MB
+0   0     0           2           ; Gets changed constants used by HH
+1   0     0           7777        ; for presetting used by HH4
+2   TP    CC26        TH3
+3   TV    BC4         BB12        ; Read 1 block of Tape II and disable boxes 3 and 4
+4   RJ    TH2         TH
+5   TP    TI1         A           ; Put second word -> A
+6   EJ    CC4         MB10        ; Is it "FILE delta 1"?
+7   MJ    0           BR7         ; No; alarm.
+10  TV    CC44        BB13        ; B -> B2
+11  TV    CC43        HB13        ; A -> A2
+12  TV    CC46        EB7         ; E -> E2
+13  RA    HB13        CC22        ; Change test for "end of entry" "to" "libr. subrout"
+14  RP    10002       HB11        ; Clear VV2 words in block and VV3 words in Op File 1 item j
+15  TP    CC23        VV2
+CA MB16
+
+IA ML
+0   TP    5           A
+1   EJ    VC10        VC23        ; Case no library rout at all skip handling libraries
+2   SJ    ML3         MM          ; Only variable library
+3   TJ    CC26        ML5         ; Only fixed library
+4   MJ    0           MM1         ; Both libraries
+5   TV    CC43        DC17        ; Only fixed library
+6   MJ    0           MM1
+CA ML7
+
+IA MM
+0   TV    CC66        DA11        ; Entry for only variable library, change exit
+1   RJ    TH2         TH          ; Read next block on Tape 5
+2   TP    TI          A
+3   EJ    CC7         MM5         ; Is first word List 1?
+4   MJ    0           BR12        ; Jump to alarm: LIST 1 LABEL INCORRECT.
+5   RJ    TH2         TH          ; Read next block of Tape 5
+6   TP    TI1         A
+7   EJ    CC6         DA          ; Is it END OF ENTRY? Exit to DA handl. of fixed libr.
+10  RP    30170       MM12
+11  TP    TI          30000       ; Set by HH14 to LI. Read whole List 1 to LI on drum
+12  RA    MM11        CC24
+13  TJ    CC65        MM5         ; Does it exceed region?
+14  TU    HT          WM          ; Go to alarm: TOO MANY LIBR. ROUT. REFERENCED.
+15  MJ    0           WM
+CA MM16
+
+IA TT
+0   MJ    0           HG2         ; Exit out of Phase I, go to Phase II
+CA TT1
+
+# Alarm Routine (PX 1790 Vol. III, p. 1497)
+IA WM
+0   TP    30000       UP3
+1   RJ    UP2         UP
+2   MJ    0           HG1
+CA WM3
+
+IA FT
+0   0     FT1         0
+1   0     FT2         4           ; Alarm, the problem is too long.
+2   66    33300       15254
+3   51    25463       04701
+4   34    65016       65151
+5   01    46515       03222
+CA FT6
+
+IA HT
+0   0     HT1         0           ; Alarm, too many library routines referenced in the problem.
+1   0     HT2         11
+2   66    51510       14724
+3   50    73014       63425
+4   54    24547       30154
+5   51    67663       45030
+6   65    01543       03130
+7   54    30502       63027
+10  01    34500       16633
+11  30    01525       45125
+12  46    30472       27777
+CA HT13
+
+# Constants (PX 1790 Vol. III, pp. 1498-1500)
+IA CC
+0   50    00105       TI
+1   01    01323       05001
+2   01    66245       23001
+3   01    01015       15201
+4   31    34463       00104
+5   30    50270       15131
+6   01    30506       65473
+7   46    34656       60104
+10  65    67255       46650
+11  01    31344       63001
+12  74    74747       47474
+13  0     77777       0
+14  0     0           77777
+15  0     7777        0
+16  0     77000       0
+17  0     27000       0
+20  0     26000       0
+21  0     0           2
+22  0     2           0
+23  0     0           0
+24  0     0           170
+25  0     0           OP
+26  50    00102       TI
+27  10    5           0
+30  10    2           0
+31  0     0           FD1
+32  0     0           FD2
+33  0     TI          LI
+34  0     0           6
+35  0     0           7
+36  0     30170       ML
+37  0     0           EE
+40  0     0           EA
+41  0     0           EB
+42  0     0           FB
+43  0     0           TT
+44  0     0           ED
+45  0     0           EC
+46  0     0           FF
+47  0     TI          0
+50  0     170         0
+51  0     0           BC
+52  0     0           77
+53  0     1           0
+54  0     0           5
+55  TP    TI          BE
+56  TV    VV          EF
+57  0     3           0
+60  TP    A           DE
+61  50    101         TI
+62  0     0           1
+63  RP    30000       DH12
+64  0     0           3
+65  TP    TI          DE
+66  0     0           MB2
+CA CC67
+END.

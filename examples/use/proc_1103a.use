@@ -1,0 +1,894 @@
+# 1961 UNICODE Pass IV Processing Phase (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section VI, pp. 1705-1744
+
+# Subroutines & External Regions (PX 1790 Vol. III pp. 1705-1706)
+RE TN20
+RE TH21
+RE UP421
+RE BR537
+RE ZA77000
+
+# Processor Regions (PX 1790 Vol. III p. 1705)
+RE CK653
+RE CL701
+RE CM715
+RE CN740
+RE CP753
+RE CQ1004
+RE CR1033
+RE CS1065
+RE CT1117
+RE CU1134
+RE CV1174
+RE CW1226
+RE CX1251
+RE CY1310
+RE CZ1350
+RE DA1401
+RE LC1424
+RE PC1433
+RE IR1444
+RE NR1460
+RE BC1521
+RE FC1536
+RE RC1570
+RE TC1627
+RE TL1660
+RE TO1667
+RE LV1712
+RE MR1724
+RE MS1751
+RE MT2001
+RE MU2040
+RE MC2056
+RE MD2105
+RE MI2131
+RE TS2140
+
+# Buffers, Drum Regions & Limiting Constants (PX 1790 Vol. III p. 1706)
+RE LL2240
+RE TI3240
+RE FA4200
+RE DD40101
+RE ND42102
+RE DI46202
+RE IL740
+RE FL3600
+RE BL4540
+RE IB4
+RE BB24
+RE PB4705
+RE II4200
+RE FI610
+RE PI624
+
+# Processor (PX 1790 Vol. III, pp. 1707-1709)
+IA CK
+0   MJ    0           ZA10        ; Exit -> Unicode Service Routine
+1   TP    5           Q           ; Library Indicator Word -> Q
+2   QT    FC5         A           ; # Library routines in problem -> A_v
+3   ST    FC3         TS22        ; # Library routines in problem - 1 -> "v" of temp.
+4   QJ    CK6         CK5         ; Fixed library required?
+5   TV    RC27        CM22        ; Set switch A -> A2
+6   QJ    CK10        CK7         ; Standard library required?
+7   TV    RC31        CN12        ; Set switch B -> B2
+10  LA    LV6         6           ; # blks in buffer -> tape codeword position
+11  AT    TC26        TC26        ; Form codeword to write full buffer load on object program tape
+12  LQ    LV7         6           ; # blks in tape image -> codeword position
+13  LQ    LV11        6           ; Limit # blks object program tape -> codeword position
+14  TP    TS22        TS14        ; # Library routines - 1 -> library list index
+15  TP    FC30        TS13        ; Preset count blks. binary tape -> Max. # blks. initialization
+16  TP    12          Q           ; Segment image address -> Q_v
+17  QT    FC5         TS25        ; Segment image address -> "v" of temp
+20  RS    RC17        TS25        ; Drum add. for seg. - Run. add. seg. = Drum add. corres. to loc. zero
+21  SP    TN          0           ; Servo layout indicator
+22  ZJ    CK23        CL          ; (A) = zero => 5 servos; (A) != zero => 7 servos
+23  RA    TO6         FC31        ; Set Object program servo # = 6 -> printout
+24  RP    20012       CL
+25  RA    TC17        TN          ; Setup tape codewords for 7 servo layout
+CA CK26
+
+IA CL
+0   TP    TC14        TH3         ; Read 1 blk. Op. File III (servo 5) -> File image
+1   RJ    TH2         TH
+2   TP    FA          A           ; 1st word Op. File III image -> A
+3   EJ    TL1         CL6         ; 1st word = File delta 3? Yes => entry label blk. for new segment
+4   EJ    TL          DA          ; 1st word = zzzzzz? Yes => End tape blk; End processing
+5   MJ    0           BR12        ; Alarm 10
+6   RP    17777       CL10
+7   TP    FC          DI
+10  RP    17777       CL12        ; Zeroize 27775_8 word segment image on drum
+11  TP    FC          DI7777
+12  RP    17777       CM
+13  TP    FC          DI17776
+CA CL14
+
+IA CM
+0   TV    RC1         CS31        ; Set switch D -> D1
+1   TV    RC32        CV31        ; Set switch E -> E1
+2   TV    RC32        CW2         ; Set switch J -> E1
+3   TV    RC20        LC1         ; Set switch F -> F1
+4   TP    TS22        TS15        ; # Library routines in problem - 1 -> Segment Index
+5   TP    TC22        TS16        ; Set current tape codeword to read [n] blks. Gen. tape
+6   TP    TC20        TS17        ; Set current tape codeword to read 1 blk. Gen. tape
+7   SP    LV7         0
+10  AT    TC22        TS20        ; Set current tape codeword to read full image load Gen. tape
+11  TP    TC17        TS21        ; Set current tape codeword to read move forward [n] blks. Gen. tape
+12  RJ    CR          CQ          ; Read Op. File III -> image and process generated routines
+13  TP    TC23        TH3         ; Rewind generated routine tape
+14  RJ    TH2         TH
+15  TV    RC24        CS31        ; Set switch D => D2
+16  TV    RC33        CV31        ; Set switch E -> E2
+17  TV    RC33        CW2         ; Set switch J -> E2
+20  TV    RC21        LC1         ; Set switch F -> F2
+21  TV    RC25        CR6         ; Set switch C -> C2
+22  MJ    0           CN2         ; Fixed Library Switch A
+CA CM23
+
+IA CN
+0   TP    TC2         TH3         ; Move servo 1 backward to beginning of fixed library
+1   RJ    TH2         TH
+2   TP    TC3         TC2         ; Reset move backward codeword -> zero blks.
+3   TP    RC22        LC4         ; Set to count blks fixed library processed
+4   TP    TC5         TS16        ; Set current tape codeword to read [n] blks fixed library
+5   TP    TC4         TS17        ; Set current tape codeword to read 1 blk fixed library
+6   SP    LV7         0
+7   AT    TC5         TS20        ; Set current tape codeword to read full image load fixed library
+10  TP    TC1         TS21        ; Set current tape codeword to move FW [n] blks
+11  RJ    CR          CR27        ; Process fixed library routines
+12  MJ    0           CP2         ; Switch B
+CA CN13
+
+IA CP
+0   TP    TS23        TH3         ; Move backward library tape (servo 2) to library routines entry label
+1   RJ    TH2         TH
+2   TP    TC7         TS23        ; Reset move backward codeword -> zero blks
+3   TP    RC23        LC4         ; Setup to count blks of library tape processed
+4   TP    TC12        TS16        ; Set current codeword to read [N] blks library tape
+5   TP    TC10        TS17        ; Set current codeword to read 1 blk. library tape
+6   SP    LV7         0
+7   AT    TC12        TS20        ; Set current codeword to read full image load library tape
+10  TP    TC6         TS21        ; Set current codeword to move [N] blks. library tape
+11  TP    TC11        TH3         ; Read 2 blks library tape
+12  RJ    LC          LC1
+13  TP    TI          A           ; 1st word library routines entry label -> A
+14  EJ    TL4         CP16        ; Label = delta delta L I B delta ?
+15  MJ    0           BR7         ; Alarm 7
+16  RP    30170       CP20        ; Transfer 1st block library routines from 2nd blk -> 1st block tape image
+17  TP    TI170       TI
+20  RJ    CR          CR1         ; Process STANDARD LIBRARY ROUTINES
+21  MJ    0           CP22        ; Switch H
+22  TP    5           Q
+23  QJ    CP24        CP25        ; Fixed library required?
+24  TV    RC26        CM22        ; Set switch A -> A1 after 1st segment
+25  QJ    CP26        CP27        ; Standard library required?
+26  TV    RC30        CN12        ; Set switch B -> B1 after 1st segment
+27  TV    CP30        CP21        ; By-Pass preceding setups after 1st segment
+30  MJ    0           CX
+CA CP31
+
+IA CQ
+0   SP    FA3         0           ; # words Op. File III -> A_u
+1   SA    FC1         0           ; Add j=2 to # words Op. File III to form jn
+2   TU    A           MU2         ; jn to search Op. File III -> "RP" in Add. mod. rtn.
+3   TU    A           CR14        ; jn to search Op. File III -> "RP" in processor
+4   TP    FA6         TS7         ; # lines in preface -> "u" of Temp.
+5   TP    FA2         TS10        ; Segment No. -> Temp.
+6   TP    FA4         TS12        ; # lines statements and routines + 2 -> Temp.
+7   TP    FA5         TS11        ; Address for "IP" jump to next segment -> Temp.
+10  SP    FA3         25          ; # words Op. File III -> "v" of A_1
+11  LT    0           A           ; # words Op. File III -> A_r
+12  DV    FC2         Q           ; # words Op. File 3/170_8 = # full blks. Op. File III
+13  ZJ    CQ14        CQ15        ; Is there partial blk?
+14  RA    Q           FC3         ; Adv. # blks. by 1 to count partial block
+15  SP    Q           25          ; # blks. Op. File III -> A in tape codeword position
+16  AT    TC15        TH3         ; Codeword to read [N] blks servo 5 -> tape handler
+17  RJ    TH2         TH          ; Read Op. File III from servo 5 -> Op. File III image
+20  TP    TC21        TH3         ; Codeword to read 3 blks Gen. rtn. tape (4 or 7) -> tape handler
+21  RJ    TH2         TH          ; Read 2 label blks and 1st blk. gen. rtns -> tape image
+22  TP    TI170       A           ; 1st word of 2nd label blk -> A
+23  EJ    TL2         CQ25        ; Label = delta S U B R O ?
+24  MJ    0           BR11        ; Alarm 9
+25  RP    30170       CR1         ; Trans. 1st blk. gen. rtns. (incl. prelude) -> 1st blk. tape image
+26  TP    TI360       TI
+CA CQ27
+
+IA CR
+0   MJ    0           30000
+1   TP    TI          Q           ; 1st word tape image -> Q
+2   QT    MC13        A           ; Op. code -> A
+3   ZJ    CR          CR4         ; Op. code = 0? No => end of fixed library, gen. rtns, or lib. rtns.
+4   QT    FC5         TS6         ; # lines prelude and routine -> Temp.
+5   QT    MC          TS26        ; Routine callword -> A_u and Temp. 4
+6   RJ    NR          NR17        ; Sentence number for routine -> sentence number List
+7   TP    TS6         A           ; # lines prelude and routine -> A_v
+10  RJ    BC          BC1         ; # blks. prelude and routine -> A_v
+11  SS    FC3         25          ; # blks. prelude and routine - 1 -> A_u in codeword position
+12  TP    A           TS2         ; # blks. prelude and routine - 1 -> Temp. 3 in codeword position
+13  SP    TS26        0           ; Routine callword -> A_u
+14  RP    30000       CR24        ; No => move past routine -> 1st blk. next routine
+15  EJ    FA          CR16        ; Callword in Op. File III?
+16  SN    Q           17          ; -jn + r -> A_u
+17  SA    CR14        0           ; + r -> A_u
+20  SA    CR15        0           ; Address of word following callword in Op. File III -> A_u
+21  TU    A           CR22        ; Address of word following callword in Op. File III -> NI
+22  TP    30000       A           ; Word following callword -> A
+23  TJ    MC23        CS          ; Word following callword "IP" inst? (i.e. 14-00000-00000 > (A)?)
+24  SP    TS2         0           ; # blks prel. and rtn - 1 -> A_u in codeword position
+25  AT    TS21        TH3         ; Codeword -> move forward [N] blks. routine (gen. or lib.) tape
+26  RJ    LC          LC1         ; Move past routine and count blks moved
+27  TP    TS17        TH3         ; Codeword to read 1 blk routine (prelude blk.) -> G.T.H.
+30  RJ    LC          LC1         ; Read 1st block of next routine -> tape image
+31  MJ    0           CR1
+CA CR32
+
+# General Setup for Routine Modification (PX 1790 Vol. III, p. 1714)
+IA CS
+0   TP    A           Q           ; Word following callword in Op. File III -> Q
+1   QT    FC5         TS3         ; H.S.S. running add. rtn. to be modified -> temp 3
+2   LT    10017       MI1         ; H.S.S. running add. rtn. to be modified -> input mod. rtn.
+3   QA    MC          MI6         ; H.S.S. running add. + # lines in rtn. -> "u" of temp.
+4   TP    TI2         Q           ; 3rd word of prelude -> Q
+5   QT    FC4         TS          ; # fixed constants -> temp. 0 in "v"
+6   LQ    Q           6           ; # relative constants -> Q_u
+7   QT    MC2         MI2         ; # relative constants -> mod. rtn. input
+10  LQ    Q           11          ; # fixed constants -> Q_u
+11  QT    MC2         MI3         ; # fixed constants -> mod. rtn. input
+12  LQ    Q           11          ; # fixed temporaries -> Q_u
+13  QT    MC2         MI4         ; # fixed temporaries -> mod. rtn. input
+14  LQ    Q           11          ; # working temporaries -> Q_u
+15  QT    MC2         MI5         ; # working temporaries -> mod. rtn. input
+16  SP    MI6         0           ; Last address in running rtn. + 1 -> A_u
+17  ST    MI5         MI5         ; Initial running add. working temps -> input mod. rtn.
+20  ST    MI4         MI4         ; Initial running add. fixed temps -> input mod. rtn.
+21  ST    MI3         MI3         ; Initial running add. fixed constants -> input mod. rtn.
+22  ST    MI2         MI2         ; Initial running add. relative constants -> input mod. rtn.
+23  RA    TS3         RC17        ; Form drum image address of modified routine -> "v" of temp 3
+24  TP    TI1         TS1         ; No. lines subject to add. mod. -> temp 1 (counter 1)
+25  TP    RC34        CU          ; Preset add. 1st line to be modified -> 7th line tape image
+26  TP    RC3         CU4         ; Preset add. for 1st modified line -> 1st line tape image
+27  TV    TS3         CU26        ; Preset drum image add. for rtn. to be modified
+30  TP    LV          LV2         ; Set current image limit -> 1 blk.
+31  MJ    0           30000       ; Setup Switch D
+CA CS32
+
+# Special Setup For Library Routine Modification (PX 1790 Vol. III, p. 1715)
+IA CT
+0   TP    TI6         Q           ; Entrance line of library rtn. -> Add. mod. rtn input
+1   RJ    MR          MR1         ; Modify entrance line
+2   TP    MI          TI6         ; Modified entrance line -> routine heading
+3   RA    TI4         TI3         ; # inputs + # outputs
+4   AT    FC11        TI4         ; # lines in lib. rtn hdg. (3) + # inputs + # outputs -> A_v
+5   AT    CU4         CU4         ; Adv. add. for next modified line by # inputs + # outputs + 3
+6   RS    TS1         TI4         ; Decrease # lines subj. to add. mod. to exclude hdg. and I/O
+7   LA    TI4         17          ; # inputs + # outputs + 3 -> A_u
+10  AT    RC1         CT13        ; Setup jn of repeat to move hdg. -> Beginning tape image
+11  RA    CU          TI4         ; Adv. add of next line to be modified to skip hdg. + I/O
+12  RJ    NR          NR1         ; Switch G: Library routine name -> sent. no. List
+13  0     30000       30000       ; Move routine heading to beginning of tape image
+14  TP    TI6         TI
+CA CT15
+
+# Process Lines Of Routine To Be Modified (PX 1790 Vol. III, pp. 1716-1717)
+IA CU
+0   TP    30000       Q           ; Line to be modified -> Q
+1   QT    MC13        A           ; Op. code of line to be modified -> A
+2   EJ    FC12        CU7         ; Op. code = 10? => increment last modified line by (u and v)
+3   RJ    MR          MR1         ; Modify line
+4   TP    MI          30000       ; Modified line -> tape image
+5   RA    CU4         FC3         ; 1 in "v" adv. -> add. for next modified line
+6   MJ    0           CU20
+7   SP    CU4         0           ; Address for next modified line -> A_v
+10  EJ    RC3         CU13        ; Add. next mod. line = 1st line tape image? Yes => last mod. line on drum
+11  SS    FC3         17          ; H.S.S. address last line modified -> A_u
+12  MJ    0           CU15
+13  SP    CU26        0           ; Address of line following last modified line on drum -> A_v
+14  SS    FC3         17          ; Drum address of last line modified -> A_u
+15  TU    A           CU17
+16  RS    Q           FC12        ; "u" and "v" of "10" line -> Q with zero Op. code
+17  RA    30000       Q           ; Add contents of "u" and "v" of "10" line -> last modified line
+20  RA    CU          FC13        ; 1 in "u" adv. -> address of next line to be modified
+21  TJ    LV2         CU33        ; Was this last line in current image load?
+22  RS    CU4         RC3         ; Determine # modified lines -> A_v
+23  SA    FC14        17          ; Form jn of repeat to transfer modified lines -> drum image
+24  TU    A           CU25        ; Preset jn of repeat
+25  RP    30000       CU27
+26  TP    TI          30000       ; Transfer modified lines -> drum image
+27  RA    CU26        CU4         ; Adv. add. in drum image by # lines transferred
+30  RJ    IR          IR1         ; Read more lines of gen. routine -> tape image
+31  TP    RC2         CU          ; Preset address next line to be modified -> 1st line tape image
+32  TP    RC3         CU4         ; Preset address for next modified line -> 1st line tape image
+33  IJ    TS1         CU          ; Have all lines subject to address modification been processed?
+34  SP    CU4         0           ; Address for next modified line in tape image -> A_v
+35  ST    RC3         TS4         ; # modified lines not yet transferred to drum -> temp
+36  SP    TS          0           ; Number of fixed (unmodifiable) constants -> A_v
+37  ZJ    CV          CW          ; Number fixed constants = zero?
+CA CU40
+
+IA CV
+0   SP    LV2         0           ; Limit for current image load -> A
+1   SS    CU          25          ; Form # lines in image not processed -> "v" of A_1
+2   LT    0           A           ; Form # lines in image not processed -> A_v
+3   TJ    TS          CV5         ; # fixed constants > # lines in image not processed?
+4   SP    TS          0           ; # fixed constants (all const. for rtn) -> A_u
+5   TP    A           TS5         ; # fixed constants in image to be transferred to drum -> temp. 5
+6   SP    TS4         0           ; # modified lines yet to be transferred to drum -> A_u
+7   ZJ    CV10        CV20        ; # modified lines yet to be transferred to drum = Zero?
+10  TU    CU          CV17        ; Preset address for 1st fixed constant
+11  TV    CU4         CV17        ; Preset transfer add. for fixed const. -> Add. for next mod. line
+12  SP    TS5         17
+13  AT    RC4         CV16        ; Preset jn to pack fixed constants with modified lines
+14  RA    TS4         TS5         ; # modified lines + # fixed const. = # lines to be trans. to drum -> temp.
+15  TU    RC2         CV26        ; Preset Add of 1st line to be trans. to drum -> 1st line tape image
+16  RP    30000       CV22
+17  TP    30000       30000       ; Pack fixed constants with modified lines in tape image
+20  TP    TS5         TS4         ; Set # lines to be trans. to drum = # fixed const. in tape image
+21  TU    CU          CV26        ; Preset add. of 1st line to be trans. to drum -> add. 1st fixed const.
+22  SP    TS4         17
+23  AT    RC5         CV25        ; Preset jn to transfer fixed const. and/or modified lines to drum
+24  TV    CU26        CV26        ; Preset next available address in drum image
+25  RP    30000       CV27
+26  TP    30000       30000       ; Transfer fixed constants and/or modified lines -> drum image
+27  RA    CU26        TS4         ; Advance drum image address by # lines transferred
+30  RS    TS          TS5         ; Decrease # fixed const. to be trans. by # just transferred
+31  ZJ    CW3         30000       ; Switch E: All fixed constants for routine transferred -> drum image
+CA CV32
+
+IA CW
+0   TP    TS4         TS          ; # modified lines yet to be transferred -> TS
+1   SP    TS4         17
+2   ZJ    CW7         30000       ; Switch J: # Modified lines yet to be transferred = zero?
+3   RJ    IR          IR1         ; Read more fixed constants from gen. tape -> tape image
+4   SP    LV3         0           ; # lines full image load -> A_u
+5   TJ    TS          CW14        ; # fixed constants yet to be trans. > full image load?
+6   SP    TS          17          ; # fixed constants yet to be trans. -> A_u
+7   AT    RC6         CW12        ; Preset jn of repeat
+10  TV    CU26        CW13        ; Preset available drum image address
+11  RA    CU26        TS          ; Adv. drum image address by # lines to be transferred
+12  RP    30000       CR27        ; Transfer remaining modified lines or fixed constants -> drum image
+13  TP    TI          30000
+14  TV    CU26        CW20        ; Preset avail. drum image address
+15  RA    CU26        LV3         ; Adv. drum image add. by # lines full image load
+16  RS    TS          LV3         ; Reduce # fixed constants by # lines full image load
+17  RP    IL30000     CW3         ; Transfer full image load fixed constants -> drum image
+20  TP    TI          30000
+21  IJ    TS15        CR27        ; All library rtns for problem processed this segment?
+22  MJ    0           CX          ; -> End segment
+CA CW23
+
+IA CX
+0   RA    TS11        RC17        ; Initial add. drum image + add. of "IP" jump to next seg. -> temp. 7
+1   TV    A           CX3         ; Preset drum image address for "IP" instruction
+2   TP    FA1         A           ; "IP" Jump to next segment from 2nd word Op. File III -> "A"
+3   AT    FC3         30000       ; Add one to "v" address and transfer "IP" to drum image
+4   TP    TL5         TI          ; S E G M E N -> 1st word in segment label block
+5   TP    TL6         TI1         ; T delta delta delta delta delta -> 2nd word in segment label block
+6   SP    TS10        25          ; Octal segment no. -> "v" of "A" left
+7   LT    0           TI2         ; Octal seg. no. -> "v" of 3rd word in seg. label block
+10  SP    TS7         71          ; # lines in Preface -> "v" of "A" right
+11  TP    A           TI7         ; # lines in Preface -> "v" of 8th line seg. lab. blk.
+12  DV    FC2         TI3         ; # lines in Pref. (term)/170_8 = full blks term. -> 4th line seg. lab. blk.
+13  ZJ    CX14        CX15        ; Is there partial block?
+14  RA    TI3         FC3         ; Adv. # blks. Termination by one to count partial blk.
+15  SP    TI7         0           ; # lines in preface -> A_v
+16  AT    TS12        TS1         ; # lines in Preface + # lines stmts and routines + 2 -> temp 2
+17  DV    FC2         TI4         ; # full blocks segment+Preface -> 2nd thru 5th octal digit positions of 5th line
+20  LQ    TI4         25
+21  TP    A           TI5         ; # lines partial blk. seg. + Pref. -> "v" of 6th line seg. lab. blk.
+22  TP    TS25        A           ; Seg. image address -> A
+23  AT    TS1         TS5         ; Seg. image add. + # lines seg. + Pref. = add. line after Preface
+24  SS    TI7         17          ; (A) - # lines Pref. = Pref. Exit add. -> A_u
+25  SA    TS5         0           ; Add. line following Pref. -> A_v
+26  SS    FC20        0           ; (A) - 2 = Pref. Ent. add. -> A_v
+27  AT    FC17        TI6         ; "RJ" inst. to execute Preface -> 7th line seg. lab. blk.
+30  SP    TI5         17          ; # lines partial blk. seg. + Preface -> A_u
+31  ZJ    CX32        CX34        ; # lines partial blk. seg. + Preface = zero?
+32  SA    TS5         0           ; Address of line following preface -> A_v
+33  ST    TI5         TI5         ; # lines partial blk. seg. + pref. in "u" and H.S.S. part. blk. in "v" -> 6th line
+34  TP    TI4         TS2         ; # full blks. seg. + pref. -> temp. in codeword position
+35  RP    10160       CY          ; Z's -> lines 9-120 of segment label blk.
+36  TP    TL          TI10
+CA CX37
+
+IA CY
+0   SP    TI3         25          ; # blks. in pref. (term.) -> A in codeword position
+1   AT    TC15        TS          ; Codeword to read Termination from tape -> Temp.
+2   AT    FC7         TH3         ; Adv. by 1 to include Op. File III end entry blk.
+3   RJ    TH2         TH          ; Read Preface and/or Op. File III end entry blk. -> File image
+4   TP    FA          A           ; 1st word File image -> A
+5   EJ    TL3         CY7         ; 1st word = END delta OF? (i.e. tape positioned properly)
+6   MJ    0           BR12        ; Alarm # 10
+7   RA    TS7         FC15        ; Add 30000 to # lines in Preface -> A_u
+10  TU    A           CY13        ; Preset "u" of repeat
+11  RA    TS12        RC35        ; # lines stmts. and rtns + 2 + drum add. init. stmt. = drum add. Preface
+12  TV    A           CY14        ; Preset drum add. for Preface
+13  RP    30000       CY15
+14  TP    FA170       30000       ; Preface -> Drum image
+15  RP    30170       CY17
+16  TP    TI          DI          ; Segment label block -> drum image
+17  RA    TS1         FC2         ; Adv. # lines segment by 170_8 to count label blk.
+20  TU    RC11        CY26
+21  SP    LV5         0           ; # lines in buffer (tape image + file image) -> A_v
+22  TJ    TS1         CZ17        ; # lines segment remaining > full buffer load?
+23  SP    TS1         17
+24  AT    RC7         CY25        ; Form jn of repeat -> NI
+25  RP    30000       CY27
+26  TP    30000       TI          ; Segment + seg. label blk. -> buffer
+27  TP    MC          Q           ; "u" mask -> Q
+30  QT    DI5         Q           ; # lines partial blk. seg. + Pref. -> Q_u and A_u
+31  ZJ    CY32        CZ1         ; # lines partial blk. seg. + Pref. = zero?
+32  TP    RC10        A           ; Form "RP" to fill rest of partial blk. with Z's
+33  ST    Q           CY36
+34  TV    RC3         CY37        ; Preset "v" of "TP" to initial add. tape image
+35  RA    CY37        TS1         ; Adv. by # lines segment + label -> Add. for Z's in partial blk.
+36  RP    30000       CZ
+37  TP    TL          30000       ; Z's -> fill remainder partial block
+CA CY40
+
+IA CZ
+0   RA    TS2         FC7         ; Adv. # full blks. seg. + Pref. by 1 to count partial block
+1   RA    TS2         FC7         ; Adv. # full blks. seg. + Pref. by 1 to count seg. label block
+2   AT    TC24        TH3         ; Codeword -> tape handler
+3   RJ    PC          PC1         ; Adv. and check count of blks. on Binary program tape
+4   RJ    TH2         TH          ; Write remainder (or all) of segment on Binary program tape
+5   TP    TS          Q
+6   TP    Q           TH3         ; Codeword -> tape
+7   QT    FC21        TS          ; # blks. Termination -> A and temp. in codeword position
+10  ZJ    CZ11        CZ16        ; # blks. Termination = zero?
+11  RJ    PC          PC1         ; Adv. and check count of blks. on Binary program tape
+12  RJ    TH2         TH          ; Read Termination from servo 5 -> File image
+13  SP    TS          0           ; # blks. Termination -> A
+14  AT    TC25        TH3         ; Codeword -> Tape Handler
+15  RJ    TH2         TH          ; Write Termination on Binary Program Tape
+16  MJ    0           CL          ; -> Process next segment
+17  TU    CY26        CZ21        ; Preset drum image add. of next buffer load
+20  RP    BL30000     CZ22        ; Full buffer load of segment from drum image -> buffer
+21  TP    30000       TI
+22  RA    CY26        LV10        ; Adv. drum image add. by # lines full buffer load
+23  TP    TC26        TH3         ; Codeword to write full buffer load -> Tape Handler
+24  RJ    PC          PC1         ; Adv. and check count of blks. on Binary program tape
+25  RJ    TH2         TH          ; Write full buffer load on Binary program tape
+26  RS    TS1         LV5         ; Decrease # lines segment remaining by # lines full buffer
+27  RS    TS2         LV6         ; Decrease # full blocks seg. + Pref. by # blocks in buffer
+30  MJ    0           CY21
+CA CZ31
+
+IA DA
+0   TP    TC13        TH3         ; Rewind library tape (servo #2)
+1   RJ    TH2         TH
+2   TP    TC16        TH3         ; Rewind corrected problem tape (servo #5)
+3   RJ    TH2         TH
+4   RP    10360       DA6         ; 2 blks. of Z's -> buffer
+5   TP    TL          TI
+6   TP    TC27        TH3         ; Write 2 blks. of Z's on Binary program tape
+7   RJ    TH2         TH
+10  TP    TC30        TH3         ; Rewind Binary program tape (servo #3 or 6)
+11  RJ    TH2         TH
+12  RS    TC2         TC3         ; # blks. fixed library advanced - total # blks. fixed library
+13  SS    TC          0
+14  ZJ    DA15        CK          ; (A) = Zero? Yes => servo 1 positioned at listing phase setup blk.
+15  SJ    DA16        DA20
+16  TN    A           A           ; # blks. to move forward -> A
+17  TP    TC1         TC3         ; Replace move backward codeword by move fwd. CW
+20  AT    TC3         TH3         ; Move forward or backward codeword -> G.T.H.
+21  RJ    TH2         TH          ; Position servo 1 at beginning listing phase setup block
+22  MJ    0           CK
+CA DA23
+
+# Subroutine to Count Blocks of Library (Fixed or Standard) Processed (PX 1790 Vol. III, p. 1725)
+IA LC
+0   MJ    0           30000
+1   MJ    0           30000       ; Switch F
+2   TP    TH3         Q           ; Tape handler codeword -> Q
+3   QT    FC21        A           ; # blks. current routine to be read or moved
+4   0     30000       30000       ; Add # blks. to move backward codeword for current tape
+5   RJ    TH2         TH          ; -> tape handler
+6   MJ    0           LC
+CA LC7
+
+# Subroutine to Count Blocks on Object (Binary) Program Tape (PX 1790 Vol. III, p. 1726)
+IA PC
+0   MJ    0           30000
+1   TP    TH3         Q           ; Switch I: Tape handler codeword -> Q
+2   QT    FC16        A           ; # blks. to be written on Binary prog. tape -> A
+3   AT    TS13        TS13        ; Adv. count of blks. Binary prog. tape by # blks. to be written
+4   TJ    LV11        PC          ; Limit # blks. > current # blks. Binary program tape
+5   TP    TO          UP3         ; Parameter -> Uniprint
+6   RJ    UP2         UP          ; Print warning
+7   TP    PC10        PC1
+10  MJ    0           PC
+CA PC11
+
+# Input Routine (PX 1790 Vol. III, p. 1727)
+IA IR
+0   MJ    0           30000
+1   SP    LV7         0
+2   TJ    TS2         IR7         ; # blks. prelude and routine remaining to be read > # blks. tape image?
+3   SP    TS2         0
+4   AT    TS16        TH3         ; Codeword to read [n] blks. current routine tape -> tape handler
+5   RJ    LC          LC1         ; Read remaining blks. current routine -> image
+6   MJ    0           IR12
+7   TP    TS20        TH3         ; Codeword to read full image load current routine -> tape image
+10  RJ    LC          LC1         ; Read full image load current routine -> tape image
+11  RS    TS2         LV7
+12  TP    LV1         LV2         ; Set current image limit -> # lines full image load
+13  MJ    0           IR
+CA IR14
+
+# Subroutine to Build Sentence Number List (PX 1790 Vol. III, p. 1728)
+IA NR
+0   MJ    0           30000
+1   SP    TS26        0           ; Library routine callword -> A
+2   LT    22          Q
+3   QT    FC4         A
+4   AT    RC12        Q           ; Add. for lib. rtn. name in lib. list in core -> Q_v
+5   SP    A           17          ; Add. for lib. rtn. name in lib. list in core -> A_u
+6   TU    A           NR10
+7   TP    TI5         A           ; XS3 library rtn name -> A
+10  EJ    30000       NR          ; Name in list?
+11  TV    Q           NR12
+12  TP    A           30000       ; XS3 library name -> library list in core
+13  IJ    TS14        NR          ; Names of all library routines for problem in list?
+14  TV    RC36        CT12        ; Set switch G -> G2 to by-pass sent. no. routine
+15  RP    31000       NR          ; Library list in core -> sentence no. list on drum
+16  TP    LL          ND3100
+17  TJ    FC24        NR30        ; 23000 > CW? Yes => pseudo Op. sentence
+20  TJ    FC25        NR32        ; 25000 > CW? Yes => subs. var. equation
+21  TJ    FC26        NR34        ; 26000 > CW? Yes => non-subs. var. equation
+22  TJ    FC27        NR30        ; 30000 > CW? Yes => statement of main program
+23  LT    17          Q           ; No => Pseudo Op.
+24  QT    FC22        A
+25  AT    RC16        NR26        ; Form add. for pseudo op. sent. no.
+26  00    30000       30000       ; XS3 sent. no. for pseudo Op -> sent. no. list on drum
+27  MJ    0           NR
+30  TP    RC13        A           ; Base add. for 22---, 26---, or 27--- CW
+31  MJ    0           NR35
+32  TP    RC14        A           ; Base add. for 24--- CW
+33  MJ    0           NR35
+34  TP    RC15        A           ; Base add. for 25--- CW
+35  LQ    Q           25          ; CW -> Q_v
+36  QA    FC4         NR37        ; Form add. for sent. no.
+37  0     30000       30000       ; XS3 sent. no. -> list
+40  MJ    0           NR
+CA NR41
+
+# Routine to Calculate Block Count from Line Count (PX 1790 Vol. III, p. 1729)
+IA BC
+0   MJ    0           30000
+1   TJ    FC6         BC6         ; 551_8 > # lines to be converted? (i.e. # blks. < 4?)
+2   DV    FC2         Q           ; # lines / 170_8 = # full blks. -> Q
+3   ZJ    BC4         BC13        ; Is there partial block?
+4   RA    Q           FC3         ; Adv. count of # blks. by 1 to count partial blk.
+5   MJ    0           BC
+6   TP    FC          Q           ; Zero -> Q
+7   TN    A           TS24        ; Complement of # lines to be converted -> temp.
+10  RA    Q           FC3         ; Adv. count of blks. by 1 in "v"
+11  RA    TS24        FC2         ; Adv. complement of # of lines by 170_8
+12  SJ    BC10        BC13        ; All blks. counted?
+13  TP    Q           A           ; # full blks. -> A_v
+14  MJ    0           BC
+CA BC15
+
+# Fixed Constants (PX 1790 Vol. III, p. 1730)
+IA FC
+0   0     0           0
+1   0     20000       0
+2   0     0           170
+3   0     0           1
+4   0     0           777
+5   0     0           77777
+6   0     0           551
+7   0     100         0
+10  0     0           7
+11  0     0           3
+12  10    0           0
+13  0     1           0
+14  0     0           30000
+15  0     30000       0
+16  0     7700        0
+17  37    0           0
+20  0     0           2
+21  07    77700       0
+22  0     0           77
+23  0     50000       0
+24  0     23000       0
+25  0     25000       0
+26  0     26000       0
+27  0     30000       0
+30  0     3000        0
+31  0     0           300
+CA FC32
+
+# Relative Constants (PX 1790 Vol. III, p. 1731)
+IA RC
+0   0     0           DI
+1   RP    30000       CU33        ; DI in "v"
+2   TP    TI          Q
+3   TP    MI          TI
+4   RP    30000       CV22
+5   RP    30000       CV27
+6   RP    30000       CR27
+7   RP    30000       CY27
+10  RP    10170       CZ
+11  0     DI          0
+12  0     0           LL          ; Initial address lib. name list in core
+13  TP    TI5         ND
+14  TP    TI5         ND1000
+15  TP    TI5         ND2000
+16  TP    TI5         ND3000
+17  0     0           DI170       ; Chged. by program to drum add. for seg. - H.S.S. add. for run. seg.
+20  0     0           LC5
+21  0     0           LC2
+22  AT    TC2         TC2
+23  AT    TS23        TS23
+24  0     0           CT          ; D2 in "v"
+25  0     0           CR7
+26  0     0           CN          ; A1
+27  0     0           CN12        ; A2
+30  0     0           CP          ; B1
+31  0     0           CP21        ; B2
+32  0     0           CR27        ; E1
+33  0     0           CW21        ; E2
+34  TP    TI6         Q
+35  0     0           DI170       ; Segment image address for first statement of segment
+36  0     0           CT13
+CA RC37
+
+# Tape Handler Codewords (PX 1790 Vol. III, p. 1732)
+IA TC
+0   00    01700       0           ; # blocks of fixed library
+1   30    00001       0           ; Move forward [n] blocks servo 1
+2   40    00001       0           ; Move backward codeword with count of fixed library advanced
+3   40    00001       0           ; Move backward [n] blks servo 1
+4   50    00101       TI          ; Read forward 1 blk servo 1
+5   50    00001       TI          ; Read forward n blks servo 1
+6   30    00002       0           ; Move forward n blks servo 2
+7   40    00002       0           ; Move backward n blks servo 2
+10  50    00102       TI          ; Read forward 1 blk servo 2
+11  50    00202       TI          ; Read forward 2 blks servo 2
+12  50    00002       TI          ; Read forward n blks servo 2
+13  10    00002       0           ; Rewind servo 2
+14  50    00105       FA          ; Read forward 1 blk servo 5
+15  50    00005       FA          ; Read forward n blks servo 5
+16  10    00005       0           ; Rewind servo 5
+17  30    00004       0           ; Move forward [n] blks servo 4 or 7
+20  50    00104       TI          ; Read forward 1 blk servo 4 or 7
+21  50    00304       TI          ; Read forward 3 blks servo 4 or 7
+22  50    00004       TI          ; Read forward n blks servo 4 or 7
+23  10    00004       0           ; Rewind servo 4 or 7
+24  71    00003       TI          ; Write [n] blks servo 3 or 6
+25  71    00003       FA          ; Write [n] blks servo 3 or 6
+26  71    00003       TI          ; Write full buffer servo 3 or 6
+27  71    00203       TI          ; Write 2 blks servo 3 or 6
+30  10    00003       0           ; Rewind servo 3 or 6
+CA TC31
+
+# Tape Labels (PX 1790 Vol. III, p. 1733)
+IA TL
+0   74    74747       47474       ; Z Z Z Z Z Z
+1   31    34463       00106       ; F I L E delta 3
+2   01    65672       55451       ; delta S U B R O
+3   30    50270       15131       ; E N D delta O F
+4   01    01463       42501       ; delta delta L I B delta
+5   65    30324       73050       ; S E G M E N
+6   66    01010       10101       ; T delta delta delta delta delta
+CA TL7
+
+# Typeout (PX 1790 Vol. III, p. 1734)
+IA TO
+0   0     TO1         22
+1   71    24545       03450       ; W A R N I N
+2   32    21010       15125       ; G , delta delta O B
+3   44    30266       60152       ; J E C T delta P
+4   54    51325       42447       ; R O G R A M
+5   01    51500       16530       ; delta O N delta S E
+6   54    70510       10601       ; R V O delta 3 delta
+7   71    34464       60130       ; W I L L delta E
+10  72    26303       02701       ; X C E E D delta
+11  05    10030       30125       ; 2 5 0 0 delta B
+12  46    51264       56522       ; L O C K S .
+13  01    01246       66630       ; delta delta A T T E
+14  47    52660       12530       ; M P T delta B E
+15  34    50320       14724       ; I N G delta M A
+16  27    30016       65101       ; D E delta T O delta
+17  26    51506       63450       ; C O N T I N
+20  67    30012       65147       ; U E delta C O M
+21  52    34462       46634       ; P I L A T I
+22  51    50227       77777       ; O N . 77 77 77
+CA TO23
+
+# Limiting Values (PX 1790 Vol. III, p. 1735)
+IA LV
+0   TP    TI170       Q           ; Limit for 1 blk image load
+1   TP    II          Q           ; Limit for full image load II = TI + IL
+2   TP    30000       Q           ; Limit for current image load
+3   0     0           IL
+4   0     0           FL
+5   0     0           BL
+6   0     BB          0           ; Shift to codeword position - # blks in buffer
+7   0     IB          0           ; Shift to codeword position - # blks tape image
+10  0     BL          0           ; # lines in buffer
+11  0     PB          0           ; Limit # blks. Binary prog. tape (2501_10) in codeword position
+CA LV12
+
+# Address Modification Control Subroutine (PX 1790 Vol. III, p. 1736)
+IA MR
+0   MJ    0           30000
+1   TP    Q           MI          ; Word to be modified -> Output line
+2   QT    MC13        MI6         ; Oper. code of word to be modified -> temp.
+3   TP    MI6         A           ; Oper. code of word to be modified -> A
+4   RP    20011       MR6         ; Op. code = 17, 22, 45, 56, 61, 63, 75, 76, or 77 => only "v"
+5   EJ    MC3         MR17
+6   EJ    MC22        MR          ; Oper. code = 05? Neither address to be modified
+7   EJ    MC23        MR          ; Oper. code = 14?
+10  EJ    MC24        MR          ; Oper. code = 57?
+11  TP    MI          Q           ; "u" of word to be modified -> "u" of Q
+12  RJ    MS          MS1         ; Modify "u" address (result in "u" of A)
+13  TU    A           MI          ; Modified "u" address -> output line
+14  TP    MI6         A           ; Oper. code of word to be modified -> A
+15  RP    20006       MR17        ; Op. code = 31, 32, 33, 34, 54, or 55 => only "u"
+16  EJ    MC14        MR
+17  SP    MI          17          ; "v" of word to be modified -> "u" of A
+20  TP    A           Q           ; "v" of word to be modified -> "u" of Q
+21  RJ    MS          MS1         ; Modify "v" address (result in "u" of A)
+22  LT    25          Q           ; Modified "v" add. -> "v" of Q
+23  TV    Q           MI          ; Modified "v" add. -> "v" of output
+24  MJ    0           MR
+CA MR25
+
+# Modify Address Subroutine (PX 1790 Vol. III, pp. 1737-1739)
+IA MS
+0   MJ    0           30000
+1   QT    MC          A           ; Address to be modified -> A_u with "op." and "v" = zero
+2   RP    30024       MU2         ; No => 77--- CW.
+3   TJ    MD          MS4         ; Search list to determine modification required
+4   MJ    0           MS          ; No modification; address < 1000_8 -> EXIT
+5   MJ    0           MT          ; Address relative to 1000_8 (i.e. 1000_8 <= address <= 7777_8)
+6   MJ    0           MT3         ; 10--- CW ; relative constant
+7   MJ    0           MS          ; No modification; 11000_8 <= address <= 17777_8 -> EXIT
+10  MJ    0           MT6         ; 20--- CW; fixed constant
+11  MJ    0           MS          ; No modification; 21000_8 <= address <= 21777_8 -> EXIT
+12  MJ    0           MU2         ; 22---, 23---, 24---, 25---, 26---, or 27--- CW
+13  MJ    0           MS          ; No modification; 30000_8 <= address <= 37777_8 -> EXIT
+14  MJ    0           MU2         ; 4----, or 5---- CW.
+15  MJ    0           MT11        ; 60--- CW; fixed temporary
+16  MJ    0           MT14        ; 61--- CW
+17  MJ    0           MT20        ; 62--- CW
+20  MJ    0           MT14        ; 63--- CW
+21  MJ    0           MT24        ; 64---, 65---, or 66--- CW
+22  MJ    0           MT30        ; 67--- CW
+23  MJ    0           MT34        ; 70--- CW
+24  MJ    0           MU          ; 71--- CW
+25  MJ    0           MS          ; No modification; 72000_8 <= address <= 74777_8 -> EXIT
+26  MJ    0           MT20        ; 75--- CW
+27  MJ    0           MT14        ; 76--- CW
+CA MS30
+
+IA MT
+0   SS    MD          0           ; Address relative 1000_8 - 1000_8 = rel. loc. in rtn. -> A_u
+1   SA    MI1         0           ; Rel. loc. in rtn. + base running add. of rtn. = abs. add. -> A_u
+2   MJ    0           MS
+3   SS    MD1         0           ; 10--- CW - 10000_8 = rel. loc. in rel. const. reg. -> A_u
+4   SA    MI2         0           ; Rel. loc. + base running add. rel. const. reg. = abs. add. -> A_u
+5   MJ    0           MS
+6   SS    MD3         0           ; 20--- CW - 20000_8 = rel. loc. in fixed const. reg. -> A_u
+7   SA    MI3         0           ; Rel. loc. + base running add. fixed const. reg. = abs. add. -> A_u
+10  MJ    0           MS
+11  SS    MD10        0           ; 60--- CW - 60000_8 = rel. loc. in fixed temp. reg. -> A_u
+12  SA    MI4         0           ; Rel. loc. + base running add. fixed temp. reg. = abs. add. -> A_u
+13  MJ    0           MS
+14  TP    MC1         Q           ; Mask (2 digits of "u") -> Q
+15  QT    A           A           ; Rel. loc. in pseudo Op. input reg. -> A_u
+16  SA    MC26        0           ; Rel. loc. + base running add. pseudo Op. input reg. = abs. add. -> A_u
+17  MJ    0           MS
+20  TP    MC1         Q           ; Mask (2 digits of "u") -> Q
+21  QT    A           A           ; Rel. loc. in function input region -> A_u
+22  SA    MC25        0           ; Rel. loc. + base running add. function input reg. = abs. add. -> A_u
+23  MJ    0           MS
+24  TP    MC2         Q           ; Mask (3 digits of "u") -> Q
+25  QT    A           A           ; Rel. loc. in non-subs. var. region -> A_u
+26  SA    7           0           ; Rel. loc. + base running add. non-subs. var. region = abs. add. -> A_u
+27  MJ    0           MS
+30  ST    MD15        Q           ; 67--- CW - 67000_8 = rel. loc. in constant pool -> Q_u
+31  SP    10          17          ; Base running add. constant pool -> A_u
+32  SA    Q           0           ; Rel. loc. + base running add. constant pool = abs. add. -> A_u
+33  MJ    0           MS
+34  SS    MD16        0           ; 70--- CW - 70000_8 = rel. loc. in working temporary region -> A_u
+35  SA    MI5         0           ; Rel. loc. + base running add. working temp. reg. = abs. add. -> A_u
+36  MJ    0           MS
+CA MT37
+
+IA MU
+0   SS    MD16        0           ; 71--- CW - 70000_8 = abs. add. -> A_u
+1   MJ    0           MS
+2   RP    30000       BR13        ; No => alarm 11
+3   EJ    FA          MU4         ; Callword in Op. File III
+4   SN    Q           17          ; - jn + r -> A_u
+5   SA    MU2         0           ; + r -> A_u
+6   SA    MU3         0           ; Address of word following callword in Op. File III -> A_u
+7   TU    A           MU10
+10  TP    30000       A           ; Word following callword in Op. File III -> A
+11  TJ    MC23        MU14        ; (A) = IP (14) command (i.e. flagged cross reference)?
+12  TP    A           MI          ; IP (14) instruction to reference other segment -> output
+13  MJ    0           MR          ; Exit from add. modification routine
+14  SP    A           17          ; H.S.S. running add. for referenced routine -> A_u
+15  MJ    0           MS          ; Exit
+CA MU16
+
+# Modification Constants (PX 1790 Vol. III, p. 1741)
+IA MC
+0   0     77777       0
+1   0     77          0
+2   0     777         0
+3   17    0           0
+4   22    0           0
+5   45    0           0
+6   56    0           0
+7   61    0           0
+10  63    0           0
+11  75    0           0
+12  76    0           0
+13  77    0           0
+14  31    0           0
+15  32    0           0
+16  33    0           0
+17  34    0           0
+20  54    0           0
+21  55    0           0
+22  05    0           0
+23  14    0           0
+24  57    0           0
+25  0     FI          0           ; Base add. function input region == init. add. term. buffer
+26  0     PI          0           ; Base add. pseudo Op. input region == 13_10th add. term. buffer
+CA MC27
+
+IA MD
+0   0     1000        0
+1   0     10000       0
+2   0     11000       0
+3   0     20000       0
+4   0     21000       0
+5   0     22000       0
+6   0     30000       0
+7   0     40000       0
+10  0     60000       0
+11  0     61000       0
+12  0     62000       0
+13  0     63000       0
+14  0     64000       0
+15  0     67000       0
+16  0     70000       0
+17  0     71000       0
+20  0     72000       0
+21  0     75000       0
+22  0     76000       0
+23  0     77000       0
+CA MD24
+
+# Temporary Storage Region (TS) (PX 1790 Vol. III, p. 1744)
+IA TS
+0   0     0           30000
+1   0     0           30000
+2   0     0           0
+3   0     30000       30000
+4   0     0           30000
+5   0     0           30000
+6   0     0           30000
+7   0     30000       0
+10  0     30000       0
+11  0     0           30000
+12  0     0           30000
+13  0     0           0
+14  0     0           30000
+15  0     0           30000
+16  50    00004       TI          ; Codeword to read [n] blks. current tape
+17  50    00104       TI          ; Codeword to read 1 blk. current tape
+20  50    00404       TI          ; Codeword to read full image load current tape
+21  30    00004       0           ; Codeword to move forward [n] blks. current tape
+22  0     0           0
+23  0     0           0
+24  0     0           0
+25  0     0           0
+26  0     0           0
+CA TS27
+END.

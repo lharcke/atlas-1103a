@@ -43,6 +43,13 @@ Remington Rand / ERA 1103A system software listings:
   examples/use/eq_gen1_1103a.use       1961 UNICODE Pass II Equation Generator No. 1 (PX 1790 Vol. III, pp. 1193-1229)
   examples/use/eq_gen2_1103a.use       1961 UNICODE Pass II Equation Generator No. 2 (PX 1790 Vol. III, pp. 1297-1351)
   examples/use/eq_gen3_1103a.use       1961 UNICODE Pass II Equation Generator No. 3 (PX 1790 Vol. III, pp. 1403-1457)
+  examples/use/seg_setup_1103a.use     1961 UNICODE Pass III Setup Segmentation Phase (PX 1790 Vol. III, pp. 1511-1516)
+  examples/use/seg1_1103a.use          1961 UNICODE Pass III Segmentation Phase Part 1 (PX 1790 Vol. III, pp. 1517-1542)
+  examples/use/seg2_1103a.use          1961 UNICODE Pass III Segmentation Phase Part 2 (PX 1790 Vol. III, pp. 1543-1581)
+  examples/use/alloc_setup_1103a.use   1961 UNICODE Pass III Setup Allocation Phase (PX 1790 Vol. III, pp. 1582-1585)
+  examples/use/alloc_1103a.use         1961 UNICODE Pass III Storage Allocation Phase (PX 1790 Vol. III, pp. 1586-1604)
+  examples/use/proc_setup_1103a.use    1961 UNICODE Pass IV Setup Processing Phase (PX 1790 Vol. III, pp. 1665-1668)
+  examples/use/proc_1103a.use          1961 UNICODE Pass IV Processing & Address Modification (PX 1790 Vol. III, pp. 1669-1745)
   examples/sys/md               Drum 4 multi-unit Uniservo bootstrap image
   examples/sys/lib.aws          Pre-built system library tape (BOSS / SLAP)
 
@@ -75,7 +82,10 @@ stpaulasm (or convert to 80-column SLAP/USE via tools/use2uasm.py).
 See Makefile targets test-unicode-th through test-unicode-pseudoop for
 individual module checks, test-unicode-pass1 (run_pass1_test.py) for
 Pass I compilation (u5.tap -> u3.tap), and test-unicode-pass2
-(run_pass2_test.py) for end-to-end Pass I -> Pass II compilation.
+(run_pass2_test.py) for Pass I -> Pass II compilation, and
+test-unicode-pass34 (run_pass34_test.py) for end-to-end 4-pass compilation
+(Pass I -> Pass II -> Pass III Segmentation & Allocation -> Pass IV Processing)
+plus live 1103A Object Program execution via obj_loader_1103a.use.
 
 Pass I Memory Map & Regional Alignment Notes (PX 1790 Vol. I & II)
 -----------------------------------------------------------------
@@ -165,3 +175,27 @@ were corrected for exact 1103A execution:
   and u-address at SI1 (05134).
 - stop_gen_1103a.use (Vol. II pp. 1170-1172): assigned IA PG (2702), IA RL
   (3017), and IA CN (3024) to their declared regional origins.
+
+Pass III & IV Compilation and Execution Notes (PX 1790 Vol. III)
+----------------------------------------------------------------
+Pass III and Pass IV (make test-unicode-pass34 / run_pass34_test.py) complete
+the full 4-pass compilation pipeline from Excess-Three UNICODE source code on
+Servo 5 (START ., X = 1.5 ., Y = X + 2.0 ., END .) to executable 1103A
+floating-point machine code:
+- Pass III Part 1 (seg_setup_1103a.use, seg1_1103a.use, seg2_1103a.use):
+  Reads Op File I and List 1 from Servo 5, partitions the program into
+  memory-sized segments, writes Op File II (FILE TWO, TWO A, TWO B) onto
+  Servo 3 (u3.tap), and rewinds Servo 1 before returning to ZA10 (77010).
+- Pass III Part 2 (alloc_setup_1103a.use, alloc_1103a.use):
+  Reads Op File II from Servo 3, allocates high-speed core storage (01000 for
+  Segment 1 code; 07774-07777 for variables X, Y and constants 1.5, 2.0) with
+  drum limit LD (02242) = 00 46202 00000 and tape limit TL (02243) =
+  00 04704 00000 (2500 blocks), and writes Op File III (FILE 3) onto Servo 5.
+- Pass IV (proc_setup_1103a.use, proc_1103a.use):
+  Reads Op File III from Servo 5, resolves relative addresses and callwords
+  into absolute 1103A instructions (TP 07776 07774, FA 07774 07777,
+  TP Q 07775), and writes the relocated Object Program onto Servo 3.
+- Live Object Program Execution (obj_loader_1103a.use):
+  Loads the compiled Segment 1 image and Constant Pool into core at 77300
+  and executes on the 1103A CPU/FPU, producing X = 1.5 (20 16000 00000 octal)
+  at 07774 and Y = 3.5 (20 27000 00001 octal) at 07775.

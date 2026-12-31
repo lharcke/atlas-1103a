@@ -1,0 +1,35 @@
+# 1961 UNICODE Pass IV Processor Setup Block (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section VI, p. 1677
+
+RE TH21
+RE UP421
+RE CK653
+RE PS7230
+
+IA PS
+0   TP    15          6           ; Modified Dimension List length to fixed location 00006.
+1   TP    PS26        TH3         ; Parameter to Tape Handler
+2   RJ    TH2         TH          ; Read Processor from Unicode System Tape to core.
+3   TP    5           Q           ; Library indicators -> Q.
+4   QJ    PS5         PS5         ; Ignore Fixed Library indicator.
+5   QJ    PS6         PS10        ; Is Standard Library required?
+6   TP    PS27        TH3         ; Yes; parameter to Tape Handler.
+7   RJ    TH2         TH          ; Move Library Tape backward one block.
+10  TP    PS13        UP3         ; Parameter to Uniprint routine
+11  RJ    UP2         UP          ; Type: PASS IV. PROCESSING AND ADDRESS MODIFICATION.
+12  MJ    0           CK1         ; Jump to Processor.
+13  00    PS14        12          ; Parameter for typeout.
+14  01    01010       10101       ; delta delta delta delta delta delta
+15  52    24656       50134       ; P A S S delta I
+16  70    22010       10101       ; V . delta delta delta delta
+17  01    52545       12630       ; delta P R O C E
+20  65    65345       03201       ; S S I N G delta
+21  24    50270       12427       ; A N D delta A D
+22  27    54306       56501       ; D R E S S delta
+23  47    51273       43134       ; M O D I F I
+24  26    24663       45150       ; C A T I O N
+25  22    77777       77777       ; . 77 77 77 77 77
+26  50    00601       CK          ; Parameter to read forward 6 blocks from Uniservo 1
+27  40    00102       0           ; Parameter to move backward 1 block on Uniservo 2
+CA PS30
+END.

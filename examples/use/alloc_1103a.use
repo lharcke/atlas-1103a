@@ -1,0 +1,919 @@
+# 1961 UNICODE Pass III Allocation Phase (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section V.2.b, pp. 1582-1604
+
+# Subroutines & Shared Regions (PX 1790 Vol. III p. 1582)
+RE GT21
+RE UP421
+RE BR537
+RE BQ632
+
+# Allocation Regions (PX 1790 Vol. III p. 1582)
+RE CA674
+RE CB763
+RE CC1020
+RE CD1056
+RE CE1120
+RE CF1175
+RE CG1237
+RE CH1266
+RE CI1321
+RE CJ1355
+RE CK1407
+RE CL1435
+RE CM1450
+RE CN1505
+RE CP1522
+RE BK1545
+RE CQ1557
+RE CR1645
+RE CS1707
+RE CT1742
+RE ZZ1760
+RE ZY2144
+RE ZW2174
+RE CO2213
+RE CX2255
+RE CZ2323
+
+# Fixed Addresses & Limits (PX 1790 Vol. III p. 1582)
+RE FA3142
+RE ZA3142
+RE ZB2545
+RE ZC42102
+RE ZD2644
+RE LD2242
+RE TL2243
+RE TI2355
+RE CU6
+RE ZF7000
+RE ZG7400
+RE ZX76000
+RE BS76017
+RE ZE7230
+
+# Allocation (PX 1790 Vol. III, pp. 1583-1584)
+IA CA
+0   MJ    0           CO          ; Read in Tape label (1st Bk) i.e., 'FILE delta delta TWO delta delta delta'
+1   RJ    GT2         GT
+2   TP    TI24        A
+3   EJ    ZZ43        CA5
+4   MJ    0           BR10        ; Test for proper label of Tape #3 (1st Bk)
+5   TP    TI25        A
+6   EJ    ZZ44        CA10
+7   MJ    0           BR10
+10  TP    ZZ          CA66        ; Set connector A to A1
+11  TP    ZZ25        ZZ103       ; Segment #1 -> K
+12  TP    ZZ31        ZZ107       ; 0 -> M (word count Directory 4)
+13  TP    ZZ31        ZZ62        ; 0 -> Temp 1 (# lines rtne. for current C/W)
+14  TP    ZZ16        ZZ106       ; MDAF3 -> G (fixed drum address Op File III)
+15  TP    ZZ17        ZZ72        ; Set Dir. 4 & Dir. 3 to fixed address
+16  TP    ZZ20        ZZ71
+17  TP    ZZ31        ZZ105       ; 0 -> C (C_u = count of segments)
+20  TP    ZZ52        GT3         ; Read in next block into TI
+21  RJ    GT2         GT
+22  TP    TI          A           ; First word -> A
+23  EJ    ZZ45        CA32        ; Test for 'TWO delta A delta' -> CONN 38
+24  EJ    ZZ46        CA51        ; Test for 'TWO delta B delta' -> CONN 40
+25  EJ    ZZ51        CA27        ; Test for 'ZZZZZZ'
+26  MJ    0           BR10
+27  TP    TI24        A           ; 21st word to A
+30  EJ    ZZ51        CA65        ; Test for 'ZZZZZZ' -> CONN 42
+31  MJ    0           BR10
+32  TP    TI2         ZZ110       ; Length this segment IIa -> L
+33  TP    TI4         ZZ113       ; Start to build D for this segment
+34  TP    TI4         ZA2         ; 5th & 6th words saved for Op File III
+35  TP    TI5         ZA3
+36  TP    TI5         ZZ112       ; -> R = next address to assign to rtnes.
+37  TV    ZZ21        ZZ102       ; Set up LOC2A address in code word for GTH
+40  SP    ZZ21        17          ; Set up "test word" address
+41  TU    A           CA44
+42  TP    ZZ102       GT3         ; Read in next block into IIa area
+43  RJ    GT2         GT
+44  TP    30000       A           ; Test first word for END delta OF (CA20 = 1)
+45  EJ    ZZ47        CA20
+46  RA    ZZ102       ZZ30        ; GENCOD + 120 -> GENCOD
+47  RA    CA44        ZZ27        ; Test word address + 120 -> Test word address
+50  MJ    0           CA42        ; Jump to read next block (CONN 39)
+51  RA    ZZ102       ZZ30        ; GENCOD + 120 -> GENCOD
+52  TP    TI2         ZZ111       ; Length IIb this segment -> l
+53  TV    ZZ22        ZZ102       ; TV LOC2B GENCOD
+54  SP    ZZ22        17          ; Set up address for test of END delta OF for Op File IIb
+55  TU    A           CA60
+56  TP    ZZ102       GT3         ; Read 1 block into IIb area
+57  RJ    GT2         GT
+60  TP    30000       A           ; Test word for END delta OF -> CONN A
+61  EJ    ZZ47        CA66
+62  RA    ZZ102       ZZ30        ; GENCOD + 120 -> GENCOD
+63  RA    CA60        ZZ27        ; Test word address + 120 -> Test word address
+64  MJ    0           CA56        ; Jump to read next block
+65  TP    ZZ1         CA66
+66  30    0           0           ; Either MJ CONN A1 or CONN A2
+CA CA67
+
+IA CB
+0   TP    ZZ21        ZZ76        ; Set up AJ & BI this segment: LOC2A -> AJ; LOC2B -> BI
+1   TP    ZZ22        ZZ77
+2   SP    ZZ77        0
+3   AT    ZZ111       ZZ101       ; Form test address to indicate end of Op File IIb list
+4   MJ    0           CB5
+5   RA    ZZ105       ZZ25        ; C + 1 -> C (seg. counter)
+6   SP    ZZ22        17          ; LOC2B -> A_u
+7   TU    A           CB17        ; Set commands with first address of Op File IIb
+10  TU    A           CB33
+11  TU    A           CB12
+12  SP    30000       0           ; Is first word of Op File IIb = 0 ?
+13  ZJ    CB17        CB14
+14  TP    A           ZA4         ; Zeroize 5th and 6th words of Op File IIa
+15  TP    A           ZA5
+16  MJ    0           CC33        ; Jump to 3
+17  TP    30000       ZA4         ; Record first call word of Op File IIb into 5th word of IIa
+20  MJ    0           CB27        ; and first word of Directory 4
+21  TP    ZZ41        ZA5         ; Flag -> next word of Op File IIa
+22  SP    ZZ103       6           ; Insert segment # in second word of Directory 4
+23  TP    A           30000
+24  RA    ZZ72        ZZ32        ; Dir. 4 + 2 -> Dir. 4 (next loc.)
+25  RA    ZZ107       ZZ26        ; M + 1 -> M (count of items in Directory 4)
+26  MJ    0           CC33        ; Jump to 3
+27  SP    ZZ72        0           ; Dir. 4 -> V
+30  TV    A           CB33
+31  SA    ZZ26        0
+32  TV    A           CB23
+33  TP    30000       30000
+34  MJ    0           CB21
+CA CB35
+
+IA CC
+0   SP    ZZ110       17          ; Set n of RP to L; j = 2.
+1   SA    ZZ135       0
+2   TU    A           CC6
+3   SP    ZZ77        17          ; Pick up "u" portion of BI in A
+4   TU    A           CC5
+5   SP    30000       0
+6   RP    30000       CC10        ; Test Op File IIa for CW from Op File IIb
+7   EJ    ZA4         CC33
+10  TP    A           ZZ115       ; Hold A_R in WS1
+11  SP    ZZ21        0           ; LOC2A -> A; A + L -> A; Setup CC15
+12  SA    ZZ110       0
+13  TV    A           CC15
+14  TV    ZZ72        CC16
+15  TP    ZZ115       30000       ; WS1 -> i.e. store CW in BI at Op F. 2A + L and in Directory 4
+16  TP    ZZ115       30000
+17  SP    CC15        0           ; Setup CC22
+20  SA    ZZ26        0
+21  TV    A           CC22
+22  TP    ZZ41        30000       ; Insert flag at Op. F. 2A + L + 1
+23  SP    CC16        0           ; Set up CC27
+24  SA    ZZ26        0
+25  TV    A           CC27
+26  SP    ZZ103       6           ; Insert K x 2^21 (seg. #) in Directory 4
+27  TP    A           30000
+30  RA    ZZ72        ZZ32        ; Dir. 4 + 2 -> Dir. 4 (next loc. available)
+31  RA    ZZ110       ZZ32        ; L + 2 -> L (length + 2)
+32  RA    ZZ107       ZZ26        ; M + 1 -> M (count of items in Directory 4)
+33  RA    ZZ77        ZZ26        ; BI + 1 -> BI (address next Op File IIb item)
+34  EJ    ZZ101       CD          ; Test for completion of BI test
+35  MJ    0           CC          ; Jump to CONN 2
+CA CC36
+
+IA CD
+0   RA    ZZ112       ZZ26        ; Set R to address following IP command
+1   TP    ZZ2         Q           ; Set up mask V
+2   QT    12          ZZ114       ; Mask 'S' from location (12)_8
+3   RA    ZZ113       ZZ114       ; D + S -> D
+4   SP    ZZ76        0           ; Form test address to indicate end of expanded IIa list
+5   AT    ZZ110       ZZ100
+6   SP    ZZ76        17          ; CW address -> A_u
+7   TU    A           CD16
+10  SA    ZZ25        0           ; 1 in u
+11  TU    A           ZZ115       ; (CW address) + 1 -> (WS1)_u
+12  TU    A           CD15
+13  LT    25          A           ; Shift (CW address) + 1 to A_v
+14  TV    A           CD20
+15  TV    30000       ZZ62        ; # lines in rtne in Temp 1
+16  SP    30000       0           ; CW -> A
+17  LQ    ZZ62        17          ; Shift # lines to u position
+20  TU    ZZ62        30000       ; # lines -> u of second word of item
+21  LT    14          A
+22  EJ    ZZ124       CD25        ; Test "26" CW
+23  EJ    ZZ125       CD25        ; Test "27" CW
+24  MJ    0           CE          ; Jump to 5
+25  SP    ZZ115       0
+26  TU    A           CD27
+27  SP    30000       0
+30  TP    ZZ5         Q           ; Test for flag "14"
+31  QT    A           A
+32  EJ    ZZ41        CE16        ; Jump -> 6
+33  SP    ZZ115       0           ; (CW address) + 1 -> A_u
+34  LT    25          A           ; (CW address) + 1 -> A_v
+35  TV    A           CD36
+36  TV    ZZ114       30000       ; Send S to v portion of 2nd word of item
+37  LQ    ZZ62        25
+40  RA    ZZ114       ZZ62
+41  MJ    0           CE16        ; Jump to 6
+CA CD42
+
+IA CE
+0   EJ    ZZ126       CF          ; Test 77 type CW -> 9
+1   MJ    0           CE10        ; Assume 25, 24, 22, 5, or 4
+2   0     0           170
+3   0     0           0
+4   0     0           0
+5   0     0           0
+6   0     0           0
+7   0     0           0
+10  SP    ZZ115       0           ; (CW address) + 1 -> A_u
+11  LT    25          A           ; (CW address) + 1 -> A_v
+12  TV    A           CE13
+13  TV    ZZ112       30000       ; R -> v portion
+14  LQ    ZZ62        25          ; # lines shifted in Temp 1
+15  RA    ZZ112       ZZ62        ; R + # lines -> R
+16  RA    ZZ76        ZZ32        ; Address of CW address + 2
+17  EJ    ZZ100       CE21        ; Jump to 7 when end of Op File IIa reached.
+20  MJ    0           CD6         ; Jump 4
+21  TP    ZZ103       FA          ; Seg. # -> Op File III
+22  RA    ZZ110       ZZ32        ; L + 2 -> L
+23  SA    ZZ35        0           ; A = L; A + 4 -> A
+24  SA    ZZ106       0           ; Add G (next open M.D. address for Op File III
+25  TJ    LD          CE27        ; Test limit of drum
+26  MJ    0           ZW1         ; -> Error print & jump to BQ6
+27  SP    ZZ110       17          ; L -> A_u
+30  TP    A           ZA1         ; A_u -> # words Op File III
+31  SA    ZZ34        0           ; Add 4 in u
+32  SA    ZZ37        0           ; Add 3 in j
+33  TU    A           CE35
+34  TV    ZZ106       CE36
+35  RP    30000       CE37        ; Transfer L + 4 words of Op File III to MD at G
+36  TP    FA          30000
+37  TV    ZZ71        CE42
+40  TV    ZZ71        CE44
+41  SP    ZZ106       17          ; G -> A_u
+42  TU    A           30000       ; A_u -> Directory 3
+43  MJ    0           CE52        ; # lines in Op File III -> A_v
+44  TV    A           30000       ; A_v -> Directory 3
+45  RA    ZZ71        ZZ26
+46  RA    ZZ103       ZZ25
+47  RA    ZZ106       ZZ110
+50  AT    ZZ35        ZZ106
+51  MJ    0           CA20        ; Jump to 1; read in next seg.
+52  SP    FA1         0
+53  LT    25          A
+54  MJ    0           CE44
+CA CE55
+
+IA CF
+0   SP    ZZ115       0           ; (CW address) + 1 -> A_u
+1   LT    25          A           ; (CW address) + 1 -> A_v
+2   TV    A           CF3
+3   TV    ZZ113       30000       ; D -> (CW address) + 1
+4   LQ    ZZ62        25          ; # lines + D -> D
+5   RA    ZZ113       ZZ62
+6   MJ    0           CE16        ; Jump to 6
+7   SP    ZZ107       0           ; M -> A
+10  ZJ    CF13        CF11
+11  TP    ZZ31        ZZ120       ; 0 -> Index 1
+12  MJ    0           CH24        ; Jump to 16
+13  TP    ZZ25        ZZ104       ; 1_u -> P_u
+14  ST    ZZ26        ZZ121       ; M - 1 -> Index 2
+15  TP    ZZ17        ZZ72        ; Set Dir. 4 to fixed address
+16  SP    ZZ107       0           ; M - 1 -> Index 1
+17  ST    ZZ26        ZZ120
+20  SP    ZZ20        17          ; Item address of Directory 3 -> A_u
+21  SA    ZZ104       0           ; Add P
+22  SS    ZZ25        0           ; Subtract 1_u Transfer u-portion of Pth word in Directory 3
+23  TU    A           CF25
+24  TU    A           CF26
+25  TU    30000       CF34
+26  SP    30000       17          ; Transfer v-portion of Pth word in Directory 3 to n of RP
+27  MJ    0           CF35
+30  SA    ZZ34        0           ; + 4 in u
+31  SA    ZZ37        0           ; + 3 in j
+32  TU    A           CF33
+33  RP    30000       CG          ; Transfer Op File III for this seg. from M.D. to H.S.S.
+34  TP    30000       FA
+35  TU    A           CG12        ; Set up j n at CG12
+36  RA    CG12        ZZ36
+37  TU    CF26        CF40        ; Set up j n at CF33
+40  SP    30000       17
+41  MJ    0           CF30
+CA CF42
+
+IA CG
+0   TP    ZZ5         Q           ; Mask Op -> Q
+1   SP    ZZ72        17          ; Dir. 4 -> A_u
+2   TU    A           CG11
+3   SA    ZZ25        0           ; Dir. 4 + 1 -> A
+4   TU    A           CG5
+5   SP    30000       0           ; Pick up Op portion of word given by address at Dir. 4 + 1
+6   QT    A           A
+7   EJ    ZZ41        CH          ; Test Op portion for '14' flag
+10  MJ    0           CG11        ; Set j of RP to 2
+11  SP    30000       0           ; Obtain CW given by address in Dir. 4
+12  RP    30000       CH          ; Test this segment Op File III for this CW
+13  EJ    ZA4         CG14
+14  SP    CG12        0           ; j n -> A_u
+15  LQ    Q           17          ; j n - r -> Q_u
+16  SS    Q           0           ; j n - (j n - r) = +r -> A_u
+17  SA    ZZ7         0           ; Add fixed address of Op File III
+20  TU    A           CG23
+21  TU    A           CH10
+22  TP    ZZ5         Q           ; Test for flagged CW in segment P
+23  SP    30000       0
+24  QT    A           A
+25  EJ    ZZ41        CH          ; Jump to 13
+26  MJ    0           CH5         ; Jump to 15
+CA CG27
+
+IA CH
+0   IJ    ZZ120       CH3         ; Test that all Directory 4 checked against this segment
+1   RA    ZZ104       ZZ25        ; P + 1_u -> P
+2   MJ    0           CF15        ; Jump to 11
+3   RA    ZZ72        ZZ32        ; Dir. 4 + 2 -> Dir. 4
+4   MJ    0           CG          ; Jump to 12
+5   SP    ZZ72        0           ; Set v-portion CH10 to address given by Dir. 4 + 1
+6   SA    ZZ26        0
+7   TV    A           CH10
+10  TV    30000       30000       ; Record running address for this CW at Dir. 4 + 1
+11  TV    CH10        CH13
+12  TP    ZZ3         Q           ; Mask -> Q
+13  QS    ZZ104       30000       ; Record P x 2^15 in Dir. 4 (segment to)
+14  TV    CH13        CH16
+15  TP    ZZ5         Q           ; Mask Op
+16  QS    ZZ41        30000       ; Insert "14" in Op of address given by address at Dir. 4 + 1
+17  IJ    ZZ121       CH          ; Test index 2 that all items Directory 4 processed
+20  MJ    0           CH21
+21  TP    ZZ17        ZZ72        ; Set Dir. 4 to fixed address
+22  TP    ZZ107       ZZ161       ; Set Index 1_A to M
+23  MJ    0           CH24
+24  TP    ZZ25        ZZ104       ; 1_u -> P, set to 1
+25  TP    ZZ10        ZZ63        ; Set Temps 1, 3, 4, 5 & 6 to Dummy instructions
+26  TP    ZZ133       ZZ64
+27  TP    ZZ134       ZZ65
+30  TP    ZZ133       ZZ66
+31  TP    ZZ134       ZZ67
+32  MJ    0           CI          ; Jump to 17
+CA CH33
+
+IA CI
+0   SP    ZZ20        17          ; LOCD3 -> A_u
+1   SA    ZZ104       0           ; A + P -> A; Transfer u-portion of Pth word of Directory 3
+2   SS    ZZ25        0
+3   TU    A           CI5
+4   TU    A           CI6
+5   TU    30000       CI16
+6   SP    30000       17          ; A_u = # words in Op File III this seg
+7   TU    A           CK7         ; Set # words for 77--- data search
+10  TU    A           ZZ117       ; Save # words in working Temp
+11  TU    A           CJ5
+12  SA    ZZ34        0           ; + 4
+13  SA    ZZ37        0           ; + j = 3
+14  TU    A           CI15
+15  RP    30000       CI32        ; Build Op File III image
+16  TP    30000       FA
+17  TP    ZZ31        ZZ103       ; 0 -> K
+20  IJ    ZZ161       CI22        ; Index 1_A set initially to M
+21  MJ    0           CJ          ; Jump to CONN 19
+22  SP    ZZ72        17          ; Dir. 4 -> A_u
+23  TU    A           CJ4         ; Set address of Directory 4 item plus one
+24  SA    ZZ25        0
+25  TU    A           CI30        ; Set address of word 2 of Directory 4 item
+26  TU    A           CJ24
+27  TP    ZZ4         Q           ; Mask 'segment from' number into K (26-21)
+30  QT    30000       ZZ103
+31  MJ    0           CJ          ; Jump to 19
+32  RA    CJ5         ZZ36        ; + j = 2
+33  MJ    0           CI17
+CA CI34
+
+IA CJ
+0   SP    ZZ104       6           ; P -> A
+1   EJ    ZZ103       CJ3         ; If P = K, go to (20) (00P00 = 00K00)
+2   MJ    0           CJ27
+3   TP    CO22        ZZ162       ; Reset value to 171 for region CM
+4   SP    30000       0           ; Jump call word to A
+5   RP    30000       CJ7         ; Locate this call word in Op File III for segment P
+6   EJ    ZA4         CJ10
+7   MJ    0           BR6         ; Alarm 6
+10  SP    CJ5         0           ; j n -> (A_R)_u
+11  LQ    Q           17          ; j n - r -> Q_u
+12  SS    Q           0           ; j n - (j n - r) = r -> (A_R)_u
+13  SA    ZZ7         0           ; Finds address of 2nd word Op File III item
+14  TU    A           CJ16
+15  TP    ZZ5         Q           ; Test if CW flagged in this segment.
+16  SP    30000       0
+17  QT    A           A
+20  EJ    ZZ41        CJ22
+21  MJ    0           BR6         ; Alarm 6
+22  LQ    CJ16        Q25
+23  TV    Q           CJ24
+24  TP    30000       30000       ; Replace Op File III word by second word of Directory 4 item.
+25  RA    ZZ72        ZZ32        ; Dir. 4 + 2 -> Dir. 4
+26  MJ    0           CI17        ; Jump to 18
+27  RA    FA5         ZZ26        ; Add 1 to H.S.S. of first "IP"
+30  RA    ZZ161       ZZ26        ; Add 1 to index 1_A
+31  MJ    0           CK          ; Jump to 21
+CA CJ32
+
+IA CK
+0   TP    ZZ11        ZZ74        ; Initialize Alpha and Beta (next address in Preface or Term.)
+1   TP    ZZ12        ZZ75
+2   RA    CK7         ZZ36
+3   SP    FA2         0           ; Set "D" for Preface area
+4   AT    12          ZZ113       ; and Temp D = # words = (S + R + 2) + L()_R
+5   TP    A           ZZ141
+6   SP    ZZ153       0           ; 76777 -> A_u
+7   RP    30000       CK24        ; search for data CW
+10  TJ    FA4         CK11
+11  SN    Q           17          ; -j n + r -> A_u; + jn; r -> WS_1
+12  SA    CK7         0
+13  TU    A           ZZ115
+14  RS    CK7         ZZ115       ; Set to continue search
+15  RA    CK10        ZZ115
+16  TU    A           CL
+17  TU    A           CK22
+20  RS    CK22        ZZ25        ; Test if above TJ command reacted on a "14" in the Op code
+21  SP    ZZ41        0
+22  TJ    30000       CK6
+23  MJ    0           CL
+24  TU    ZZ7         CK10        ; Reset (TJ FA4 CK11) on exit
+25  MJ    0           CP
+CA CK26
+
+IA CL
+0   SP    30000       0           ; 2nd word of 77--- data item -> A
+1   MJ    0           CX2
+2   TV    A           ZZ137       ; H.S.S. address -> Temp B_v
+3   RS    CL          ZZ25
+4   TU    CL          CL5
+5   SP    30000       0           ; CW -> A_u
+6   TP    ZZ6         Q           ; L(00777)_u -> Q
+7   QT    A           A           ; Mask and multiply by 2
+10  LA    A           1
+11  AT    ZZ143       ZZ140       ; MD address of array -> Temp C_u
+12  MJ    0           CM
+CA CL13
+
+IA CM
+0   TU    ZZ136       ZZ64        ; Set up RP command for Preface
+1   RA    ZZ64        ZZ37
+2   TU    ZZ64        ZZ66        ; Set up RP command for Term.
+3   TV    ZZ137       ZZ65        ; Set data H.S.S. address for Preface
+4   SP    ZZ140       0           ; Set up address of array on MD
+5   TU    A           CM6
+6   TU    30000       ZZ65
+7   TU    A           CM10
+10  SP    30000       0           ; Set up address of array on MD for Term.
+11  LT    25          A
+12  TV    A           ZZ67
+13  SP    ZZ137       17          ; Set data H.S.S. address for Term.
+14  TU    A           ZZ67
+15  SP    ZZ74        0           ; Calculate # words in Preface
+16  SS    ZZ11        0
+17  TJ    ZZ162       CM23        ; Test # words < 170
+20  RA    ZZ162       ZZ146       ; Increment by 170
+21  MJ    0           CM22
+22  TP    CO21        ZZ147
+23  RJ    CM23        CM31        ; 1 shot switch
+24  TV    ZZ113       ZZ64        ; D + 2 -> D; W of RP
+25  RA    ZZ113       ZZ32
+26  RA    ZZ147       ZZ32        ; TE + 2 -> TE
+27  TV    ZZ147       ZZ66
+30  MJ    0           CN
+31  SP    ZZ37        0           ; Send (30000)_v to first Preface RP_W command
+32  LT    25          A
+33  TV    A           ZZ64
+34  MJ    0           CM26
+CA CM35
+
+IA CN
+0   TV    ZZ74        CN6         ; Set up transfer commands (i.e., fill in v-addresses)
+1   RA    ZZ74        ZZ26
+2   TV    ZZ74        CN7
+3   TV    ZZ75        CN10
+4   RA    ZZ75        ZZ26
+5   TV    ZZ75        CN11
+6   TP    ZZ64        30000       ; Transfer RP - TP setup to proper location in buffer area
+7   TP    ZZ65        30000
+10  TP    ZZ66        30000
+11  TP    ZZ67        30000
+12  RA    ZZ74        ZZ26        ; Update available locations in buffer area
+13  RA    ZZ75        ZZ26
+14  MJ    0           CK6         ; Jump to continue searching list
+CA CN15
+
+IA CP
+0   TV    ZZ152       CM23        ; Reset 1 shot switch
+1   RS    ZZ75        ZZ32        ; Insert "CT16" in W of last RP command in Termination
+2   TV    ZZ75        CP3
+3   TV    ZZ151       30000
+4   SP    ZZ74        0           ; ALPHA -> A; # of entries in Preface area -> A
+5   ST    ZZ11        A
+6   TJ    CE2         BK          ; Test A <= 170
+7   DV    ZZ146       ZZ120       ; Dividing # of entries by (170)_8 gives # of blocks needed
+10  MJ    0           CP11
+11  ZJ    CP13        CP12
+12  RS    ZZ120       ZZ26
+13  SP    ZZ12        0           ; Set index 1 to A and let index control # times (CT13) inserted
+14  SA    ZZ163       0
+15  TV    A           CP20
+16  IJ    ZZ120       CP20
+17  MJ    0           BK
+20  TV    ZZ150       30000
+21  RA    CP20        ZZ146
+22  MJ    0           CP16
+CA CP23
+
+IA BK
+0   RJ    BK          BK2
+1   MJ    0           CQ
+2   TP    14          Q           ; Sum number of blocks already written
+3   QT    ZZ2         ZZ157
+4   LQ    Q           17
+5   QT    BK11        A
+6   AT    ZZ157       ZZ157
+7   TP    ZZ157       ZZ160       ; Save # blocks already written
+10  MJ    0           CQ
+11  0     0           77
+CA BK12
+
+# Write Op File III Onto Tape #5 (PX 1790 Vol. III, pp. 1595-1596)
+IA CQ
+0   RP    10170       CQ2         ; Fill TI with Z's
+1   TP    ZZ51        TI
+2   RA    ZZ157       ZZ26        ; Test for exceeding tape length
+3   TJ    TL          CQ5
+4   RJ    ZY          ZY1
+5   TP    ZZ154       TI          ; F I L E delta 3
+6   TP    ZZ155       TI1         ; S E G delta delta delta
+7   RP    30004       CQ11        ; Read first 4 words of Op File III image -> Tape image
+10  TP    ZA          TI2
+11  SP    ZZ74        0           ; (ALPHA - LOCPRE) = # words
+12  SS    ZZ11        17
+13  TP    A           TI6         ; Calculate # words in Preface -> save in (TEMPE)_v
+14  LT    25          ZZ142
+15  TP    ZZ53        GT3         ; Write first block on tape
+16  RJ    GT2         GT
+17  LQ    ZZ117       25          ; Calculate # words in Op File III this seg.
+20  TP    ZZ2         Q
+21  QT    ZZ117       A
+22  DV    ZZ30        ZZ121       ; Record # full blocks required into Index 2
+23  LT    10017       ZZ112       ; Shift remainder -> R_u
+24  TU    ZZ7         CQ33        ; LOC Op File 3
+25  IJ    ZZ121       CQ27        ; Have all full blocks been written? -> Jump -> (34)
+26  MJ    0           CQ37
+27  RA    ZZ157       ZZ26        ; Test for exceeding tape length
+30  TJ    TL          CQ32
+31  RJ    ZY          ZY1
+32  RP    30170       CQ34        ; Transfer 120 words from File III image into TI
+33  TP    30000       TI
+34  RJ    GT2         GT          ; Write 1 full block on tape
+35  RA    CQ33        ZZ27        ; Advance Op File III image address -> Jump -> (33)
+36  MJ    0           CQ25
+37  MJ    0           CQ62
+40  TJ    TL          CQ42        ; Test for exceeding length of tape
+41  RJ    ZY          ZY1
+42  RP    10170       CQ44        ; Fill TI with Z's
+43  TP    ZZ51        TI
+44  TU    ZZ112       CQ47        ; Set N of RP command
+45  RA    CQ47        ZZ37        ; 3 in j
+46  TU    CQ33        CQ50        ; Set "u" of transfer command
+47  RP    30000       CQ51        ; Transfer partial block to TI
+50  TP    30000       TI
+51  RJ    GT2         GT          ; Write partial block
+52  RA    ZZ157       ZZ26        ; Test exceeding length of tape
+53  TJ    TL          CQ55
+54  RJ    ZY          ZY1
+55  RP    10170       CQ57        ; Fill with Z's
+56  TP    ZZ51        TI
+57  TP    ZZ47        TI          ; E N D delta O F
+60  RJ    GT2         GT
+61  MJ    0           CR
+62  TP    ZZ112       A           ; Handles special case where 0 mod 170 words are written.
+63  ZJ    CQ64        CQ52
+64  RA    ZZ157       ZZ26
+65  MJ    0           CQ40
+CA CQ66
+
+# Write Preface for This Seg. Onto Tape #5 (PX 1790 Vol. III, p. 1596)
+IA CR
+0   RP    10170       CR2         ; Fill TI with Z's
+1   TP    ZZ51        TI
+2   SP    ZZ142       0           ; # words in Preface -> A_u
+3   ZJ    CR36        CT          ; # full blocks -> Index 1 ; TEMPT
+4   TP    Q           ZZ122
+5   LT    10017       ZZ112       ; # words in partial block
+6   SP    ZZ11        17          ; Set up u of transfer command
+7   TU    A           CR16
+10  IJ    ZZ120       CR12        ; Have all full blocks been written?
+11  MJ    0           CR40
+12  RA    ZZ157       ZZ26        ; Test for exceeding length of tape
+13  TJ    TL          CR15
+14  RJ    ZY          ZY1
+15  RP    30170       CR17        ; Transfer 1 full block into TI
+16  TP    30000       TI
+17  RJ    GT2         GT          ; Write 1 full block onto tape #5
+20  RA    CR16        ZZ27        ; Advance u-address by (120)_10
+21  MJ    0           CR10
+22  RA    ZZ157       ZZ26        ; Test exceeding block length
+23  TJ    TL          CR25
+24  RJ    ZY          ZY1
+25  RP    10170       CR27        ; Fill TI with Z's
+26  TP    ZZ51        TI
+27  TU    ZZ112       CR32        ; Set up RP command to # of words in partial block
+30  RA    CR32        ZZ37
+31  TU    CR16        CR33        ; Set up TP command
+32  RP    30000       CR34        ; Read partial block into TI
+33  TP    30000       TI
+34  RJ    GT2         GT          ; Write 1 block onto tape #5
+35  MJ    0           CS
+36  DV    ZZ30        ZZ120
+37  MJ    0           CR4
+40  TP    ZZ112       A
+41  ZJ    CR22        CS
+CA CR42
+
+# Write Termination For This Seg. Onto Tape #5 (PX 1790 Vol. III, p. 1597)
+IA CS
+0   TP    ZZ122       ZZ120       ; Set up Index 1 = # full blocks to be written
+1   SP    ZZ12        17          ; Set up "u" of TP command
+2   TU    A           CS11
+3   IJ    ZZ120       CS5
+4   MJ    0           CS31        ; Jump to write partial block
+5   RA    ZZ157       ZZ26        ; Test for exceeding length of tape
+6   TJ    TL          CS10
+7   RJ    ZY          ZY1
+10  RP    30170       CS12        ; Read 1 block into TI
+11  TP    30000       TI
+12  RJ    GT2         GT          ; Write 1 block onto tape #5
+13  RA    CS11        ZZ27        ; Increase address of TP command
+14  MJ    0           CS3
+15  RA    ZZ157       ZZ26        ; Test for exceeding length of block
+16  TJ    TL          CS20
+17  RJ    ZY          ZY1
+20  RP    10170       CS22        ; Fill TI with Z's
+21  TP    ZZ51        TI
+22  TU    ZZ112       CS25        ; Setup RP - TP commands
+23  RA    CS25        ZZ37
+24  TU    CS11        CS26
+25  RP    30000       CS27        ; Read partial block into TI
+26  TP    30000       TI
+27  RJ    GT2         GT          ; Write 1 block
+30  MJ    0           CT
+31  TP    ZZ112       A           ; Test for 0 mod 170 entries
+32  ZJ    CS15        CT
+CA CS33
+
+IA CT
+0   RA    ZZ104       ZZ25        ; Advance P by 1
+1   SP    ZZ105       0           ; C + 1 -> A
+2   SA    ZZ25        0
+3   EJ    ZZ104       CO6         ; Then -> CT5
+4   MJ    0           CO4         ; Then jump to (17)
+5   SP    ZZ157       0
+6   SS    ZZ160       25
+7   TP    A           CT14
+10  RA    CT15        CT14
+11  TP    CT15        GT3
+12  RJ    GT2         GT
+13  MJ    0           77010       ; Exit allocation phase
+14  0     0           0           ; Parameter for repositioning tape
+15  40    5           0
+CA CT16
+
+IA CO
+0   RA    ZZ52        20          ; Add TN to code word for tape handler
+1   RA    ZZ102       20
+2   TP    ZZ52        GT3
+3   MJ    0           CA1
+4   TP    CO21        ZZ147       ; Reset initialization value for termination, then -> (17)
+5   MJ    0           CI
+6   RA    ZZ157       ZZ26        ; Write double block of Z's
+7   TJ    TL          CO11
+10  RJ    ZY          ZY1
+11  RP    10170       CO13
+12  TP    ZZ51        TI
+13  RJ    GT2         GT
+14  TV    CO20        CO11
+15  MJ    0           CO6
+16  RJ    GT2         GT
+17  MJ    0           CT5
+20  0     0           CO16
+21  0     0           610
+22  0     0           171         ; Mask for counting blocks written on tape
+CA CO23
+
+IA ZW
+0   MJ    0           BQ6
+1   TP    ZW16        UP3
+2   RJ    UP2         UP
+3   MJ    0           ZW
+4   52    54512       54630       ; P R O B L E
+5   47    01665       15101       ; M delta T O O delta
+6   46    51503       22201       ; L O N G . delta
+7   01    27546       74701       ; delta D R U M delta
+10  65    66515       42432       ; S T O R A G
+11  30    01307       22630       ; E delta E X C E
+12  30    27302       70125       ; E D E D delta B
+13  73    01244       64651       ; Y delta A L L O
+14  26    24663       45150       ; C A T I O N
+15  01    31344       63022       ; delta F I L E .
+16  0     ZW4         12
+CA ZW17
+
+# Print Error Warning of Exceeding Length of Tape (PX 1790 Vol. III, p. 1599)
+IA ZY
+0   MJ    0           30000
+1   RJ    ZY1         ZY3         ; One shot switch
+2   MJ    0           ZY
+3   TP    ZY27        UP3
+4   RJ    UP2         UP
+5   MJ    0           ZY
+6   71    24545       03450       ; W A R N I N
+7   32    22010       16750       ; G . delta delta U N
+10  34    65305       47051       ; I S E R V O
+11  01    10012       72466       ; delta 5 delta D A T
+12  24    01713       44646       ; A delta W I L L
+13  01    30722       63030       ; delta E X C E E
+14  27    01051       00303       ; D delta 2 5 0 0
+15  01    25465       12645       ; delta B L O C K
+16  65    22010       12466       ; S . delta delta T
+17  66    30475       26601       ; E M P T delta
+20  25    30345       03201       ; B E I N G delta
+21  47    24273       00166       ; M A D E delta T
+22  51    01010       10101       ; O delta delta delta delta delta
+23  01    01265       15066       ; delta delta C O N T
+24  34    50673       00126       ; I N U E delta C
+25  51    47523       44624       ; O M P I L A
+26  66    34515       02277       ; T I O N . 77
+27  0     ZY6         21
+CA ZY30
+
+IA CX
+0   TU    A           ZZ136       ; Exit to main program
+1   MJ    0           CL2
+2   TJ    CZ          CX          ; Test # lines > 7777
+3   TP    A           CZ6         ; Save information
+4   RS    CL          ZZ25
+5   TU    CL          CX6
+6   SP    30000       0
+7   TP    ZZ6         Q           ; Compute address which contains address where S.S. data is on drum
+10  QT    A           A
+11  LA    A           1
+12  AT    ZZ143       ZZ140
+13  TV    CZ6         ZZ137       ; Core address of beginning of array
+14  TU    CZ3         ZZ136       ; # words set to 7777
+15  RJ    CN14        CM          ; Build Preface and Term.
+16  RS    CZ6         CZ3         ; Reduce number of words by 7777
+17  TJ    CZ          CX27        ; 1 core < # lines <= 2 cores
+20  TJ    CZ2         CX22        ; 2 core < # lines <= 3 cores
+21  MJ    0           CX22
+22  TU    CZ3         ZZ136
+23  RA    ZZ137       CZ4
+24  RJ    CX35        CX36        ; Update MD address
+25  RJ    CN14        CM          ; Process Preface and Term.
+26  RS    CZ6         CZ3
+27  TU    CZ6         ZZ136       ; Update H.S.S. address
+30  LQ    CZ6         25
+31  RA    ZZ137       CZ4
+32  RJ    CX35        CX36        ; Update MD address
+33  TP    CX45        CN14        ; Reset Exit in main program
+34  MJ    0           CM
+35  MJ    0           30000
+36  TU    ZZ140       CX37        ; Routine for updating MD address
+37  TU    30000       CX44
+40  RA    CX44        CZ3
+41  TU    CX43        ZZ140
+42  MJ    0           CX35
+43  0     CX44        0
+44  0     0           0
+45  MJ    0           CK6
+CA CX46
+
+IA CZ
+0   0     10000       0
+1   0     17777       0
+2   0     27776       0
+3   0     7777        0
+4   0     0           7777
+5   0     17776       0
+6   0     0           0           ; Temp
+CA CZ7
+
+IA ZZ
+0   MJ    0           CB          ; MJ 0 CONN A1
+1   MJ    0           CF7         ; MJ 0 CONN A2
+2   0     0           77777
+3   00    00077       0           ; Jump "to" mask
+4   0     7700        0           ; Jump "from" mask
+5   77    0           0
+6   0     00777       0
+7   0     ZA4         0           ; Fixed address of start of Op File III
+10  0     0           0           ; LOC77: Fixed drum address for starting 77 data
+11  0     0           ZF          ; LOCPRE: Fixed address for Preface
+12  0     0           ZG          ; LOCTER: Fixed address for Termination
+13  0     0           0           ; LOCD5
+14  0     0           0           ; LOCFCA
+15  0     0           0           ; LOCBA
+16  0     0           ZC          ; DLOCF3: Fixed drum address for Op File III
+17  0     0           ZD          ; LOCD4: Fixed address of Directory 4
+20  0     0           ZB          ; LOCD3: Fixed address of Directory 3
+21  0     0           ZA6         ; LOC2A: Fixed address Op File IIa (H.S.S.)
+22  0     0           ZE          ; LOC2B: Fixed address (by segment) Op File IIb
+23  0     0           0           ; LOCCSA
+24  0     0           0           ; LOCCTA
+25  0     1           0
+26  0     0           1
+27  0     170         0
+30  0     0           170
+31  0     0           0           ; ZERO
+32  0     0           2
+33  0     2           0
+34  0     4           0
+35  0     0           4
+36  0     20000       0
+37  0     30000       0
+40  0     0           0           ; CONST
+41  14    0           0           ; FLAG
+42  0     0           0           ; DATA
+43  31    34463       00101       ; F I L E delta delta
+44  66    71510       10101       ; T W O delta delta delta
+45  66    71510       12401       ; T W O delta A delta
+46  66    71510       12501       ; T W O delta B delta
+47  30    50270       15131       ; E N D delta O F
+50  01    30506       65473
+51  74    74747       47474       ; Z Z Z Z Z Z
+52  50    00103       TI          ; GT code word to read Op File IIa
+53  71    00105       TI
+54  0     0           0
+55  0     0           0
+56  0     0           0
+57  0     0           30000       ; N: Length of control (also initial address of S)
+60  0     0           0           ; MINUS
+61  0     0           0           ; ENDBUF
+62  0     0           0           ; TEMP1
+63  0     0           0           ; TEMP2
+64  0     0           0           ; TEMP3
+65  0     0           0           ; TEMP4
+66  0     0           0           ; TEMP5
+67  0     0           0           ; TEMP6
+70  0     0           0           ; TEMP7
+71  0     0           0           ; Dir. 3 - next open address of Directory 3
+72  0     0           0           ; Dir. 4 - next open address of Directory 4
+73  0     0           0           ; Not used
+74  0     0           0           ; ALPHA: Next open address in Preface
+75  0     0           0           ; BETA: Next open address in Termination
+76  0     0           0           ; AJ: Address next Op File IIa item.
+77  0     0           0           ; BI: Address next Op File IIb item.
+100 0     0           0           ; AJTEST
+101 0     0           0           ; BITEST
+102 50    00103       30000       ; GENCOD
+103 0     0           0           ; K
+104 0     0           0           ; P
+105 0     0           0           ; C
+106 0     0           0           ; G
+107 0     0           0           ; M: Count of Directory 4 items
+110 0     0           0           ; L
+111 0     0           0           ; l
+112 0     0           0           ; R: Next address to assign to routines
+113 0     0           0           ; D: Next address to assign data
+114 0     0           0           ; S
+115 0     0           0           ; WS1
+116 0     0           0           ; WS2
+117 0     0           0           ; WS3
+120 0     0           0           ; INDEX1
+121 0     0           0           ; INDEX2
+122 0     0           0           ; TEMPT
+123 0     0           3
+124 0     0           26
+125 0     0           27
+126 0     0           77
+127 0     0           25
+130 0     0           24
+131 0     0           22
+132 0     0           5
+133 75    0           0
+134 11    0           0
+135 0     20002       0
+136 0     0           0           ; TEMPA
+137 0     0           0           ; TEMPB
+140 0     0           0           ; TEMPC
+141 0     0           0           ; TEMPD
+142 0     0           0           ; TEMPE
+143 0     40101       0
+144 0     0           165
+145 0     0           167
+146 0     0           170
+147 0     0           610         ; TE
+150 0     0           CU13        ; CT13
+151 0     0           CU16        ; CT16
+152 0     0           CM31        ; For resetting 1 shot switch
+153 0     76777       0
+154 31    34463       00106       ; F I L E delta 3
+155 01    01653       03201       ; delta delta S E G delta
+156 0     0           TL
+157 0     0           0           ; TEMPBKCTR1
+160 0     0           0           ; TEMPBKCTR (# blocks already written)
+161 0     0           0           ; INDEX1A
+162 0     0           170
+163 0     0           166
+CA ZZ164
+END.
