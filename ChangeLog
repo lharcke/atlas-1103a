@@ -1,5 +1,15 @@
 2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* uni2tap.c, uni2tap.1, docs/uni2tap.pdf, Makefile, .gitignore,
+	  README.md, examples/README: Add ASCII UNICODE (.uni) source deck to
+	  Excess-Three .tap Problem Tape converter (uni2tap, supporting both
+	  ASCII and PX 1790 Vol. I pp. 166-167 card-punch encodings).
+	* examples/unicode/hello.uni, examples/unicode/matinv.uni,
+	  run_pass34_test.py: Add sample .uni source decks and drive
+	  test-unicode-pass34 directly from examples/unicode/hello.uni via uni2tap.
+
+2026-12-30  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* Version 0.7.5 released (complete 4-pass 1961 UNICODE PX 1790 compiler
 	  pipeline: Translation, Generation, Segmentation, Allocation, Processing,
 	  and live 1103A Object Program execution).

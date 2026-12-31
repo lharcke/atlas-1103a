@@ -233,17 +233,7 @@ lib_blk4 = [0] * 120
 lib_blk4[0] = 0o010146342501
 write_tap("u2.tap", [lib_blk0, lib_blk1, [0]*120, lib_blk2, lib_blk3, lib_blk4, [0o747474747474] * 120])
 
-p_blk0 = [0] * 120
-p_blk1 = [0o010101010101] * 120
-p_blk2 = [0o010101010101] * 120
-stmts = [("  10. ", "START ."), ("  20. ", "X = 1.5 ."), ("  30. ", "Y = X + 2.0 ."), ("  50. ", "END .")]
-for idx, (lno, stmt) in enumerate(stmts):
-    blk = p_blk1 if idx < 6 else p_blk2
-    base = (idx % 6) * 20
-    blk[base] = pack_xs3(lno)[0]
-    sw = pack_xs3(stmt)
-    blk[base + 1 : base + 1 + len(sw)] = sw
-write_tap("u5.tap", [p_blk0, p_blk1, p_blk2, [0o747474747474] * 120])
+run("./uni2tap examples/unicode/hello.uni u5.tap")
 
 shutil.copy("pass1_md", "md")
 cmds = (

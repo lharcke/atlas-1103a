@@ -1,0 +1,26 @@
+.TH UNI2TAP 1 "December 2026" "Atlas 0.7.5" "User Commands"
+.SH NAME
+uni2tap \- convert ASCII UNICODE (.uni) source decks to UNIVAC 1103A .tap Problem Tapes
+.SH SYNOPSIS
+.B uni2tap
+.I input.uni
+.RI [ output.tap ]
+.SH DESCRIPTION
+.B uni2tap
+converts newline-delimited ASCII 1961 Remington Rand Univac UNICODE source
+files (\fB.uni\fR) into 120-word block-framed Uniservo II \fB.tap\fR Problem
+Tapes ready for mounting on Uniservo 5 in \fBatlas\fR(1).
+.PP
+Each non-blank source line is packed into a 20-word (120-character) Excess-Three
+blockette (six sentences per 120-word tape block), preceded by a 120-word
+Block 0 header and terminated by a 120-word end-of-tape sentinel block filled
+with \fBZ\fR characters (\fB747474747474\fR octal). Both standard ASCII
+operators (\fB+\fR, \fB=\fR, \fB(\fR, \fB)\fR, \fB|x|\fR) and 1961 Remington
+Rand card-punch equivalents (\fB&\fR, \fB#\fR, \fB$\fR, \fB%\fR, \fB:\fR;
+PX 1790 Vol. I, pp. 166\-167) are translated to canonical UNICODE Excess-Three
+codes.
+.SH SEE ALSO
+.BR atlas (1),
+.BR stpaulasm (1),
+.BR c2t (1),
+.BR t2p (1)
