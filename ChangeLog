@@ -1,5 +1,14 @@
 2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* Version 0.7.6 released ("UNICODE end-to-end": monolithic
+	  23-section PX 1790 Master System Tape u1.tap, Pass III
+	  Initialization Generator, full 5-pass compile + Pass V HSP
+	  listing, live obj_out.tap execution, and 3-bank core memory).
+	* atlas.h, atlas.1, uni2tap.1, use2uasm.1, README.md: Bump version
+	  to 0.7.6.
+
+2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* tools/build_u1_tap.py: Add --cores {1,2,3} flag (default 1) to
 	  patch absolute address 02555 (SO in seg2_1103a.use, Sec 13) to
 	  10000/20000/30000 per PX 1790 Vol. I p. 199 (PDF p. 208, "Use of
