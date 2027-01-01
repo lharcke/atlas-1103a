@@ -59,6 +59,22 @@ Targets the hardest class of bugs encountered in Phases C–D (stray tape writes
 
 ---
 
+## Group 5: Hardware Extensions (Planned)
+
+11. **[ ] Drum Zone Selection (Zone A / Zone B)**
+    * Reference: Guenther F. Paprotny, *1103A and 1105 Programming: Special Discussion of Commands and Input-Output Equipment* (1958), Section `dd) Drum Zone Selection`, p. 50 (PDF p. 57; slice `1103A_1105_IOpgmg_1958 pp1-7,57.pdf`).
+    * Hardware semantics:
+      * Master Clear selects **Drum Zone A** (`0`).
+      * `EF -v` with `v₂₆ = 1, v₁₅ = 1` (`(v) = 00 04001 02000` octal) selects **Drum Zone B** (`1`).
+      * `EF -v` with `v₂₆ = 1` only (`(v) = 00 04000 00000` octal) selects **Drum Zone A** (`0`).
+      * Once selected, all references to `40000–77777` octal automatically address the active drum zone until the next selection.
+    * Implementation scope:
+      * Double drum backing store (`2 * MAX_DRUM`, 32,768 words total) or optional Zone B file/buffer while keeping default single-drum `md` compatibility.
+      * Handle `EF` zone-select decoding in `atlas.c` / `tape.c`, reset zone to A on Master Clear, route `40000–77777` reads/writes through the active zone, and expose zone state in `state` (plus optional regression test in `make test`).
+    * *(Note: 1961 UNICODE `PX 1790` does not appear to reference or issue Drum Zone Selection.)*
+
+---
+
 ## Completion Summary
 
 1. **Batch 1 — Done:** Group 1 (`sb`/`cb`, explicit `0|1` on switches, `-n`) + Group 2 (`run [<n>]`, `maxsteps [<n>]`, `-e`).
