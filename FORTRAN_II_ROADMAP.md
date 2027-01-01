@@ -2,7 +2,7 @@
 
 **Goal:** Build a 1958 IBM 704 **FORTRAN II** front end in St. Paul RECO-II assembly (`./stpaulasm`) that emits **UNICODE String-Out IR** on Uniservo 3, reusing the real 1961 **UNICODE (`PX 1790`) Passes II–V** backend to generate, segment, allocate, link, and list native UNIVAC 1103A/1103AF machine code.
 
-**Status:** Planned (concept & feasibility validated against `PX 1790` Vol. I–III, `examples/use/*.use`, and Smithsonian 704 FORTRAN II listing `/Users/lharcke/FORTRAN_II_docs/slices/fort2.sap`).
+**Status:** Planned (concept & feasibility validated against `PX 1790` Vol. I–III, `examples/use/*.use`, and Smithsonian 704 FORTRAN II listing `FORTRAN_II_docs/slices/fort2.sap`).
 
 **Effort Estimate (RECO-II, anchored to UNICODE Pass I = 15,610 lines):**
 * **Subset FORTRAN II (Phases 0–3):** ~8,000–12,000 lines (reusing ~2,500–3,000 lines of Pass I shared infrastructure).
