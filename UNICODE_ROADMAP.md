@@ -96,17 +96,18 @@
 2. ~~Compile and execute `examples/unicode/fixsub.uni` (user-defined sub-program).~~ **DONE (`run_fixsub_test.py` / `make test-unicode-fixsub`, wrapping `FIX` in `examples/unicode/fixsub_run.uni`)**
 3. ~~Package Pass V onto `u1_pass5.tap` and verify end-to-end Pass I–V → `tap2hsp` listing output using the per-pass harness.~~ **DONE (`run_pass5_test.py` / `make test-unicode-pass5`)**
 
-### Phase E: Pass III Initialization Generator & Monolithic System Tape (`u1.tap`) — **PLANNED**
-1. **Task 1 — Pass III Initialization Generator (`PX 1790 Vol. III`, PDF pp. 421–481):** Must be transcribed and verified before attempting the monolithic System Tape so multi-segment programs and automatic data read-in run without Python-side loader/tape-handler workarounds.
-   * Initialization Generation Setup (`ZI`/`ZW`, PDF pp. 423–425)
-   * Initialization Generation (`GI`/`IG`, PDF pp. 436–440)
-   * Section 1 of Initialization (`IA`/`IN`, PDF pp. 453–468) — automatic data read-in & data-tape index checking (`INDEX O.K.`)
-   * Section 2 of Initialization (`ID`/`DD`, PDF pp. 470–472) — automatic data read-in
-   * Object Program Control (`ON`/`CT`/`MT`, PDF pp. 478–481) — segment switching and Move Tape routine
-2. **Task 2 — Monolithic UNICODE System Tape (`u1.tap`):**
-   * Combine all compiler phases (sentinel blocks `ZZ`, Pass I, Pass II generators, Pass IIIa + Permanent Library Op File I, Pass IIIb, Pass III Initialization Generator, Pass IV + Permanent Library bodies, and Pass V) into a single Uniservo 1 System Tape image matching the PX 1790 Vol. I System Tape Package layout (pp. 132–158).
-   * Remove per-pass `u1_pass*` tape swaps and Python-side `pass1_md` / `pass2_md` drum preloads so `./atlas` boots directly from `pak 77000; start` and runs end-to-end with only authentic 1103A console `MS` pauses.
+### Phase E: Pass III Initialization Generator & Monolithic System Tape (`u1.tap`) — **DONE**
+1. ~~**Task 1 — Pass III Initialization Generator (`PX 1790 Vol. III`, PDF pp. 421–481):**~~ **DONE (`ba10951`)**
+   * Initialization Generation Setup (`init_setup_1103a.use`, `07230–07317`, PDF pp. 421–425)
+   * Initialization Generation (`init_gen_1103a.use`, `02000–02353`, PDF pp. 426–442)
+   * Section 1 of Initialization (`init_sec1_1103a.use`, `02354–03457`, PDF pp. 453–468) — automatic data read-in & data-tape index checking (`INDEX O.K.`)
+   * Section 2 of Initialization (`init_sec2_1103a.use`, `03460–03525` `DD0–DD45` + `IN..CF53` from `lib_inner_read_1103a.use` at `03526–04273`, PDF pp. 470–472) — automatic data read-in
+   * Object Program Control (`obj_ctrl_1103a.use`, `04274–04460`, PDF pp. 473–482) — segment switching and Move Tape routine
+2. ~~**Task 2 — Monolithic UNICODE System Tape (`u1.tap`):**~~ **DONE (`ba10951`)**
+   * `tools/build_u1_tap.py` builds the single 23-section Uniservo 1 Master System Tape (`259` decimal / `403₈` blocks, `188,034` bytes) matching `PX 1790 Vol. I, p. 124` (PDF p. 133), including `Sec 2` Merge + relocated Uniprint (`UP2653..FC2771`), `Sec 18` Initialization Generator + `IN..CF53` + relocated Tape Handler (`TG4461`), and `Sec 21` with all `20₈` (16 decimal) Fixed Library blocks including `END OF ENTRY` (`TC0=02000` in `Sec 20`).
+   * `run_monolithic_test.py` (`make test-unicode-monolithic`) boots directly from `pak 77000` with `WFUA05`-formatted `u2.tap` and `uni2tap`-labeled `u3.tap` (defaulting Block 0 words `0–2` to `UNICODE PROGRAM .`), swaps `u3`/`u4` to blank output tapes after `PUT 1500 FT. TAPES ON S. 3 AND 4.`, compiles all 6 runnable decks (`hello.uni`, `hello_hsp.uni`, `mathlib.uni`, `matinv_2x2.uni`, `fixsub_run.uni`, `simplex_run.uni`) through all 5 passes with Pass V `./tap2hsp` verification, and boots/executes `obj_out.tap` for `hello.uni`, `hello_hsp.uni` (with runtime HSP output), `mathlib.uni`, and `fixsub_run.uni`.
+   * Also fixed `tape.c` (`tape_read_group()`), `tape_merge_1103a.use` (`RQ0: MJ 0 RQ2`), `print_text_1103a.use` (`UP20: RP 4 US`), and `uni2tap.c` / `uni2tap.1` (Block 0 title slot alignment and default `UNICODE PROGRAM .` label).
    * *(Optional / separate: Unicode Librarian `WFUA05`, `PX 1790 Vol. I`, PDF pp. 58–73, for managing `50200+` user subroutines on Uniservo 2 `u2.tap`.)*
-3. **Task 3 — Enable All 3 Core Memory Banks (`PX 1790 Vol. I`, PDF p. 208):**
-   * Atlas already emulates all 3 × 4,096-word core banks (`00000–27777`, `MAX_CORE = 3*4096`), but stock UNICODE hardcodes a 1-bank (`07777`) limit in its Allocator constants (`alloc_setup_1103a.use`, `alloc_1103a.use`).
-   * Patch the Master Tape constants per `PX 1790 Vol. I`, PDF p. 208 (*"e. Use of Second and Third Memory Cores in Object Program"*) so Object Programs can utilize banks 1 and 2 (`10000–17777` and `20000–27777`).
+3. ~~**Task 3 — Enable All 3 Core Memory Banks (`PX 1790 Vol. I`, PDF p. 208 / p. 199):**~~ **DONE**
+   * Added `--cores {1,2,3}` (default `1`) to `tools/build_u1_tap.py`, patching absolute address `02555` (`SO` in `seg2_1103a.use`, Section 13) to `10000` (1 core), `20000` (2 cores), or `30000` (3 cores) per `PX 1790 Vol. I, p. 199`.
+   * Updated `run_monolithic_test.py` to build with `--cores 3` and verified all 6 decks allocate variables/constants downward from the top of Bank 2 (`27777`), with live execution verified on `hello.uni` (`27774–27775`), `hello_hsp.uni` (HSP `1.5`/`3.5`), `mathlib.uni` (`27765–27772`), and `fixsub_run.uni` (`27756–27761`).

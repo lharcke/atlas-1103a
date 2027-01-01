@@ -118,7 +118,7 @@ def run_object_tape(td, obj_path, loader_reloc=None, bp_addr=None, extra_tapes=N
 
 def parse_octal_words(text):
     vals = {}
-    for m in re.finditer(r"(0[0-7]{4})\s*(?:->)?\s*([0-7]{2})\s+([0-7]{5})\s+([0-7]{5})", text):
+    for m in re.finditer(r"([0-2][0-7]{4})\s*(?:->)?\s*([0-7]{2})\s+([0-7]{5})\s+([0-7]{5})", text):
         vals[int(m.group(1), 8)] = int(m.group(2) + m.group(3) + m.group(4), 8)
     return vals
 
@@ -263,12 +263,14 @@ def run_deck(u1_path, deck_name, expected_tokens):
 
 def verify_execution(td, deck_name, obj_path):
     """Execute compiled obj_out.tap for runnable decks and verify results."""
+    # With --cores 3 (PX 1790 Vol. I p. 199, addr 02555 = 30000), variables
+    # and constants allocate downward from the top of Bank 2 (27777).
     if deck_name == "hello.uni":
-        out, _ = run_object_tape(td, obj_path, bp_addr="01012", inspect_cmds=["show 07774 07777"])
+        out, _ = run_object_tape(td, obj_path, bp_addr="01012", inspect_cmds=["show 27774 27777"])
         vals = parse_octal_words(out)
-        assert vals[0o07774] == 0o201600000000, f"X @ 07774: {vals.get(0o07774, 0):012o}"
-        assert vals[0o07775] == 0o202700000000, f"Y @ 07775: {vals.get(0o07775, 0):012o}"
-        return "exec: X=1.5, Y=3.5"
+        assert vals[0o27774] == 0o201600000000, f"X @ 27774: {vals.get(0o27774, 0):012o}"
+        assert vals[0o27775] == 0o202700000000, f"Y @ 27775: {vals.get(0o27775, 0):012o}"
+        return "exec: X=1.5, Y=3.5 (bank 2: 27774-27775)"
 
     if deck_name == "hello_hsp.uni":
         _, tw = run_object_tape(
@@ -290,30 +292,30 @@ def verify_execution(td, deck_name, obj_path):
             td, obj_path,
             loader_reloc=("02000", "02064", "02124"),
             bp_addr="01041",
-            inspect_cmds=["show 07765 07772"],
+            inspect_cmds=["show 27765 27772"],
         )
         vals = parse_octal_words(out)
         for label, addr, exp, tol in [
-            ("X", 0o07765, 2.0, 1e-9),
-            ("S", 0o07766, math.sqrt(2.0), 1e-7),
-            ("Z", 0o07767, math.log(2.0), 1e-7),
-            ("E", 0o07770, math.exp(1.0), 1e-7),
-            ("V", 0o07771, 2.0 ** 3.5, 1e-5),
-            ("G", 0o07772, 3.0 ** 4.0, 1e-5),
+            ("X", 0o27765, 2.0, 1e-9),
+            ("S", 0o27766, math.sqrt(2.0), 1e-7),
+            ("Z", 0o27767, math.log(2.0), 1e-7),
+            ("E", 0o27770, math.exp(1.0), 1e-7),
+            ("V", 0o27771, 2.0 ** 3.5, 1e-5),
+            ("G", 0o27772, 3.0 ** 4.0, 1e-5),
         ]:
             got = unpack_1103af(vals[addr])
             assert abs(got - exp) <= tol, f"mathlib {label}: got {got}, exp {exp}"
-        return "exec: SQRT/LN/EXP/POW verified"
+        return "exec: SQRT/LN/EXP/POW verified (bank 2)"
 
     if deck_name == "fixsub_run.uni":
-        out, tw = run_object_tape(td, obj_path, inspect_cmds=["show 07755 07761"])
+        out, tw = run_object_tape(td, obj_path, inspect_cmds=["show 27755 27761"])
         assert "IA = 4" in tw and "END OF RUN" in tw, f"fixsub_run.uni bad tw:\n{tw}"
         after = out.split("END OF RUN")[-1]
         vals = parse_octal_words(after)
-        assert vals[0o07756] == 4, f"IA @ 07756: {vals.get(0o07756, 0):012o}"
-        assert vals[0o07760] == 0o777777777773, f"IB @ 07760: {vals.get(0o07760, 0):012o}"
-        assert vals[0o07761] == 0, f"IC @ 07761: {vals.get(0o07761, 0):012o}"
-        return "exec: IA=4, IB=-4, IC=0"
+        assert vals[0o27756] == 4, f"IA @ 27756: {vals.get(0o27756, 0):012o}"
+        assert vals[0o27760] == 0o777777777773, f"IB @ 27760: {vals.get(0o27760, 0):012o}"
+        assert vals[0o27761] == 0, f"IC @ 27761: {vals.get(0o27761, 0):012o}"
+        return "exec: IA=4, IB=-4, IC=0 (bank 2)"
 
     # matinv_2x2.uni and simplex_run.uni compile with the Sec 18 automatic DATA
     # read-in transfer vector (expecting a formatted DATA tape at runtime);
@@ -334,7 +336,7 @@ def main():
     with tempfile.TemporaryDirectory() as td:
         u1_path = os.path.join(td, "u1.tap")
         subprocess.run(
-            ["python3", os.path.join(REPO, "tools", "build_u1_tap.py"), "-o", u1_path],
+            ["python3", os.path.join(REPO, "tools", "build_u1_tap.py"), "--cores", "3", "-o", u1_path],
             check=True,
             cwd=REPO,
         )

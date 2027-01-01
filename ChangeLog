@@ -1,5 +1,21 @@
 2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* tools/build_u1_tap.py: Add --cores {1,2,3} flag (default 1) to
+	  patch absolute address 02555 (SO in seg2_1103a.use, Sec 13) to
+	  10000/20000/30000 per PX 1790 Vol. I p. 199 (PDF p. 208, "Use of
+	  Second and Third Memory Cores in Object Program").
+	* run_monolithic_test.py: Build monolithic u1.tap with --cores 3
+	  to match Atlas's 3-bank core memory (00000-27777), extend
+	  parse_octal_words() for bank 0-2 addresses, and update live
+	  execution checks to Bank 2 (27755-27777). Verified all 6 decks
+	  pass make test-unicode-monolithic.
+	* UNICODE_ROADMAP.md, examples/README: Mark all of Phase E (Tasks
+	  1-3) complete and document --cores {1,2,3} and Sec 18 runtime
+	  DATA read-in verification (init_sec1 INDEX OK + DATA header check
+	  returning to LD1 = 01501 on matinv_2x2.uni).
+
+2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/init_setup_1103a.use,
 	  examples/use/init_gen_1103a.use,
 	  examples/use/init_sec1_1103a.use,

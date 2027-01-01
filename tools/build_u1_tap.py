@@ -90,7 +90,7 @@ def pad_blocks(words, n_blocks, fill=0):
     return out
 
 
-def build_monolithic_u1(out_path):
+def build_monolithic_u1(out_path, cores=1):
     with tempfile.TemporaryDirectory() as td:
         tmp_lst = os.path.join(td, "tmp.lst")
         tmp_tap = os.path.join(td, "tmp.tap")
@@ -240,6 +240,12 @@ def build_monolithic_u1(out_path):
             ],
             0o674, 0o674 + 9 * BLOCK_WORDS, tmp_lst,
         )
+        # Per PX 1790 Vol. I p. 199 (PDF p. 208), word 02555 (SO) sets the
+        # Object Program core upper threshold: 10000 (1 core), 20000 (2), 30000 (3).
+        so_idx = 0o2555 - 0o674
+        assert s13_w[so_idx] == 0o000000010000, f"Expected SO=00 00000 10000 at 02555, got {s13_w[so_idx]:012o}"
+        if cores > 1:
+            s13_w[so_idx] = cores * 0o10000
         add_section(13, "Segmentor", "11", pad_blocks(s13_w, 0o11))
 
         # Sec 14: Op File I for Fixed Library (1 oct, 7230-7417)
@@ -392,5 +398,7 @@ def build_monolithic_u1(out_path):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("-o", "--output", default="u1.tap", help="Output AWS tape path")
+    ap.add_argument("--cores", type=int, choices=[1, 2, 3], default=1,
+                    help="Object program core banks (PX 1790 Vol. I p. 199, addr 02555)")
     args = ap.parse_args()
-    build_monolithic_u1(args.output)
+    build_monolithic_u1(args.output, cores=args.cores)

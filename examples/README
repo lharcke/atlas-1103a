@@ -356,6 +356,10 @@ Documented deviation from the PX 1790 Vol. II listing:
   and simplex_run.uni start at the Sec 18 automatic DATA read-in transfer
   vector; their standalone numeric runs are verified by run_matinv_test.py
   and run_simplex_test.py.)
+  build_u1_tap.py accepts --cores {1,2,3} (default 1) to patch addr 02555
+  (SO in seg2_1103a.use, Sec 13) to 10000/20000/30000 per PX 1790 Vol. I
+  p. 199 (PDF p. 208); run_monolithic_test.py builds with --cores 3 so
+  variables and constants allocate downward from Bank 2 top (27777).
 - Additional transcription fixes verified against PX 1790 Vol. I:
   tape_merge_1103a.use (RQ0: skip 1105 TCU2 PZ patch via MJ 0 RQ2),
   print_text_1103a.use (UP20: RP 10004 UP2 -> RP 4 US, Vol. I p. 383).
