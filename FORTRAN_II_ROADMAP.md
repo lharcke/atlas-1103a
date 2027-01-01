@@ -95,8 +95,23 @@
 
 ## Phase 5: `COMMON`, `EQUIVALENCE` & Relocatable Linking
 
-* **5.1 Blank (unnamed) `COMMON` (`C3100`):**
-  * FORTRAN II has a single unnamed `COMMON` area.
-  * Front-end lowering: map connected slots to shared `CB` call words (when names/types match) or a single synthetic backing array via `DIMENSION`.
-  * Optional backend upgrade: reserve a fixed top-of-core base in `alloc_1103a.use` (descending from `07777` or `27777` with 3 core banks, mirroring Section Six Part C).
+* **5.1 Blank (unnamed) `COMMON` across 1-, 2-, and 3-bank core (`C3100`):**
+  * FORTRAN II defines a single unnamed `COMMON` region allocated downward from the top of High-Speed Storage (HSS), mirroring IBM 704 FORTRAN II (`Systems Manual` Ch. X, Part C) and UNICODE's configurable core-bank ceiling (`07777` for 1-bank 4K, `17777` for 2-bank 8K, `27777` for 3-bank 12K; `PX 1790 Vol. I`, PDF p. 208).
+  * **Front-end offset normalization:** Compute each `COMMON` item's relative offset `off` (`0, 1, 2, ...`, accounting for `DIMENSION` sizes and any `EQUIVALENCE` overhang) independent of physical bank size.
+  * **Monolithic / single-deck lowering (zero back-end changes):** Emit `COMMON` as a single synthetic `DIMENSION` backing array (`0COMMON(total_words)`) and fold `off` into every scalar or array subscript reference. UNICODE's stock `alloc_1103a.use` automatically places `0COMMON` at the top of whichever core-bank limit (`07777`, `17777`, or `27777`) is configured on the Master Tape.
+  * **Multi-module / separate-compilation upgrade (optional):** Have `alloc_1103a.use` read the active HSS ceiling `MAX_HSS` (`07777` / `17777` / `27777` from Phase 0.1 Task 3), reserve `total_common_words` descending from `MAX_HSS` (`COMMON_BASE = MAX_HSS - total_common_words + 1`) before allocating local variables/constants, and bind each slot to `COMMON_BASE + off` so separately compiled main programs and `SUBROUTINE`/`FUNCTION` decks share identical physical addresses across 4K, 8K, and 12K machines.
 * **5.2 `EQUIVALENCE` (`C1500` & `CLEQ` in `03_sec1_prime.sap`):**
+  * Port `CLEQ`'s equivalence-class merging and consistency/redundancy check (`F1P08080`–`F1P10380`) together with Section Six Part C's overhang offset calculation.
+  * Scalar-to-scalar: assign identical `CB` call words.
+  * Array / offset aliasing: union-find equivalence classes into one synthetic backing array with constant offsets folded into subscripts (merging cleanly into `0COMMON` whenever any member of an equivalence ring appears in `COMMON`).
+  * Mixed-type aliasing (`INTEGER` ↔ `REAL`): optional alias table in `alloc_1103a.use` assigning two distinct typed call words to the same physical address.
+* **5.3 *(Optional)* 1103A BSS-style late loader:**
+  * Inspired by IBM 704's `BSS LOADER` (~5 listing pages in `fort2.sap`): collect XS3 routine names in a transfer vector at the top of each relocatable deck and patch them to `MJ 0 <addr>` at load time for true independent compilation and mixing FORTRAN II + raw `stpaulasm` modules.
+
+---
+
+## Phase 6: Toolchain Integration & Regression Suite
+
+* **6.1 Host converter (`for2tap` or flag on `uni2tap`):** Convert 72-column ASCII `.for` decks into 120-word Excess-3 `.tap` Problem Tapes for Uniservo 5.
+* **6.2 Automated `make test-fortran2-*` suite:** End-to-end tests covering each phase milestone plus classic 1958–1961 benchmark decks (numerical integration, linear system solver, formatted report).
+* **6.3 Documentation & man page:** Document supported syntax, calling conventions, and explicit deviations from IBM 704 FORTRAN II (e.g., 2–3 `MJ` switches vs. 6 Sense Switches, fault-stop overflow/divide behavior, single-word Excess-3 `A6` format).
