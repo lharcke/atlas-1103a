@@ -96,6 +96,14 @@
 2. ~~Compile and execute `examples/unicode/fixsub.uni` (user-defined sub-program).~~ **DONE (`run_fixsub_test.py` / `make test-unicode-fixsub`, wrapping `FIX` in `examples/unicode/fixsub_run.uni`)**
 3. ~~Package Pass V onto `u1_pass5.tap` and verify end-to-end Pass I–V → `tap2hsp` listing output using the per-pass harness.~~ **DONE (`run_pass5_test.py` / `make test-unicode-pass5`)**
 
-### Phase E: Monolithic UNICODE System Tape (`u1.tap`) — **PLANNED**
-* Combine all compiler phases (sentinel blocks `ZZ`, Pass I, Pass II generators, Pass IIIa + Permanent Library Op File I, Pass IIIb, Pass IV + Permanent Library bodies, and Pass V) into a single Uniservo 1 System Tape image matching the PX 1790 Vol. I System Tape Package layout (pp. 132–158).
-* Remove per-pass `u1_pass*` tape swaps and Python-side `pass1_md` / `pass2_md` drum preloads so `./atlas` boots directly from `pak 77000; start` and runs end-to-end with only authentic 1103A console `MS` pauses.
+### Phase E: Pass III Initialization Generator & Monolithic System Tape (`u1.tap`) — **PLANNED**
+1. **Task 1 — Pass III Initialization Generator (`PX 1790 Vol. III`, PDF pp. 421–481):** Must be transcribed and verified before attempting the monolithic System Tape so multi-segment programs and automatic data read-in run without Python-side loader/tape-handler workarounds.
+   * Initialization Generation Setup (`ZI`/`ZW`, PDF pp. 423–425)
+   * Initialization Generation (`GI`/`IG`, PDF pp. 436–440)
+   * Section 1 of Initialization (`IA`/`IN`, PDF pp. 453–468) — automatic data read-in & data-tape index checking (`INDEX O.K.`)
+   * Section 2 of Initialization (`ID`/`DD`, PDF pp. 470–472) — automatic data read-in
+   * Object Program Control (`ON`/`CT`/`MT`, PDF pp. 478–481) — segment switching and Move Tape routine
+2. **Task 2 — Monolithic UNICODE System Tape (`u1.tap`):**
+   * Combine all compiler phases (sentinel blocks `ZZ`, Pass I, Pass II generators, Pass IIIa + Permanent Library Op File I, Pass IIIb, Pass III Initialization Generator, Pass IV + Permanent Library bodies, and Pass V) into a single Uniservo 1 System Tape image matching the PX 1790 Vol. I System Tape Package layout (pp. 132–158).
+   * Remove per-pass `u1_pass*` tape swaps and Python-side `pass1_md` / `pass2_md` drum preloads so `./atlas` boots directly from `pak 77000; start` and runs end-to-end with only authentic 1103A console `MS` pauses.
+   * *(Optional / separate: Unicode Librarian `WFUA05`, `PX 1790 Vol. I`, PDF pp. 58–73, for managing `50200+` user subroutines on Uniservo 2 `u2.tap`.)*
