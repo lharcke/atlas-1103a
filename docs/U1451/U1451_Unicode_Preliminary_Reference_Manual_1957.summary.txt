@@ -1,0 +1,78 @@
+=== SUMMARY FOR U1451_Unicode_Preliminary_Reference_Manual_1957.pdf (80 pages) ===
+
+Page   3 [octal_lines= 0] [USE]
+    Header: INTRODUCTION | UNICODE--NEW PROGRAMMING EASE | In UNICODE, automatic programming has reached a new pinnacle of development.
+Page   4 [octal_lines= 0] [USE]
+    Header: argument of a function may in virtually all instances be written as an expres- | sion; an equation may be considered both in a general sense
+Page   6 [octal_lines= 0] [ROUTINE, USE]
+    Header: Change--     Replaces th2' Sentence and Comment parts of a specified line | by the correct Sentence and Comment (if any), leaving the | line
+Page   7 [octal_lines= 0] [CARD]
+    Header: elimination by UNICODE of the "housekeeping" phase of programming--the in- | struction modifications, line designation, program subdivision,
+Page   8 [octal_lines= 0] [ER]
+    Header: CONTENTS | Page | INTRODUCTION                                                    i
+Page   9 [octal_lines= 0] [SUBROUTINE]
+    Header: Page | CHAPTER V     Data . . . . .                                    22 | Data Phase                                     22
+Page  12 [octal_lines= 0] [USE]
+    Header: SUBPROGRAM        A subprogram in a problem indicates use of a pseudo operation. | The general form of a subprogram is similar to that of a 
+Page  17 [octal_lines= 0] [USE]
+    Header: tain any other variable which is dependent upon the variable | hp; ncr r1pf; np(L | ----b -------.
+Page  29 [octal_lines= 0] [ER, USE]
+    Header: a value exceeding the dimensions 10 and 8 as stated for the | variable. Thus, a reference to ZI12,7} is not permissible. | The example also 
+Page  33 [octal_lines= 0] [ROUTINE]
+    Header: LOCATIONS OF VARIABLES           I} 1st blockette | xes), Y(3), z{s), U(7),           } Begins 2nd blockette | } Fill character for
+Page  34 [octal_lines= 0] [USE]
+    Header: Chapter 6 | FORMAT | LINE        LINE NUMBERS are used to reference, change, delete, or insert
+Page  35 [octal_lines= 0] [USE]
+    Header: space will appear in the SIDE-BY-SIDE listing of the output pro- | gram. The following restrictions governing the use of the t. | symbol in 
+Page  36 [octal_lines= 0] [USE]
+    Header: UNICODE   The UNICODE (input) program is prepared on standard UNICODE | PROGRAM   programming sheets and then transcribed onto magnetic tape
+Page  37 [octal_lines= 0] [ER]
+    Header: .- | PAG E I | UNICODE PROGRAM SHEET
+Page  39 [octal_lines= 0] [OCTAL]
+    Header: PAGE 1 | UNICODE PROGRAM SHEET | LINE
+Page  44 [octal_lines= 0] [USE]
+    Header: UNICODE __ APPENDIX B | SAMPLE PROBLEMS | INTEGRATION
+Page  46 [octal_lines= 0] [USE]
+    Header: LI NE                         SENTENCES AND COMMENTS | NUMBERS | UNICODE PROGRAM
+Page  49 [octal_lines= 0] [USE]
+    Header: DIFFERENTIAL EQUATION | Given the differential equation | dy   = x3 - ~xy3 + 2, yeO) = 0
+Page  52 [octal_lines= 0] [OCTAL, ROUTINE]
+    Header: LIST 1 FORMA T | List 1 consists of the call words, one per location in the u position of all | the selected library routines needed for sol
+Page  53 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, USE]
+    Header: 70x x x             Statements | 71xxx               Equations | 72 xxx              pseu d 0 ope ra t .Ions
+Page  54 [octal_lines= 0] [ROUTINE]
+    Header: UNISERVO 2 | Block       Word | 1- 20    all Z' s
+Page  55 [octal_lines= 0] [SUBROUTINE]
+    Header: UNISERVO 5 | Block          Word | 1- 20           a lIZ's
+Page  56 [octal_lines= 0] [SUBROUTINE]
+    Header: r-I block              continuation of List | s      last entry in List 1 | s-120   all l' s
+Page  57 [octal_lines= 0] [OCTAL, ROUTINE, SUBROUTINE]
+    Header: Directory 1 - Locates Op File I on magnetic drum. | 2   "ord item - an item for each routine preceded by length of | Directory 1
+Page  59 [octal_lines= 0] [OCTAL]
+    Header: CODE WORD FOR GENERALIZED TAPE HANDLER | I                                      2       5      (octal digits) | AII other
+Page  61 [octal_lines= 0] [ROUTINE]
+    Header: CONTROL SECTION DURING RUNNING PROBLEM | The Control section of coding is called into operation whenever an IP command | is encountered duri
+Page  62 [octal_lines= 0] [ROUTINE, USE]
+    Header: THE INTERLUDE BETWEEN SEGMENTS | The Interlude is divided into 3 natural phases--all under direction of the | Control section. The first pha
+Page  63 [octal_lines= 0] [TP]
+    Header: FIGURE II - Preface Layout During Running of Object Program | Kenlargement of f through g of Figure I) | f
+Page  64 [octal_lines= 0] [USE]
+    Header: FIGURE III - Object Progra. For.at as Stored on Uniservo | lead ing Sent i ne I Identification Block | Initial ize
+Page  65 [octal_lines= 0] [ROUTINE]
+    Header: UNICODE __ APPENDIX D | ALLOCATOR A}~D PROCESSOR DESCRIPTION | The main purpose of the Allocator is to determine the most effective segment
+Page  66 [octal_lines= 0] [ROUTINE, USE]
+    Header: (List 1 is stored following Op File I of the generated routine tape.) Next | Op File I of the library tape is read from tape and checked for
+Page  69 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: The above procedure is followed until all the call words in Op File lIb have | been checked against Op File IIa for one segment. Each call w
+Page  70 [octal_lines= 0] [ROUTINE, TP]
+    Header: Upon completio~ of the foregoing process for each segment, that segment's Op | File III (formerly Op File IIa) is wri tten on the drum and D
+Page  71 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: each segment are stored on the magnetic drum and are available there during the | Processor phase. | Generation of instructions to read the 
+Page  72 [octal_lines= 0] [OCTAL, ROUTINE, SUBROUTINE]
+    Header: modification is processed in order, beginning with the line indicated by the | line count of the tape image. Each relative address is proces
+Page  76 [octal_lines= 0] [OCTAL, PUNCH, TR]
+    Header: UNICODE--APPENDIX F | UNIVAC SCIENTIFIC (MODEL 1103A) SYSTEM | CHARACTERISTICS AND INSTRUCTION REPERTOIRE
+Page  77 [octal_lines= 0] [EF, PUNCH]
+    Header: REPERTOIRE OF INSTRUCTIONS | 01    POLYNOMIAL MULTIPLY (FPuv) ........ (u)(Q) + (v)~Q * | 02     INNER PRODUCT (Fluv) .............. (u)(v) 
+Page  78 [octal_lines= 0] [CARD]
+    Header: Univac II Systems. For data-automation which involves large | volumes of input and output. | THE UNIVAC®FAMILY

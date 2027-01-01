@@ -1,5 +1,31 @@
 2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/list_setup_1103a.use, examples/use/list_phase_1103a.use:
+	  Transcribed Pass V (Program Listing Phase) from PX 1790 Vol. III
+	  (setup block pp. 1759-1760 / PDF pp. 573-574; Groups I-IV
+	  pp. 1796-1850 / PDF pp. 610-664). Assembles cleanly with stpaulasm
+	  (zero errors/warnings, exact RE/CA region matches: 07230-07314 setup,
+	  1,118 words / 2136 octal phase).
+	* tap2hsp.c, tap2hsp.1, Makefile: Add off-line UNIVAC High-Speed Printer
+	  (HSP) simulator decoding AWS-format 120-word UNICODE Excess-3 blocks
+	  (6 x 120-char blockettes) to ASCII with LF line endings, handling
+	  HSP fast-feed (37 -> \f or -p separator) and printer stop (37 60,
+	  HSPK6/XT37). Verified against matinv_2x2.uni and hello_hsp.uni.
+	* tape.c (tape_ef, tape_flush_pending): Save prev_unit before updating
+	  tape_unit_idx so pending blockette-mode writes flush to the unit that
+	  buffered them rather than the newly selected unit (previously caused
+	  LIST X in hello_hsp.uni and the second LIST in matinv_2x2.uni to be
+	  flushed onto obj.tap instead of data4.tap).
+	* examples/unicode/hello_hsp.uni: Add two-statement LIST example
+	  writing X and Y to TAPE 4 for HSP output via tap2hsp.
+	* docs/U1451/U1451_Unicode_Preliminary_Reference_Manual_1957.summary.txt:
+	  Track U-1451 (1957) manual page summary/index.
+	* atlas.1, stpaulasm.1, uni2tap.1, tap2hsp.1, examples/README,
+	  UNICODE_ROADMAP.md: Cross-reference man pages, document Pass V/HSP
+	  tape output, and note U-1451 WRITE -> PX 1790 LIST rename.
+
+2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* Pass II generators complete (18/18): Transcribed and assembled the
 	  remaining 12 PX 1790 Vol. II Pass II generators with exact octal
 	  drum word-count matches and zero errors/warnings/duplicates:

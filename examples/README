@@ -62,7 +62,10 @@ Remington Rand / ERA 1103A system software listings:
   examples/use/alloc_1103a.use         1961 UNICODE Pass III Storage Allocation Phase (PX 1790 Vol. III, pp. 1586-1604)
   examples/use/proc_setup_1103a.use    1961 UNICODE Pass IV Setup Processing Phase (PX 1790 Vol. III, pp. 1665-1668)
   examples/use/proc_1103a.use          1961 UNICODE Pass IV Processing & Address Modification (PX 1790 Vol. III, pp. 1669-1745)
+  examples/use/list_setup_1103a.use    1961 UNICODE Pass V Program Listing Setup Block (PX 1790 Vol. III, pp. 1759-1760)
+  examples/use/list_phase_1103a.use    1961 UNICODE Pass V Program Listing Phase Groups I-IV (PX 1790 Vol. III, pp. 1796-1850)
   examples/unicode/hello.uni     Minimal 1961 UNICODE arithmetic deck (START, X=1.5, Y=X+2.0, END)
+  examples/unicode/hello_hsp.uni 1961 UNICODE arithmetic deck with two LIST statements to TAPE 4 for HSP output
   examples/unicode/mathlib.uni   1961 UNICODE Permanent Library math test (SQRT, LN, EXP, POW)
   examples/unicode/matinv.uni    1961 UNICODE Matrix Inversion sample deck (PX 1790 Vol. I, pp. 153-154)
   examples/unicode/fixsub.uni    1961 UNICODE Floating-to-Fixed Sub-Program deck (PX 1790 Vol. I, p. 155)
@@ -244,9 +247,42 @@ examples/unicode/matinv_2x2.uni (scaled 2x2 version of matinv.uni) through all
 50002 FLEXPT, 50062 FPPRINT, and 50077 Inner LIST) plus the 1103A Tape
 Handler at 00210, loaded via relocated obj_loader_1103a.use (LD04000/LE04064/
 LT04124). With A = [[4, 7], [2, 6]] at 03407-03412 it prints "E = 0" and
-"END OF RUN" on tw, writes formatted LIST output for A(I,J) to Servo 4
-(data4.tap, 756 bytes), and computes C = A^-1 = [[0.6, -0.7], [-0.2, 0.4]]
+"END OF RUN" on tw, writes formatted LIST output for A(I,J) and C(I,K) to
+Servo 4 (data4.tap, 1512 bytes), and computes C = A^-1 = [[0.6, -0.7], [-0.2, 0.4]]
 at 03413-03416 (errors 1.75e-8 to 7.15e-8).
+
+Pass V (Program Listing Phase) & Off-Line HSP Output (tap2hsp)
+--------------------------------------------------------------
+On the UNIVAC 1103A, bulk output was written to magnetic tape for printing on
+the off-line UNIVAC High-Speed Printer (HSP), while the on-line Flexowriter
+typewriter carried only short operator messages (e.g., TYPE, PRINT, and phase
+status prompts).
+
+The five passes of the 1961 UNICODE compiler (PX 1790) produce:
+- Pass I (Translation): Source deck on Servo 5 -> String-Out on Servo 3.
+- Pass II (Generation): String-Out -> relocatable routines on Servo 4 and
+  Op File I / Constant Pool / Dimension List / Symbol List on Servo 5.
+- Pass III (Segmentation & Allocation): Partitions segments and assigns HSS
+  and drum storage (Op File II -> Op File III).
+- Pass IV (Processing & Linking): Resolves addresses, links Permanent Library
+  routines (50002-50112), and writes the executable Object Program tape.
+- Pass V (Program Listing, list_setup_1103a.use / list_phase_1103a.use):
+  Formats the compiled Object Program, variable maps, constant pool, and
+  segments onto a Uniservo tape (Servo 4 in 5-servo mode, Servo 7 in 7-servo
+  mode) as 120-word Excess-3 blocks (6 x 120-character blockettes per block)
+  with HSP control prefixes (37 fast-feed, 37 60 printer stop).
+
+Both Pass V listing tapes and runtime LIST output tapes (written by Permanent
+Library routine 50077, e.g., hello_hsp.uni and matinv_2x2.uni) can be decoded
+to plain ASCII with LF line endings using ./tap2hsp (see tap2hsp(1)).
+
+Note on U-1451 (1957) WRITE vs. PX 1790 (1961) LIST:
+  In the 1957 preliminary reference manual (U-1451, pp. iii and 15-17), the
+  off-line HSP tape output statement was named WRITE (and appeared before
+  TAPE n, e.g., WRITE R(I,J), ((INVERSE MATRIX)), TAPE 3 .). By the 1961
+  PX 1790 production compiler transcribed in this repository, WRITE was
+  replaced by the LIST keyword, and titles/column headings follow TAPE n
+  (e.g., LIST X, TAPE 4, ((THE VALUE OF X IS)) .).
 
 Documented deviation from the PX 1790 Vol. II listing:
 - if_gen_1103a.use (KK0-KK10, PX 1790 Vol. II pp. 1039-1040): The printed
