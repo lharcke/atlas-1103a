@@ -72,6 +72,10 @@ Targets the hardest class of bugs encountered in Phases C–D (stray tape writes
       * Double drum backing store (`2 * MAX_DRUM`, 32,768 words total) or optional Zone B file/buffer while keeping default single-drum `md` compatibility.
       * Handle `EF` zone-select decoding in `atlas.c` / `tape.c`, reset zone to A on Master Clear, route `40000–77777` reads/writes through the active zone, and expose zone state in `state` (plus optional regression test in `make test`).
     * *(Note: 1961 UNICODE `PX 1790` does not appear to reference or issue Drum Zone Selection.)*
+12. **[ ] "Bull" 80-Column On-Line Card Unit (Reader / Punch)**
+    * Reference: Guenther F. Paprotny, *1103A and 1105 Programming: Special Discussion of Commands and Input-Output Equipment* (1958), Section `V.e` (pp. 51–56) and Section `VII.C.1` (*Program Controlled Interrupt — The "Bull" Card Unit*, p. 88).
+    * Optional 1103A on-line card reader/punch hardware (read/write channels, `EF` operation selection bit assignments, card read/write commands, fault handling, and program-controlled interrupt).
+    * Implementation scope: not currently wired in `atlas.c` or `tape.c` (`ef_select()`). Requires extracting the `V.e` / `VII.C.1` pages from Paprotny before specifying exact bit assignments, file format, and console mount commands.
 
 ---
 
