@@ -88,11 +88,11 @@
   * Servo 4 (`data4.tap`): formatted `LIST` output for `A(I,J)` (756 bytes)
 * Bugs fixed during Phase C: `trans_setup_1103a.use` (`ZZ41` `EJ CE7 ZZ35` → `ZZ43`), `uni2tap.c` (`>` → `016`), `gen_subs_1103a.use` (`CH10..CH15` swapped `u`/`v` halves, `RG30` `LQ OP1 25` → `LQ OP1 Q25`), `stop_gen_1103a.use` (4 `IA SG...` → `IA PG40`/`PG100`/`CN40`/`CN100`), `if_gen_1103a.use` (`KK0..KK10` direct `EJ` relation dispatch).
 
-### Phase D: Sample Decks (`simplex.uni`, `fixsub.uni`, `hello_hsp.uni`) & Pass V Integration — **IN PROGRESS**
+### Phase D: Sample Decks (`simplex.uni`, `fixsub.uni`, `hello_hsp.uni`) & Pass V Integration — **DONE**
 * `read_gen`, `compute_gen`, `exit_gen`, and `print_gen` are already transcribed and staged (`add0e26`).
 * Pass V source (`list_setup_1103a.use`, `list_phase_1103a.use`) and `tap2hsp` (`tap2hsp.c`, `tap2hsp.1`) are complete.
 * Added `examples/unicode/hello_hsp.uni` (two separate `LIST` statements to `TAPE 4`) and fixed `tape.c` so `tape_ef()` saves `prev_unit` before switching `tape_unit_idx` and flushes pending blockette writes to the correct unit (`obj.tap` no longer corrupted; both `hello_hsp.uni` and `matinv_2x2.uni` now write 1,512 bytes / 2 complete blocks to `data4.tap`).
-1. Compile and execute `examples/unicode/simplex.uni` (Dantzig Simplex solver).
+1. ~~Compile and execute `examples/unicode/simplex.uni` (Dantzig Simplex solver).~~ **DONE (`run_simplex_test.py` / `make test-unicode-simplex`, runnable deck `examples/unicode/simplex_run.uni`; removed spurious `RE TN71003` and switched `BM3/PS13/PS36/PS51/MF0/EP13` to `NT` (`RE NT1551`) in `lib_inner_read_1103a.use` per PX 1790 Vol. I pp. 68–69)**
 2. ~~Compile and execute `examples/unicode/fixsub.uni` (user-defined sub-program).~~ **DONE (`run_fixsub_test.py` / `make test-unicode-fixsub`, wrapping `FIX` in `examples/unicode/fixsub_run.uni`)**
 3. ~~Package Pass V onto `u1_pass5.tap` and verify end-to-end Pass I–V → `tap2hsp` listing output using the per-pass harness.~~ **DONE (`run_pass5_test.py` / `make test-unicode-pass5`)**
 

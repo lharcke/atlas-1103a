@@ -411,6 +411,16 @@ try:
             "END OF LISTING",
         ],
     )
+    compile_and_list(
+        "examples/unicode/simplex_run.uni",
+        [
+            "PROGRAM LISTING",
+            "NON-SUBSCRIPTED VARIABLES",
+            "CONSTANT POOL",
+            "SEGMENT 1",
+            "END OF LISTING",
+        ],
+    )
     print("1961 UNICODE Pass V Program Listing (u1_pass5.tap -> tap2hsp) test passed!")
 finally:
     for fn in TMP_FILES:

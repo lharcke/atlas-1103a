@@ -1,5 +1,32 @@
 2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/unicode/simplex_run.uni, run_simplex_test.py, Makefile
+	  (test-unicode-simplex): Add runnable Dantzig Simplex LP deck
+	  (cleaned OCR/syntax from PX 1790 Vol. I pp. 156-158 simplex.uni:
+	  combined DIMENSION 1/1.5, replaced X multiply with *, replaced
+	  G/L/G= with >/</>=, dropped trailing ZZZZZZEND OF TAPE .) and
+	  end-to-end 4-pass compile + execute regression test. Solves the
+	  Wyndor Glass Co. LP (LF=7, LG=16) with Permanent Library 50077 (WI)
+	  and 50100 (RI), verifying typewriter summary (K=2, MR=2, K=1, MR=3,
+	  C(0)=36., X(0,0)=3., END OF RUN) and Servo 3 HSP output via
+	  ./tap2hsp (28,728 bytes: optimal x1=2, x2=6, Z=36, 3 cycles, and
+	  all 7 BACK SOLUTION deviations = 0.).
+	* examples/use/lib_inner_read_1103a.use: Remove spurious RE TN71003
+	  and use NT (RE NT1551) in BM3/PS13/PS36/PS51/MF0/EP13 per PX 1790
+	  Vol. I pp. 68-69 (PDF pp. 77-78, "Region Definitions for Permanent
+	  Library Loading"), which assigns RE NT1551 and has no TN71003 for
+	  RI (50100); the printed coding on pp. 114-116 transposed NT -> TN.
+	  Prevents interleaved READ/LIST loops (sentences 59/61/66 in
+	  simplex_run.uni) from clobbering WI (50077)'s TN (71003) and
+	  flushing buffered LIST output onto the READ data tape (unit 4).
+	* run_pass5_test.py: Also verify Pass V HSP listing on
+	  examples/unicode/simplex_run.uni (195,804 bytes, 1,633 HSP lines,
+	  END OF LISTING + printer stop).
+	* UNICODE_ROADMAP.md, examples/README: Mark Phase D Task 1 (and all of
+	  Phase D) complete; document the TN/BF collision fix.
+
+2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/unicode/fixsub_run.uni, run_fixsub_test.py, Makefile
 	  (test-unicode-fixsub): Add runnable driver deck wrapping the PX 1790
 	  Vol. I p. 155 FIX floating-to-fixed sub-program (fixsub.uni) and

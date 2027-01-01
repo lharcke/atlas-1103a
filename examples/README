@@ -279,8 +279,9 @@ to plain ASCII with LF line endings using ./tap2hsp (see tap2hsp(1)).
 
 End-to-end Pass V verification (make test-unicode-pass5 / run_pass5_test.py)
 compiles hello.uni (7,560 bytes, 61 HSP lines), matinv_2x2.uni (96,012
-bytes, 803 HSP lines, 14 pages), and fixsub_run.uni (42,336 bytes, 352 HSP
-lines, 7 pages) through Passes I-V using u1_pass5.tap,
+bytes, 803 HSP lines, 14 pages), fixsub_run.uni (42,336 bytes, 352 HSP
+lines, 7 pages), and simplex_run.uni (195,804 bytes, 1,633 HSP lines)
+through Passes I-V using u1_pass5.tap,
 decodes u4_list.tap via ./tap2hsp, and verifies variable/array maps,
 sentence/preface/termination sections, END OF LISTING, and printer stop.
 Because the per-pass harness writes Pass II output to a separate u5_work.tap
@@ -310,3 +311,22 @@ Documented deviation from the PX 1790 Vol. II listing:
   IA PG40/PG100/CN40/CN100), trans_subs_1103a.use (TS5: TP TS4 0 -> TP TS4 Q,
   Vol. I p. 374), seg2_1103a.use (HH26: LA TE26 17 -> SP TE26 17), and
   if_str_1103a.use (IH32: LQ VN105 17 -> SP VN105 17).
+- lib_inner_read_1103a.use (50100 RI): Removed spurious RE TN71003 and
+  changed the 6 tape-number operands (BM3, PS13, PS36, PS51, MF0, EP13)
+  from TN to NT (RE NT1551), matching the official PX 1790 Vol. I pp. 68-69
+  / PDF pp. 77-78 "Region Definitions for Permanent Library Loading" table,
+  which defines RE NT1551 and omits TN71003 entirely (the printed coding on
+  pp. 114-116 transposed NT -> TN). This gives RI its own private
+  tape-number cell (1551) instead of clobbering WI (50077)'s shared global
+  TN (71003). In simplex_run.uni, interleaved LIST (59) -> READ A (61) ->
+  LIST (66) otherwise caused list_gen_1103a.use's pre-update buffer flush
+  (RJ IW IW before setting TN=3) to write buffered HSP output onto Servo 4,
+  overwriting the remaining A datasets.
+- End-to-end Simplex LP verification (make test-unicode-simplex /
+  run_simplex_test.py): Compiles examples/unicode/simplex_run.uni (5126 octal
+  words, single segment) through Passes I-IV, runs the Wyndor Glass Co. LP
+  with Tape Handler at 00210, Data Index at 01260, and relocated
+  obj_loader_1103a.use (LD07100/LE07164/LT07224), and checks both typewriter
+  output (K=2, MR=2, K=1, MR=3, C(0)=36., X(0,0)=3., END OF RUN) and Servo 3
+  HSP output via ./tap2hsp (28,728 bytes, optimal x1=2, x2=6, Z=36, 3 cycles,
+  7/7 BACK SOLUTION deviations = 0.).

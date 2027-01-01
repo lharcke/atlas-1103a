@@ -16,7 +16,6 @@
       RE    XX1552
       RE    CC1557
       RE    FX71000
-      RE    TN71003
       RE    BF610
       RE    GT210
       RE    PR77250
@@ -99,7 +98,7 @@ IN0   MJ    0           30000       ; Exit
 0     IJ    XX          BM21        ; Jump on shift index
 1     IJ    XX1         BM16        ; Jump on word index
 2     IJ    XX2         BM13        ; Jump on line index
-3     SP    TN          17
+3     SP    NT          17
 4     AT    CF37        GT3         ; Read one block (forward)
 5     RJ    GT2         GT
 6     TP    CF26        A           ; Z--Z -> A
@@ -148,7 +147,7 @@ IN0   MJ    0           30000       ; Exit
 10    TU    SC6         SC1         ; Set up EJ for continued scan
 11    TP    CF33        A           ; "  TAPE " -> A
 12    RJ    SC7         SC
-13    TP    A           TN          ; Note tape number
+13    TP    A           NT          ; Note tape number
 14    RA    SC6         CF4         ; Form address of indicator
 15    TU    A           PS25        ; And set up order
 16    SS    CC1         0
@@ -167,7 +166,7 @@ IN0   MJ    0           30000       ; Exit
 33    RJ    MF6         MF          ; Go read forward
 34    EJ    CF35        EP          ; Sentinel seen, incorrect one
 35    MJ    2           PS33
-36    SP    TN          17          ; Read 1 block backwards
+36    SP    NT          17          ; Read 1 block backwards
 37    AT    CF40        GT3
 40    RJ    GT2         GT
 41    RJ    TB11        TB
@@ -178,7 +177,7 @@ IN0   MJ    0           30000       ; Exit
 46    SP    BF3         0           ; Test for 1st set
 47    EJ    CF32        PS51
 50    MJ    0           PS36        ; Not 1st set, so go back and read more
-51    SP    TN          14          ; Now move 1 block forward
+51    SP    NT          14          ; Now move 1 block forward
 52    SA    CF36        0
 53    EF    0           A
 54    MJ    0           PS57        ; Go to normal exit (modified)
@@ -202,7 +201,7 @@ IN0   MJ    0           30000       ; Exit
 7     MJ    0           30000       ; Exit
       CA    SC10
       IA    MF
-0     SP    TN          17          ; Read in one block
+0     SP    NT          17          ; Read in one block
 1     AT    CF37        GT3
 2     RJ    GT2         GT
 3     RJ    TB11        TB          ; Go perform tests
@@ -234,7 +233,7 @@ IN0   MJ    0           30000       ; Exit
 10    TP    IN1         Q
 11    MS    0           EP13
 12    0     CF46        4
-13    SP    TN          14          ; Back up tape 1 block
+13    SP    NT          14          ; Back up tape 1 block
 14    SA    CF31        0
 15    EF    0           A
 16    MJ    0           IN          ; And exit
