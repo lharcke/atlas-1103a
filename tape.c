@@ -395,9 +395,14 @@ static int tape_unit_valid(void) {
   return 1;
 }
 
-static int tape_flush_pending(uint8_t prev_cmd, uint8_t prev_mode) {
+static int tape_flush_pending(int prev_unit, uint8_t prev_cmd, uint8_t prev_mode) {
   if ((prev_cmd == 3 || prev_cmd == 7) && tape_buf_len > 0) {
-    if (!tape_unit_valid()) return 0;
+    int saved_unit = tape_unit_idx;
+    tape_unit_idx = prev_unit;
+    if (!tape_unit_valid()) {
+      tape_unit_idx = saved_unit;
+      return 0;
+    }
     if (prev_mode == 1 || prev_mode == 2) {
       int nblk = tape_buf_len / 120;
       for (int i = 0; i < nblk; i++) {
@@ -412,6 +417,7 @@ static int tape_flush_pending(uint8_t prev_cmd, uint8_t prev_mode) {
     }
     tape_buf_len = 0;
     tape_buf_pos = 0;
+    tape_unit_idx = saved_unit;
   }
   return 1;
 }
@@ -424,6 +430,7 @@ static int tape_ef(void) {
     return 0;
   }
 
+  int prev_unit = tape_unit_idx;
   uint8_t prev_cmd = tape_cmd;
   uint8_t prev_mode = tape_mode;
   uint16_t unit_field = (uint16_t)((iob >> 12) & 0xfff);
@@ -485,7 +492,7 @@ static int tape_ef(void) {
     switch (tape_cmd) {
     case 1: /* Read forward (02 00002 u0000 fixed, 02 00062 u0000 var) */
       if (!tape_unit_valid()) return 0;
-      if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
+      if (!tape_flush_pending(prev_unit, prev_cmd, prev_mode)) return 0;
       tape_buf_pos = 0;
       tape_buf_len = tape_read_block(tape_buf, 0xffff, &tape_units[tape_unit_idx]);
       tape_need_block = 0;
@@ -493,7 +500,7 @@ static int tape_ef(void) {
       break;
     case 2: /* Move forward / backward (02 00004 uxxxx / 02 00014 uxxxx) */
       if (!tape_unit_valid()) return 0;
-      if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
+      if (!tape_flush_pending(prev_unit, prev_cmd, prev_mode)) return 0;
       if (tape_mode == 3 && ((iob >> 15) & 1)) {
         while (tape_count > 0 && !tape_units[tape_unit_idx].bot) {
           tape_skip_backward(&tape_units[tape_unit_idx]);
@@ -520,7 +527,7 @@ static int tape_ef(void) {
     case 3:
     case 7: /* Write / prepare buffer (02 00006/00016 fixed, 02 00066 var) */
       if (!tape_unit_valid()) return 0;
-      if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
+      if (!tape_flush_pending(prev_unit, prev_cmd, prev_mode)) return 0;
       tape_buf_len = 0;
       tape_buf_pos = 0;
       tape_write_pending = (tape_mode == 0 && tape_sub == 3) ? 1 : 0;
@@ -528,7 +535,7 @@ static int tape_ef(void) {
       break;
     case 5: /* Read backward (02 00012 u0000 fixed, 02 00072 u0000 var) */
       if (!tape_unit_valid()) return 0;
-      if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
+      if (!tape_flush_pending(prev_unit, prev_cmd, prev_mode)) return 0;
       tape_buf_pos = 0;
       tape_buf_len = tape_read_group_back(tape_buf, &tape_units[tape_unit_idx]);
       tape_need_block = 0;
@@ -536,7 +543,7 @@ static int tape_ef(void) {
       break;
     case 6: /* Backspace block (02 00014 uxxxx) */
       if (!tape_unit_valid()) return 0;
-      if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
+      if (!tape_flush_pending(prev_unit, prev_cmd, prev_mode)) return 0;
       if (tape_count == 0) tape_count = 1;
       while (tape_count > 0 && !tape_units[tape_unit_idx].bot) {
         if (tape_mode == 0) {
@@ -556,12 +563,12 @@ static int tape_ef(void) {
     /* tape_cmd == 0, subcommand in tape_sub / bit 24 (Table VIII) */
     if (tape_sub == 1 || tape_sub == 2) {
       if (!tape_unit_valid()) return 0;
-      if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
+      if (!tape_flush_pending(prev_unit, prev_cmd, prev_mode)) return 0;
       tape_rewind(&tape_units[tape_unit_idx]);
       if (tape_sub == 2) tape_units[tape_unit_idx].interlocked = 1;
       tape_active = 0;
     } else if (tape_sub == 3) {
-      if (!tape_flush_pending(prev_cmd, prev_mode)) return 0;
+      if (!tape_flush_pending(prev_unit, prev_cmd, prev_mode)) return 0;
       tape_active = 0;
       tape_buf_len = 0;
       tape_buf_pos = 0;

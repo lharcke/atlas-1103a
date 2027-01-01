@@ -1,0 +1,86 @@
+.TH TAP2HSP 1 "December 2026" "Atlas 0.6" "User Commands"
+.SH NAME
+tap2hsp \- simulate UNIVAC off-line High-Speed Printer from Excess-3 tape
+.SH SYNOPSIS
+.B tap2hsp
+.RB [ \-o
+.IR out.hsp | \- ]
+.RB [ \-t ]
+.RB [ \-p ]
+.RB [ \-q ]
+.I virtual_tape_file
+.SH DESCRIPTION
+.B tap2hsp
+reads an AWS-format virtual magnetic tape image
+.RI ( .tap
+or
+.IR .aws )
+containing 6-bit UNICODE/1103A Excess-3 character data written for the
+UNIVAC off-line High-Speed Printer (HSP) — such as Pass V Program Listing
+tapes or Routine 50077
+.B LIST
+output tapes — and writes plain ASCII text with LF
+.RB ( \en )
+line endings.
+.PP
+Each 120-word Uniservo block (720 bytes) is decoded as six 120-character
+blockettes (one line each).
+HSP control sequences documented in PX 1790 Vol. I
+.RI ( WFUA05 )
+and Vol. III (Pass V) are interpreted as follows:
+.TP
+.B 37 60
+Printer stop
+.RI ( HSPK6 " / " XT37 ).
+Stops listing the current tape and prints a notice on standard error
+unless
+.B \-q
+is given.
+.TP
+.B 37 01 ...
+Fast-feed to the top of the next page, emitted as a form feed
+.RB ( \ef ).
+.TP
+.B 37 <text>
+Fast-feed to the top of the next page, then print
+.I <text>
+with the leading
+.B 37
+control code consumed.
+.PP
+Reading also terminates at a tape mark
+.RB ( 0x40 ),
+a zero-length block, or end-of-file.
+.SH OPTIONS
+.TP
+.BI \-o " file"
+Write output to
+.I file
+(or
+.B \-
+for standard output).
+By default, output is written to
+.I <stem>.hsp
+in the same directory as
+.IR virtual_tape_file .
+.TP
+.B \-t
+Trim trailing spaces from each decoded line.
+.TP
+.B \-p
+Render fast-feed page breaks as visible ASCII separator lines
+instead of form-feed
+.RB ( \ef )
+characters.
+.TP
+.B \-q
+Suppress the printer-stop notice on standard error.
+.SH EXIT STATUS
+.B tap2hsp
+exits 0 on success, and >0 if an error occurs.
+.SH SEE ALSO
+.BR atlas (1),
+.BR t2p (1),
+.BR uni2tap (1)
+.SH AUTHORS
+Leif Harcke (2026).

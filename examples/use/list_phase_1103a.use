@@ -1,0 +1,1459 @@
+# 1961 UNICODE Pass V Program Listing Phase (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section VII, pp. 1796-1850 (PDF pp. 610-664)
+#
+# Overlay Groups:
+#   Group I   (resident): FP653..BB1451
+#   Group II  (drum DP53400, len YY220): PP1452..BG1671
+#   Group III (drum DQ52472, len ZZ655): PQ1672..CW2546
+#   Group IV  (initial load):            PK2547..ES3010+
+
+RE BR537                  ; Alarm routine
+RE TH21                   ; Tape handler
+RE UP421                  ; Uniprint routine
+RE EP540                  ; = BR1   Alarm 1
+RE WP551                  ; = BR12  Alarm 10
+RE WQ551                  ; = BR12  Alarm 10
+RE WV547                  ; = BR10  Alarm 8
+RE YP551                  ; = BR12  Alarm 10
+RE YQ551                  ; = BR12  Alarm 10
+RE YV551                  ; = BR12  Alarm 10
+RE ZP547                  ; = BR10  Alarm 8
+
+# Group I (resident)
+RE FP653
+RE TL732
+RE TC746
+RE XS772
+RE XT1072
+RE FC1146
+RE RC1252
+RE CT1316
+RE OD1342
+RE NP1363
+RE BA1415
+RE BB1432
+
+# Group II (drum DP53400, len YY220)
+RE PP1452
+RE PT1467
+RE BF1510
+RE BG1611
+
+# Group III (drum DQ52472, len ZZ655)
+RE PQ1672
+RE PR1725
+RE PS1770
+RE EV2030
+RE EC2064
+RE ED2125
+RE EF2177
+RE FR2203
+RE IR2211
+RE DS2241
+RE OC2311
+RE BD2335
+RE HV2352
+RE HC2407
+RE CA2470
+RE CW2521
+
+# Group IV (initial)
+RE PK2547
+RE PL2565
+RE PM2625
+RE PN2660
+RE PO2741
+RE CL2756
+RE LS2767
+RE ES3000
+
+# Buffers and drum regions
+RE LB3327                 ; List Buffer
+RE DL5037                 ; Modified Dimension list in core
+RE OB7040                 ; Output buffer
+RE FB2170                 ; File buffer
+RE SB2360                 ; Statement buffer
+RE RB2550                 ; Routine buffer
+RE NL2740                 ; Sentence number list in core
+RE FL2557                 ; Op. File IV list in core
+RE IB2747                 ; Input buffer
+RE DD40101                ; Modified Dimension list on drum
+RE ND42102                ; Sentence number list on drum
+RE FD46202                ; Op. File IV on drum
+RE RF47202                ; Routine file for Op. File IV
+RE DQ52472                ; Group III instructions on drum
+RE ZZ655                  ; Length of Group III
+RE DP53400                ; Group II instructions on drum
+RE YY220                  ; Length of Group II
+RE TB610                  ; Initial address of termination buffer
+RE BL2260                 ; Listing tape block limit
+
+# =====================================================================
+# Program Listing Setup (Group IV) — PDF p. 613 (manual p. 1799)
+# =====================================================================
+IA PK
+0   TP    FP          UP3         ; Parameter -> uniprint
+1   RJ    UP2         UP          ; Print: LISTING OF PROGRAM
+2   RP    10024       PK4
+3   TP    FC          CT          ; Zeroize temporaries
+4   TP    XS11        CT10        ; Preset 1st page no. word (no number 1st page)
+5   TP    XS12        CT11        ; Preset 2nd page no. word
+6   TP    XS          CT12        ; Preset 1st segment no. word
+7   TP    XS11        CT13        ; Preset 2nd segment no. word
+10  TV    RC24        NP4         ; Preset one shot jump in Page no. rtn.
+11  TV    RC25        NP7         ; Preset one shot jump in Page no. rtn.
+12  RP    YY30000     PK14
+13  TP    PP          DP          ; Program Load II -> drum
+14  RP    ZZ30000     PL
+15  TP    PQ          DQ          ; Program Load III -> drum
+CA PK16
+
+# =====================================================================
+# Program Listing (Title Section, Group IV) — PDF pp. 614-615 (pp. 1800-1801)
+# =====================================================================
+IA PL
+0   RP    10740       PL2
+1   TP    XS11        OB          ; Fill output buffer with space char.
+2   TP    XS          OB          ; Fast feed 1 sym -> sheet hdg. blkt.
+3   RP    30004       PL5
+4   TP    XT40        OB10        ; PROGRAM delta LISTING -> Sheet Hdg. blkt.
+5   TP    TC          TH3         ; Codeword -> G.T.H.
+6   RJ    TH2         TH          ; Read 1 blk. corrected problem tape -> list buffer
+7   RJ    CL          CL1         ; Check corr. prob. tape label
+10  RP    30144       PL12
+11  TP    LB24        OB50        ; Prog. title -> 3rd - 7th blkts in output buffer
+12  TP    RC3         CT6         ; Preset output buffer address
+13  TP    FC7         CT7         ; Preset line count (15_8) for 1st entry following title
+14  SP    14          0           ; # blks preceding XS3 sym. list lab -> Av
+15  ST    FC1         Q           ; Decrease by 1 to exclude tape label blk. -> Qv
+16  LT    3           CT16        ; # blks. Const. Pool (incl. lab. & end blk.) -> v of temp.
+17  QT    FC32        A           ; # blks. to move tape to begin XS3 sym list lab.
+20  SS    CT16        25          ; Dec. by # blks. Const. Pool to get # blks. to begin const. pool
+21  AT    TC3         TH3         ; Codeword -> G.T.H.
+22  RJ    TH2         TH          ; Move corr. prob. tape forward to begin Const. pool
+23  MJ    10000       PL30        ; MJ1 off => 5 servos; MJ1 on => 7 servos
+24  TP    TC21        Q           ; Obj. prog. servo # = 3 -> Q (5 servos)
+25  TP    FP55        FP20        ; Set listing tape # = 4 in flex. prints
+26  TP    FP55        FP47        ; Set listing tape # = 4 in flex. prints
+27  MJ    0           PL33
+30  TP    FP56        FP20        ; Set listing tape # = 7 in flex. prints
+31  TP    FP56        FP47        ; Set listing tape # = 7 in flex. prints
+32  TP    TC22        Q           ; Obj. prog. servo # = 6 -> Q (7 servos)
+33  RP    30010       PL35
+34  QT    TC6         TC6         ; Servo. no. -> Obj. prog. tape codeword
+35  RA    Q           FC2         ; Program listing servo no. -> Q (1 in u adv.)
+36  RP    30003       PM
+37  QT    TC16        TC16        ; Servo no. -> program listing tape codewords
+CA PL40
+
+# =====================================================================
+# Subscripted Var. (Drum) Section (Group IV) — PDF p. 616 (manual p. 1802)
+# =====================================================================
+IA PM
+0   TV    6           CT2         ; # 77--- CW's -> Index C2
+1   IJ    CT2         PM3         ; Are there subscripted variables?
+2   MJ    0           PM15        ; No
+3   TP    6           A           ; jn for Dim. List of form 2--- -> Au
+4   AT    FC77        5           ; jn for Dim. List of form 3--- -> u of loc. 5
+5   TU    A           PM6
+6   RP    30000       PM10
+7   TP    DD          DL          ; Dimension list from drum -> core
+10  TU    RC33        DS4         ; Preset init. add. dim. list
+11  TV    RC42        EV7         ; Preset Dim. List rtn. ref. -> subs. var. (drum) entry
+12  TV    RC5         EV32        ; Preset hdg. rtn. ref. -> subs. var. (drum W/cont.) entry
+13  RJ    HV          HV1         ; Init. subs. var. (drum) hdgs. -> sect. hdg. blkt.
+14  RJ    EV          EV1         ; Edit subs. var. (drum) & write on listing tape
+15  SP    CT16        25          ; # blks const. pool (incl. lab. & end blks.) -> A in codeword pos
+16  ZJ    PM17        PN          ; Is there const. pool?
+17  AT    TC5         TH3         ; Codeword -> G.T.H.
+20  RJ    TH2         TH          ; Read const. pool (incl. lab. & end) from corr.prob. tape -> DL
+21  TP    DL          A           ; 1st word const. pool lab. blk. -> A
+22  EJ    TL13        PN          ; 1st word const. pool lab. blk. = CONSTA?
+23  MJ    0           WP          ; Alarm 10
+24  TP    14          Q           ; # blks XS3 sym. list incl. lab. & end blks.
+25  QT    FC50        A           ; -> A in position for codeword
+26  AT    TC23        TH3         ; Codeword to read sym. list to list buffer -> G.T.H.
+27  RJ    TH2         TH          ; Read XS3 sym. list (or lab. blk.) -> List buffer
+30  TP    LB          A           ; 1st word XS3 sym. list lab. blk -> A
+31  EJ    TL4         PN3         ; 1st word XS3 sym. list lab. blk = SYMBOL?
+32  MJ    0           WQ          ; Alarm 10
+CA PM33
+
+# =====================================================================
+# Non-Subscripted Variable Section (Group IV) — PDF pp. 617-618 (pp. 1803-1804)
+# =====================================================================
+IA PN
+0   SP    7           0           ; Init. running add. non-subs. var. -> Au, # -> Av
+1   ST    FC3         CT          ; Decrease running add. & # non-subs. var. each by 1 -> temp
+2   SJ    PO          PM24        ; Are there non-subs. var.? No => const. pool section
+3   TV    CT          CT2         ; # non-subs. var. - 1 -> index C2
+4   TV    FC          CT          ; Zero -> v of temp.
+5   RJ    OD          OD2         ; New page hdg. if required -> output buffer
+6   TU    RC12        PN37        ; Preset initial add. in XS3 sym. list
+7   TP    XS53        XS50        ; Setup section hdg.
+10  TV    CT6         PN12        ; Preset add. sect. hdg. blkt = output buffer add.
+11  RP    30005       PN13
+12  TP    XS44        30000       ; "Non-subscripted delta variables" Hdg. -> Section hdg. blkt.
+13  TU    RC10        PN21        ; Preset u of TP -> Add. of stored col. hdgs.
+14  RJ    OC          OC21        ; Two space blkts. -> output buffer
+15  TP    FC20        Q           ; Switch 06 00000 00000 -> Q
+16  TV    CT6         PN21        ; Preset add. col. hdg. blkt. = output buffer add.
+17  RA    PN21        FC10        ; 2 in v adv. -> add. for 1st col. hdg. (or underscore)
+20  RP    30003       PN22
+21  TP    30000       30000       ; Column hdg. (or underscores) -> output buffer
+22  RA    PN21        FC21        ; 5 in v adv. -> Add. for next column hdg.
+23  QJ    PN24        PN20        ; All column hdg. (or underscores) -> output buffer?
+24  QJ    PN25        PN31        ; Underscores transferred yet?
+25  RJ    BA          BA1         ; Adv. output buff. add. by 20_10 (24_8)
+26  TU    RC11        PN21        ; Preset u of TP -> Add. stored underscores
+27  TP    FC22        Q           ; Switch 04 00000 00000 -> Q
+30  MJ    0           PN16
+31  RJ    OC          OC21        ; Two space blkts -> output buffer
+32  TV    CT6         PN41        ; Set assem. blkt. add. = output buffer add.
+33  RS    PN41        FC1         ; Dec. assem. blkt. add. by 1 -> pre-set for 1st var. sym.
+34  TP    FC11        CT1         ; Preset index C1 -> # variables/blkt. - 1
+35  RA    CT          FC2         ; 1 in u adv. -> running add. next var.
+36  RA    PN41        FC11        ; Adv. assem. blkt. add. by 3 -> add. next sym.
+37  TP    30000       ES2         ; XS3 var. sym. packed left W/77_8 fill -> input edit rtn.
+CA PN40
+IA PN40
+40  RJ    ES          ES3         ; Pack symbol to right with zero_8 fill
+41  TP    ES1         30000       ; XS3 var. symbol packed right -> output buffer
+42  RA    PN37        FC2         ; 1 in u advance to address next var. symbol
+43  RA    PN41        FC10        ; Adv. add. assem. blkt. by 2 in v -> add. for next add. entry
+44  TV    A           PN47        ; Preset address for variable address entry
+45  TP    CT          CA2         ; Running add. for next var. -> conversion routine
+46  RJ    CA          CA3         ; Convert octal add. -> XS3 W/zero_8 on right
+47  TP    CA1         30000       ; Running address for variable -> output buffer
+50  RJ    OC          OC1         ; same/new blockette / new section
+51  MJ    0           PN35        ; => same blockette - same sheet
+52  MJ    0           PO          ; => new section
+53  MJ    0           PN55        ; => new blockette - new sheet
+54  MJ    0           PN32        ; => new blockette - same sheet
+55  TP    XS54        XS50        ; Set up section hdg. to continue on new sheet
+56  TV    CT6         PN60        ; Preset address section hdg. blkt. = output buffer add.
+57  RP    30007       PN13
+60  TP    XS44        30000       ; Non-subscripted delta variables -- continued -> sect. hdg. blkt.
+CA PN61
+
+# =====================================================================
+# Constant Pool Section (Group IV) — PDF p. 619 (manual p. 1805)
+# =====================================================================
+IA PO
+0   SP    10          17          ; Init. running add. const. pool -> u of A
+1   TU    A           EC1         ; Init. running add. const. pool -> input edit routine
+2   LT    6           Q           ; jn for constant pool -> Qv
+3   QT    FC13        CT2         ; # const. in const. pool -> index C2
+4   IJ    CT2         PO6         ; Is there const. pool?
+5   MJ    0           PO13
+6   RJ    OD          OD2         ; New page hdg. if required -> output buffer
+7   TU    RC22        ED14        ; Preset input buff. add. for 1st const. - 1
+10  RJ    HC          HC1         ; Constant pool hdgs. -> output buffer
+11  TV    RC33        EF          ; Preset ent. add. for const. pool hdgs. (W/cont.)
+12  RJ    EC          EC2         ; Edit const. pool & write on listing tape
+13  RJ    LS          LS1         ; Locate 1st segment label blk.
+14  MJ    0           PP
+CA PO15
+
+# =====================================================================
+# Segment Section (Group II) — PDF p. 620 (manual p. 1806)
+# =====================================================================
+IA PP
+0   TU    CT          PP1         ; Address seg. lab. blk. -> u of NI
+1   TP    30000       A           ; 1st word label blk. -> A
+2   EJ    TL          PT          ; 1st word label blk. = Z's? i.e. end obj. prog.?
+3   EJ    TL1         PP5         ; 1st word label blk. = SEGMEN?
+4   MJ    0           WV          ; Alarm 8
+5   TP    XS7         CT12        ; "@SEGME" -> 1st seg. no. word
+6   RA    PP1         FC24        ; Adv. add. label blk. -> Add. seg. no. (3rd line)
+7   TU    A           PP11        ; Preset add. seg. no. (3rd line lab. blk.)
+10  RP    30006       PP12
+11  TP    30000       CT16        ; 3rd - 8th line lab. blk. -> temps.
+12  RJ    BF          BF1         ; Build Op. File IV this seg. and # sentences -> v of index C5
+13  RP    ZZ30000     PQ
+14  TP    DQ          PQ          ; Program load III -> core
+CA PP15
+
+# =====================================================================
+# End Listing Phase (Group II) — PDF p. 626 (manual p. 1812)
+# =====================================================================
+IA PT
+0   TV    CT6         PT1         ; Preset avail. add. output buffer
+1   TP    XS          30000       ; Fast feed 1 symbol -> output buffer
+2   TV    CT6         PT5         ; Preset avail. add. output buffer.
+3   RA    PT5         FC4         ; 10_8 in v adv. -> output buff. add. for end of listing blkt.
+4   RP    30004       PT6
+5   TP    XT17        30000       ; END delta OF delta LISTING blkt. -> output buffer
+6   RJ    BA          BA1         ; Adv. Output Buff. add. by 24_8 (20_10) in u and v
+7   RJ    BB          BB1         ; Terminate listing tape and rewind
+10  TP    TC7         TH3
+11  RJ    TH2         TH          ; Rewind binary program tape
+12  TP    TC2         TH3
+13  RJ    TH2         TH          ; Rewind corrected problem tape
+14  TP    FP10        UP3         ; Parameter -> uniprint
+15  RJ    UP2         UP          ; Print: PROGRAM LISTING ON TAPE [-].
+16  TP    FP21        UP3         ; Parameter -> uniprint
+17  RJ    UP2         UP          ; Print: COMPILATION COMPLETED
+20  MS    0           PT20
+CA PT21
+
+# =====================================================================
+# Preface Section (Group III) — PDF p. 621 (manual p. 1807)
+# =====================================================================
+IA PQ
+0   TP    CT16        A           ; Octal segment no. -> Av
+1   TJ    FC100       PQ7         ; 12_8 (10_10) -> seg. no.?
+2   DV    FC100       Q           ; Divide seg. no. by 12_8 (max. seg. no. = 63_10)
+3   LQ    Q           6           ; Tens digit seg. no. left 6
+4   SA    Q           0           ; Two digit seg. no. -> Av
+5   SA    FC101       6           ; Convert two digit_10 seg. no. -> XS3 and position in A
+6   MJ    0           PQ10
+7   SA    FC11        14          ; Convert one digit_10 seg. no. -> XS3 and position in A
+10  AT    XS10        CT13        ; NT delta [seq. no.] 0 -> 2nd seg. no. word
+11  RJ    OD          OD1         ; Sheet hdgs. (seq. no. & pg. no.) -> output buffer
+12  SP    CT17        25          ; # blks Pref. (Term) -> A in codeword position
+13  ZJ    PQ14        PQ26        ; Is there Preface?
+14  AT    TC1         TH3         ; Codeword -> G.T.H.
+15  RJ    TH2         TH          ; Read Preface from corr. prob. tape -> input buffer
+16  RJ    HC          HC23        ; Preface hdgs -> output buffer
+17  TU    CT22        EC1         ; Init. running add. Preface -> input edit routine
+20  TV    RC34        EF          ; Preset ent. add. for Pref. hdgs. (W/continued) in edit rtn.
+21  TU    RC          ED14        ; Preset input buff. add. -> init. add. - 1 in edit rtn.
+22  RS    ED14        FC2
+23  SP    CT23        0           ; # lines Preface -> Av
+24  ST    FC1         CT2         ; # lines Preface - 1 -> index C2
+25  RJ    EC          EC2         ; Edit Pref. and write on listing tape
+26  TP    CT21        Q           ; # lines partial blk. this segment -> Q
+27  QT    FC23        A           ; # lines partial blk. segment + Preface -> Qu
+30  TU    RC24        FR2         ; Preset initial add. Op. File IV (drum) in Op. File IV control rtn
+31  TU    RC40        PR14        ; Preset add. File list -> limiting add. initially
+32  ZJ    PR          PR1         ; Is there partial blk?
+CA PQ33
+
+# =====================================================================
+# Sentence Section (Group III) — PDF pp. 622-623 (manual pp. 1808-1809)
+# =====================================================================
+IA PR
+0   SP    FC2         6           ; Set blk. count = 1 in A in codeword pos to count part. blk.
+1   AT    CT20        IR1         ; # blks. (incl. part. blk.) seg. + Pref. -> input fill buffer rtn.
+2   RJ    IR          IR2         ; Fill input buffer
+3   TU    RC          ED14        ; Preset input buff. add. -> init. add. - 1 in edit rtn.
+4   RS    ED14        FC2
+5   IJ    CT5         PR10        ; Are there more sentences this segment?
+6   SP    CT17        25
+7   ZJ    PR37        PS35        ; Is there Termination?
+10  RJ    OD          OD2         ; New page hdg. if required -> output buffer
+11  RA    PR14        FC2         ; Adv. add. file list by 1 -> add. next sent. no.
+12  TJ    RC40        PR14        ; Limit add. file list -> current address?
+13  RJ    FR          FR1         ; Fill file list (core) from Op. file IV (drum)
+14  TP    30000       CT          ; XS3 sent. no. from file list -> temp.
+15  RA    PR14        FC2         ; Adv. add. file list -> add. of word with # lines & running add.
+16  TU    A           PR17        ; # lines this sent. -> Au; running add. this sent. -> Av
+17  TP    30000       A
+20  ST    FC2         Q           ; Decrease # lines sent. by 1 -> Au
+21  LQ    Q           17          ; Running add. this sent. (or lib. rtn.) -> input edit rtn.
+22  TU    Q           EC1
+23  LQ    Q           6
+24  TV    Q           CT2         ; # lines this sent. (or lib. rtn.) -> index C2
+25  SJ    PR32        PR26        ; (+) => sentence; (-) => library routine
+26  TP    CT          XT3         ; Sent. no. -> hdg.
+27  TV    RC4         EF          ; Preset add. sent. hdg. W/cont. in edit routine
+30  RJ    HC          HC33        ; Sent. hdgs. -> output buffer
+31  MJ    0           PR35
+32  TP    CT          XT47        ; Library routine name -> hdg.
+33  TV    RC22        EF          ; Preset add. lib. rtn. hdg. W/cont. in edit rtn.
+34  RJ    HC          HC51        ; Lib. rtn. hdgs. -> output buffer
+35  RJ    EC          EC4         ; Edit sent. (or lib. rtn.) & write on listing tape
+36  MJ    0           PR5
+37  AT    TC1         TH3         ; Codeword to tape handler
+CA PR40
+IA PR40
+40  TU    5           PR41        ; Preset jn of repeat to trans. Dim. List -> core
+41  RP    30000       PS
+42  TP    DD          DL          ; Dimension list from drum -> core
+CA PR43
+
+# =====================================================================
+# Subscripted Variables (core) and Termination (Group III) — PDF pp. 624-625 (pp. 1810-1811)
+# =====================================================================
+IA PS
+0   RJ    TH2         TH          ; Read Termination -> input buffer
+1   RJ    OD          OD2         ; New page hdg. if required -> output buffer
+2   SP    CT23        43          ; # lines Term. / 2 = # subs. var. this seg. -> AL
+3   LT    0           A           ; # subs. var. this seg. -> Ar
+4   ST    FC1         CT2         ; # subs. var. this seg. - 1 -> index C2
+5   TU    RC13        DS15        ; Preset add. initial array of this seg. in Term.
+6   TV    PS5         EV7         ; Preset Dim. List rtn. ref. -> subs. var. (core) entry
+7   TU    6           DS21        ; Preset jn to search Dim. List in Dim. List rtn.
+10  TV    RC11        EV32        ; Preset hdg. rtn. ref. -> subs. var. (core) W/cont. entry
+11  RJ    HV          HV3         ; Init. subs. var. (core) hdgs. -> Sect. hdg. blkt.
+12  RJ    EV          EV1         ; Edit subs. var. (core) and write on listing tape
+13  TU    RC          ED14        ; Preset input buff. add. -> init. add. - 1 in edit rtn.
+14  RS    ED14        FC2
+15  TP    XT14        XT11        ; Set section no. = zero in stored Term. hdgs.
+16  TV    RC10        EF          ; Preset add. for Term hdgs (W/cont) in edit rtn.
+17  TP    CT17        CT5         ; # blks. Term. -> index C5
+20  TU    RC34        EC1         ; Init. running add. Term. buffer -> input edit rtn.
+21  MJ    0           PS34
+22  RA    XT11        FC1         ; Adv. section no. by 1
+23  RJ    OD          OD2         ; New page hdg. if required -> output buffer
+24  SP    CT23        0           ; # lines Termination -> Av
+25  TJ    FC31        PS31        ; 171_8 > # lines Termination? (part. blk. Term. left?)
+26  ST    FC56        CT23        ; Decrease # lines Term. by 170_8
+27  TP    FC42        CT2         ; # lines full blk. Term. - 1 -> index C2
+30  MJ    0           PS32
+31  ST    FC1         CT2         ; # lines partial blk. Term. - 1 -> index C2
+32  RJ    HC          HC41        ; Termination hdgs. -> output buffer
+33  RJ    EC          EC2         ; Edit block of Termination and write on listing tape
+34  IJ    CT5         PS22        ; All blks. Termination processed?
+35  RJ    IR          IR14        ; Locate next segment label blk.
+36  RP    YY30000     PP
+37  TP    DP          PP          ; Program load II -> core
+CA PS40
+
+# =====================================================================
+# Build Op. File IV for Segment (Group II) — PDF pp. 627-630 (pp. 1813-1816)
+# =====================================================================
+IA BF
+0   MJ    0           30000
+1   TP    TC4         TH3         ; Codeword -> G.T.H.
+2   RJ    TH2         TH          ; Read 1 blk. Op. File III -> file buffer
+3   TP    FB          A           ; 1st word file buffer -> A
+4   EJ    TL2         BF6         ; 1st word file buffer = FILE delta 3?
+5   MJ    0           YP          ; Alarm 10
+6   RP    34100       BF10
+7   TP    ND          NL          ; Sentence No. (XS3) List -> core
+10  TV    RC27        BF73        ; Preset init. add. Op. File IV (drum)
+11  TV    RC26        BF61        ; Preset init. add. statement buff. (core)
+12  TV    RC30        BG2         ; Preset init. add. routine buff. (core)
+13  TP    RC35        BG14        ; Preset init. add. routine file (drum)
+14  TP    TC4         TH3         ; Codeword -> G.T.H.
+15  RJ    TH2         TH          ; Read 1 blk. Op. File III -> File buffer
+16  TP    FB          A           ; 1st word File buffer = END delta OF ?
+17  EJ    TL3         BG25        ; Yes => end Op. File III this segment
+20  TU    BF16        BF21        ; Preset init. add. File Buff.
+21  TP    30000       Q           ; Callword (or Z's) from File buff. -> Q
+22  RA    BF21        FC2         ; 1 in u adv. -> ADD. of INFO. word assoc. W/callword
+23  SP    Q           0           ; Callword (or Z's) -> Ar
+24  TJ    FC60        BG20        ; 23000 > CW? (pseudo Op. sentence?)
+25  TJ    FC61        BF35        ; 25000 > CW? (equat. for subs.var.?)
+26  TJ    FC62        BF37        ; 26000 > CW? (equat. for non-subs. var.?)
+27  TJ    FC63        BF52        ; 30000 > CW? (statement of main prog.?)
+30  TJ    FC64        BF41        ; 50000 > CW? (pseudo operation Hdg?)
+31  TJ    FC65        BF45        ; 60000 > CW? (library routine?)
+32  QJ    BG21        BF76        ; (+) => 77---CW; (-) => word of Z's (end of info)
+33  TP    RC15        A
+34  MJ    0           BG
+35  TP    RC16        A
+36  MJ    0           BG
+37  TP    RC17        A
+CA BF40
+IA BF40
+40  MJ    0           BG
+41  QT    FC50        A           ; Designating bits of pseudo Op. CW -> A
+42  LT    36          A           ; Designating bits -> u of Ar
+43  SA    RC20        0           ; Add. base add. pseudo Op. sect. in sent. no. list
+44  MJ    0           BG1
+45  TU    BF21        BF46        ; Add. info. word -> u of NI
+46  RA    30000       FC34        ; Lib. rtn. ind. (74_8) -> Op. code of info. word
+47  LQ    Q           41          ; Designating bits lib. rtn. C.W. -> Qu
+50  TP    RC21        A
+51  MJ    0           BG
+52  TU    BF21        BF53        ; Add. info. word -> u of NI
+53  TP    30000       A           ; Info. word -> A
+54  TJ    FC25        BF56        ; Does info. word have "IP" flag?
+55  MJ    0           BF76        ; Yes => omit from file
+56  QT    FC54        A           ; Last 3 digits of C.W. -> Au
+57  SA    RC15        0           ; Add. base address statements in sent. no. list
+60  TU    A           BF61        ; Add. of XS3 sent. no. corresponding to CW -> u of NI
+61  TP    30000       30000       ; XS3 sent. no. -> statement buffer
+62  RA    BF61        FC1         ; Adv. add. in stmt. buff. by 1 in v
+63  TV    BF61        BF65        ; Preset next add. stmt. buff.
+64  TU    BF21        BF65        ; Info. word -> stmt. buff.
+65  TP    30000       30000       ; Information word -> stmt. buff.
+66  AT    FC1         BF61        ; Adv. add. in stmt. buff. by 1 in v
+67  TP    A           Q
+70  QT    FC32        A           ; Next add. in stmt. buff. -> Av
+71  TJ    RC36        BF76        ; Statement buffer full?
+72  RP    30170       BF74
+73  TP    SB          30000       ; Stmt. buff. -> Op. File IV (drum)
+74  RA    BF73        FC56        ; Adv. add. Op. File IV (drum) by 170_8
+75  TV    RC26        BF61        ; Preset add. stmt. buff. -> init. add.
+76  RA    BF21        FC2         ; Adv. Address file buff. by 1 in u
+77  TJ    RC23        BF21        ; More entries in file buff. to be processed?
+100 MJ    0           BF14
+CA BF101
+
+IA BG
+0   QA    FC54        A           ; Base add. + last 3 digits CW = add. XS3 sent. no. -> Au
+1   TU    A           BG2
+2   TP    30000       30000       ; XS3 sent. no. -> routine buffer
+3   RA    BG2         FC1         ; Adv. add. in routine buff. by 1 in v
+4   TU    BF21        BG6         ; Preset add. info. word
+5   TV    BG2         BG6         ; Preset add. routine buff.
+6   TP    30000       30000       ; Info. word -> routine buff.
+7   AT    FC1         BG2         ; Adv. add. routine buff. by 1 in v
+10  TP    A           Q
+11  QT    FC32        A           ; Next add. in routine buff. -> Av
+12  TJ    RC37        BF76        ; Routine buff. full?
+13  RP    30170       BG15
+14  TP    RB          30000       ; Routine buff. -> routine file (drum)
+15  RA    BG14        FC56        ; Adv. add. routine file (drum) by 170_8
+16  TV    RC30        BG2         ; Reset Init. add. routine buffer
+17  MJ    0           BF76
+20  ZJ    BF33        BF76
+21  RJ    TH2         TH          ; Read 1 blk. Op. File III -> file buffer
+22  TP    FB          A           ; 1st word file buffer = END delta OF ?
+23  EJ    TL3         BG25        ; Yes => end Op. file III this segment
+24  MJ    0           YQ          ; Alarm 10
+25  RS    BF61        RC26
+26  SA    FC57        17
+27  TU    A           BG31
+30  TV    BF73        BG32
+31  RP    30000       BG33
+32  TP    SB          30000       ; Part. stmt. buff. -> Op. File IV (drum)
+33  RS    BG2         RC30
+34  SA    FC57        17
+35  TU    A           BG37
+36  TV    BG14        BG40
+37  RP    30000       BG41
+CA BG40
+IA BG40
+40  TP    RB          30000       ; Part. routine buff. -> routine file (drum)
+41  SP    BG32        0           ; Add. Op. File IV -> Av
+42  SA    BF61        0           ; Adv. add. Op. file IV by # lines part. stmt. buff. -> Av
+43  TV    A           BG54        ; Preset add. Op. file IV
+44  SS    FC1         17          ; Add. of info. word for last stmt. of seg. -> Au
+45  TU    A           BG46        ; Preset drum address of last stmt. info. word
+46  RA    30000       FC24        ; Adv. # lines last stmt. Rtn. by 2 in u to count IP and blank
+47  RS    BG14        RC35        ; # lines routine file -> Av
+50  AT    BG2         Q           ; # lines routine file + # lines part. buff. = total # lines
+51  SA    FC57        17          ; jn to trans. routine file to Op. file IV -> Au
+52  TU    A           BG53
+53  RP    30000       BG55
+54  TP    RF          30000       ; Routine file (drum) -> Op. file IV (drum)
+55  RS    BG54        RC27        ; # lines Op. file IV (drum) before addition of routine file -> Av
+56  QA    FC32        A           ; # lines Op. file IV + # lines routine file = total # lines -> Q
+57  LT    43          CT5         ; (# lines Op. file IV)/2 = # sentences this segment -> v of C5
+60  MJ    0           BF
+CA BG61
+
+# =====================================================================
+# Locate 1st Segment Label Blk. on Obj. Prog. Tape (Group IV) — PDF p. 631 (p. 1817)
+# =====================================================================
+IA LS
+0   MJ    0           30000
+1   TP    FC36        CT2         ; 36_8 -> index C2
+2   TU    RC42        CT          ; Preset initial add. seg. lab. blk -> 1st word list buffer
+3   TP    TC15        TH3
+4   RJ    TH2         TH          ; Read 1 blk. Object Prog. tape -> list buffer
+5   TP    LB          A           ; 1st word list buffer -> A
+6   EJ    TL1         LS          ; (A) = SEGMEN ? (1st seg. label blk.?)
+7   IJ    CT2         LS4         ; 37_8 blocks checked?
+10  MJ    0           BR10        ; Alarm 8
+CA LS11
+
+# =====================================================================
+# Check Label Corrected Prob. Tape (Group IV) — PDF p. 632 (p. 1818)
+# =====================================================================
+IA CL
+0   MJ    0           30000
+1   TP    FC24        Q           ; Switch -> Q (go back to begin loop 23_8 times)
+2   TU    RC42        CL3         ; Preset u of NI -> Init. add. input buff.
+3   TP    30000       A           ; Next word from corr. prob. title blkt. -> A
+4   RP    20006       CL6
+5   EJ    TL5         CL          ; Is this partial corr. prob. title?
+6   RA    CL3         FC2         ; Adv. add. in title blkt. by 1 in u
+7   QJ    CL10        CL3         ; Was this last word in title blkt.?
+10  MJ    0           YV          ; Alarm 10
+CA CL11
+
+# =====================================================================
+# Page Number Routine (Group I) — PDF p. 633 (p. 1819)
+# =====================================================================
+IA NP
+0   MJ    0           30000
+1   TP    CT11        Q           ; 2nd page no. word -> Q
+2   QT    FC12        A           ; Last digit page no. -> A
+3   TJ    XS2         NP20        ; 9 in XS3 > last digit page no.?
+4   RJ    NP4         30000       ; One shot jump (1st time -> NP15; succeeding -> NI)
+5   QT    FC13        A           ; Last two digits page no. -> A
+6   TJ    XS4         NP25        ; 99 in XS3 > last two digits page no.?
+7   RJ    NP7         30000       ; One shot jump (1st time -> NP22; succeeding -> NI)
+10  QT    FC14        A           ; Last three digits page no. -> A
+11  TJ    XS6         NP27        ; 999 in XS3 > last three digits page no.?
+12  TP    XS17        CT10        ; delta delta delta CON -> 1st page no. word
+13  TP    XS20        CT11        ; TINUED -> 2nd page no. word
+14  MJ    0           NP30
+15  TP    XS13        CT10        ; delta delta delta delta delta P -> 1st page no. word
+16  TP    XS14        CT11        ; AGE delta 10 -> 2nd page no. word
+17  MJ    0           NP30
+20  RA    CT11        FC1         ; Adv. page no. by 1_8
+21  MJ    0           NP30
+22  TP    XS15        CT10        ; delta delta delta delta P -> 1st page no. word
+23  TP    XS16        CT11        ; GE delta 100 -> 2nd page no. word
+24  MJ    0           NP30
+25  RA    CT11        FC15        ; Adv. next to last digit of page no. by 1, clear last
+26  MJ    0           NP30
+27  RA    CT11        FC16        ; Adv. third digit from right by 1, clear last two
+30  TP    FC5         CT7         ; Reset line count to four for page number line
+31  MJ    0           NP
+CA NP32
+
+# =====================================================================
+# Op. File IV Control Routine (Group III) — PDF p. 634 (p. 1820)
+# =====================================================================
+IA FR
+0   MJ    0           30000
+1   RP    30170       FR3
+2   TP    30000       FL          ; Fill file list in core from Op. File IV on drum
+3   RA    FR2         FC55        ; Adv. Op. File IV drum add. by 170_8 in u
+4   TU    RC25        PR14        ; Preset XS3 sent. no. add. -> init. add. file list
+5   MJ    0           FR
+CA FR6
+
+# =====================================================================
+# Dimension List Search Routine (Group III) — PDF pp. 635-636 (pp. 1821-1822)
+# =====================================================================
+IA DS
+0   MJ    0           30000
+1   0     30000       0           ; Subs. var. (core/drum) Add. in u
+2   0     30000       30000       ; Subs. var. XS3 symbol
+3   0     30000       0           ; Modulus in u
+4   TP    30000       DS1         ; Drum address -> output
+5   RA    DS4         FC2         ; Adv. add. in Dim. List by 1 -> add. XS3 symbol
+6   TU    A           DS7
+7   TP    30000       DS2         ; XS3 symbol -> output
+10  AT    FC2         DS4         ; Adv. add. in Dim. List by 1 -> add. for next drum add.
+11  TU    A           DS12
+12  SP    30000       0           ; Drum add. for next array -> Au
+13  ST    DS1         DS3         ; Drum add. next array - drum add. curr. array = modulus
+14  MJ    0           DS          ; -> Exit
+15  TP    30000       Q           ; Core add. of array -> Qu, drum add. of array -> Qv
+16  QT    FC23        DS1         ; Core add. of array -> output
+17  LQ    Q           17
+20  QT    FC23        CT15        ; Drum address of array to u of A
+21  RP    30000       EP          ; Alarm 1
+22  EJ    DL          DS23        ; Is drum address in modified Dimension List?
+23  SN    Q           17          ; - jn + r -> u of A
+24  SA    DS21        0           ; + r -> u of A
+25  SA    DS22        0           ; DL + r (add. of XS3 symbol) -> Au
+26  TU    A           DS27        ; Preset NI
+27  TP    30000       DS2         ; XS3 symbol -> output
+30  SA    FC2         0           ; Adv. add. in dim. list -> add. for next drum add.
+31  TU    A           DS32        ; Preset NI
+32  SP    30000       0           ; Next drum add. in dim. list -> Au
+33  ST    CT15        DS3         ; Next drum add. - drum add. current array = modulus
+34  TJ    FC77        DS44        ; 10000_8 > Modulus? Yes => 1 repeat TP in Termination
+35  TJ    FC102       DS41        ; 17777_8 > Modulus? Yes => 2 repeat TP's in Termination
+36  RA    DS15        FC103       ; 6 in u advance -> address of next array in Termination
+37  RS    CT2         FC10        ; Decrease index by 2 in v
+CA DS40
+IA DS40
+40  MJ    0           DS
+41  RA    DS15        FC37        ; Advance by 4 -> address of next array in Termination
+42  RS    CT2         FC1         ; Decrease index by 1 in v
+43  MJ    0           DS
+44  RA    DS15        FC24        ; Advance by 2 -> address of next array in Termination
+45  MJ    0           DS
+CA DS46
+
+# =====================================================================
+# Input Buffer Routine (Group III) — PDF p. 637 (p. 1823)
+# =====================================================================
+IA IR
+0   MJ    0           30000
+1   0     0           30000       ; Input: # blks. seg. + pref. in codeword pos
+2   SP    IR1         0           ; # blks. seg. + pref. -> A
+3   TJ    FC71        IR10        ; Max. # blks. input buff. + 1 > # blks. left on tape?
+4   ST    FC66        IR1         ; Decrease Blk. count in input line by # blks. full buffer
+5   TP    TC12        TH3         ; Codeword to read Obj. Prog. tape -> G.T.H.
+6   RJ    TH2         TH          ; Fill input buffer with blks. seg. + pref.
+7   MJ    0           IR          ; -> exit
+10  AT    TC11        TH3         ; Codeword to read Obj. Prog. tape -> G.T.H.
+11  RJ    TH2         TH          ; Remaining blks. of seg. + pref. -> input buffer
+12  TP    FC34        IR1         ; Neg. no. -> input line
+13  MJ    0           IR          ; -> exit
+14  TP    IR1         A           ; Input line -> A
+15  SJ    IR26        IR16        ; All blks. seg. + pref. read to buff?
+16  SP    CT17        25          ; # blks. term. -> A in position for codeword
+17  SA    IR1         0           ; # blks. term. + # blks. pref. not read to buff. -> A
+20  AT    TC6         TH3         ; Codeword to move forward obj. prog. tape -> G.T.H.
+21  RJ    TH2         TH          ; Move forward obj. prog. tape -> begin next seg. lab. blk.
+22  TP    TC10        TH3         ; Codeword to read obj. prog. tape -> G.T.H.
+23  RJ    TH2         TH          ; Read next segment label blk. -> 1st blk. input buff.
+24  TP    RC          CT          ; Preset add. 1st word label blk. -> Init. add. 1st blk.
+25  MJ    0           IR          ; -> exit
+26  SP    CT17        25          ; # blks. term. -> A in position for codeword
+27  MJ    0           IR20
+CA IR30
+
+# =====================================================================
+# Advance Output Buffer Address Routine (Group I) — PDF p. 638 (p. 1824)
+# =====================================================================
+IA BA
+0   MJ    0           30000       ; Exit
+1   RA    CT7         FC1         ; Adv. line count by 1 in v -> next avail. line no.
+2   RA    CT6         FC6         ; Adv. output buff. add. by 24_8 (20_10) in u & v
+3   TJ    RC41        BA          ; Limiting output buff. add. > Current buff. add.?
+4   RA    CT14        FC5         ; Adv. listing tape block count by # blks. (4) output buff.
+5   TJ    FC73        BA10        ; 2530_8 (1368_10) > curr. # blks. on listing tape?
+6   TV    RC7         OD4         ; Set switch B -> B2 (end current listing tape at end next page)
+7   TP    FC          CT14        ; Listing Tp. blk. count = zero to render test ineffective
+10  TP    TC16        TH3         ; Parameter -> G.T.H.
+11  RJ    TH2         TH          ; Output Buffer -> listing tape
+12  TP    RC1         CT6         ; Preset output buff. add. -> initial value
+13  RP    10740       BA
+14  TP    XS11        OB          ; Fill output buff. W/XS3 space characters and exit
+CA BA15
+
+# =====================================================================
+# Terminate Listing Tape Routine (Group I) — PDF p. 639 (p. 1825)
+# =====================================================================
+IA BB
+0   MJ    0           30000       ; Exit
+1   TV    CT6         BB2         ; Preset output buffer address
+2   TP    XT37        30000       ; Fast feed 1 & printer stop -> output buffer
+3   RA    CT6         FC6         ; Adv. output buff. add. (20_10) in u & v
+4   ST    RC1         Q           ; # words in partial output buff. -> u & v of Q
+5   QT    FC32        CT6         ; # words in partial output buff. -> v of A & temp. 6
+6   TP    TC20        Q           ; Codeword to write 1 blk. output buff. -> Q
+7   TJ    FC31        BB13        ; 171_8 > # words partial output buffer?
+10  RA    Q           FC72        ; Adv. count blks. in part. output buffer
+11  RS    CT6         FC56        ; Decrease # words part. output buffer by 170_8
+12  MJ    0           BB7
+13  TP    Q           TH3         ; Parameter -> G.T.H.
+14  RJ    TH2         TH          ; Partial output buffer -> listing tape
+15  TP    TC17        TH3
+16  RJ    TH2         TH          ; Rewind listing tape
+17  MJ    0           BB
+CA BB20
+
+# =====================================================================
+# End Current Listing Tape at End of Page (Group III) — PDF p. 640 (p. 1826)
+# =====================================================================
+IA BD
+0   TV    CT6         BD1         ; Preset avail. output buff. add.
+1   TP    XS          30000       ; Fast feed 1 -> output buffer
+2   TV    CT6         BD5         ; Preset avail. output buff. add.
+3   RA    BD5         FC5         ; Adv. output buff. add. -> add. for MOUNT NEXT LISTING TAPE
+4   RP    30014       BD6
+5   TP    XT23        30000       ; MOUNT delta NEXT delta LISTING delta TAPE -> output buffer
+6   RJ    BA          BA1         ; Adv. output buff. add. by 24_8 (20_10) in u & v
+7   RJ    BB          BB1         ; Terminate current listing tape and rewind
+10  TP    FC          CT14        ; Reset count of blks. on listing tape = zero
+11  RJ    BA          BA12        ; Fill output buffer with XS3 space characters
+12  TP    FP31        UP3
+13  RJ    UP2         UP          ; Type: CURRENT LISTING TAPE FULL...
+14  MS    0           OD5
+CA BD15
+
+# =====================================================================
+# Output Control Subroutine (Group III) — PDF p. 641 (p. 1827)
+# =====================================================================
+IA OC
+0   MJ    0           30000
+1   IJ    CT2         OC10        ; Are there quan. left this section?
+2   RJ    BA          BA1         ; No; adv. output buff. add. by 20_10 and line count by 1
+3   RA    OC          FC1         ; Adv. exit add. by 1 in v => new section
+4   TP    CT7         A           ; Line count -> A
+5   TJ    FC67        OC21        ; Was this 55th line on sheet or beyond when new section next?
+6   TV    RC6         OD2         ; Set switch A -> A2
+7   MJ    0           OC
+10  IJ    CT1         OC          ; Was this last entry in blkt? No => same blkt. - same sheet
+11  RJ    BA          BA1         ; Yes; adv. Output buff. add. by 20_10 and line count by 1
+12  TP    CT7         A           ; Line count -> A
+13  TJ    FC70        OC17        ; Was this 63rd line on sheet or beyond when same section next?
+14  RA    OC          FC11        ; Yes; adv. exit add. by 2 in v => new sheet exit
+15  RJ    OD          OD1         ; New page heading -> output buffer
+16  MJ    0           OC          ; -> Exit
+17  RA    OC          FC11        ; Adv. exit add. by 3 in v => new blkt. - same sheet exit
+20  MJ    0           OC
+21  RJ    BA          BA1         ; Adv. output buffer by 20_10 and line count by 1 (space blkt.)
+22  RJ    BA          BA1         ; Adv. output buffer by 20_10 and line count by 1 (space blkt.)
+23  MJ    0           OC
+CA OC24
+
+# =====================================================================
+# Page Heading Control Subroutine (Group I) — PDF p. 642 (p. 1828)
+# =====================================================================
+IA OD
+0   MJ    0           30000
+1   TV    RC6         OD2         ; Set switch A -> A2
+2   RJ    OD2         OD3         ; Switch A
+3   MJ    0           OD
+4   RJ    OD4         OD5         ; Switch B  B1 = OD5, B2 = BD
+5   RJ    NP          NP1         ; Adv. page no.
+6   TV    CT6         OD10        ; Preset add. 1st seg. no. word = avail. output buff. add.
+7   RP    30002       OD11
+10  TP    CT12        30000       ; Segment no. words -> sheet hdg. blkt.
+11  RA    OD10        FC17        ; 22_8 in v adv. -> add. for 1st page no. word
+12  TV    A           OD14        ; Preset add. for 1st page no. word
+13  RP    30002       OD15
+14  TP    CT10        30000       ; Page no. words -> sheet hdg. blkt.
+15  RJ    BA          BA1         ; Adv. output buff. add. by 20_10 and line count by 1 (Sheet hdg)
+16  RJ    BA          BA1         ; Adv. output buff. add. by 20_10 and line count by 1 (Space blkt.)
+17  RJ    BA          BA1         ; Adv. output buff. add. by 20_10 and line count by 1 (Space blkt.)
+20  MJ    0           OD
+CA OD21
+
+# =====================================================================
+# Convert Octal Address to XS3 (Group III) — PDF p. 643 (p. 1829)
+# =====================================================================
+IA CA
+0   MJ    0           30000
+1   0     30000       30000       ; Output = XS3 address
+2   0     30000       30000       ; Input = Octal address in u
+3   RJ    CA30        CA22        ; Convert address
+4   LT    6           CA1         ; XS3 add. W/octal zeros on right -> output
+5   MJ    0           CA
+6   RJ    CA30        CA22        ; Convert address
+7   LT    0           CA1         ; XS3 address W/octal zeros on left -> output
+10  MJ    0           CA
+11  SP    FC26        6           ; XS3 hyphen -> rightmost digits AL
+12  RJ    CA30        CA23        ; Convert address
+13  LT    0           CA1         ; Converted address W/hyphen left -> output
+14  MJ    0           CA
+15  RJ    CA30        CA22        ; Converted address -> AL packed right
+16  SA    XS5         6           ; Add. close parent. following XS3 address
+17  LT    0           CA1         ; XS3 address W/close parent. -> 1st output
+20  TP    XS3         CA2         ; Open parent. -> 2nd output
+21  MJ    0           CA
+22  TP    FC          A           ; Zeroize A
+23  TP    FC34        CT3         ; Set index = 4
+24  LQ    CA2         3           ; Next digit octal input add. -> Qop
+25  QA    RC43        A           ; Add. next digit to be converted -> Aop
+26  SA    FC74        6           ; Convert digit to XS3 and shift -> AL
+27  LQ    CT3         1
+30  QJ    CA24        30000       ; All 5 digits converted? Yes; sub-exit
+CA CA31
+
+# =====================================================================
+# Convert Octal Word to XS3 (Group III) — PDF p. 644 (p. 1830)
+# =====================================================================
+IA CW
+0   MJ    0           30000
+1   0     30000       30000       ; Output - XS3 Op. code
+2   0     30000       30000       ; Output - XS3 u add.
+3   0     30000       30000       ; Output - XS3 v add.
+4   0     30000       30000       ; Input - octal computer word
+5   TP    FC47        CW1         ; delta delta delta delta W/zero fill -> 1st word output
+6   TP    FC25        CW2         ; delta W/zero fill -> 2nd word output
+7   TP    FC25        CW3         ; delta W/zero fill -> 3rd word output
+10  TP    RC14        CW20        ; Preset add. 1st output word
+11  TV    FC35        CW17        ; Preset shift count -> 14_8
+12  TP    FC46        Q           ; Switch -> Q [30 30200 00000]
+13  RS    CW17        FC27        ; Decrease shift count by 6
+14  SP    CW4         3           ; Next octal digit input word -> 1st digit AL
+15  LT    10000       CW4         ; Shifted input word (Ar) -> input line
+16  LT    0           A           ; Digit to be converted -> rightmost digit Ar
+17  SA    FC11        30000       ; Conv. octal digit -> XS3 and shift to position in A
+20  AT    CW1         CW1         ; Converted digit -> output word
+21  QJ    CW22        CW13        ; Output word full?
+22  QJ    CW23        CW          ; Entire octal input word converted?
+23  RA    CW20        FC3         ; 1 in u & v adv. -> add. next output word
+24  TV    FC36        CW17        ; Reset shift count -> 36_8
+25  MJ    0           CW13
+CA CW26
+
+# =====================================================================
+# Heading Rtn. for Const. Pool, Preface, Sentence and Termination (Group III)
+# PDF pp. 645-646 (pp. 1831-1832)
+# =====================================================================
+IA HC
+0   MJ    0           30000
+1   TP    XS70        XS65        ; Setup const. pool sect. hdg. w/o continued
+2   TV    CT6         HC4         ; Preset add. sect. hdg. blkt = output buffer
+3   RP    30003       HC11
+4   TP    XS63        30000       ; CONSTANT delta POOL -> sect. hdg. blkt.
+5   TP    XS71        XS65        ; Setup Const. Pool sect. hdg. W/continued
+6   TV    CT6         HC10        ; Preset add. sect. hdg. blkt. = output buffer
+7   RP    30005       HC11
+10  TP    XS63        30000       ; CONSTANT delta POOL -- CONTINUED -> sect. hdg. blkt.
+11  RJ    OC          OC21        ; Adv. output buff. add. by 40_10 (50_8)
+12  TV    CT6         HC14
+13  RP    30002       HC15
+14  TP    XS56        30000       ; ADDRESS -> col. hdg. blkt.
+15  RJ    BA          BA1         ; Adv. output buff. add. by 20_10 (24_8)
+16  TV    CT6         HC20
+17  RP    30002       HC21
+20  TP    XS61        30000       ; Underscores -> output buffer
+21  RJ    OC          OC21        ; Adv. output buff. add. by 40_10 (50_8)
+22  MJ    0           HC
+23  TP    XS76        XS73        ; Setup Preface sect. hdg. W/O continued
+24  TV    CT6         HC26        ; Preset add. sect. hdg. blkt = output buff. add.
+25  RP    30002       HC11
+26  TP    XS72        30000       ; PREFACE -> sect. hdg. blkt.
+27  TP    XS77        XS73        ; Setup pref. sect. hdg. W/continued
+30  TV    CT6         HC32        ; Preset add. sect. hdg. blkt. = output buffer
+31  RP    30004       HC11
+32  TP    XS72        30000       ; PREFACE -- CONTINUED -> sect. hdg. blkt.
+33  TV    CT6         HC35        ; Preset add. sect. hdg. blkt. = output buff. add.
+34  RP    30004       HC11
+35  TP    XT          30000       ; SENTENCE NUMBER [----] -> sect. hdg. blkt.
+36  TV    CT6         HC40        ; Preset add. sect. hdg. blkt. = output buff. add.
+37  RP    30006       HC11
+CA HC40
+IA HC40
+40  TP    XT          30000       ; SENTENCE NUMBER [----] -- CONTINUED -> sect. hdg. blkt.
+41  TV    CT6         HC44        ; Preset add. sect. hdg. blkt. = Out-put buffer add.
+42  TP    XT15        XT12
+43  RP    30005       HC11
+44  TP    XT6         30000       ; TERMINATION -> sect. hdg. blkt.
+45  TV    CT6         HC50        ; Preset add. sect. hdg. blkt. = Out-put buffer add.
+46  TP    XT16        XT12        ; Setup stored hdg. W/continued
+47  RP    30006       HC11
+50  TP    XT6         30000       ; TERMINATION (SECTION--) -- CONTINUED -> sect. hdg. blkt.
+51  TP    XT52        XT50        ; Set up library routine hdg. W/O continued
+52  TV    CT6         HC54        ; Preset add. sect. hdg. blkt. = Out-put buffer add.
+53  RP    30005       HC11
+54  TP    XT44        30000       ; LIBRARY ROUTINE -------- -> sect. hdg. blkt.
+55  TP    XT53        XT50        ; Set up lib. rtn. hdg W/continued
+56  TV    CT6         HC60        ; Set add. sect. hdg. blkt. = output buffer add.
+57  RP    30006       HC11
+60  TP    XT44        30000       ; LIBRARY ROUTINE [-------] -- CONTINUED -> sect. hdg. blkt.
+CA HC61
+
+# =====================================================================
+# Heading Routine for Subscripted Variables (Group III) — PDF p. 647 (p. 1833)
+# =====================================================================
+IA HV
+0   MJ    0           30000
+1   TP    XS30        XS25        ; Set up section hdg. for drum initial
+2   MJ    0           HV4
+3   TP    XS32        XS25        ; Set up section hdg. for core initial
+4   TV    CT6         HV6         ; Set add. sect. hdg. blkt. = Output buffer add.
+5   RP    30005       HV15
+6   TP    XS21        30000       ; SUBSCRIPTED VARIABLES [DRUM/CORE] -> sect. hdg. blkt.
+7   TP    XS31        XS25        ; Set up section hdg. for drum W/continued
+10  MJ    0           HV12
+11  TP    XS33        XS25        ; Set up section hdg. for Core W/continued
+12  TV    CT6         HV14        ; Set add. sect. hdg. blkt. = Output buffer add.
+13  RP    30007       HV15
+14  TP    XS21        30000       ; SUBSCRIPTED VARIABLES [DRUM/CORE] -- CONTINUED -> out. buff.
+15  TU    RC4         HV23        ; Preset u of TP -> add. of stored col. hdg.
+16  RJ    OC          OC21        ; Two space blkts -> Output Buffer
+17  TP    FC20        Q           ; Switch 06 00000 00000 -> Q
+20  TV    CT6         HV23        ; Preset add. col. hdg. blkt. = Output buffer add.
+21  RA    HV23        FC1         ; 1 in v adv. -> add. 1st col. hdg.
+22  RP    30004       HV24
+23  TP    30000       30000       ; Column hdg. (or underscores) -> output buffer
+24  RA    HV23        FC21        ; 5 in v adv. -> add. for next col. hdg.
+25  QJ    HV26        HV22        ; All col. hdgs. (or underscores) -> output buffer?
+26  QJ    HV27        HV33        ; Underscores transferred yet?
+27  RJ    BA          BA1         ; Adv. output buff. add. by 20_10 (24_8)
+30  TU    RC5         HV23        ; Preset u of TP -> add. of stored underscores
+31  TP    FC22        Q           ; Switch 04 00000 00000 -> Q
+32  MJ    0           HV20
+33  RJ    OC          OC21        ; Two space blkts. -> output buffer
+34  MJ    0           HV          ; -> Exit
+CA HV35
+
+# =====================================================================
+# Edit Subs. Var. and Write on Listing Tape (Group III) — PDF p. 648 (p. 1834)
+# =====================================================================
+IA EV
+0   MJ    0           30000
+1   TV    CT6         EV12        ; Set assem. blkt. add. = Output buff. add.
+2   RS    EV12        FC5         ; Dec. assem. blkt. add. -> Preset for 1st sym.
+3   TP    FC11        CT1         ; Preset index C1 -> # variables/blkt. - 1
+4   RA    EV12        FC21        ; Adv. assem. blkt. add. -> add. 1st part next sym.
+5   SA    FC1         0           ; 1 in v adv. -> add. last part next symbol
+6   TV    A           EV13        ; Preset add. for last part symbol
+7   RJ    DS          30000       ; Dimension list rtn.
+10  SP    XS11        44          ; XS3 space char. -> AL
+11  SA    DS2         22          ; 1st part XS3 sym. -> AL; last part sym. -> Ar
+12  LT    0           30000       ; 1st part XS3 sym. -> output buff. (assem. blkt.)
+13  TP    A           30000       ; Last part XS3 sym. -> output buff. (assem. blkt.)
+14  RA    EV13        FC1         ; 1 in v adv. -> add. for initial add. entry
+15  TV    A           EV20        ; Preset u of TP -> add. for initial add. entry
+16  TP    DS1         CA2         ; Initial add. for array -> conv. routine
+17  RJ    CA          CA6         ; Conv. add. (CA) W/O hyphen
+20  TP    CA1         30000       ; Add. entry -> assem. blkt.
+21  RS    DS1         FC2         ; Init. add. of array - 1 -> Au
+22  AT    DS3         CA2         ; Final add. of array -> conv. routine
+23  RJ    CA          CA11        ; Conv. address (CA) W/hyphen
+24  RA    EV20        FC1         ; Adv. assem. blkt. add. by 1 in v
+25  TV    A           EV26        ; Next assem. blkt. add. -> v of TP
+26  TP    CA1         30000       ; Last address for array -> assem. blkt.
+27  RJ    OC          OC1         ; -> Output control
+30  MJ    0           EV4         ; Same blkt.; same sheet
+31  MJ    0           EV          ; New section
+32  RJ    HV          30000       ; New blkt.; new sht. => heading W/continued
+33  MJ    0           EV1         ; New blkt.; same sht.
+CA EV34
+
+# =====================================================================
+# Edit Coding or Constants Routine (Group III) — PDF pp. 649-651 (pp. 1835-1837)
+# =====================================================================
+IA EC
+0   MJ    0           30000       ; Exit next section
+1   0     30000       0           ; Initial running add. this section
+2   TP    RC32        ED11        ; Set MJ to by-pass TJ
+3   MJ    0           EC5
+4   TP    RC31        ED11        ; Set TJ for input buff. check
+5   TV    CT6         EC16        ; Preset add. assem. blkt. = output buff. add.
+6   RA    EC16        FC1         ; Adv. assem. blkt. add. -> add. for add. entry
+7   TP    EC1         Q           ; Running add. 1st word this section
+10  QT    FC33        CT15        ; Last digit initial add. -> u temp. 2 and A
+11  TP    EC1         CA2         ; Init. add. -> input conv. routine
+12  ZJ    EC13        EC37        ; Last digit init. add. = zero?
+13  RJ    CA          CA15        ; Convert octal address W/parens.
+14  TV    CT6         EC15
+15  TP    CA2         30000       ; Open parent. -> output buffer
+16  TP    CA1         30000       ; XS3 address -> output buffer
+17  TP    CT15        A           ; Last octal digit initial add. -> A
+20  TV    CT6         ED17        ; Preset assem. blkt. add. = output buffer
+21  TJ    FC37        EC25        ; 4 > last digit init. add.?
+22  TP    FC          CT4         ; Zero -> blkt. index C4 (odd line => next line has add.)
+23  SS    FC37        0           ; Dec. last digit of add. by 4 in u -> A
+24  MJ    0           EC26
+25  TP    FC1         CT4         ; Set blkt. index C4 -> 1 (even line => next line no add.)
+26  TP    EC1         Q           ; Init. add. from input -> Qu
+27  TJ    FC40        EC33        ; 3 > last digit add.?
+30  RA    ED17        FC35        ; Adv. assem. blkt. add. -> Preset for last entry in blkt.
+31  TP    FC          CT1         ; Preset index for 1 entry in blkt.
+32  MJ    0           ED6
+33  TJ    FC24        ED          ; 2 > last digit add.?
+34  RA    ED17        FC76        ; Adv. assem. blkt. add. -> preset for 3rd entry in blkt.
+35  TP    FC1         CT1         ; Set index for 2 entries in blkt.
+36  MJ    0           ED6
+37  RJ    CA          CA3         ; Convert octal address W/octal zeros on right
+40  MJ    0           EC16
+CA EC41
+
+IA ED
+0   TJ    FC2         ED4         ; 1 > last digit add.?
+1   RA    ED17        FC10        ; Adv. assem. blkt. add. -> Preset for 2nd entry in blkt.
+2   TP    FC10        CT1         ; Set index for 3 entries in blkt.
+3   MJ    0           ED6
+4   RS    ED17        FC11        ; Dec. assem. blkt. add. -> Preset for add. 1st entry in blkt.
+5   TP    FC11        CT1         ; Set index for 4 entrys in blkt.
+6   QT    FC41        CT15        ; 1st four digits init. add. -> Temp. 2 (add. ctr.)
+7   RA    ED17        FC21        ; Adv. assem. blkt. add. by 5 in v -> add. for next entry
+10  RA    ED14        FC2         ; Adv. input buff. add. by one
+11  TJ    RC2         ED14        ; Limiting value > input buff. add.
+12  RJ    IR          IR2         ; Fill input buff. from tape
+13  TU    RC          ED14        ; Preset input buff. add. -> initial add.
+14  TP    30000       CW4         ; Next word from input buff. -> Conv. routine
+15  RJ    CW          CW5         ; Convert octal word -> XS3
+16  RP    30003       ED20
+17  TP    CW1         30000       ; XS3 entry (3 words) -> assem. blkt.
+20  RJ    OC          OC1         ; -> Output control
+21  MJ    0           ED7         ; -> same blkt. - same sheet
+22  MJ    0           EC          ; New section
+23  MJ    0           EF          ; New blockette - new sheet
+24  IJ    CT4         ED46        ; New blockette - same sheet => add. entry required next blkt?
+25  RA    CT15        FC43        ; Yes; adv. ctr. (temp. 2) by 10_8 in u
+26  TP    FC75        Q           ; Mask -> Q
+27  QT    A           A           ; Last 2 digits add. -> A
+30  ZJ    ED40        ED31        ; Last two digits add. = zero?
+31  RJ    BA          BA1         ; Adv. output buff. add. by 20_10 (24_8) (space blkt.)
+32  RJ    BA          BA1         ; Space blkt. -> output buffer
+33  TP    CT7         A           ; Line count -> A
+34  TJ    FC70        ED40        ; Was 2nd space blkt. 63rd line on sheet or beyond
+35  RJ    OD          OD1         ; New pg. hdg. blkt. -> output buff. and reset line count = 4
+36  TV    EF          ED37
+37  RJ    HC          30000       ; Sect. hdgs. W/continued -> output buffer
+CA ED40
+IA ED40
+40  TV    CT6         ED44        ; Preset add. assem. blkt. = output buff. add.
+41  RA    ED44        FC1         ; Adv. assem. blkt. add. -> add. for XS3 add. entry
+42  TP    CT15        CA2         ; Octal address -> input conv. routine
+43  RJ    CA          CA3         ; Convert octal address W/octal zero on right
+44  TP    CA1         30000       ; XS3 address entry -> output buffer
+45  TP    FC1         CT4         ; Set blkt. index C4 -> 1 (No add. entry next blkt.)
+46  TV    CT6         ED17        ; Preset assem. blkt. add. = output buff. add.
+47  RS    ED17        FC11        ; Dec. assem. blkt. add. -> preset for add. 1st entry in blkt.
+50  TP    FC11        CT1         ; Preset index C1 -> # entries/blkt.
+51  MJ    0           ED7
+CA ED52
+
+IA EF
+0   RJ    HC          30000       ; Section heading W/continued -> Output buffer
+1   IJ    CT4         ED46        ; Add. entry required next blkt?
+2   RA    CT15        FC43        ; Adv. address counter (temp. 2) by 10_8 in u
+3   MJ    0           ED40
+CA EF4
+
+# =====================================================================
+# Edit XS3 Variable Symbol for 77's (Group IV) — PDF p. 652 (p. 1838)
+# =====================================================================
+IA ES
+0   MJ    0           30000
+1   0     30000       30000       ; Output-XS3 symbol packed right W/0_8 fill
+2   0     30000       30000       ; Input-XS3 symbol packed left W/77_8 fill
+3   TP    FC21        CT3         ; Set index C3 = 5
+4   TP    FC          ES1         ; Zero -> output line
+5   LQ    ES2         6           ; Next XS3 symbol -> rightmost digits of Q
+6   QT    FC12        A           ; Next XS3 symbol -> rightmost digits of AL
+7   TJ    FC12        ES11        ; 77_8 > symbol?
+10  MJ    0           ES          ; Exit on first 77_8 encountered
+11  LQ    ES1         6
+12  AT    ES1         ES1         ; Symbol -> rightmost digits output
+13  IJ    CT3         ES5         ; All XS3 char. of symbol checked?
+14  MJ    0           ES
+CA ES15
+
+# =====================================================================
+# Tape Handler Codewords (Group I) — PDF p. 653 (p. 1839)
+# =====================================================================
+IA TC
+0   50    00105       LB          ; Read 1 blk. corrected prob. tape -> list buffer
+1   50    00005       IB          ; Read [0000] blks. corrected prob. tape -> input buffer
+2   10    00005       0           ; Rewind corrected prob. tape
+3   30    00005       0           ; Move forward [0000] blks. corrected prob. tape
+4   50    00105       FB          ; Read 1 blk. corrected prob. tape -> file buffer
+5   50    00005       DL          ; Read [0000] blks. corrected prob. tape -> dim. list region
+6   30    00077       0           ; Move forward [0000] blks. obj. prog. tape
+7   10    00077       0           ; Rewind obj. prog. tape
+10  50    00177       IB          ; Read 1 blk. obj. prog. tape -> Input buffer
+11  50    00077       IB          ; Read [0000] blks. obj. prog. tape -> input buffer
+12  50    01177       IB          ; Read 9 blks. obj. prog. tape -> input buffer
+13  50    00777       LB          ; Read 7 blks. obj. prog. tape -> list buffer
+14  50    00577       LB          ; Read 5 blks. obj. prog. tape -> list buffer
+15  50    00177       LB          ; Read 1 blk. obj. prog. tape -> list buffer
+16  74    20477       OB          ; Write 4 blks. output buff. on listing tape
+17  10    00077       0           ; Rewind listing tape
+20  74    20177       OB          ; Write 1 blk. output buff. on listing tape
+21  77    77703       77777       ; Object prog. Uniservo 3 for 5 Servo layout
+22  77    77706       77777       ; Object prog. Uniservo 6 for 7 Servo layout
+23  50    00005       LB          ; Read [0000] blks. corrected prob. tape -> list buffer
+CA TC24
+
+# =====================================================================
+# Tape Labels (XS3, Group I) — PDF p. 654 (p. 1840)
+# =====================================================================
+IA TL
+0   74    74747       47474       ; Z Z Z Z Z Z
+1   65    30324       73050       ; S E G M E N
+2   31    34463       00106       ; F I L E delta 3
+3   30    50270       15131       ; E N D delta O F
+4   65    73472       55146       ; S Y M B O L
+5   67    50342       65127       ; U N I C O D
+6   01    67503       42651       ; delta U N I C O
+7   01    01675       03426       ; delta delta U N I C
+10  26    51273       00152       ; C O D E delta P
+11  34    26512       73001       ; I C O D E delta
+12  50    34265       12730       ; N I C O D E
+13  26    51506       56624       ; C O N S T A
+CA TL14
+
+# =====================================================================
+# XS3 Codes (Group I) — PDF pp. 655-656 (pp. 1841-1842)
+# =====================================================================
+IA XS
+0   37    01010       10101       ; @ delta delta delta delta delta (Fast feed 1 symbol)
+1   00    00000       00004       ; 0 0 0 0 0 1x
+2   00    00000       00014       ; 0 0 0 0 0 9
+3   00    00000       00017       ; 0 0 0 0 0 (x
+4   00    00000       01414       ; 0 0 0 0 9 9
+5   43    00000       00000       ; )x 0 0 0 0 0
+6   00    00001       41414       ; 0 0 0 9 9 9
+7   37    65303       24730       ; @ S E G M E
+10  50    66010       00000       ; N T delta 0 0
+11  01    01010       10101       ; delta delta delta delta delta delta
+12  52    24323       00104       ; P A G E delta 1
+13  01    01010       10152       ; delta delta delta delta delta P
+14  24    32300       10403       ; A G E delta 1 0
+15  01    01010       15224       ; delta delta delta delta P A
+16  32    30010       40303       ; G E delta 1 0 0
+17  01    01012       65150       ; delta delta delta C O N
+20  66    34506       73027       ; T I N U E D
+21  01    65672       56526       ; delta S U B S C
+22  54    34526       63027       ; R I P T E D
+23  01    70245       43424       ; delta V A R I A
+24  25    46306       50117       ; B L E S delta (
+25  0     0           0           ; [-----]
+26  02    26515       06634       ; - C O N T I
+27  50    67302       70101       ; N U E D delta delta
+30  27    54674       74301       ; D R U M ) delta
+31  27    54674       74302       ; D R U M ) -
+32  26    51543       04301       ; C O R E ) delta
+33  26    51543       04302       ; C O R E ) -
+34  01    01016       57347       ; delta delta delta S Y M
+35  25    51460       10101       ; B O L delta delta delta
+36  01    01242       72754       ; delta delta A D D R
+37  30    65653       06501       ; E S S E S delta
+40  01    01010       20202       ; delta delta delta - - -
+41  02    02020       10101       ; - - - delta delta delta
+42  01    02020       20202       ; delta - - - - -
+43  02    02020       20201       ; - - - - - delta
+44  01    50515       00265       ; delta N O N - S
+45  67    25652       65434       ; U B S C R I
+46  52    66302       70170       ; P T E D delta V
+47  24    54342       42546       ; A R I A B L
+50  0     0           0           ; [-----]
+51  50    66345       06730       ; N T I N U E
+52  27    01010       10101       ; D delta delta delta delta delta
+53  30    65010       10101       ; E S delta delta delta delta
+54  30    65020       22651       ; E S - - C O
+55  65    73472       55146       ; S Y M B O L
+56  01    01010       10124       ; delta delta delta delta delta A
+57  27    27543       06565       ; D D R E S S
+60  02    02020       20202       ; - - - - - -
+61  01    01010       10102       ; delta delta delta delta delta -
+62  02    02020       20202       ; - - - - - -
+63  01    26515       06566       ; delta C O N S T
+64  24    50660       15251       ; A N T delta P O
+65  0     0           0           ; [-----]
+66  50    66345       06730       ; N T I N U E
+67  27    01010       10101       ; D delta delta delta delta delta
+70  51    46010       10101       ; O L delta delta delta delta
+71  51    46020       22651       ; O L - - C O
+72  01    52543       03124       ; delta P R E F A
+73  0     0           0           ; [-----]
+74  50    66345       06730       ; N T I N U E
+75  27    01010       10101       ; D delta delta delta delta delta
+76  26    30010       10101       ; C E delta delta delta delta
+77  26    30020       22651       ; C E - - C O
+CA XS100
+
+# =====================================================================
+# XS3 Codes Cont. (Group I) — PDF pp. 657-658 (pp. 1843-1844)
+# =====================================================================
+IA XT
+0   01    65305       06630       ; delta S E N T E
+1   50    26300       15067       ; N C E delta N U
+2   47    25305       40101       ; M B E R delta delta
+3   0     0           0           ; [Sent. no. in std. form]
+4   02    02265       15066       ; - - C O N T
+5   34    50673       02701       ; I N U E D delta
+6   01    66305       44734       ; delta T E R M I
+7   50    24663       45150       ; N A T I O N
+10  01    17653       02666       ; delta ( S E C T
+11  0     0           0           ; [Section No.]
+12  0     0           0           ; [-----]
+13  66    34506       73027       ; T I N U E D
+14  34    51500       10003       ; I O N delta 0 0
+15  43    01010       10101       ; ) delta delta delta delta delta
+16  43    02022       65150       ; ) - - C O N
+17  01    01010       10130       ; delta delta delta delta delta E
+20  50    27015       13101       ; N D delta O F delta
+21  46    34656       63450       ; L I S T I N
+22  32    01010       10101       ; G delta delta delta delta delta
+23  01    01475       16750       ; delta delta M O U N
+24  66    01503       07266       ; T delta N E X T
+25  01    46346       56634       ; delta L I S T I
+26  50    32016       62452       ; N G delta T A P
+27  30    01515       00152       ; E delta O N delta P
+30  54    34506       63054       ; R I N T E R
+31  22    01275       10150       ; . delta D O delta N
+32  51    66012       63324       ; O T delta C H A
+33  50    32300       15251       ; N G E delta P O
+34  65    34663       45150       ; S I T I O N
+35  01    51310       15224       ; delta O F delta P A
+36  52    30542       20101       ; P E R . delta delta
+37  37    60606       06060       ; Printer Stop Symbol
+CA XT40
+IA XT40
+40  01    01010       10152       ; delta delta delta delta delta P
+41  54    51325       42447       ; R O G R A M
+42  01    46346       56634       ; delta L I S T I
+43  50    32010       10101       ; N G delta delta delta delta
+44  01    46342       55424       ; delta L I B R A
+45  54    73015       45167       ; R Y delta R O U
+46  66    34503       00101       ; T I N E delta delta
+47  0     0           0           ; [Routine name.]
+50  0     0           0           ; [-----]
+51  66    34506       73027       ; T I N U E D
+52  01    01010       10101       ; delta delta delta delta delta delta
+53  01    02022       65150       ; delta - - C O N
+CA XT54
+
+# =====================================================================
+# Flexowriter Printouts (Group I) — PDF pp. 659-660 (pp. 1845-1846)
+# =====================================================================
+IA FP
+0   00    FP1         7           ; Codeword
+1   01    01010       10101       ; delta delta delta delta delta delta
+2   52    24656       50170       ; P A S S delta V
+3   22    01010       10101       ; . delta delta delta delta delta
+4   01    46346       56634       ; delta L I S T I
+5   50    32015       13101       ; N G delta O F delta
+6   52    54513       25424       ; P R O G R A
+7   47    22010       10101       ; M . delta delta delta delta
+10  00    FP11        10          ; Codeword
+11  01    01010       10101       ; delta delta delta delta delta delta
+12  01    01010       10101       ; delta delta delta delta delta delta
+13  01    01010       10101       ; delta delta delta delta delta delta
+14  01    52545       13254       ; delta P R O G R
+15  24    47014       63465       ; A M delta L I S
+16  66    34503       20151       ; T I N G delta O
+17  50    01662       45230       ; N delta T A P E
+20  0     0           0           ; [Servo #]
+21  00    FP22        7           ; Codeword
+22  01    01010       10101       ; delta delta delta delta delta delta
+23  01    01010       10101       ; delta delta delta delta delta delta
+24  01    01010       10101       ; delta delta delta delta delta delta
+25  01    26514       75234       ; delta C O M P I
+26  46    24663       45150       ; L A T I O N
+27  01    26514       75246       ; delta C O M P L
+30  30    66302       72201       ; E T E D . delta
+31  00    FP32        23          ; Codeword
+32  01    01010       10101       ; delta delta delta delta delta delta
+33  01    01010       10101       ; delta delta delta delta delta delta
+34  01    01010       10101       ; delta delta delta delta delta delta
+35  01    26675       45430       ; delta C U R R E
+36  50    66014       63465       ; N T delta L I S
+37  66    34503       20166       ; T I N G delta T
+CA FP40
+IA FP40
+40  24    52300       13167       ; A P E delta F U
+41  46    46220       15267       ; L L . delta P U
+42  66    01503       07101       ; T delta N E W delta
+43  04    10030       30131       ; 1 5 0 0 delta F
+44  51    51660       16624       ; O O T delta T A
+45  52    30015       15001       ; P E delta O N delta
+46  65    30547       05177       ; S E R V O 77
+47  0     0           0           ; [Servo #]
+50  65    66245       46601       ; S T A R T delta
+51  66    51012       65150       ; T O delta C O N
+52  66    34506       73001       ; T I N U E delta
+53  46    34656       63450       ; L I S T I N
+54  32    22010       10101       ; G . delta delta delta delta
+55  01    07220       10101       ; delta 4 . delta delta delta
+56  01    12220       10101       ; delta 7 . delta delta delta
+CA FP57
+
+# =====================================================================
+# Fixed Constants (Group I) — PDF pp. 661-662 (pp. 1847-1848)
+# =====================================================================
+IA FC
+0   0     0           0           ; Zero
+1   0     0           1           ; 1 in v
+2   0     1           0           ; 1 in u
+3   0     1           1           ; 1 in u & v
+4   0     0           10
+5   0     0           4
+6   0     24          24          ; 20_10
+7   0     0           15
+10  0     0           2
+11  0     0           3
+12  0     0           77          ; Mask 1st XS3 digit
+13  0     0           7777        ; Mask 1st & 2nd XS3 digits
+14  0     7           77777       ; Mask 1st, 2nd & 3rd XS3 digits
+15  0     0           67
+16  0     0           6667
+17  0     0           22
+20  06    0           0
+21  0     0           5
+22  04    0           0
+23  0     77777       0           ; u mask
+24  0     2           0
+25  01    0           0           ; XS3 space
+26  02    0           0
+27  0     0           6
+30  0     0           30
+31  0     0           171
+32  0     0           77777
+33  0     7           0
+34  76    0           0
+35  0     0           14
+36  0     0           36
+37  0     4           0
+40  0     3           0
+41  0     77770       0
+42  0     0           167
+43  0     10          0
+44  0     0           16
+45  0     0           11
+46  30    30200       0
+47  01    01010       10000
+50  0     7700        0
+51  0     07777       0
+52  0     166         10          ; # const. allowed 1st blk; min blks preceding 1st seg
+53  0     167         1
+54  0     777         0
+55  0     170         0
+56  0     0           170
+57  0     0           30000
+60  0     23000       0
+61  0     25000       0
+62  0     26000       0
+63  0     30000       0
+64  0     50000       0
+65  0     60000       0
+66  0     1100        0           ; Max. # blks. input buffer (9_10 = 11_8)
+67  0     0           70          ; Line count limit new section (56_10)
+70  0     0           100         ; Line count limit same section (64_10)
+71  0     1200        0           ; Max. # blks. + 1 (10_10 = 12_8)
+72  0     100         0
+73  0     0           BL          ; Listing tape block limit (1200_10)
+74  03    0           0
+75  0     77          0
+76  0     0           7
+77  0     10000       0
+100 0     0           12
+101 0     0           303
+CA FC102
+
+# =====================================================================
+# Relative Constants (Group I) — PDF pp. 663-664 (pp. 1849-1850)
+# =====================================================================
+IA RC
+0   0     IB          0           ; Init. add. input buff.
+1   0     OB          OB          ; Init. add. output buff.
+2   TP    IB2070      CW4         ; Last add. input buffer + 1
+3   0     OB264       OB264
+4   0     XS34        HC36        ; Subs. var. col. hdg. / sent. hdgs W/cont.
+5   0     XS40        HV7         ; Subs. var. underscores / subs. var. drum W/cont.
+6   0     0           OD4         ; To preset A -> A2
+7   0     0           BD          ; To preset B -> B2
+10  0     XS55        HC45        ; Non-subs. var. col. hdg. / term. hdgs W/cont.
+11  0     XS60        HV11        ; Non-subs. var. underscores / subs. var. core W/cont.
+12  0     LB170       0           ; Init. add. XS3 Sym. list
+13  0     IB1         0
+14  AT    CW1         CW1
+15  0     NL          0           ; Base add. statements in sent. no. list
+16  0     NL1000      0           ; Base add. subs. var. EQ
+17  0     NL2000      0           ; Base add. non-subs. var. EQ
+20  0     NL3000      0           ; Base add. pseudo Ops
+21  40    NL3100      0           ; Base add. lib. rtns. (Ind. bit in Op. code)
+22  0     DL167       HC55        ; Add. 1st const. - 1 in input buffer
+23  TP    FB170       Q
+24  0     FD          NP15        ; Init. add. Op. file IV on drum
+25  0     FL          NP22        ; Init. add. Op. file IV in core
+26  0     0           SB          ; Init. add. statement buffer
+27  TP    RF          FD          ; Init. add. Op. file IV (drum) in v
+30  0     0           RB          ; Init add routine buffer
+31  TJ    RC2         ED14
+32  MJ    0           ED14
+33  0     DL          HC5
+34  0     TB          HC27
+35  TP    RB          RF          ; Init. add. routine file (drum) in v
+36  0     0           SB170       ; Limit value for statement buff.
+37  0     0           RB170       ; Limit value for routine buff.
+40  TP    FL170       CT          ; Limit value file list
+41  0     OB740       OB740       ; Limit value output buff.
+42  0     LB          DS4         ; Init. add. list buffer
+43  07    0           0
+CA RC44
+
+# =====================================================================
+# Counters, Indexes, Temps (Group I) — PDF p. 664 (p. 1850)
+# =====================================================================
+IA CT
+0   0     0           0           ; Temp. 1 curr. subs. var. CW / running add.
+1   0     0           0           ; Index C1
+2   0     0           0           ; Index C2
+3   0     0           0           ; Index C3
+4   0     0           0           ; Index C4
+5   0     0           0           ; Index C5
+6   0     0           0           ; Output buff. add. (next avail. blkt.)
+7   0     0           0           ; Line count (next avail. line)
+10  0     0           0           ; 1st page no. word
+11  0     0           0           ; 2nd page no. word
+12  0     0           0           ; 1st segment no. word
+13  0     0           0           ; 2nd segment no. word
+14  0     0           0           ; Count of blocks on listing tape
+15  0     0           0           ; Temp. 2
+16  0     0           0           ; Seg. no. (octal)
+17  0     0           0           ; # blks. in Term.
+20  0     0           0           ; # full blks. seg. + Pref.
+21  0     0           0           ; # lines part. blk. and H.S.S.
+22  0     0           0           ; Pref. exit and entry
+23  0     0           0           ; # lines preface
+CA CT24
+
+END.

@@ -1,0 +1,71 @@
+# 1961 UNICODE Pass V Program Listing Phase Setup Block (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section VII, pp. 1759-1760 (PDF pp. 573-574)
+
+RE TN20
+RE TH21
+RE UP421
+RE FP653
+RE PK2547
+RE LS7230
+RE LT7260
+
+IA LS
+0   SP    TN          0
+1   ZJ    LS2         LS3         ; (A) = zero? => 5 servos; (A) != 0 => 7 servos
+2   RA    LT11        LS24        ; Adv. servo # in printout by 3 to set obj. prog. tape # = 6
+3   TP    LT          UP3
+4   RJ    UP2         UP          ; Typeout: COMPUTER CODING PRODUCED ON TAPE 3 or 6
+5   TP    LT12        UP3
+6   RJ    UP2         UP          ; Typeout: IF PROGRAM LISTING IS NOT DESIRED, SET A NOT = 0. START.
+7   SP    LS25        0           ; Set A = 0.
+10  MS    0           LS11
+11  ZJ    LS17        LS12        ; Program Listing desired?
+12  TP    LS26        TH3
+13  RJ    TH2         TH          ; Read program listing phase from servo 1 to core
+14  TP    LS27        TH3
+15  RJ    TH2         TH          ; Rewind servo 1
+16  MJ    0           PK          ; Jump to program listing phase
+17  TP    LS27        TH3
+20  RJ    TH2         TH          ; Rewind servo 1
+21  TP    LT25        UP3
+22  RJ    UP2         UP          ; Typeout: COMPILATION COMPLETED.
+23  MS    0           LS23
+24  0     0           300
+25  0     0           0
+26  50    01201       FP          ; Tape codeword to read listing phase to core
+27  10    1           0           ; Tape codeword to rewind servo 1
+CA LS30
+
+# Listing Setup Typeout
+IA LT
+0   0     LT1         11
+1   01    01010       10101       ; delta delta delta delta delta delta
+2   01    01010       10101       ; delta delta delta delta delta delta
+3   01    01010       10101       ; delta delta delta delta delta delta
+4   01    26514       75267       ; delta C O M P U
+5   66    30540       12651       ; T E R delta C O
+6   27    34503       20152       ; D I N G delta P
+7   54    51276       72630       ; R O D U C E
+10  27    01515       00166       ; D delta O N delta T
+11  24    52300       10622       ; A P E delta 3 .
+12  0     LT13        12
+13  34    31015       25451       ; I F delta P R O
+14  32    54244       70146       ; G R A M delta L
+15  34    65663       45032       ; I S T I N G
+16  01    34650       15051       ; delta I S delta N O
+17  66    01273       06534       ; T delta D E S I
+20  54    30272       10165       ; R E D , delta S
+21  30    66012       40150       ; E T delta A delta N
+22  51    66017       60322       ; O T delta = 0 .
+23  01    01656       62454       ; delta delta S T A R
+24  66    22777       77777       ; T . 77 77 77 77
+25  0     LT26        7
+26  01    01010       10101       ; delta delta delta delta delta delta
+27  01    01010       10101       ; delta delta delta delta delta delta
+30  01    01010       10101       ; delta delta delta delta delta delta
+31  01    26514       75234       ; delta C O M P I
+32  46    24663       45150       ; L A T I O N
+33  01    26514       75246       ; delta C O M P L
+34  30    66302       72277       ; E T E D . 77
+CA LT35
+END.

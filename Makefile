@@ -3,8 +3,8 @@ CFLAGS = -Wall -O2
 LDFLAGS = -lreadline
 
 OBJS = atlas.o tape.o fpu.o
-TOOLS = as2md c2t t2p u1103asm stpaulasm uni2tap
-MANPAGES = atlas.1 c2t.1 t2p.1 u1103asm.1 use2uasm.1 stpaulasm.1 uni2tap.1
+TOOLS = as2md c2t t2p tap2hsp u1103asm stpaulasm uni2tap
+MANPAGES = atlas.1 c2t.1 t2p.1 tap2hsp.1 u1103asm.1 use2uasm.1 stpaulasm.1 uni2tap.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
 .PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-unicode-pass1 test-unicode-pass2 test-unicode-pass34 test-unicode-mathlib test-unicode-matinv test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
@@ -26,6 +26,9 @@ c2t: c2t.c
 
 t2p: t2p.c
 	$(CC) $(CFLAGS) t2p.c -o t2p
+
+tap2hsp: tap2hsp.c
+	$(CC) $(CFLAGS) tap2hsp.c -o tap2hsp
 
 u1103asm: u1103asm.c
 	$(CC) $(CFLAGS) u1103asm.c -lm -o u1103asm
