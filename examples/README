@@ -276,6 +276,16 @@ Both Pass V listing tapes and runtime LIST output tapes (written by Permanent
 Library routine 50077, e.g., hello_hsp.uni and matinv_2x2.uni) can be decoded
 to plain ASCII with LF line endings using ./tap2hsp (see tap2hsp(1)).
 
+End-to-end Pass V verification (make test-unicode-pass5 / run_pass5_test.py)
+compiles hello.uni (7,560 bytes, 61 HSP lines) and matinv_2x2.uni (96,012
+bytes, 803 HSP lines, 14 pages) through Passes I-V using u1_pass5.tap,
+decodes u4_list.tap via ./tap2hsp, and verifies variable/array maps,
+sentence/preface/termination sections, END OF LISTING, and printer stop.
+Because the per-pass harness writes Pass II output to a separate u5_work.tap
+starting with FILE TAPE, run_pass5_test.py stitches block 0 (TL5 UNICODE)
+and addr 00013 source blocks from u5.tap ahead of u5_work.tap[1:] so Pass V
+sees the authentic Corrected Problem Tape layout on Uniservo 5.
+
 Note on U-1451 (1957) WRITE vs. PX 1790 (1961) LIST:
   In the 1957 preliminary reference manual (U-1451, pp. iii and 15-17), the
   off-line HSP tape output statement was named WRITE (and appeared before

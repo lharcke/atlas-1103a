@@ -68,7 +68,8 @@
 
 * **Pass V (`list_setup_1103a.use`, `list_phase_1103a.use`):** Transcribed from `PX 1790 Vol. III` (setup block PDF pp. 573–574, manual pp. 1759–1760; Groups I–IV PDF pp. 610–664, manual pp. 1796–1850). Assembles cleanly with `./stpaulasm` (zero errors/warnings, exact `RE`/`CA` region matches: setup `07230..07314` = `65₈` words; phase `00653..01247`, `01252..02306`, `02311..03014` = `2136₈` / 1,118 words).
 * **Off-line HSP Simulator (`tap2hsp.c`, `tap2hsp.1`):** Decodes AWS-format `.tap`/`.aws` 120-word Excess-3 blocks (6 × 120-char blockettes) to plain ASCII with LF line endings, handling HSP fast-feed (`37`, `\f`) and printer stop (`37 60`, `HSPK6`/`XT37`). Verified against both `matinv_2x2.uni` and `hello_hsp.uni`.
-* **Next:** Wire Pass V onto a system tape image for end-to-end Pass I–V compilation listing verification.
+* **Pass V (`run_pass5_test.py` / `make test-unicode-pass5`):** Verified end-to-end Pass I–V compilation → `u1_pass5.tap` → `u4_list.tap` → `./tap2hsp` on both `hello.uni` (7,560 bytes) and `matinv_2x2.uni` (96,012 bytes, 803 lines, 14 pages, `END OF LISTING` + printer stop) with zero source changes needed in `list_setup_1103a.use`, `list_phase_1103a.use`, or `tap2hsp.c`.
+* **Next:** Wire Pass V cleanly into Phase E's monolithic system tape (no `u5_p5.tap` stitching needed once Pass I/II share one Uniservo 5 Corrected Problem Tape).
 
 ---
 
@@ -93,4 +94,8 @@
 * Added `examples/unicode/hello_hsp.uni` (two separate `LIST` statements to `TAPE 4`) and fixed `tape.c` so `tape_ef()` saves `prev_unit` before switching `tape_unit_idx` and flushes pending blockette writes to the correct unit (`obj.tap` no longer corrupted; both `hello_hsp.uni` and `matinv_2x2.uni` now write 1,512 bytes / 2 complete blocks to `data4.tap`).
 1. Compile and execute `examples/unicode/simplex.uni` (Dantzig Simplex solver).
 2. Compile and execute `examples/unicode/fixsub.uni` (user-defined sub-program).
-3. Package Pass V onto a system tape image and verify end-to-end Pass I–V → `tap2hsp` listing output.
+3. ~~Package Pass V onto `u1_pass5.tap` and verify end-to-end Pass I–V → `tap2hsp` listing output using the per-pass harness.~~ **DONE (`run_pass5_test.py` / `make test-unicode-pass5`)**
+
+### Phase E: Monolithic UNICODE System Tape (`u1.tap`) — **PLANNED**
+* Combine all compiler phases (sentinel blocks `ZZ`, Pass I, Pass II generators, Pass IIIa + Permanent Library Op File I, Pass IIIb, Pass IV + Permanent Library bodies, and Pass V) into a single Uniservo 1 System Tape image matching the PX 1790 Vol. I System Tape Package layout (pp. 132–158).
+* Remove per-pass `u1_pass*` tape swaps and Python-side `pass1_md` / `pass2_md` drum preloads so `./atlas` boots directly from `pak 77000; start` and runs end-to-end with only authentic 1103A console `MS` pauses.

@@ -1,5 +1,21 @@
 2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* run_pass5_test.py, Makefile (test-unicode-pass5): Add end-to-end
+	  5-pass UNICODE compilation + Pass V HSP listing regression test
+	  (u1_pass5.tap -> u4_list.tap -> ./tap2hsp). Verified on both
+	  examples/unicode/hello.uni (7,560 bytes, 61 HSP lines) and
+	  examples/unicode/matinv_2x2.uni (96,012 bytes, 803 HSP lines, 14
+	  pages, END OF LISTING + printer stop) with zero source changes
+	  needed in list_setup_1103a.use, list_phase_1103a.use, or tap2hsp.c.
+	  Test stitches the Corrected Problem Tape header (TL5 UNICODE +
+	  addr 00013 source blocks from u5.tap + u5_work.tap[1:]) for the
+	  per-pass harness.
+	* UNICODE_ROADMAP.md, examples/README: Mark Phase D Task 3 (Pass V
+	  via u1_pass5.tap -> tap2hsp) complete, document test-unicode-pass5,
+	  and add Phase E (monolithic single-reel Uniservo 1 System Tape).
+
+2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/list_setup_1103a.use, examples/use/list_phase_1103a.use:
 	  Transcribed Pass V (Program Listing Phase) from PX 1790 Vol. III
 	  (setup block pp. 1759-1760 / PDF pp. 573-574; Groups I-IV
