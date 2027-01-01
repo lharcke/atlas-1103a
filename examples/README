@@ -60,6 +60,11 @@ Remington Rand / ERA 1103A system software listings:
   examples/use/seg2_1103a.use          1961 UNICODE Pass III Segmentation Phase Part 2 (PX 1790 Vol. III, pp. 1543-1581)
   examples/use/alloc_setup_1103a.use   1961 UNICODE Pass III Setup Allocation Phase (PX 1790 Vol. III, pp. 1582-1585)
   examples/use/alloc_1103a.use         1961 UNICODE Pass III Storage Allocation Phase (PX 1790 Vol. III, pp. 1586-1604)
+  examples/use/init_setup_1103a.use    1961 UNICODE Pass III Setup Initialization Generator (PX 1790 Vol. III, PDF pp. 421-425)
+  examples/use/init_gen_1103a.use      1961 UNICODE Pass III Initialization Generator (PX 1790 Vol. III, PDF pp. 426-442)
+  examples/use/init_sec1_1103a.use     1961 UNICODE Pass III Init Section 1 (PX 1790 Vol. III, PDF pp. 453-468)
+  examples/use/init_sec2_1103a.use     1961 UNICODE Pass III Init Section 2 DD0-DD45 (PX 1790 Vol. III, PDF pp. 470-472)
+  examples/use/obj_ctrl_1103a.use      1961 UNICODE Pass III Object Program Control ON (PX 1790 Vol. III, PDF pp. 473-482)
   examples/use/proc_setup_1103a.use    1961 UNICODE Pass IV Setup Processing Phase (PX 1790 Vol. III, pp. 1665-1668)
   examples/use/proc_1103a.use          1961 UNICODE Pass IV Processing & Address Modification (PX 1790 Vol. III, pp. 1669-1745)
   examples/use/list_setup_1103a.use    1961 UNICODE Pass V Program Listing Setup Block (PX 1790 Vol. III, pp. 1759-1760)
@@ -330,3 +335,27 @@ Documented deviation from the PX 1790 Vol. II listing:
   output (K=2, MR=2, K=1, MR=3, C(0)=36., X(0,0)=3., END OF RUN) and Servo 3
   HSP output via ./tap2hsp (28,728 bytes, optimal x1=2, x2=6, Z=36, 3 cycles,
   7/7 BACK SOLUTION deviations = 0.).
+- Monolithic 23-section Master System Tape (tools/build_u1_tap.py,
+  make test-unicode-monolithic / run_monolithic_test.py): Packs all 23
+  sections per PX 1790 Vol. I p. 124 (total 259 decimal / 403 octal blocks),
+  including Sec 2 Merge with relocated Uniprint (UP2653..FC2771), Sec 18
+  Initialization Generator with IN..CF53 from lib_inner_read_1103a.use
+  (03526-04273) and relocated Tape Handler (TG4461), and Sec 21 with all
+  20_8 (16 decimal) Fixed Library blocks including END OF ENTRY (TC0=02000
+  in Sec 20). Boots directly from pak 77000 with WFUA05-formatted u2.tap
+  and uni2tap-labeled u3.tap (defaulting Block 0 words 0-2 to
+  "UNICODE PROGRAM ." per CX15..CX17), swaps u3/u4 to blank output tapes
+  after "PUT 1500 FT. TAPES ON S. 3 AND 4.", and compiles hello.uni,
+  hello_hsp.uni, mathlib.uni, matinv_2x2.uni, fixsub_run.uni, and
+  simplex_run.uni through all 5 passes to "COMPILATION COMPLETED." with
+  Pass V HSP listings verified via ./tap2hsp. Also boots and executes the
+  compiled obj_out.tap executables via obj_loader_1103a.use (pak 77300)
+  and the 00210 Tape Handler for hello.uni (X=1.5, Y=3.5), hello_hsp.uni
+  (END OF RUN + Servo 4 HSP output decoded via ./tap2hsp), mathlib.uni
+  (SQRT/LN/EXP/POW), and fixsub_run.uni (IA=4, IB=-4, IC=0). (matinv_2x2.uni
+  and simplex_run.uni start at the Sec 18 automatic DATA read-in transfer
+  vector; their standalone numeric runs are verified by run_matinv_test.py
+  and run_simplex_test.py.)
+- Additional transcription fixes verified against PX 1790 Vol. I:
+  tape_merge_1103a.use (RQ0: skip 1105 TCU2 PZ patch via MJ 0 RQ2),
+  print_text_1103a.use (UP20: RP 10004 UP2 -> RP 4 US, Vol. I p. 383).

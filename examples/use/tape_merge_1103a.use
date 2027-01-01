@@ -57,7 +57,7 @@
       RE    GR5735
       RE    TB3073
       IA    RQ
-0     RJ    PZ2         PZ          MJ 0 RQ2 ON 1103A TAPE
+0     MJ    0           RQ2         1103A: skip 1105 PZ TCU2 patch (was RJ PZ2 PZ)
 1     EF    0           VF14        SET BYPASS
 2     MJ    30000       SV          IF MJ3 SET GO TO SV, ELSE COPY TAPE
 3     RJ    ET42        SR60        SET UP TAPE COMMANDS AND PARITY REREAD

@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p tap2hsp u1103asm stpaulasm uni2tap
 MANPAGES = atlas.1 c2t.1 t2p.1 tap2hsp.1 u1103asm.1 use2uasm.1 stpaulasm.1 uni2tap.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-unicode-pass1 test-unicode-pass2 test-unicode-pass34 test-unicode-mathlib test-unicode-matinv test-unicode-fixsub test-unicode-simplex test-unicode-pass5 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 test-atlas-cli docs
+.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-unicode-pass1 test-unicode-pass2 test-unicode-pass34 test-unicode-mathlib test-unicode-matinv test-unicode-fixsub test-unicode-simplex test-unicode-pass5 test-unicode-monolithic test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 test-atlas-cli docs
 
 all: atlas $(TOOLS)
 
@@ -57,7 +57,7 @@ docs/%.pdf: %.1
 
 test-stpaulasm: all
 	@rm -f md tw sp_all.lst sp_pt.tap sp_pt_run.use sp_pt_run.lst
-	@for f in examples/use/*.use; do case "$$f" in *compute_str*|*eq_gen2*) dflag="";; *) dflag="-D IA=77300";; esac; \
+	@for f in examples/use/*.use; do case "$$f" in *compute_str*|*eq_gen2*|*init_sec1*) dflag="";; *) dflag="-D IA=77300";; esac; \
 		./stpaulasm "$$f" $$dflag -o sp_all.lst > sp_err.txt 2>&1 || exit 1; \
 		! grep -E "Error|Warning" sp_err.txt || { cat sp_err.txt; exit 1; }; \
 	done
@@ -252,7 +252,7 @@ test-unicode-sentinels: all
 test-unicode-merge: all
 	@rm -f tm_test.lst
 	./stpaulasm examples/use/tape_merge_1103a.use -b 35 -o tm_test.lst 2>&1 | { ! grep -E "Error|Warning"; }
-	grep -q "00035  37 03073 03071" tm_test.lst
+	grep -q "00035  45 00000 00037" tm_test.lst
 	grep -q "00543  17 00000 00530" tm_test.lst
 	grep -q "01310  11 00272 02656" tm_test.lst
 	grep -q "02005  17 00000 00530" tm_test.lst
@@ -570,7 +570,7 @@ test-atlas-cli: atlas
 	@echo "Atlas CLI control (Groups 1-4) test passed!"
 
 
-test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-unicode-pass1 test-unicode-pass2 test-unicode-pass34 test-unicode-mathlib test-unicode-matinv test-unicode-fixsub test-unicode-simplex test-unicode-pass5 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 test-atlas-cli
+test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-unicode-pass1 test-unicode-pass2 test-unicode-pass34 test-unicode-mathlib test-unicode-matinv test-unicode-fixsub test-unicode-simplex test-unicode-pass5 test-unicode-monolithic test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 test-atlas-cli
 	./as2md cpu_diag.txt >/dev/null
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	@echo "CPU diagnostic routine (cpu_diag.txt) test passed!"
@@ -668,3 +668,6 @@ test-unicode-simplex: atlas stpaulasm uni2tap tap2hsp
 
 test-unicode-pass5: atlas stpaulasm uni2tap tap2hsp
 	python3 run_pass5_test.py
+
+test-unicode-monolithic: atlas stpaulasm uni2tap tap2hsp
+	python3 run_monolithic_test.py

@@ -1,0 +1,80 @@
+# 1961 UNICODE Pass III Section 2 of Initialization (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section V.3, pp. 1656-1658 (PDF pp. 470-472)
+#
+# Note: Only DD0-DD45 (ID0-ID45) is listed here. Per PX 1790 p. 1658:
+#   - ID46-ID350  is the Read Permanent Library Subroutine (50100, lib_inner_read_1103a.use)
+#   - ID351-ID613 is the Excess-Three Decimal to Floating Point routine (GG, trans_conv_1103a.use)
+#   Total assembled Section 2 length = 614 octal words (RE LN614 in init_gen_1103a.use).
+
+# Regional Definitions for Section 2 of Initialization (PX 1790 Vol. III, p. 1656)
+RE ID3460          ; Loading address
+RE DD1750          ; (46)
+RE IN2016          ; (12)
+RE DR2030          ; (67)
+RE BM2117          ; (30)
+RE ST2147          ; (15)
+RE PS2164          ; (65)
+RE SC2251          ; (10)
+RE MF2261          ; (7)
+RE TB2270          ; (12)
+RE EP2302          ; (17)
+RE GG2321          ; (170)
+RE CF2511          ; (53)  -- total length = 614 octal words
+
+RE BF1             ; Buffer
+RE GT210           ; Tape Handler during Object Program
+RE FX1000          ; Fixed I/O locations
+
+RE TN660           ; (1)  Temporaries in Termination Buffer
+RE XX661           ; (5)
+RE CC666           ; (27)
+
+RE IL2571          ; 2500 dec. words of intermediate storage
+RE LB7475          ; List B
+
+RE PR77250         ; Flex print routine
+RE LD1500          ; Operating address of Object Program Loader
+
+# Automatic Data Read-in -- Section 2 of Initialization (PX 1790 Vol. III, pp. 1657-1658)
+IA ID DD
+0   TP    LB          DD44        ; Set up List B index
+1   TU    DD35        DD5         ; Initialize reading of List B
+2   TU    DD36        DD13
+3   IJ    DD44        DD5         ; Count down on List index
+4   MJ    0           LD1         ; All through - Exit - BACK TO LOADER
+5   TP    30000       Q           ; 1st of line pair (mod, da) -> Q
+6   TV    Q           DD31        ; Set drum address
+7   QT    DD37        DD45        ; Extract modulus
+10  AT    DD40        DD30        ;   and form drum loading RP
+11  LQ    DD45        25          ; Shift to "v" to form index
+12  TV    DD35        DD21        ; Initialize
+13  TP    30000       IN1         ; Name of variable wanted?
+14  RJ    IN          IN2         ; Position tape
+15  MJ    0           DD13        ; EOD exit - should never come up
+16  IJ    DD45        DD20        ; OK - no count down on quantity req'd
+17  MJ    0           DD30
+20  RJ    IN          IN3         ; Obtain 1 word
+21  TP    Q           30000       ; Store temporarily in core
+22  RA    DD21        DD42
+23  MJ    0           DD16
+24  TV    DD21        DD25        ; Here on inadequate data - fill with zero
+25  TP    DD41        30000
+26  RA    DD25        DD42
+27  IJ    DD45        DD25
+30  0     30000       30000       ; OK - transfer to drum
+31  TP    IL          30000
+32  RA    DD5         DD43
+33  RA    DD13        DD43
+34  MJ    0           DD3         ; Back for more
+35  0     LB1         IL
+36  0     LB2         0
+37  0     07777       0
+
+40  RP    30000       DD32
+41  0     0           0
+42  0     0           1
+43  0     2           0
+44  0     30000       30000       ; Erasable. List B index
+45  0     30000       30000       ; Erasable. Quantity index
+CA ID46
+END.

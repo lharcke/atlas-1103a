@@ -1,0 +1,148 @@
+# 1961 UNICODE Pass III Object Program Control (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section V.3, pp. 1664-1667 (PDF pp. 478-481)
+
+# Regions for UNICODE Control (PX 1790 Vol. III, p. 1664)
+RE ON4274          ; Loading address during Initialization Generation
+RE CT5             ; Operating address during Object Program
+RE MT77            ; Move tape routine
+RE KK142
+RE KT161
+RE TB166           ; Segment table
+RE GT210           ; Tape handler
+RE BU610           ; Termination buffer
+RE DA77300         ; Object Program Loader
+RE PR77250         ; Flex print routine
+
+# Object Program Control (PX 1790 Vol. III, pp. 1665-1667)
+IA ON
+0   MJ    0           CT          ; F2: Jump to control
+1   0     30000       30000
+2   0     30000       30000
+3   0     30000       30000
+CA ON4
+
+IA ON4 CT
+0   TP    0           A           ; Segment from = F, Segment to = T
+1   SS    KK0         17          ; Set up address of IP command
+2   TU    A           CT3
+3   TP    30000       Q           ; IP command -> Q
+4   TV    Q           CT52        ; Set up exit from Control to segment T
+5   QT    KK13        A           ; F * 2^21 -> A
+6   LT    17          KT1         ; F -> KT1
+7   QT    KK14        A           ; T * 2^15 -> A
+10  LT    25          KT2         ; T -> KT2
+11  MS    20000       CT12        ; Selective stop at end of segment
+12  TP    KT0         A           ; Is there a Termination for segment F?
+13  ZJ    CT14        CT17
+14  TP    KK15        GT3         ; Yes, so read block of Termination
+15  RJ    GT2         GT0         ;   to buffer and execute. Returns
+16  MJ    0           BU0         ;   at CT14 or CT17
+17  RJ    MT0         MT1         ; Move tape to segment T
+20  TP    KK15        GT3         ; Read label block of segment T
+21  RJ    GT2         GT0
+22  TP    BU2         A           ; Is this segment T?
+23  EJ    KT2         CT25
+24  MJ    0           CT53        ; No, so go to print alarm
+25  TP    BU4         A           ; Extract information from label
+26  AT    KK3         GT3         ; Set up parameter to read full blocks
+27  TV    TB0         GT3         ;   of segment and Preface
+30  TP    BU3         KT0         ; Set KT0 to number of blocks in Termination
+31  TP    BU6         CT50        ; Set entry for Preface
+32  TP    KK12        KT3         ; Set up partial block word count
+33  TU    BU5         KT3
+34  TP    KK16        A           ; Set up transfer of partial block
+35  AT    KT3         CT44
+36  TV    BU5         CT45
+37  RJ    GT2         GT0         ; Read full blocks of segment and Preface
+40  TP    KT3         A           ; Is there a partial block?
+41  ZJ    CT42        CT46
+42  TP    KK15        GT3         ; Yes, so read it to buffer
+43  RJ    GT2         GT0
+44  RP    30000       CT46        ; Transfer partial block to operating location
+45  TP    BU0         30000
+46  TP    KT0         A           ; Is there a Preface for segment T?
+47  ZJ    CT50        CT51
+50  RJ    30000       30000       ; Execute Preface
+51  MS    10000       CT52        ; Selective stop before operation of segment
+52  MJ    0           30000       ; Execute segment T
+53  TP    CT60        PR3         ; Print alarm
+54  RJ    PR2         PR0
+55  EF    0           CT57        ; Rewind Object Program tape (Uniservo 1)
+56  MS    0           DA0         ; Stop
+57  02    200         10000
+60  0     CT61        11          ; Parameter
+61  45    47160       30715       ; Cr ^ C O M P
+62  14    11201       20403       ; I L E R delta O
+63  12    04073       01605       ; R delta M A C H
+64  14    06200       42012       ; I N E delta E R
+65  12    03124       52503       ; R O R Cr Y O
+66  34    04073       02504       ; U delta M A Y delta
+67  12    20240       13012       ; R E S T A R
+70  01    04151       20323       ; T delta P R O B
+71  11    20074       55700       ; L E M Cr v
+CA ON76
+
+IA ON76 MT
+0   MJ    0           30000       ; Exit
+1   TP    KT2         A           ; Entry
+2   ST    KT1         A           ; T - F -> A
+3   ZJ    MT4         CT53        ; If T = F, go to print alarm
+4   SJ    MT5         MT13        ; Is T > F?
+5   TN    A           A           ; No, so F - T -> A
+6   SA    KK0         17          ; (F - T + 1) * 2^15 -> A
+7   AT    KK4         MT35        ; Set up repeat summation on Segment table
+10  SP    KT2         17          ; T * 2^15 -> A
+11  TP    KK2         KT4         ; Pick up move back dummy
+12  MJ    0           MT20
+13  SS    KK0         17          ; T > F, so form (T - F - 1) * 2^15 in A
+14  AT    KK4         MT35        ; Set up repeat summation
+15  TP    KT1         A           ; F -> A
+16  SA    KK0         17          ; (F + 1) * 2^15 -> A
+17  TP    KK1         KT4         ; Pick up move forward dummy
+20  AT    KK5         MT36        ; Set to pick up first term
+21  RP    30020       MT23        ; Segment table -> buffer
+22  TP    TB1         BU100
+23  TP    KK7         KT3         ; Set index
+24  TP    KK10        MT31
+25  RP    20020       MT27        ; String out the block counts of the
+26  LQ    BU100       11          ;   Segment Table to simplify the summation
+27  TP    KK6         Q
+30  RP    30020       MT32        ; Mask out columns
+31  QT    BU100       BU0
+32  RA    MT31        KK11
+33  IJ    KT3         MT25        ; 4 columns strung out?
+34  TP    KK12        A
+35  RP    20000       MT37        ; Add block counts to determine the
+36  SA    BU0         0           ;   number of blocks to move tape
+37  LA    A           25
+40  AT    KT4         GT3         ; Add sum of blocks to parameter and
+41  RJ    GT2         GT0         ;   move tape to segment T
+42  MJ    0           MT0         ; To exit.
+CA ON141
+
+IA ON141 KK
+0   0     0           1
+1   30    1           0           ; Move forward dummy
+2   40    1           0           ; Move backward dummy
+3   50    1           30000       ; Read forward dummy
+4   RP    20000       MT37        ; Repeat summation dummies
+5   SA    BU0         0
+6   0     0           777         ; Segment table column mask
+7   0     0           3
+10  QT    BU100       BU0
+11  0     0           20
+12  0     0           0
+13  0     7700        0           ; Segment "from" mask
+14  0     77          0           ; Segment "to" mask
+15  50    101         BU0         ; Parameter to read one block to buffer
+16  RP    30000       CT46        ; Partial block repeat dummy.
+CA ON160
+
+IA ON160 KT
+0   0     0           0           ; Number of blocks of termination (= 0 for F = 0)
+1   0     0           0           ; F = segment number "from"
+2   0     0           0           ; T = segment number "to"
+3   0     0           0
+4   0     0           0
+CA ON165
+END.

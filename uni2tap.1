@@ -13,8 +13,13 @@ Tapes ready for mounting on Uniservo 5 in \fBatlas\fR(1).
 .PP
 Each non-blank source line is packed into a 20-word (120-character) Excess-Three
 blockette (six sentences per 120-word tape block), preceded by a 120-word
-Block 0 header and terminated by a 120-word end-of-tape sentinel block filled
-with \fBZ\fR characters (\fB747474747474\fR octal). Both standard ASCII
+Block 0 label block and terminated by a 120-word end-of-tape sentinel block filled
+with \fBZ\fR characters (\fB747474747474\fR octal). Leading unnumbered title
+lines are written starting at word 0 of each 20-word Block 0 slot (without a
+blank line-number word) so Tape Merge's \fBUNICODE PROGRAM .\fR check matches
+directly; if the source file has no leading title lines, words 0\-2 of Block 0
+default to \fBUNICODE PROGRAM .\fR (PX 1790 Vol. I, \fBCX15\fR\-\fBCX17\fR).
+Both standard ASCII
 operators (\fB+\fR, \fB=\fR, \fB(\fR, \fB)\fR, \fB|x|\fR) and 1961 Remington
 Rand card-punch equivalents (\fB&\fR, \fB#\fR, \fB$\fR, \fB%\fR, \fB:\fR;
 PX 1790 Vol. I, pp. 166\-167) are translated to canonical UNICODE Excess-Three

@@ -1,0 +1,682 @@
+# 1961 UNICODE Pass III Section 1 of Initialization (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section V.3, pp. 1639-1654 (PDF pp. 453-468)
+
+# Regions for Section 1 of Initialization (PX 1790 Vol. III, p. 1639)
+RE IA2354          ; Loading Address
+RE IN2000          ; (27)
+RE MR2027          ; (171)
+RE TX2220          ; (37)
+RE GN2257          ; (34)
+RE BP2313          ; (5)
+RE TP2320          ; (3)
+RE ST2323          ; (14)
+RE BM2337          ; (24)
+RE MT2363          ; (3)
+RE DP2366          ; (14)
+RE YW2402          ; (12)
+RE XW2414          ; (113)
+RE YH2527          ; (5)
+RE XH2534          ; (51)
+RE CN2605          ; (102)
+RE CL2707          ; (40)
+RE LP2747          ; (132)
+RE ZR3101          ; (3)  -- total length = 1104 octal words
+RE LA3104          ; List A
+RE LB7475          ; List B
+RE TL660           ; (12) Temporaries in Termination Buffer
+RE TM700           ; (5)
+RE TB1             ; Buffer
+RE GT210           ; Tape Handler during Object Program
+RE FX1000          ; Fixed I/O locations
+RE PR77250         ; Flex print Routine
+RE DA77300         ; Object Program Loader
+RE LD1500          ; Running address of Loader
+
+# Section 1 of Initialization (PX 1790 Vol. III, pp. 1639-1654)
+IA IA IN
+0   TV    CN2         MR132       ; N -> N1 (Enable 2nd pass)
+1   TV    FX          ST1         ; Initialize ST
+2   TP    CN4         ST12
+3   TP    CL          ST13        ; Zeroize vble. counter
+4   TP    CN10        FX1         ; Start FX1 with [0 20000 0]
+5   TV    CN40        MR152       ; Q -> Q1
+6   TV    CN41        MR107       ; M -> M2
+7   TP    CN4         TM3         ; 1 -> Group counter
+10  TP    CN10        TL          ; Initialize Tape List Index
+11  TP    LP4         MR150       ; Set EP (1)
+12  MJ    10000       IN16        ; P or M?
+13  EF    0           BP4         ; P - Throw away 1 frame
+14  ER    0           A
+15  MJ    0           MR1         ; -> Main Routine
+16  EF    0           CN100       ; Mag. tape. Rewind #2
+17  TP    CN77        GT3         ; Read 1 block forward
+20  RJ    GT2         GT
+21  TP    CN61        A           ; Z----Z -> A
+22  EJ    TB          IN25        ; Check for Sentinel
+23  EJ    TB1         IN25
+24  MJ    0           MR104       ; NO - go to End Routine
+25  RJ    BM          BM11        ; Initialize BM
+26  EJ    CN4         MR1         ; If space, carry on (= MR)
+CA IA27
+
+IA IA27 MR
+0   MJ    0           BM1
+1   TP    CN54        TX2         ; infinity -> TX index
+2   RJ    TX          TX3         ; Get 1 word
+3   EJ    CN63        MR7         ; INPUT?
+4   EJ    CN65        MR7         ; (VARIABLES?)
+5   EJ    CN67        MR104       ; END?
+6   MJ    0           TX3
+7   TP    LP11        MR150       ; Set EP (2)
+10  RJ    TX          TX3         ; Get next word.
+11  EJ    CN71        MR14        ; TAPE?
+12  EJ    CN67        MR104       ; END?
+13  MJ    0           TX3         ; No.
+14  TV    CN43        MR107       ; TAPE seen. M -> M1
+15  TP    CN70        TX2         ; 6 -> TX index
+16  RJ    GN          GN1
+17  TJ    CL4         MR21        ; Should not be < 2
+20  TJ    CN60        MR24        ; Should not be >= 11 octal
+21  TP    LP53        MR151       ; Alarm (illegal tape #)
+22  RJ    MR170       MR152
+23  MJ    0           MR37
+24  TP    A           TM          ; Preserve in Temp. 1
+25  TU    TL          MR26        ; Set up RP
+26  RP    0           MR33        ; Search tape list to see if already
+27  EJ    TL1         MR30        ;   referenced (if so - error)
+30  TP    LP60        MR151       ; Alarm (Duplicate tape #)
+31  RJ    MR170       MR152
+32  MJ    0           MR37
+33  TV    TL          MR35
+34  RA    MR35        CN101       ; (by L(TL1) v)
+35  TP    TM          30000
+36  RA    TL          CN47        ; by 1u, 1v
+37  RJ    TX          TX3         ; Find 1 word
+
+40  EJ    CN73        MR73        ; = CHECK?
+41  EJ    CN71        MR101       ; = TAPE?
+42  EJ    CN67        MR104       ; = END?
+43  TP    A           TM1         ; No - preserve in case needed as synonym
+44  TP    A           TM2         ; Now count to 77 format. Send to working store.
+45  TP    CN53        Q           ; Op field mask -> Q
+46  QT    TM2         A           ; Inspect 1st two digits
+47  EJ    CN54        MR52        ; = 01?
+50  TP    TM2         Q           ; No, result to Q, all finished
+51  MJ    0           MR55
+52  QS    CN53        TM2         ; Yes, replace by 77
+53  LQ    TM2         6           ;   and shift left
+54  MJ    0           MR45
+55  RJ    ST11        ST          ; Now Q holds 77 format. Store (counting 1 vble)
+56  SP    TX1         0           ; Separating symbol -> A
+57  EJ    CL21        MR67        ; = ?
+60  RJ    TX          TX3         ; No, get more information
+61  EJ    CN55        MR67        ; Is output delta ____ delta?
+62  TP    TM1         Q           ; No, so = was not seen. Prepare to store
+63  TP    A           TM1         ;   previous, meanwhile preserving new info
+64  RJ    ST11        ST1         ; Store old name
+65  TP    TM1         A           ; Now go investigate new information
+66  MJ    0           MR40
+67  RJ    TX          TX3         ; = seen. Obtain synonym
+70  TP    A           Q           ;   and store it
+71  RJ    ST11        ST1
+72  MJ    0           MR37        ; Then back to look for more.
+73  RJ    GN          GN1         ; Obtain check #
+74  EJ    ST13        MR77        ; Correct?
+75  TP    LP64        MR151       ; No. Alarm
+76  RJ    MR170       MR152
+77  TP    CL          ST13        ; Zeroize check counter
+
+100 MJ    0           MR37
+101 RJ    MR147       MR141       ; TAPE: Act appropriately
+102 RA    TM3         CN4         ; Up group count by 1
+103 MJ    0           MR16        ;   and back for tape #
+104 MJ    10000       MR106       ; END: P or M?
+105 MJ    0           MR107       ; P - jump.
+106 EF    0           CN100       ; M - rewind #2
+107 MJ    0           30000
+110 RJ    MR147       MR141       ; Z: Act appropriately
+111 TP    LP40        PR3         ; Z1 (good): INDEX OK. TAPES LISTED ARE
+112 RJ    PR2         PR
+113 TP    CL          TM2         ; Zeroize index
+114 TV    TL          TM2         ; Set it up.
+115 TU    MR27        MR120       ; Initialize
+116 IJ    TM2         MR120       ; Jump on index
+117 MJ    0           MR124       ; All through-out
+120 TP    30000       A           ; 1 tape # to A
+121 RJ    DP13        DP          ; Print it
+122 RA    MR120       CN50        ; Increment by 1 "u"
+123 MJ    0           MR116       ; Back for more
+124 PR    0           CL7         ; Period
+125 PR    0           CL11        ; Carriage return
+126 PR    0           CL11        ; Carriage return
+127 MJ    0           YW          ; Exit (Normal)
+130 TP    MR150       PR3         ; Z2 (bad): EP Box
+131 RJ    PR2         PR
+132 RJ    MR132       30000       ; (Initially MR134)
+133 MJ    0           ZR          ; Exit (Get off machine)
+134 TP    LP32        PR3         ; HIT START TO TRY AGAIN, ETC.
+135 RJ    PR2         PR
+136 SP    CL          0           ; Clear A
+137 MS    0           MR140       ; Stop
+
+140 ZJ    ZR          IN1         ; (Non zero - get off machine exit)
+141 TP    CN75        Q           ; delta TAPE delta -> Q
+142 RJ    ST11        ST1         ; -> index
+143 TP    TM          Q           ; Tape # -> Q
+144 RJ    ST11        ST1         ; -> index
+145 TP    CL35        Q           ; leave room (cleared) for indicator
+146 RJ    ST11        ST1
+147 MJ    0           30000
+150 0     30000       30000       ; EP parameter.
+151 0     30000       30000       ; REP parameter.
+152 MJ    0           30000       ; M: Entry. Initially MR153
+153 TV    CN41        MR107       ; M -> M2
+154 TP    LP16        MR150       ; Set EP (3)
+155 TP    LP46        PR3         ; Prepare for Print-out
+156 RJ    MR152       MR160       ; Q -> Q2
+157 TP    LP47        PR3         ; M2
+160 RJ    PR2         PR          ; Go print
+161 SP    TM3         0           ; Group count -> A
+162 PR    0           CL3         ; Shift down
+163 RJ    DP13        DP          ; Print group count.
+164 PR    0           CL10        ; Space
+165 PR    0           CL2         ; Shift up
+166 TP    MR151       PR3         ; Specific diagnosis
+167 RJ    PR2         PR
+170 MJ    0           30000       ; Exit
+CA IA220
+
+IA IA220 TX
+0   MJ    0           30000       ; Exit.
+1   0     30000       30000       ; Output line (for cut-off symbol)
+2   0     30000       30000       ; Input line (value for index setting)
+3   TP    CN55        TX36        ; Entry. Fill word with delta --- delta
+4   TP    TX2         TM2         ; Set index
+5   MJ    10000       TX10        ; P or M?
+6   RJ    TP1         TP          ; P. Find start
+7   MJ    0           TX14        ; Go translate
+10  RJ    MT1         MT          ; M. Find start
+11  MJ    0           TX21
+12  MJ    10000       TX20        ; P or M?
+13  RJ    BP2         BP          ; P - Find next frame.
+14  SA    CN          17          ; Translate
+15  TU    A           TX16
+16  TP    30000       A
+17  MJ    0           TX21
+20  RJ    BM          BM1         ; M - Find next character
+21  RP    20006       TX23        ; Exit: FLEX delta cr tab , . = / XS3 i delta = , . ;
+22  EJ    CL14        TX33
+23  LQ    TX36        6
+24  TP    CL1         Q           ; Mask -> Q
+25  QS    A           TX36        ; Insert new character
+26  IJ    TM2         TX12
+27  TP    LP70        MR151       ; Alarm
+30  RJ    MR170       MR152
+31  TP    CN54        TM2         ; Reset index to large value
+32  MJ    0           TX12
+33  TP    A           TX1
+34  TP    TX36        A           ; Output to A
+35  MJ    0           TX
+36  0     30000       30000       ; Word assembly space
+CA IA257
+
+IA IA257 GN
+0   MJ    0           30000       ; Exit
+1   TP    CL          GN33        ; Zeroize working store
+2   MJ    10000       GN7         ; P or M?
+3   RJ    TP1         TP          ; P. Get 1st character
+4   EJ    CN32        TP          ; Throw away =
+5   RP    20012       GN30        ; Check down digit list
+6   EJ    CL22        GN14
+7   RJ    MT1         MT          ; Mag. Tape - Find 1st character.
+10  EJ    CL21        MT          ; Throw away =
+11  TJ    CN56        GN13        ; Should be < 15 octal
+12  MJ    0           GN30
+13  ST    CN37        Q           ; Subtract 3 -> Q
+14  SP    GN33        2           ; Multiply previous by 10
+15  SA    GN33        1
+16  QA    CL33        GN33        ; Add in new figure
+17  MJ    10000       GN23        ; P or M?
+20  RJ    BP2         BP          ; P - get next ch.
+21  RP    20005       GN5         ; Exit if delta cr tab , . FLEX
+22  EJ    CL6         GN26
+23  RJ    BM          BM1         ; M. Get next ch.
+24  RP    20006       GN11        ; Exit if delta = i , . ; XS3
+25  EJ    CL14        GN26
+26  SP    GN33        0           ; Result -> A
+27  MJ    0           GN          ;   and out.
+30  TP    LP74        MR151       ; Alarm
+31  RJ    MR170       MR152
+32  MJ    0           GN17
+33  0     30000       30000       ; Erasable
+CA IA313
+
+IA IA313 BP
+0   EF    0           BP4         ; Basic paper tape read.
+1   ER    0           A
+2   RP    20006       30000
+3   EJ    CL          BP
+4   10    3           0
+CA IA320
+
+IA IA320 TP
+0   RJ    BP2         BP          ; Throw away routine. (After this,
+1   RP    20006       30000       ;   we have a significant code)
+2   EJ    CL6         BP
+CA IA323
+
+IA IA323 ST
+0   RA    ST13        CN4         ; Count 1 vble.
+1   TP    Q           30000       ; Build index
+2   RA    ST1         ST12        ; Inc. st. order
+3   RA    FX1         CN47
+4   TJ    CN76        ST11
+5   TP    LP77        MR151       ; Alarm.
+6   RJ    MR170       MR152
+7   TP    CL          ST12
+10  TP    CN10        FX1
+11  MJ    0           30000
+12  0     30000       30000       ; Increment
+13  0     30000       30000       ; Vble. count.
+CA IA337
+
+IA IA337 BM
+0   MJ    0           30000       ; Exit
+1   IJ    BM22        BM14        ; Entry. Jump on shift index
+2   RA    BM14        CN50
+3   IJ    BM23        BM13        ; Jump on word index
+4   TP    CN77        GT3         ; Read 1 block forward
+5   RJ    GT2         GT
+6   TP    CN61        A           ; Z----Z -> A
+7   EJ    TB          BM17        ; If Sentinel seen, alarm.
+10  EJ    TB1         BM17
+11  TP    CN57        BM23        ; Word index -> 167
+12  TU    BM7         BM14
+13  TP    CN74        BM22        ; Shift index -> 5
+14  LQ    30000       6           ; Extract 1 character
+15  QT    CL1         A
+16  MJ    0           BM          ; And out
+17  TP    LP24        MR151       ; Alarm
+20  RJ    MR170       MR152
+21  MJ    0           MR104
+22  0     30000       30000       ; Shift index
+23  0     30000       30000       ; Word index
+CA IA363
+
+IA IA363 MT
+0   RJ    BM          BM1         ; Mag. Tape throw away.
+1   RP    20005       30000       ; (Discard i delta , . ;)
+2   EJ    CL14        BM1
+CA IA366
+
+IA IA366 DP
+0   DV    CN72        Q           ; Quantity given in A. Divide by 10
+1   TP    A           TM4         ; Save remainder
+2   TN    Q           A           ; Tens figure zero?
+3   ZJ    DP4         DP6
+4   AT    CL34        DP5         ; No, form print order
+5   0     30000       30000
+6   TP    CL34        A           ; Dummy print again
+7   ST    TM4         DP10        ;   form print order for units
+10  0     30000       30000
+11  PR    0           CL10        ; Then 2 spaces
+12  PR    0           CL10
+13  MJ    0           30000       ; Exit
+CA IA402
+
+# Initialization for XW
+IA IA402 YW
+0   TV    XW106       XW74        ; Enable restart after 1st error pass
+1   TU    FX          XW16        ; Set up index-scanning
+2   TU    FX1         XW15
+3   TV    XW107       XW53        ; Initialize error print-out section
+4   TP    CN10        TL          ; Set Tape List index to 0 20000 0
+5   TV    XW110       XW1         ; Set normal exit (YH)
+6   TU    XW106       XW2         ; Scan List A from LA1
+7   TP    LA          TM1         ; Set index
+10  TV    XW111       XW50        ; Build List B from LB1
+11  TP    CL          LB          ;   and set index
+CA IA414
+
+# First Run-Through Data List, and Preliminary Checking.
+IA IA414 XW
+0   IJ    TM1         XW2         ; Jump on List A index
+1   MJ    0           30000       ; Exit when all completed
+2   TP    30000       A           ; Examine one item.
+3   TP    A           TM          ; Save it in temp
+4   TP    CN53        Q           ; Op field mask -> Q
+5   QT    A           A           ;   and examine Op. field
+6   ZJ    XW14        XW7
+7   RJ    XW52        XW47        ; Zero, .. a "mod. Ed.a" line - build List B
+10  RA    XW2         CN50        ; So extract
+11  TU    A           XW12
+12  TP    30000       TM          ;   next line (XS3 name)
+13  RJ    XW52        XW50        ;   and store it as well, in List B
+14  TP    TM          A           ; Now, name to A
+15  RP    0           XW53        ; Scan index. (Alarm, if not present)
+16  EJ    30000       XW17
+17  SN    Q           17
+20  SA    XW15        0
+21  SA    XW16        0
+22  TU    A           XW27        ; Set up EJ for continued search
+23  LQ    Q           17          ; Set up RP
+24  TU    Q           XW26
+25  TP    CN75        A           ; [delta TAPE delta] -> A
+26  RP    0           XW103       ; Continue to scan index, searching for tape #
+27  EJ    30000       XW30
+30  SN    Q           17
+31  SA    XW26        0
+32  SA    XW27        0
+33  TU    A           XW34
+34  SP    30000       0           ; Tape # -> A
+35  TP    A           TM          ;   and save it
+36  TU    TL          XW37
+37  RP    0           XW41
+
+40  EJ    TL1         XW45        ; Scan referenced tape list
+41  TV    TL          XW43        ; Not yet present - so insert it
+42  RA    XW43        CN101
+43  TP    TM          30000
+44  RA    TL          CN47        ; Increment index
+45  RA    XW2         CN50        ; Prepare to scan further down list
+46  MJ    0           XW
+47  RA    LB          CN4
+50  TP    TM          30000
+51  RA    XW50        CN4
+52  MJ    0           30000
+53  MJ    0           30000       ; Initially XW54. Error Routine.
+54  TP    LP110       PR3         ; Print: FOLLOWING VARIABLES NOT
+55  RJ    PR2         PR          ;   INCLUDED IN INDEX.
+56  TV    XW112       XW1         ; Amend exit from main routine (to XW73)
+57  RJ    XW53        XW60
+60  TP    CN74        TM2         ; 2nd and subsequent errors here. 5 -> index
+61  LQ    TM          6           ; Shift one character over
+62  QT    CL1         A           ; Extract it
+63  RP    20074       XW71        ; Compute and print Flex-code
+64  EJ    CN1         XW65
+65  SN    Q           17
+66  SA    XW63        71
+67  PR    0           A
+70  IJ    TM2         XW61
+71  PR    0           CL11        ; Carriage return, when fully printed
+72  MJ    0           XW45
+73  PR    0           CL11        ; Extra CR
+74  RJ    XW74        30000       ; Error END. Initially XW76
+75  MJ    0           ZR          ; 2nd time - get off machine
+76  TP    LP32        PR3         ; 1st time: HIT START TO TRY AGAIN
+77  RJ    PR2         PR
+
+100 SP    CL          0           ; Clear A
+101 MS    0           XW102       ; Stop
+102 ZJ    ZR          YW1         ; If A != 0, get off machine; otherwise, try again
+103 TP    LP131       PR3         ; Print: MACHINE ERROR
+104 RJ    PR2         PR
+105 MJ    0           ZR          ; G-O-M
+106 0     LA1         XW76        ; Constants
+107 0     0           XW54
+110 0     0           YH
+111 0     0           LB1
+112 0     0           XW73
+CA IA527
+
+# Initialization for XH
+IA IA527 YH
+0   TP    CL          TM3         ; Set index
+1   TV    TL          TM3
+2   TV    XH46        XH1         ; Set normal exit: BACK TO LOADER
+3   TU    XW40        XH2         ; Start list at TL1
+4   TV    XH47        XH17        ; Initialize error procedures
+CA IA534
+
+IA IA534 XH
+0   IJ    TM3         XH2         ; Count down on index
+1   MJ    0           30000       ; Exit
+2   TP    30000       TM          ; Extract 1 tape #
+3   SP    TM          14          ; Rewind this tape.
+4   AT    CL36        TM1
+5   EF    0           A
+6   RJ    XH40        XH31        ; Go read in 1 block forward
+7   MJ    0           XH17        ; Alarm return - no lead Sentinels
+10  TP    CL35        A           ; delta DATA -> A
+11  EJ    TB2         XH27        ; Tape so labelled?
+12  TP    CL21        TM2         ; No, prepare to read more. Set scan index
+13  RJ    XH40        XH31
+14  IJ    TM2         XH31        ; No Sentinel seen
+15  TP    CL35        A           ; delta DATA delta -> A
+16  EJ    TB2         XH27        ; Tape so labelled?
+17  MJ    0           30000       ; No, alarm. (initially XH20)
+20  TP    LP117       PR3         ; Print: DATA TAPE NOT MOUNTED
+21  RJ    PR2         PR          ;   ON SERVOS delta
+22  TV    XH50        XH1         ; Amend exit from main routine. (to XH41)
+23  RJ    XH17        XH24        ; Disconnect this path
+24  SP    TM          0           ; Tape # -> A
+25  RJ    DP13        DP          ; Convert and print it
+26  EF    0           TM1         ; Rewind tape
+27  RA    XH2         CN50        ; Pick next one
+30  MJ    0           XH
+31  SP    TM          17          ; Read 1 block forward
+32  AT    CL37        GT3
+33  RJ    GT2         GT
+34  TP    CN61        A           ; Z----Z to A
+35  RP    20002       XH40        ; If ZZ___Z seen, go to exit +1.
+36  EJ    TB          XH37
+37  RA    XH40        CN4         ; If not, normal exit.
+
+40  MJ    0           30000       ; Error exit.
+41  TP    LP125       PR3         ; Print: CHANGE TAPE, HIT START.
+42  RJ    PR2         PR
+43  SP    CL          0           ; Clear A
+44  MS    0           XH45        ; Stop
+45  ZJ    ZR          YH          ; Hit Start to continue
+46  0     0           LD1
+47  0     0           XH20
+50  0     0           XH41
+CA IA605
+
+# XS3 - Stored by Flex.
+IA IA605 CN
+0   0     0           CN
+1   0     0           66          ; T
+2   0     0           MR134
+3   0     0           51          ; 0 (letter O)
+4   0     0           01          ; delta
+5   0     0           33          ; H
+6   0     0           50          ; N
+7   0     0           47          ; M
+10  0     20000       0
+11  0     0           46          ; L
+12  0     0           54          ; R
+13  0     0           32          ; G
+14  0     0           34          ; I
+15  0     0           52          ; P
+16  0     0           26          ; C
+17  0     0           70          ; V
+20  0     0           30          ; E
+21  0     0           74          ; Z
+22  0     0           27          ; D
+23  0     0           25          ; B
+24  0     0           65          ; S
+25  0     0           73          ; Y
+26  0     0           31          ; F
+27  0     0           72          ; X
+30  0     0           24          ; A
+31  0     0           71          ; W
+32  0     0           44          ; J
+33  0     0           14          ; 9
+34  0     0           67          ; U
+35  0     0           53          ; Q
+36  0     0           45          ; K
+37  0     0           03          ; 0 (digit 0)
+
+40  0     0           MR153
+41  0     0           MR130
+42  0     0           22          ; .
+43  0     0           MR110
+44  0     0           76          ; =
+45  0     0           01          ; cr => delta
+46  0     0           21          ; ,
+47  0     1           1
+50  0     1           0
+51  0     0           01          ; tab => delta
+52  0     0           04          ; 1
+53  77    0           0
+54  01    0           0
+55  01    01010       10101
+56  0     0           15
+57  0     0           167
+60  0     0           13          ; 8
+61  74    74747       47474       ; Z----Z
+62  0     0           10          ; 5
+63  01    34505       26766       ; delta INPUT
+64  0     0           07          ; 4
+65  34    24254       63065       ; IABLES
+66  0     0           11          ; 6
+67  01    01013       05027       ; delta delta delta END
+70  0     0           06
+71  01    01662       45230       ; delta delta TAPE
+72  0     0           12          ; 7
+73  01    26333       02645       ; delta CHECK
+74  0     0           05          ; 2
+75  01    66245       23001       ; delta TAPE delta
+76  0     20150       150         ; Limit for index
+77  50    102         TB          ; GTH code for read 1 blk. forward (#2)
+100 02    00200       20000       ; Rewind Uniservo 2
+101 0     0           TL1         ; Constant
+CA IA707
+
+IA IA707 CL
+0   0     0           0           ; Leader
+1   0     0           77          ; Delete
+2   0     0           47          ; ^ (up)
+3   0     0           57          ; v (down)
+4   0     0           02          ; Color
+5   0     0           43          ; Stop
+6   0     0           46          ; ,
+7   0     0           42          ; .
+10  0     0           04          ; delta
+11  0     0           45          ; Cr
+12  0     0           51          ; Tab
+13  0     0           61          ; Backspace
+14  0     0           01          ; delta (XS3)
+15  0     0           21          ; ,
+16  0     0           22          ; .
+17  0     0           23          ; ;
+20  0     0           0           ; i
+21  0     0           76          ; =
+22  0     0           33          ; 9
+23  0     0           60          ; 8
+24  0     0           72          ; 7
+25  0     0           66          ; 6
+26  0     0           62          ; 5
+27  0     0           64          ; 4
+30  0     0           70          ; 3
+31  0     0           74          ; 2
+32  0     0           52          ; 1
+33  0     0           37          ; 0
+34  PR    0           CL33        ; Dummy print
+35  01    27246       62401       ; delta DATA delta
+36  02    00200       0           ; General rewind code
+37  50    00100       TB          ; General read code
+CA IA747
+
+IA IA747 LP
+0   45    47140       62220       ; Cr ^ I N D E
+1   27    04140       61603       ; X delta I N C O
+2   07    15122       00520       ; M P R E H E
+3   06    24142       31120       ; N S I B L E
+4   0     LP          4
+5   45    47060       30422       ; Cr ^ N O delta D
+6   30    01300       40130       ; A T A delta T A
+7   15    20042       41520       ; P E delta S P E
+10  16    14261       42022       ; C I F I E D
+11  0     LP5         4
+12  45    01052       01220       ; Cr T H E R E
+13  26    03122       00434       ; F O R E delta U
+14  06    30161       62015       ; N A C C E P
+15  01    30231       12000       ; T A B L E -
+16  0     LP12        4
+17  45    47200       62204       ; Cr ^ E N D delta
+20  06    03010       43112       ; N O T delta W R
+21  14    01012       00604       ; I T T E N delta
+22  03    06040       13015       ; O N delta T A P
+23  20    45450       00000       ; E Cr Cr
+24  0     LP17        5
+25  04    04040       40514       ; delta delta delta delta H I
+26  01    04240       13012       ; T delta S T A R
+27  01    04010       30401       ; T delta T O delta T
+30  12    25043       01330       ; R Y delta A G A
+31  14    06454       50000       ; I N Cr Cr -
+32  0     LP25        5
+33  45    47140       62220       ; Cr ^ I N D E
+34  27    04033       60404       ; X delta O K delta delta
+35  01    30152       02404       ; T A P E S delta
+36  11    14240       12022       ; L I S T E D
+37  04    30122       00457       ; delta A R E delta v
+
+40  0     LP33        5
+41  45    47223       00130       ; Cr ^ D A T A
+42  04    14062       22027       ; delta I N D E X
+43  04    20121       20312       ; delta E R R O R
+44  24    45454       50000       ; S Cr Cr Cr -
+45  13    12033       41504       ; G R O U P delta
+46  0     LP41        5
+47  0     LP45        1
+50  14    11112       01330       ; I L L E G A
+51  11    04013       01520       ; L delta T A P E
+52  04    06034       54500       ; delta N O Cr Cr -
+53  0     LP50        3
+54  22    34151       11416       ; D U P L I C
+55  30    01200       40130       ; A T E delta T A
+56  15    20040       60345       ; P E delta N O Cr
+57  45    0           0           ; Cr
+60  0     LP54        4
+61  16    05201       63604       ; C H E C K delta
+62  14    06160       31212       ; I N C O R R
+63  20    16014       54500       ; E C T Cr Cr -
+64  0     LP61        3
+65  31    03122       20401       ; W O R D delta T
+66  03    03041       10306       ; O O delta L O N
+67  13    45450       0           ; Cr Cr Cr -
+70  0     LP65        3
+71  14    11112       01330       ; I L L E G A
+72  11    04221       41314       ; L delta D I G I
+73  01    45450       0           ; T Cr Cr
+74  0     LP71        3
+75  03    17201       22611       ; O V E R F L
+76  03    31454       50000       ; O W Cr Cr -
+77  0     LP75        2
+
+100 45    47260       31111       ; Cr ^ F O L L
+101 03    31140       61304       ; O W I N G delta
+102 17    30121       43023       ; V A R I A B
+103 11    20240       40603       ; L E S delta N O
+104 01    04140       61611       ; T delta I N C L
+105 34    22202       20414       ; U D E D delta I
+106 06    04140       62220       ; N delta I N D E
+107 27    45450       0           ; X Cr Cr
+110 0     LP100       10
+111 45    47223       00130       ; Cr ^ D A T A
+112 04    01301       52004       ; delta T A P E delta
+113 06    03010       40703       ; N O T delta M O
+114 34    06012       02204       ; U N T E D delta
+115 03    06042       42012       ; O N delta S E R
+116 17    03240       40457       ; V O S delta delta v
+117 0     LP111       6
+120 45    45471       60530       ; Cr Cr ^ C H A
+121 06    13200       40130       ; N G E delta T A
+122 15    20040       40405       ; P E delta delta delta H
+123 14    01042       40130       ; I T delta S T A
+124 12    01454       50000       ; R T Cr Cr
+125 0     LP120       5
+126 45    47073       01605       ; Cr ^ M A C H
+127 14    06200       42012       ; I N E delta E R
+130 12    03124       54500       ; R O R Cr Cr -
+131 0     LP126       3
+CA IA1101
+
+IA IA1101 ZR
+0   EF    0           ZR2         ; Rewind tape #1
+1   MS    0           DA          ; Back to basic loader
+2   02    00200       10000
+CA IA1104
+END.

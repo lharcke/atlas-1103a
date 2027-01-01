@@ -1,3 +1,51 @@
+2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
+
+	* examples/use/init_setup_1103a.use,
+	  examples/use/init_gen_1103a.use,
+	  examples/use/init_sec1_1103a.use,
+	  examples/use/init_sec2_1103a.use,
+	  examples/use/obj_ctrl_1103a.use: Transcribe the 1961 UNICODE
+	  Pass III Initialization Generator (PX 1790 Vol. III, PDF pp. 421-481:
+	  setup 07230-07317, IG 02000-02353, IA 02354-03457, ID/DD0-DD45
+	  03460-03525, ON 04274-04460). Verified clean stpaulasm assembly.
+	* tools/build_u1_tap.py: Add monolithic 23-section Master System Tape
+	  (u1.tap) builder following PX 1790 Vol. I p. 124 (PDF p. 133).
+	  Packs Sec 2 (Merge + relocated Uniprint UP2653..FC2771), Sec 18
+	  (IG + IA + ID/DD + IN..CF53 from lib_inner_read_1103a.use at
+	  03526-04273 + ON + relocated Tape Handler TG4461), and Sec 21 (all
+	  20_8 / 16 dec Fixed Library blocks including END OF ENTRY, matching
+	  TC0 = 02000 in Sec 20). Total: 259 decimal (403_8) blocks.
+	* tape.c: Add tape_read_group() mirroring tape_read_group_back() so
+	  forward reads collect a full 720-byte fixed block (1x720 or 6x120
+	  blockettes) in Fixed Block mode and 1 physical record in Variable
+	  Block mode, clamping rem to 0xffff and checking !tape_check_eof(u)
+	  rather than stale !u->eof. Verified against U-1519 Sections 5-30
+	  and 5-58.
+	* examples/use/tape_merge_1103a.use (RQ0): Skip 1105 TCU2 PZ patch
+	  (RJ PZ2 PZ -> MJ 0 RQ2) for 1103A operation.
+	* examples/use/print_text_1103a.use (UP20): Fix RP 10004 UP2 ->
+	  RP 4 US per PX 1790 Vol. I p. 383 (PDF p. 392) so typewriter
+	  messages print 4 CRs and then enter US instead of exiting early.
+	* uni2tap.c, uni2tap.1: Fill Block 0 with Excess-Three spaces, pack
+	  leading unnumbered title lines at word 0 of each 20-word slot (no
+	  blank line-number word), and default Block 0 words 0-2 to
+	  "UNICODE PROGRAM ." (CX15..CX17) when no title lines are present.
+	* run_monolithic_test.py, Makefile (test-unicode-monolithic,
+	  test-stpaulasm, test-unicode-merge): Add end-to-end monolithic
+	  u1.tap 5-pass compile test booting directly from pak 77000 with
+	  WFUA05-formatted u2.tap, uni2tap-labeled u3.tap, and operator
+	  tape swap (ut 3 / mt 3 obj_out / ut 4 / mt 4 list_out) after
+	  "PUT 1500 FT. TAPES ON S. 3 AND 4.". Verifies all 6 decks
+	  (hello, hello_hsp, mathlib, matinv_2x2, fixsub_run, simplex_run)
+	  through "COMPILATION COMPLETED." and Pass V ./tap2hsp decoding,
+	  with source tape SHA-256 unchanged. Also boots and executes the
+	  compiled obj_out.tap executables via obj_loader_1103a.use and the
+	  00210 Tape Handler for hello.uni (X=1.5, Y=3.5), hello_hsp.uni
+	  (END OF RUN + runtime HSP X=1.5, Y=3.5 via ./tap2hsp), mathlib.uni
+	  (SQRT/LN/EXP/POW), and fixsub_run.uni (IA=4, IB=-4, IC=0).
+	  Exclude *init_sec1* from -D IA=77300 in test-stpaulasm and update
+	  00035 check in test-unicode-merge.
+
 2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
 
 	* atlas.c, atlas.h, fpu.c, tape.c, tape.h, atlas.1, Makefile

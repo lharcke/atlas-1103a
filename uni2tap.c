@@ -76,8 +76,10 @@ int main(int argc, char **argv) {
     if (!out) { perror(out_path); fclose(in); return 1; }
 
     uint64_t title_blk[120], blk[120];
-    memset(title_blk, 0, sizeof(title_blk));
-    for (int i = 0; i < 120; i++) blk[i] = 0010101010101ULL;
+    for (int i = 0; i < 120; i++) {
+        title_blk[i] = 0010101010101ULL;
+        blk[i] = 0010101010101ULL;
+    }
 
     int seen_numbered = 0;
     int title_slot = 0;
@@ -105,11 +107,21 @@ int main(int argc, char **argv) {
         for (int i = 0; p[i] && i < 114; i++) stmt[i] = p[i];
 
         if (!seen_numbered && !has_num) {
-            if (title_slot < 6)
-                pack_slot(title_blk, title_slot++, lno, stmt);
+            if (title_slot < 6) {
+                int base = title_slot * 20;
+                for (int w = 0; w < 19; w++)
+                    title_blk[base + w] = pack6(stmt + w * 6);
+                title_slot++;
+            }
             continue;
         }
         if (!seen_numbered) {
+            if (title_slot == 0) {
+                /* Default PX 1790 Vol. I Tape Merge (MG/CX15..CX17) label block: "UNICODE PROGRAM ." */
+                title_blk[0] = 0675034265127ULL; /* U N I C O D */
+                title_blk[1] = 0300152545132ULL; /* E   P R O G */
+                title_blk[2] = 0542447012201ULL; /* R A M   .   */
+            }
             write_block(out, title_blk); /* Flush Block 0 title header before Sentence 1 */
             seen_numbered = 1;
         }

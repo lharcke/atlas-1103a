@@ -232,6 +232,25 @@ static void tape_skip_group_back(Uniservo *u) {
   }
 }
 
+/* Read forward one logical block into buf.
+ * In Fixed Block mode (mode == 0), collects one 720-byte group (1x720 or 6x120).
+ * In Variable Block mode (mode != 0), collects one physical record.
+ */
+static uint16_t tape_read_group(uint8_t *buf, Uniservo *u) {
+  int target = (tape_mode == 0) ? TAPE_BLOCK_BYTES : TAPE_BUF_SIZE;
+  int collected = 0;
+
+  while (collected < target && !tape_check_eof(u)) {
+    int rem = TAPE_BUF_SIZE - collected;
+    if (rem > 0xffff) rem = 0xffff;
+    uint16_t got = tape_read_block(buf + collected, (uint16_t)rem, u);
+    if (got == 0) break;
+    collected += got;
+    if (tape_mode != 0) break;
+  }
+  return (uint16_t)collected;
+}
+
 /* Read backward one logical block into buf in physical reverse byte order
  * (last line on tape -> buf[0], ..., first line on tape -> buf[collected-1]).
  * In Fixed Block mode (mode == 0), collects one 720-byte group (1x720 or 6x120).
@@ -539,7 +558,7 @@ static int tape_ef(void) {
       if (!tape_unit_valid()) return 0;
       if (!tape_flush_pending(prev_unit, prev_cmd, prev_mode)) return 0;
       tape_buf_pos = 0;
-      tape_buf_len = tape_read_block(tape_buf, 0xffff, &tape_units[tape_unit_idx]);
+      tape_buf_len = tape_read_group(tape_buf, &tape_units[tape_unit_idx]);
       tape_need_block = 0;
       tape_active = 1;
       break;
@@ -709,7 +728,7 @@ static int tape_ext_read(unsigned int j_flag) {
     if (tape_need_block && tape_active) {
       tape_buf_len = (tape_cmd == 5)
         ? tape_read_group_back(tape_buf, u)
-        : tape_read_block(tape_buf, 0xffff, u);
+        : tape_read_group(tape_buf, u);
       if (tape_buf_len == 0 || (tape_buf_len % 6) != 0) {
         printf("\aUniservo unit %d: invalid block size %d\n", tape_unit_idx + 1, tape_buf_len);
         return 0;
@@ -775,7 +794,7 @@ static int tape_status_read(void) {
   if (tape_need_block && tape_active) {
     tape_buf_len = (tape_cmd == 5)
       ? tape_read_group_back(tape_buf, u)
-      : tape_read_block(tape_buf, 0xffff, u);
+      : tape_read_group(tape_buf, u);
     tape_buf_pos = 0;
     tape_need_block = 0;
   }
@@ -827,7 +846,7 @@ static int tape_ext_write(unsigned int j_flag) {
   Uniservo *u = &tape_units[tape_unit_idx];
   if (tape_cmd == 1) {
     if (tape_need_block && tape_active) {
-      tape_buf_len = tape_read_block(tape_buf, 0xffff, u);
+      tape_buf_len = tape_read_group(tape_buf, u);
       tape_buf_pos = 0;
       tape_need_block = 0;
     }

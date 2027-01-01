@@ -1,0 +1,282 @@
+# 1961 UNICODE Pass III Initialization Generation (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section V.3, pp. 1622-1628 (PDF pp. 436-442)
+
+# Regions for Initialization Generation (PX 1790 Vol. III, p. 1622)
+RE GI2000          ; Loading address
+RE IG2000          ; Coding for Initialization Generation
+RE IA2354          ; Stored coding for Section 1 of Initialization
+RE ID3460          ; Stored coding for Section 2 of Initialization
+RE ON4274          ; Stored coding for Control Section
+RE TG4461          ; Stored coding for Tape Handler
+
+RE WB5300          ; Output buffer
+RE FL5470          ; List A
+RE DL42102         ; Dimension List
+RE CL50102         ; Constant Pool
+RE ST653           ; Segment Table
+
+RE TN20            ; Indicator word for number of Uniservos
+RE GH21            ; Tape handler for compilation
+RE UP421           ; Uniprint Routine
+RE BR537           ; Compiler Inconsistency Routine
+RE RB640           ; Compiler Inconsistency Routine (rewind/stop)
+
+RE HD115           ; HD + 73 = operating address of Object Program Tape Handler
+RE LG400           ; Length of Tape Handler
+RE FX1000          ; Fixed I/O locations
+RE LI1104          ; Length of Section 1
+RE IN2000          ; Initial operating address of Section 1
+RE LN614           ; Length of Section 2
+RE DD1750          ; Initial operating address of Section 2
+RE LC165           ; Length of Control Section
+RE LT21            ; Length of Segment Table
+
+RE ZA77000         ; Service Routine
+
+# Initialization Generation (PX 1790 Vol. III, pp. 1623-1628)
+IA GI IG
+0   TP    IG304       A           ; Rewind appropriate servo (3 or 6)
+1   RJ    IG250       IG246
+2   TP    IG327       WB          ; Set 1st word (loading address + W.C. for 3 bkts.)
+3   RP    10023       IG5         ; Fill in rest of 1st bkt. with Z---Z
+4   TP    IG251       WB1
+5   RP    30004       IG7         ; UNICODE delta OBJECT delta PROGRAM delta
+6   TP    IG252       WB24
+7   RP    10044       IG11        ; Fill in 2nd and 3rd bkts. with Z---Z
+10  TP    IG251       WB30
+11  TP    IG330       IG230       ; Set index to length of (stored) GTH
+12  TP    IG331       IG232       ; Set "Load Add. Temp" store (no word count)
+13  TU    IG332       IG221       ; Initialize to start of (stored) GTH
+14  TP    IG265       IG231       ; Set block index to 73 octal
+15  TV    IG307       IG221       ; Initialize to WB74
+16  RJ    IG220       IG217       ; Go write GTH
+17  RJ    IG242       IG233       ; Conclude any unfinished block
+20  TP    IG302       IG353       ; Set indicator for "no index" (large +ve no.)
+21  TV    IG126       IG145       ; Assume no "Automatic Read"
+22  TP    IG273       WB          ; First CW is 77000
+23  TP    IG262       WB1         ; Set index to # of 77--- type CW's
+24  TV    6           WB1
+25  TV    IG310       IG107       ; Initialize List A building to start at FL1
+26  TP    IG262       FL          ; Zeroize List A item counter
+27  TP    IG263       IG112       ; 1 -> List A line counter
+30  TU    6           IG34        ; Set up RP
+31  IJ    WB1         IG33
+32  MJ    0           IG113       ; Exit to next section
+33  TP    WB          A           ; CW for extraction -> A
+34  RP    0           BR1         ; Alarm if not present
+35  EJ    DL          IG36
+36  SN    Q           17
+37  SA    IG34        0
+
+40  SA    IG35        0
+41  TU    A           IG42
+42  TP    30000       Q           ; "X" and mod. line -> Q
+43  QT    IG303       A           ; Inspect all "X"
+44  ZJ    IG70        IG45        ; Auto-read required?
+45  TV    IG311       IG145       ; Yes. So note (-> IG146)
+46  QT    IG301       WB2         ; Extract modulus from u-field
+47  TJ    IG300       IG62        ; Test with 2,501 dec.
+50  TU    IG42        IG52        ; Too large an array.
+51  RS    IG52        IG275       ; Go back 2 lines for XS3 rep.
+52  TP    30000       IG314
+53  TP    IG312       UP3         ; Print-out.
+54  RJ    UP2         UP
+55  SP    IG262       0           ; Clear A
+56  MS    0           IG57        ; Alarm stop
+57  ZJ    RB          IG60
+60  TP    IG310       Q           ; Place 2,500 dec. in Q "u"
+61  MJ    0           IG46        ;   and back.
+62  TU    IG42        IG64        ; Go back 3 lines for drum address
+63  RS    IG64        IG276
+64  LQ    30000       Q25
+65  TV    Q           WB2         ; Complete line for List A
+66  RJ    IG111       IG106       ; Store it (not incrementing item count)
+67  MJ    0           IG72
+70  QT    IG302       A           ; "X" != 0, so inspect "read-bit"
+71  ZJ    IG72        IG77        ; If no prog. "read-out"?
+72  RS    IG42        IG275       ; Prog. read. relates, so note the XS3 name
+73  TU    A           IG74        ; (Go back 2 lines for XS3 name)
+74  TP    30000       WB2
+75  RJ    IG111       IG101       ; Store in List A (incrementing item count)
+76  TP    IG262       IG353       ; Note index wanted (zeroize indicator reg.)
+77  RA    WB          IG263       ; Prepare for next CW
+
+100 MJ    0           IG31        ; And then back.
+101 RA    FL          IG263       ; Increment item count
+102 TJ    IG264       IG106       ; Test with 51 dec.
+103 TP    IG321       UP3
+104 RJ    UP2         UP
+105 MJ    0           RB          ; To rewind tapes and stop.
+106 RA    IG112       IG263       ; Increment line counter.
+107 TP    WB2         30000
+110 RA    IG107       IG263       ; Inc. storing order
+111 MJ    0           30000       ; Exit
+112 0     30000       30000       ; Line counter
+113 RP    10167       IG115       ; Fill block with Z---Z
+114 TP    IG251       WB1
+115 TP    IG333       WB          ; Set loading address (FX), but no word count
+116 TP    12          Q           ; Is there a List order?
+117 QT    IG274       A
+120 ZJ    IG121       IG126
+121 TP    IG334       WB5         ; Yes, set BI
+122 TU    IG307       WB          ; And set word count -> 5
+123 IJ    IG353       IG131       ; Index wanted?
+124 TP    IG335       WB1         ; Yes, set FX
+125 MJ    0           IG131
+126 IJ    IG353       IG155       ; No List order, but index wanted?
+127 TP    IG336       WB1         ; Yes, set FX
+130 TU    IG274       WB          ; And set word count -> 1
+131 RJ    IG250       IG245       ; Now write block
+132 IJ    IG353       IG155       ; Index wanted?
+133 TP    IG337       IG230       ; Yes, set in length of Init. (1)
+134 TP    IG340       IG232       ; Set "Loading Add. Temp" store (no word count)
+135 TU    IG341       IG221       ; Initialize to where Init. (1) stored.
+136 RJ    IG220       IG214       ; Go write tape
+137 TP    IG112       IG230       ; Now, add List A. Set index
+
+140 TU    IG101       IG221       ; Pick it up from FL
+141 RJ    IG220       IG217       ; Go write tape
+142 RJ    IG242       IG233       ; Conclude any unfinished block
+143 TP    IG340       WB          ; Set "transfer" word
+144 RJ    IG250       IG243       ;   and fill in rest of block
+145 MJ    0           30000       ; Automatic read wanted? (if not IG155)
+146 TP    IG342       IG230       ; Yes. Set index to length of Init. (2)
+147 TP    IG343       IG232       ; Set "Loading Add. Temp" store
+150 TU    IG344       IG221       ; Initialize to where Init. (2) is stored.
+151 RJ    IG220       IG214       ; Go write
+152 RJ    IG242       IG233       ; Conclude any unfinished block
+153 TP    IG343       WB          ; Set "transfer" word
+154 RJ    IG250       IG243       ; And fill in rest of block
+155 TP    IG345       IG230       ; Set index to length of Control (Excl. ST)
+156 TP    IG346       IG232       ; Set "Loading Add. Temp" store
+157 TU    IG347       IG221       ; Initialize to where Control is stored.
+160 RJ    IG220       IG214       ; Go write
+161 TP    IG350       IG230       ; Set index for length of segment table
+162 TU    IG351       IG221       ; Initialize to where ST is stored.
+163 RJ    IG220       IG217       ; Go write ST
+164 RJ    IG242       IG233       ; Conclude any unfinished block.
+165 TP    10          Q           ; Using v mask, note initial address of CP
+166 QT    IG272       A
+167 ST    IG263       WB          ; Subtract 1 to leave room for IP
+170 TP    A           IG232       ; Set "Loading Address Temp" store
+171 TP    A           IG353       ; Save it for "transfer" word
+172 TU    IG274       WB          ; Set W.C. -> 1 (as at least IP)
+173 LQ    10          Q25         ; With partial v mask, set index to length of CP
+174 QT    IG271       IG230
+175 TU    IG352       IG221       ; Initialize to where CP stored.
+176 TP    IG306       WB1         ; Basic IP
+177 TV    12          WB1
+
+200 RA    WB1         IG263       ; Increment by 1 to complete IP
+201 TP    IG266       IG231       ; Set block index to 165
+202 TV    IG65        IG221       ; Initialize to WB2
+203 RJ    IG220       IG217       ; Go write
+204 RJ    IG242       IG233       ; Conclude any unfinished block
+205 TP    IG353       WB          ; Set "transfer" word
+206 RP    30004       IG210       ; END delta OF delta INIT
+207 TP    IG256       WB1
+210 RP    10163       IG212       ; Fill with Z---Z
+211 TP    IG251       WB5
+212 RJ    IG250       IG245       ; Go write
+213 MJ    0           ZA10        ; End. Back to Service Routine.
+214 TP    IG267       IG231       ; Write (1): Set index -> 166
+215 TV    IG4         IG221       ; Initialize to WB1
+216 TP    IG232       WB          ; Write 1st word ([W.C.] l.a.)
+217 IJ    IG230       IG221       ; Jump on main index
+220 MJ    0           30000       ; Exit
+221 TP    30000       30000
+222 RA    WB          IG274       ; Count 1 word.
+223 RA    IG221       IG277
+224 IJ    IG231       IG217       ; Jump back on block index.
+225 RJ    IG250       IG245       ; Block full-go write it.
+226 RA    IG232       IG270       ; Increment "Ld. Add. Temp." by 167 (V)
+227 MJ    0           IG214
+230 0     0           0           ; Main index
+231 0     0           0           ; Block index
+232 0     0           0           ; "Loading address temp" store.
+233 SP    IG231       0           ; Write (2): If block index = 166 octal, no
+234 EJ    IG267       IG242       ;   partial block to finish
+235 TV    IG221       IG236
+236 TP    IG251       30000       ; Fill with Z---Z
+237 RA    IG236       IG263
+
+240 IJ    IG231       IG236
+241 RJ    IG250       IG245       ; Go write
+242 MJ    0           30000       ; Exit
+243 RP    10167       IG245       ; Write (3): Fill with Z---Z
+244 TP    IG251       WB1
+245 TP    IG305       A           ; Go write on tape
+246 AT    TN          GH3
+247 RJ    GH2         GH
+250 MJ    0           30000       ; Exit
+251 74    74747       47474       ; Z Z Z Z Z Z (XS3)
+252 67    50342       65127       ; U N I C O D
+253 30    01512       54430       ; E delta O B J E
+254 26    66015       25451       ; C T delta P R O
+255 32    54244       72201       ; G R A M . delta
+256 30    50270       15131       ; E N D delta O F
+257 01    34503       46634       ; delta I N I T I
+260 24    46346       52466       ; A L I Z A T
+261 34    51500       10101       ; I O N delta delta delta
+262 0     0           0
+263 0     0           1
+264 0     0           63          ; 51 dec.
+265 0     0           73
+266 0     0           165
+267 0     0           166
+270 0     0           167
+271 0     0           07777
+272 0     0           77777
+273 0     0           77000
+274 0     1           0
+275 0     2           0
+276 0     3           0
+277 0     1           1
+
+300 0     4705        0           ; 2501 dec.
+301 0     77777       0
+302 01    0           0           ; Read bit mask
+303 07    0           0           ; "X" mask
+304 10    3           0           ; Rewind Uniservo 3 code.
+305 71    00103       WB          ; Write Uniservo 3 code
+306 IP    00001       0           ; Basic IP
+307 0     5           WB74
+310 0     4704        FL1
+311 0     0           IG146
+312 0     IG313       6           ; 1st print-out parameter.
+313 24    54542       47301       ; A R R A Y delta
+314 77    77777       77777       ; [Name]
+315 01    30722       63030       ; delta E X C E E
+316 27    65010       51003       ; D S delta 2 5 0
+317 03    01702       44667       ; 0 delta V A L U
+320 30    65227       77777       ; E S .
+321 0     IG322       5
+322 66    51510       14724       ; T O O delta M A
+323 50    73013       45052       ; N Y delta I N P
+324 67    66012       45454       ; U T delta A R R
+325 24    73652       20154       ; A Y S . delta R
+326 30    71543       46630       ; E W R I T E
+327 0     73          HD          ; HD + 73 = 1st operating address of GTH (= GT)
+330 0     0           LG          ; Length of GTH
+331 0     0           HD
+332 0     TG          0           ; 1st address of stored GTH.
+333 0     0           FX
+334 0     0           FX5         ; BI setting
+335 0     FX175       FX175       ; FX setting for index if List buffer present
+336 0     FX2         FX2         ; FX setting for index if no list buffer present
+337 0     0           LI          ; length of Section (1), initialization
+
+340 0     0           IN          ; Initial running address of Section (1)
+341 0     IA          0           ; Stored here
+342 0     0           LN          ; Length of Section (2) of Init.
+343 0     0           DD          ; Initial running address of Section (2)
+344 0     ID          0           ; Stored here
+345 0     0           LC          ; Length of Control (excluding Seg. Table)
+346 0     0           1           ; Initial running address
+347 0     ON          0           ; Stored here
+350 0     0           LT          ; Length of Segment Table
+351 0     ST          0           ; Stored (formed) here
+352 0     CL          0           ; Const. Pool stored here
+353 0     30000       30000       ; Indicator
+CA GI354
+END.

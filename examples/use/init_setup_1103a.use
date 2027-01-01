@@ -1,0 +1,82 @@
+# 1961 UNICODE Pass III Initialization Generation Setup (1103A)
+# Remington Rand Univac PX 1790 Vol. III, Section V.3, pp. 1607-1611 (PDF pp. 421, 423-425)
+
+# Regions for Initialization Generation Setup (PX 1790 Vol. III, p. 1609)
+RE ZZ7230          ; (37)
+RE ZW7267          ; (15)
+RE ZX7304          ; (14)
+RE ZT7320          ; (3)
+RE TH21            ; Tape handler
+RE BR537           ; Compiler Inconsistency Routine
+RE DL42102         ; (6000) Dimension List
+RE CL50102         ; (1000) Constant Pool
+RE ZY700           ; Buffer
+RE IG2000          ; Loading and entry address for IG
+RE IL1600          ; 16 octal = # blocks of Initialization Generation phase
+
+# Initialization Generation Setup Routine (PX 1790 Vol. III, pp. 1610-1611)
+IA ZZ
+0   SP    14          0
+1   LT    3           ZT          ; Save # blocks of Constant Pool
+2   SP    A           0
+3   LT    6           ZT1         ; Save # blocks of Dimension List
+4   SP    A           0
+5   LT    6           ZT2         ; Save # blocks of Symbol List
+6   SP    ZT          0           ; Calculate and move # blocks backward
+7   SA    ZT1         0           ;   to beginning of Dimension List
+10  SA    ZT2         25          ;   (if any)
+11  AT    ZX7         TH3
+12  RJ    TH2         TH
+13  TP    15          Q           ; Interchange contents of 6 and 15
+14  TP    6           15
+15  TP    Q           6
+16  SP    ZT1         0           ; Is there a Dimension List (Constant Pool)?
+17  ZJ    ZZ20        ZW
+20  TP    ZX2         TH3         ; Read label block to H.S.S.
+21  RJ    TH2         TH
+22  SP    ZT1         0           ; Set up code word to read Dimension List
+23  SS    ZX          25          ;   (Constant Pool)
+24  AT    ZX3         TH3
+25  TP    ZY          A           ; Check label
+26  EJ    ZX10        ZZ30
+27  MJ    0           BR12
+30  RJ    TH2         TH          ; Read Dimension List (Constant Pool) to H.S.S.
+31  TP    ZX4         TH3         ; Move past end label
+32  RJ    TH2         TH
+33  TU    6           ZZ35        ; Set up transfer
+34  RA    ZZ35        ZX1
+35  RP    30000       ZW          ; Transfer Dimension List (Constant Pool)
+36  TP    ZY          DL          ;   to storage area
+CA ZZ37
+
+IA ZW
+0   TU    ZZ6         ZZ16        ; Set for reading Constant Pool
+1   TU    ZZ6         ZZ22
+2   TV    ZX12        ZZ17
+3   TU    ZX12        ZZ26
+4   TU    ZX13        ZZ33
+5   TV    ZX13        ZZ36
+6   RJ    ZZ35        ZZ16        ; Go to read Constant Pool and transfer
+7   SP    ZT2         25          ; Move forward past Symbol List
+10  AT    ZX5         TH3
+11  RJ    TH2         TH
+12  TP    ZX6         TH3         ; Read Initialization Generation to H.S.S.
+13  RJ    TH2         TH
+14  MJ    0           IG          ; Jump into Phase
+CA ZW15
+
+IA ZX
+0   0     0           2
+1   0     10000       0
+2   50    105         ZY          ; Read one block of Uniservo 5
+3   50    5           ZY          ; General Read for Uniservo 5
+4   30    105         0           ; Move one block forward
+5   30    5           0           ; General move forward
+6   50    IL1         IG          ; IL = (# blocks of Init. Gen.) x 100
+7   40    5           0           ; General move backward - tape 5
+10  27    34473       05065       ; D I M E N S
+11  26    51506       56624       ; C O N S T A
+12  0     ZX11        ZW7
+13  0     10          CL
+CA ZX14
+END.
