@@ -1,0 +1,390 @@
+# 1961 UNICODE List Generator Subroutine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.3, pp. 1136-1144
+# Drum load address: EJ 54136, size: DN 461 (octal)
+
+RE LS1465
+RE CS1211
+RE BR537
+RE OP1047
+RE RW50023
+RE DL40102
+RE BK2242
+RE GL5360
+RE WW12
+
+RE LI2512
+RE IN2513
+RE PA2532
+RE PB2632
+RE PC2666
+RE RL3113
+RE ST3116
+RE OR3121
+RE CN3136
+RE OK3173
+RE TK3174
+RE MK3175
+RE VK3176
+RE NC3177
+RE ER3201
+RE TC3204
+RE SL3205
+RE MM3212
+RE FL3236
+
+RE NL71002
+RE TN71003
+RE BI71004
+RE BF71005
+
+IA LI
+0   MJ    0           30000       ; Exit
+CA LI1
+
+# Preliminary Initialization
+IA IN
+0   TP    CN7         OK          ; 14(10) running lines at least
+1   TP    CN3         TK          ; 3 "10 lines"
+2   TP    CN          MK          ; 0 modifiable constants
+3   TP    BK5         VK          ; Set up variable counter
+4   TU    CN24        PA          ; Start scanning string-out at BK7
+5   TV    CN25        PA15        ; Build subscript List from SL
+6   TV    CN26        PA34        ; Build mult. & mod. List from MM
+7   SP    BK3         17          ; Routine CW to Prelude
+10  TP    A           GL
+11  TP    CN27        FL2         ; Note CW of IW routine
+12  TV    CN24        PA5         ; Future cross-refs. to be stored at FL3
+13  AT    CN3         FL          ; Call word and at least no. 3 of lines to 1st line of Op File
+14  TP    CN          GL3         ; 0 inputs
+15  TP    CN          GL4         ; 0 outputs
+16  TP    BK1         GL5         ; Line number to Prelude
+CA IN17
+
+# "LIST" Generator - First Pass
+IA PA
+0   SP    30000       0           ; Inspect rth word of string-out
+1   TJ    CN14        PA55        ; Multivalued?
+2   TU    6           PA3         ; Yes, scan Dimension List
+3   RP    30000       BR1
+4   EJ    DL          PA5
+5   LT    10017       30000       ; Build Op File 1 item
+6   RA    FL          CN1
+7   SN    Q           17          ; -jn + r
+10  SA    PA3         0           ; +r
+11  SA    PA4         0           ; +DL => add. of 2nd line (modulus; S)
+12  TU    A           PA13
+13  TP    30000       Q
+14  QT    CN20        ER          ; Using v-mask, note # subscripts (s)
+15  TP    A           30000       ; Build subscript list
+16  EJ    CN1         PA40        ; Is s = 1?
+17  ST    CN2         ER1         ; No, form & store (S-2)
+20  TU    PA13        PA37        ; Note address of 2nd line
+21  RA    PA13        CN15        ; Form address of 3rd line
+22  TU    A           PA24
+23  TP    PA76        PA25        ; Set flip-flop of m-extractor
+24  TP    30000       Q           ; 1 line of dim. box -> Q
+25  0     30000       30000       ; (1) TP (2) PA25; (2) MJ 0 PA27
+26  MJ    0           PA32        ; Jump to extract v-field
+27  LQ    Q           25          ; Q "u" -> Q "v"
+30  RA    PA24        CN15        ; Modify for next line
+31  TP    PA76        PA25        ; Reset flip-flop to (1)
+32  QT    CN20        A           ; Extract v field
+33  RJ    CS          CS1         ; Insert in constant pool, and find CW
+34  TP    A           30000       ; Build MM list (A "u")
+35  RA    PA34        CN1
+36  IJ    ER1         PA24        ; Back for more multipliers
+37  TP    30000       Q           ; 2nd line again to Q
+CA PA40
+
+IA PA40
+40  LQ    Q           25          ; Shift modulus to "v" and extract it
+41  QT    CN20        A
+42  RJ    CS          CS1         ; Place in pool
+43  TV    PA34        PA44        ; and place in MM list
+44  TP    A           30000
+45  RA    PA34        CN1
+46  SP    ER          17          ; S -> A "u"
+47  AT    PA          PA          ; Bring r count up to date
+50  RA    PA5         CN1         ; Op File Item building op. updated
+51  RA    PA15        CN1         ; SL list building op. updated
+52  RA    OK          CN4         ; OK + 4 -> OK
+53  AT    ER          OK          ; OK + 5 -> OK
+54  RA    MK          CN1         ; 1 mod constant
+55  RA    OK          CN2         ; OK + 2 -> OK (S.V. variable entry)
+56  RA    TK          CN1         ; One "10 line"
+57  RA    PA          CN15        ; r + 1 -> r
+60  RS    VK          CN1         ; vk - 1 -> vk
+61  ZJ    PA          PA62        ; If zero, wrap up this pass.
+62  SP    BK5         0           ; Number variables -> A
+63  EJ    CN1         PA73        ; = 1?
+64  TP    CN10        NC          ; No, > 1. 20(10) -> INC
+65  EJ    CN5         PA74        ; = 5?
+66  RA    OK          CN1         ; No, OK + 1 -> OK
+67  SP    CN5         0           ; 5 -> A
+70  SS    BK5         1           ; 2(5 - v) = SUBINC
+71  TP    A           NC1
+72  MJ    0           PB          ; Jump to initialization, Pass 2
+73  TP    CN4         NC          ; 1 vble, INC = 4
+74  TP    CN          NC1         ; 1 or 5 vbles., SUBINC = 0
+75  MJ    0           PB          ; Jump to init., Pass 2
+76  TP    PA77        PA25        ; Constants for m flip-flop
+77  MJ    0           PA27
+CA PA100
+
+# Initialization, Pass 2
+IA PB
+0   SP    OK          0
+1   AT    MK          ER
+2   AT    TK          GL1         ; C(OK)+C(MK)+C(TK) = # lines for add. mod.
+3   SS    MK          0
+4   SA    CN23        0           ; C(OK)+C(TK)+GL6 = add. rel. GL for mods.
+5   TV    A           PC53
+6   SP    ER          0
+7   AT    CN12        TC          ; C(OK)+C(MK)+1000 = XS3 add. rel. 1000
+10  ST    MK          MK          ; C(OK)+1000 = mod. const. add. rel. 1000
+11  TP    BK6         GL2         ; # unmods.
+12  SP    BK6         0
+13  AT    ER          FL1         ; Total number of running lines
+14  TP    BK5         VK          ; Set variable counter
+15  TU    CN24        PC51        ; Set to scan at BK7
+16  TU    CN25        PC55        ; Start obtaining # subs from SL list
+17  TU    CN26        PC74        ; Start obtaining mults. and mods. from MM list
+20  TP    CN12        OK          ; Set OK to 1000
+21  TV    CN23        ST          ; Start storing output at GL6
+22  SP    CN27        0           ; "50077" to A
+23  RJ    LS          LS1         ; Update list 1
+24  SP    GL1         0
+25  SA    GL2         0
+26  SA    CN6         0           ; + 6 = # lines for prelude
+27  TV    A           GL
+30  SP    TC          0           ; XS3 add. rel. 1000
+31  SA    BK6         0           ; + # heads
+32  SA    OR14        0
+33  RJ    RL2         RL          ; Store MJ 0 Exit
+CA PB34
+
+# Second Pass
+IA PC
+0   SP    BK1         0           ; This line number
+1   RJ    CS          CS1         ; Insert in constant pool (CW -> A "u")
+2   SA    OR          0           ; Add in TP -- A
+3   RJ    RL2         RL
+4   SP    OR1         0           ; EJ NL 1011
+5   RJ    RL2         RL
+6   SP    OR2         0           ; RJ IW IW
+7   RJ    RL2         RL
+10  SP    CN16        0           ; Basic "ten line"
+11  SA    CN2         0           ; + 2 in "v"
+12  RJ    ST2         ST          ; Store it
+13  TP    GL7         ER          ; "TP CW(LN) A"
+14  TV    CN21        ER          ; -> "TP CW(LN) FLN"
+15  SP    ER          0
+16  RJ    RL2         RL
+17  TP    OR          ER          ; TP CW(TN) FTN
+20  TU    BK4         ER
+21  TV    CN22        ER
+22  SP    ER          0
+23  RJ    RL2         RL          ; Store this line
+24  SP    GL2         17          ; # heads -> A "u"
+25  SA    OR3         0           ; -> RP 3n 1010
+26  RJ    RL2         RL          ; Store
+27  SP    TC          17          ; XS3 add. rel. 1000
+30  TP    OR          ER          ; TP L(XS3) BF
+31  TU    A           ER
+32  TV    CN17        ER
+33  SP    ER          0
+34  RJ    RL2         RL          ; Store this line
+35  SP    GL2         0           ; # heads
+36  SA    CN10        0           ; + 20(10)
+37  SA    NC1         0           ; + SUBINC = total RA const.
+CA PC40
+
+IA PC40
+40  RJ    CS          CS1         ; Insert in constant pool
+41  SP    OR4         0           ; RA BI L(INC 1) to output
+42  SA    Q           0
+43  RJ    RL2         RL
+44  SP    OR5         0           ; TV BI IW to output
+45  RJ    RL2         RL
+46  SP    CN32        0           ; Basic 10 line
+47  SA    CN11        0           ; + appropriate value to reach IW "store" line
+50  RJ    ST2         ST
+51  SP    30000       0           ; Examine rth word
+52  TJ    CN14        PC130       ; Multivalued
+53  TP    A           30000       ; Yes, store this CW as a running mod.const.
+54  RA    PC53        CN1         ; Set for next time
+55  TP    30000       ER          ; # SS -> ER
+56  RA    PC55        CN15        ; Modify
+57  SP    ER          17          ; # SS -> A "u"
+60  SA    PC51        0           ; Find location of
+61  TU    A           PC62        ; Last subscript for "SP --- 0" order
+62  SP    30000       17          ; Last CW -> A "u"
+63  SA    OR6         0           ; Add in SP --- 0
+64  RJ    RL2         RL          ; Store this line
+65  SP    ER          0           ; More than 1 subscript?
+66  EJ    CN1         PC102
+67  ST    CN2         ER1         ; Yes, form and store (S-2)
+70  SP    PC51        0
+71  SA    CN15        0           ; Add 1u to find first subscript
+72  TU    A           PC73
+73  SP    30000       0           ; Subscript -> v field
+74  SA    30000       0           ; Multiplier -> u field
+75  SA    OR7         0           ; MA -> Op field
+76  RJ    RL2         RL          ; Store
+77  RA    PC73        CN15        ; Modify to pick up next subscript
+CA PC100
+
+IA PC100
+100 RA    PC74        CN15        ; To pick up next multiplier
+101 IJ    ER1         PC73
+102 TU    PC74        PC105       ; To pick up modulus
+103 RA    PC74        CN15        ; Set for next time
+104 SP    OR10        0           ; TJ --- 2
+105 TP    30000       ER1         ; Save CW (Mod)
+106 SA    ER1         0           ; TJ CW(Mod) 2
+107 SA    OK          0           ; Complete TJ line
+110 RJ    RL2         RL          ; Store
+111 SP    ER1         0           ; --- CW(Mod) ---
+112 SA    OR11        0           ; DV -- Q
+113 RJ    RL2         RL          ; Store
+114 SP    MK          17          ; Add. rel. 1000 of mod. consts.
+115 SA    OR12        0           ; "SA CW(Base) 17"
+116 RJ    RL2         RL
+117 RA    MK          CN1         ; Modify MK for next time
+120 SP    OR13        0           ; TU A 1
+121 SA    OK          0           ; Complete line
+122 RJ    RL2         RL
+123 SP    ER          17          ; S -> A "u"
+124 AT    PC51        PC51        ; r + s -> r
+125 TP    CN          A           ; Clear A and ER
+126 TP    A           ER          ; then jump to form
+127 MJ    0           PC134       ; TP [ ] A
+130 TP    CN1         ER          ; Single valued. 1 -> ER "v" (i.e., assume fixed)
+131 TJ    CN13        PC133       ; Test v, 65000
+132 TP    CN          ER          ; Floating, clear ER "v"
+133 LA    A           17          ; CW -> A "u"
+134 SA    OR          0           ; TP -- A
+135 RJ    RL2         RL          ; Store
+136 SP    OR2         0           ; RJ IW IW
+137 RJ    RL2         RL          ; Store this line
+CA PC140
+
+IA PC140
+140 SP    CN16        0           ; Basic 10-line (10 3 0)
+141 SA    ER          0           ; Plus 0 or 1
+142 RJ    ST2         ST
+143 RA    PC51        CN15        ; r + 1 -> r
+144 RS    VK          CN1         ; Vble count decreased by 1
+145 ZJ    PC51        PC146
+146 SP    NC          0           ; INC -> A
+147 RJ    CS          CS1         ; Place in const. pool
+150 SP    OR4         0           ; RA BI ---
+151 SA    Q           0           ; Complete line
+152 RJ    RL2         RL          ; Store
+153 SP    CN30        0           ; BF165 -> A
+154 RJ    CS          CS1         ; Insert in pool
+155 TP    OR10        ER          ; TJ L(BF165) 1000 formed and put in output
+156 TU    A           ER
+157 TV    CN12        ER
+160 SP    ER          0
+161 RJ    RL2         RL
+162 SP    OR2         0           ; RJ IW IW to output
+163 RJ    RL2         RL
+164 SP    CN16        0           ; Basic 10-line
+165 SA    CN2         0           ; Add 2 to complete it
+166 RJ    ST2         ST
+167 SP    NC1         0           ; Subinc -> A
+170 ZJ    PC171       PC175       ; Zero?
+171 RJ    CS          CS1         ; No, insert in pool
+172 SP    OR4         0           ; RA BI Subinc formed & put in output
+173 SA    Q           0
+174 RJ    RL2         RL
+175 TP    OR14        ER          ; MJ 0 1000 formed in A
+176 TV    CN12        ER
+177 SP    ER          0
+CA PC200
+
+IA PC200
+200 RJ    RL2         RL          ; Store
+201 SP    GL2         17          ; # heads -> A "u"
+202 SA    CN17        0           ; + 30000
+203 TU    A           PC206       ; Transfer heading codes
+204 TU    PC51        PC207
+205 TV    PC53        PC207
+206 RP    0           PC210
+207 TP    30000       30000
+210 TP    CN31        OP1         ; Parameter to output handler
+211 RJ    OP          OP2         ; Go output
+212 TP    CN15        Q           ; 1 -> Q
+213 QS    CN15        WW          ; Inform processor of "LIST"
+214 SP    BK4         0           ; Tape # CW -> A
+215 TU    RW          PC216       ; Already in list of CW's?
+216 RP    0           PC220
+217 EJ    RW1         PC224
+220 RA    RW          CN33        ; No, increment index by 1
+221 SA    CN34        0           ; Add [RW]
+222 TV    A           PC223
+223 TP    BK4         30000       ; And insert in list
+224 MJ    0           LI          ; Exit
+CA PC225
+
+IA RL
+0   RJ    ST2         ST
+1   RA    OK          CN1
+2   MJ    0           30000
+CA RL3
+
+IA ST
+0   TP    A           30000
+1   RA    ST          CN1
+2   MJ    0           30000
+CA ST3
+
+IA OR
+0   TP    0           32000
+1   EJ    NL          1011
+2   RJ    50077       50077
+3   RP    30000       1010
+4   RA    BI          0
+5   TV    BI          50077
+6   SP    0           0
+7   MA    0           0
+10  TJ    0           2
+11  DV    0           31000
+12  SA    0           17
+13  TU    32000       1
+14  MJ    0           1
+CA OR15
+
+IA CN
+0   0     0           0
+1   0     0           1
+2   0     0           2
+3   0     0           3
+4   0     0           4
+5   0     0           5
+6   0     0           6
+7   0     0           16
+10  0     0           24
+11  0     0           121
+12  0     0           1000
+13  0     0           65000
+14  0     0           77000
+15  0     1           0
+16  10    3           0
+17  0     30000       BF
+20  0     0           77777
+21  0     0           NL
+22  0     0           TN
+23  0     0           GL6
+24  0     BK7         FL3
+25  0     SL          SL
+26  0     MM          MM
+27  0     50077       0
+30  0     0           1172
+31  0     GL          FL
+32  10    0           0
+33  0     1           1
+34  0     0           RW
+CA CN35
+END.

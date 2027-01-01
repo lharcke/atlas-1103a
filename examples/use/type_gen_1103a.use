@@ -1,0 +1,477 @@
+# 1961 UNICODE Type Generator Subroutine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.3, pp. 1115-1125
+# Drum load address: EI 53356, size: DT 560 (octal)
+
+RE LS1465
+RE CS1211
+RE BR537
+RE UP421
+RE OP1047
+RE WA653
+RE BQ632
+RE TR1670
+
+RE DL40102
+RE BK2242
+RE GL5360
+
+RE TY2512
+RE IN2513
+RE TG2530
+RE MV2672
+RE PR2760
+RE MX3030
+RE EX3044
+RE SG3076
+RE RL3137
+RE ST3143
+RE CK3147
+RE FU3165
+RE SB3173
+RE CN3176
+
+RE PC3272
+RE OK3273
+RE GK3274
+RE UK3275
+RE MK3276
+RE WK3277
+RE TM3300
+RE SL3306
+RE VE3312
+RE FL3320
+RE ML3730
+RE UL4340
+
+IA TY
+0   MJ    0           30000       ; Exit
+CA TY1
+
+# Initialization
+IA IN
+0   TV    TG141       TG131       ; (N) -> (A)
+1   RP    10003       IN3         ; Initialize sub-generator
+2   TV    SG36        SG10
+3   TV    CN73        FU5         ; Initialize Op File routine to FL2
+4   TP    CN          PC          ; Clear PC
+5   TP    CN          UK          ; UK -> 0
+6   TP    CN1         MK          ; MK -> 1
+7   TP    CN31        OK          ; OK -> 1000
+10  TP    CN70        GK          ; GK -> GL6
+11  TP    CN          WK          ; WK -> BK4
+12  TU    CN73        WK
+13  SP    CN56        0           ; MJ 0 37002 Generated
+14  RJ    RL3         RL
+CA IN15
+
+# Main Routine
+IA TG
+0   TP    TG132       TG23        ; (F) -> (F1)
+1   TP    TG133       TG126       ; (L) -> (L1)
+2   TV    CN67        SB          ; Initialize subscript storing routine
+3   SP    CN4         0           ; 45(8) -> AR
+4   RJ    CS          CS1         ; Place in constant pool
+5   SP    CN57        0           ; PR 0 L (carriage return flex) formed
+6   SA    Q           0           ; and put in output
+7   RJ    RL3         RL
+10  SP    CN5         0           ; 79 -> A
+11  RJ    CS          CS1         ; Find CW
+12  SA    CN47        0           ; TP L(79) 37000 formed and put in
+13  RJ    RL3         RL          ; output
+14  SP    CN41        0           ; 40 1 0 -> A
+15  AT    WK          TR4         ; Start to form entry line for TR
+16  SP    UK          17          ; and inform TR of location for output
+17  AT    CN63        TR3
+20  TU    WK          TG22        ; r -> BOX 1
+21  RA    WK          CN45        ; r + 2 -> r
+22  SP    30000       0           ; Examine rth word
+23  0     30000       30000       ; F1 = TP A TM; F2 = MJ 0 TG36
+24  TJ    CN23        TG30        ; < 77000?
+25  TP    TG134       TG126       ; No - i.e., 77--- type variable. (L) -> (L2)
+26  RJ    FU4         FU          ; Insert in Op File item
+27  MJ    0           TG34        ; Jump to (E)
+30  TJ    CN17        TG33        ; < 65000?
+31  TU    CN71        TG127       ; No - i.e., 65,66-- so "CV" wanted (M) -> (M2)
+32  MJ    0           TG34        ; Jump to (E)
+33  TU    CN72        TG127       ; Must be 64--- i.e., "IC" wanted (M) -> (M1)
+34  TP    TG135       TG23        ; (F) -> (F2)
+35  MJ    0           TG55        ; Jump to (G)
+36  RP    30004       TG53        ; Test for ^, ^o, (, ) or none
+37  EJ    CN25        TG40
+CA TG40
+
+IA TG40
+40  MJ    0           TG47        ; ^ Jump to test PC
+41  MJ    0           TG45        ; ^o Jump to set (N)
+42  RA    PC          CN2         ; ( PC + 2 -> PC
+43  RS    PC          CN1         ; ) PC - 1 -> PC
+44  MJ    0           TG55        ; Jump to (G)
+45  TV    TG136       TG131       ; (N) -> (N2)
+46  MJ    0           TG51        ; Jump to set (J)
+47  SP    PC          0
+50  ZJ    TG55        TG51        ; If zero, continue; non-zero, jump to (G)
+51  TP    TG137       TG111       ; (J) -> (J2)
+52  MJ    0           TG71        ; Jump to (K)
+53  TP    A           TM1         ; Not any of above, CW. Save in TEMP 2
+54  TJ    CN21        TG57        ; C(A) < 70000?
+55  RA    TR4         CN1         ; No, a dummy variable-count 1 more word
+56  MJ    0           TG20        ; for TR and jump to (C)
+57  TJ    CN20        TG62        ; C(A) < 67000?
+60  RJ    SB2         SB          ; No - a numerical subscript - so note
+61  MJ    0           TG55        ; and jump to (G)
+62  TJ    CN17        TG65        ; C(A) < 65000?
+63  TP    CN14        TM2         ; No; a floating variable, so "CV" -> TEMP 3
+64  MJ    0           TG70        ; and jump to (H)
+65  TJ    CN16        TG55        ; C(A) < 64000? If so DUMMY
+66  TP    CN15        TM2         ; No - so subscript, so "IC" -> TEMP 3
+67  RJ    SB2         SB          ; Store in subscript list
+70  TP    TG140       TG111       ; (J) -> (J1)
+71  RJ    TR2         TR          ; Go translate
+72  TP    CN24        Q           ; V mask -> Q
+73  QT    TR3         TM3         ; Save n (number flex words) in TEMP 4
+74  SP    MK          0           ; Current number modifiable constants
+75  SA    CN65        0           ; Plus ML, is address at which to store
+76  TV    A           TG101       ; Parameter about to be formed
+77  SP    UK          0           ; C(UK)
+CA TG100
+
+IA TG100
+100 SA    CN11        17          ; + 36000 = "u" of parameter
+101 AT    TM3         30000
+102 SP    MK          0           ; C(MK)
+103 SA    CN10        17          ; + 35000 = CW for parameter location
+104 SA    CN13        0           ; And PT is routine used
+105 RJ    SG34        SG          ; Subgen to produce coding
+106 RA    UK          TM3         ; UK + C(TEMP 4) -> UK
+107 RA    MK          CN1         ; MK + 1 -> MK
+110 RJ    CK3         CK
+111 0     30000       30000       ; J1 = SP TM1 17; J2 = MJ 0 TG115
+112 SA    TM2         0           ; Form "CW required" "IC or CV"
+113 RJ    SG34        SG          ; Subgenerator
+114 MJ    0           TG14        ; Jump to (B)
+115 SP    TG101       17
+116 TU    A           TG117       ; Increase last parameter by 1 to allow
+117 RA    30000       CN1         ; for "down^=^"
+120 SP    UK          0
+121 SA    CN64        0
+122 TV    A           TG123       ; Store "down^=^" in UL
+123 TP    CN42        30000
+124 RA    UK          CN1         ; UK + 1 -> UK
+125 RJ    CK3         CK
+126 0     30000       30000       ; L1 = SP TM 17; L2 = MJ 0 MV
+127 SA    30000       0           ; M1 => add in "IC"; M2 => add in "CV"
+130 RJ    SG34        SG          ; Subgenerator
+131 MJ    0           30000       ; Either back, or out to processor
+132 TP    A           TM          ; F1
+133 SP    TM          17          ; L1
+134 MJ    0           MV          ; L2
+135 MJ    0           TG36        ; F2
+136 0     0           PR          ; N2
+137 MJ    0           TG115       ; J2
+140 SP    TM1         17          ; J1
+141 0     0           TG          ; N1 (i.e., A)
+CA TG142
+
+IA MV
+0   RS    SB          CN1
+1   LA    A           17          ; Obtain last stored subscript CW
+2   TU    A           MV3
+3   SP    30000       17
+4   SA    CN52        0           ; Add in SP ___ ___
+5   RJ    RL3         RL
+6   SP    TM          0           ; Find appropriate dimension box
+7   TU    6           MV10
+10  RP    20000       BR1
+11  EJ    DL          MV12
+12  SN    Q           17          ; - jn + r
+13  SA    MV10        0
+14  SA    MV11        0           ; -> Address of 2nd line of box
+15  TU    A           MV16
+16  TP    30000       Q           ; 2nd line -> Q
+17  TP    Q           TM3         ; # subs, modulus -> TEMP 4
+20  QT    CN24        A           ; # subs -> A
+21  EJ    CN1         MV35        ; = 1?
+22  ST    CN2         TM2         ; No, form & store S-2
+23  TU    CN67        MV30        ; Prepare to extract CW in order
+24  RA    MV16        CN33        ; Form address of 3rd line of dim. box
+25  TU    A           MX          ; and initialize m-extractor
+26  TV    MX12        MX1
+27  RJ    MX11        MX          ; Upon return, CW for 1 mult in A "u"
+30  SA    30000       0           ; Add in CW of 1 subscript
+31  SA    CN60        0           ; and MA ___ ___
+32  RJ    RL3         RL          ; Store
+33  RA    MV30        CN33        ; Prepare to pick up next subscript, then
+34  IJ    TM2         MV27        ; back
+35  LQ    TM3         25          ; Modulus -> Q "v"
+36  QT    CN24        A           ; -> A
+37  RJ    CS          CS1         ; Place in constant pool
+CA MV40
+
+IA MV40
+40  SA    CN55        0           ; TJ L(Mod) 2
+41  SA    OK          0           ; TJ L(Mod) C(OK) + 2
+42  RJ    RL3         RL          ; Store
+43  SP    Q           17          ; CW(Mod) -> A "u"
+44  SA    CN61        0           ; DV Mod Q
+45  RJ    RL3         RL          ; Store
+46  SP    MK          0           ; Form 35--- type pseudo CW of base 77---
+47  SA    CN10        17          ; in A "u"
+50  SA    CN53        0           ; -> SA L(CW) 17
+51  RJ    RL3         RL          ; Store
+52  SP    CN51        0           ; TU A 1
+53  SA    OK          0           ; TU A "N.I."
+54  RJ    RL3         RL          ; Store
+55  SP    CN14        0           ; And "CV" is routine used
+56  RJ    SG34        SG          ; Subgenerator
+57  SP    MK          0           ; C(MK) + ML is address in mod. list for
+60  SA    CN65        0           ; 77---CW
+61  TV    A           MV62
+62  TP    TM          30000       ; Store base CW
+63  RA    MK          CN1         ; MK + 1 -> MK
+64  RJ    CK3         CK          ; Check length
+65  MJ    0           TG131       ; Jump back to (N) (Main Routine)
+CA MV66
+
+# Sub-Processor
+IA PR
+0   SP    CN6         0           ; MJ 0 1000
+1   RJ    RL3         RL          ; Stored
+2   TP    CN34        ML          ; Set up index address line
+3   SP    OK          0
+4   TP    A           TM          ; 35000 (i.e., ML) Val. rel. 1000
+5   AT    MK          TM1         ; 36000 (i.e., UL) val. rel. 1000
+6   AT    UK          TM2         ; 37000 (i.e., temp) val. rel. 1000
+7   ST    CN7         FL1         ; Total # lines in running prog.(incl.temps)
+10  SP    BK3         17          ; CW this routine
+11  TP    A           GL          ; CW this routine to u of output line
+12  SA    FU5         0           ; CW and number of lines complete Op File I
+13  ST    CN66        FL          ; item
+14  SP    GK          0           ; C(GK) - GL6 = # lines for modification by
+15  ST    CN70        TM3         ; this routine
+16  AT    MK          GL1
+17  TP    UK          GL2         ; Complete prelude
+20  TP    CN          GL3
+21  TP    CN          GL4
+22  TP    BK1         GL5
+23  RS    TM3         CN1         ; Set up index for GL mod.
+24  SP    CN70        17
+25  TU    A           EX          ; Extract words from GL6
+26  TV    CN70        EX7         ; Store words at GL6
+27  RJ    EX13        EX          ; Exchange 35, 36, 37's in GL
+30  TU    CN65        EX
+31  SP    MK          0           ; Now process mod. consts.
+32  ST    CN1         TM3
+33  RJ    EX13        EX
+34  TV    EX7         PR40        ; Set in address in GL for UL consts.
+35  SP    UK          17
+36  AT    CN62        PR37        ; Form RP order
+37  0     30000       30000
+40  TP    UL          30000       ; Repeated transfer from UL -> GL
+41  SP    GL1         0           ; Total # output lines
+42  SA    GL2         0
+43  SA    CN3         0
+44  TV    A           GL
+45  TP    CN43        OP1         ; Parameter -> OP
+46  RJ    OP          OP2         ; Output
+47  MJ    0           TY          ; EXIT
+CA PR50
+
+# Subroutine to Extract Multipliers and Obtain Appropriate CW's
+IA MX
+0   TP    30000       Q           ; 1 line -> Q
+1   MJ    0           30000       ; Switch (initially MX2)
+2   TV    MX13        MX1         ; FLIP
+3   MJ    0           MX7
+4   LQ    Q           25          ; Reverse "u" and "v"
+5   RA    MX          CN33        ; Modify entry for next application
+6   TV    MX12        MX1         ; FLOP
+7   QT    CN24        A           ; Extract n
+10  RJ    CS          CS1         ; Place in constant pool
+11  MJ    0           30000       ; Exit
+12  0     0           MX2
+13  0     0           MX4
+CA MX14
+
+# Replacing 35---, 36---, 37--- Addresses with Values Relative 1000
+IA EX
+0   TP    30000       Q           ; 1 line to Q
+1   QT    CN44        A           ; Inspect "Op. code"
+2   EJ    CN35        EX7         ; If a 10 line, O.K.
+3   RJ    EX31        EX14        ; Process "v"
+4   LQ    Q           25          ; Shift "u" -> "v"
+5   RJ    EX31        EX14        ; Process "u"
+6   LQ    Q           17          ; Restore Q
+7   TP    Q           30000       ; And output it in GL
+10  RA    EX          CN33
+11  RA    EX7         CN1
+12  IJ    TM3         EX          ; Back for next line
+13  MJ    0           30000       ; EXIT
+14  TP    Q           TM4         ; Save Q
+15  QT    CN23        TM5         ; Mask off 1st two digits
+16  RP    30003       EX31
+17  EJ    CN10        EX20
+20  MJ    0           EX26        ; 35
+21  MJ    0           EX24        ; 36
+22  RA    TM4         TM2         ; 37 Add in val (37)
+23  MJ    0           EX27
+24  RA    TM4         TM1         ; 36 Add in val (36)
+25  MJ    0           EX27
+26  RA    TM4         TM          ; 35 Add in val (35)
+27  SS    TM5         0           ; Subtract original 1st two digits
+30  TP    A           Q           ; Set result back in Q
+31  MJ    0           30000       ; Exit back to main level
+CA EX32
+
+# Subgenerator, to Produce Coding Handling Parameters
+IA SG
+0   TP    A           Q           ; "u" & "v" -> Q for PT, IC, CV
+1   SA    CN46        0           ; Add in TP ___ ___
+2   RJ    RL3         RL          ; Store
+3   SP    CN36        0           ; 10 0 3
+4   RJ    ST3         ST          ; Store
+5   QT    CN24        SG37        ; Name of routine ("V") to temp.
+6   EJ    CN14        SG11        ; Is it CV?
+7   EJ    CN15        SG12        ; Is it IC?
+10  RJ    SG40        30000       ; PT
+11  RJ    SG40        30000       ; CV (Initialized to SG13)
+12  RJ    SG40        30000       ; IC
+13  RJ    FU4         FU          ; No, insert in Op File 1, List 1, then
+14  SP    SG37        17          ; ensure this path not taken again
+15  RJ    LS          LS1
+16  RS    SG40        CN1         ; Find address to be changed
+17  TV    A           SG20
+20  TV    SG35        30000
+21  SP    SG37        0           ; Name to A "v"
+22  SA    CN50        0           ; Add in TP 35000 ___
+23  RJ    RL3         RL          ; Store
+24  SP    CN37        0           ; 10 0 4
+25  RJ    ST3         ST          ; Store
+26  SP    SG37        17
+27  SA    SG37        0
+30  SA    CN54        0           ; Add in RJ ___ ___
+31  RJ    RL3         RL          ; Store
+32  SP    CN40        0           ; 10 2 0
+33  RJ    ST3         ST
+34  MJ    0           30000       ; EXIT
+35  0     0           SG26
+36  0     0           SG13
+37  0     30000       30000       ; Erasable
+40  0     30000       30000
+CA SG41
+
+IA RL
+0   RJ    ST3         ST          ; Store
+1   RA    OK          CN1         ; Increment OK
+2   RJ    CK3         CK1         ; Check size of routine
+3   MJ    0           30000       ; Exit
+CA RL4
+
+IA ST
+0   TV    GK          ST1
+1   TP    A           30000       ; Store
+2   RA    GK          CN1         ; Increment GK
+3   MJ    0           30000       ; Exit
+CA ST4
+
+# Error Print-Out Routine
+IA CK
+0   SP    OK          0           ; Sum 3 counters
+1   SA    MK          0
+2   SA    UK          0
+3   TJ    CN32        30000
+4   RJ    WA          WA1         ; Print-Out: Sentence ___ (Type)
+5   TP    CK10        UP3         ; Print-Out: Generated Sentence Too Long
+6   RJ    UP2         UP
+7   MJ    0           BQ6         ; Jump to rewind tapes and computer stop
+10  40    CK11        5           ; Parameter for print-out routine
+11  32    30503       05424       ; GENERA
+12  66    30270       16530       ; TEDASE
+13  50    66305       02630       ; NTENCE
+14  01    66515       10146       ;  TOO L
+15  51    50322       27777       ; ONG.
+CA CK16
+
+# Updating Op File 1 Item
+IA FU
+0   LA    A           17          ; Shift CW to "u" field
+1   TV    FU5         FU2
+2   TP    A           30000       ; Store in item
+3   RA    FU5         CN1         ; Increment counter
+4   MJ    0           30000       ; Exit
+5   0     0           30000       ; Counter
+CA FU6
+
+# Storing SS in Subscript List (SL)
+IA SB
+0   TP    A           30000       ; Store subscript CW
+1   RA    SB          CN1         ; Increment "v" address
+2   MJ    0           30000       ; and exit
+CA SB3
+
+# Constants
+IA CN
+0   0     0           0
+1   0     0           1
+2   0     0           2
+3   0     0           6
+4   0     0           45
+5   0     0           117
+6   MJ    0           1000
+7   0     0           777
+10  0     0           35000       ; Pseudo-address codes
+11  0     0           36000
+12  0     0           37000
+13  0     0           50002       ; PT
+14  0     0           50062       ; CV
+15  0     0           50112       ; IC
+16  0     0           64000
+17  0     0           65000
+20  0     0           67000
+21  0     0           70000
+22  0     0           76000
+23  0     0           77000
+24  0     0           77777       ; v-mask
+25  0     0           40          ; ^
+26  0     0           120         ; ^o
+27  0     1           0           ; (
+30  0     2           0           ; )
+31  0     0           1000
+32  0     0           1776        ; Check on length of gen. coding
+33  0     1           0
+34  0     37000       37000
+35  10    0           0
+36  10    0           3
+37  10    0           4
+CA CN40
+
+IA CN40
+40  10    2           0
+41  40    1           0
+42  57    04440       40000
+43  0     GL          FL
+44  77    0           0
+45  0     2           0
+46  TP    0           0
+47  TP    0           37000
+50  TP    35000       0
+51  TU    32000       1
+52  SP    0           0
+53  SA    0           17
+54  RJ    0           0
+55  TJ    0           2
+56  MJ    0           37002
+57  PR    0           0
+60  MA    0           0
+61  DV    0           31000
+62  RP    30000       PR41
+63  0     UL          0
+64  0     0           UL
+65  0     ML          ML
+66  0     0           FL
+67  0     SL          SL
+70  0     0           GL6
+71  0     CN14        0
+72  0     CN15        0
+73  0     BK4         FL2
+CA CN74
+END.

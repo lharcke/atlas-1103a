@@ -1,0 +1,772 @@
+=== SUMMARY FOR PX1790_unicodCmpTecV1_Apr61.pdf (578 pages) ===
+
+Page   2 [octal_lines= 0] [CARD, LOADER]
+    Header: VOLUME I                                                           Page | Table of Contents .                            I-v | I.   INTRODUC
+Page   3 [octal_lines= 0] [ROUTINE]
+    Header: VOLUME I | TABLE OF CONTENTS | Page
+Page   4 [octal_lines= 0] [CARD, USE]
+    Header: TABLE OF CONTENTS (cont.)                                             VOLUME I | 3.   UNICODE SYSTEM TAPE PACKAGE | Introduction • • • • • •
+Page   5 [octal_lines= 0] [ROUTINE, USE]
+    Header: TABLE OF CONTENTS (cont.)                                                VOLUME I | d.   Corrections to UNICODE Manual (U-145l. Rev. 3) • • 
+Page   6 [octal_lines= 0] [EW, OCTAL, ROUTINE]
+    Header: TABLE OF CONTENTS (cont.)                                                                             VOLUME I | (b)      Pseudo Operation D
+Page   7 [octal_lines= 0] [OCTAL, ROUTINE]
+    Header: TABLE OF CONTENTS (con~)                                             VOLUME I | (aa)    Excess-Three Decimal to Floating Point (GG).      31
+Page   8 [octal_lines= 0] [OCTAL, ROUTINE]
+    Header: TABLE OF CONTENTS (cont.)                                                   VOLUME I | (af)    Assign Constant Call Word (GW) • | ······    
+Page  12 [octal_lines= 0] [CARD, ROUTINE, USE]
+    Header: I.   INTRODUCTION | This collection of notes, flow charts and annotated coding has been | gathered together to form a documentation of UNICO
+Page  16 [octal_lines= 0] [BOOTSTRAP, READER, ROUTINE]
+    Header: A.   Flex to Excess-Three Routine | Flow Charts for Flex to Excess-Three Routine | Initialize -              Load ~ Symbols
+Page  17 [octal_lines= 0] [ER, ROUTINE]
+    Header: Flow Charts for Flex to Excess-Three Routine (Cont.) | Print "Alarm" | and Line No.    s:XV
+Page  18 [octal_lines= 0] [ROUTINE]
+    Header: Flow Charts for Flex to Excess-Three Routine (Cont.) | Unload Digit Hopper | into Partially Filled                         Adjust Block Imag
+Page  19 [octal_lines= 0] [ROUTINE]
+    Header: Flex to Excess-Three Routine | Regions | RE   BS76300
+Page  20 [octal_lines= 0] [BOOTSTRAP, EF, ER, MJ, READER, ROUTINE, TP]
+    Header: Flex to Excess-Three Routine (1105 Version) | IA     BS | ~NIN }
+Page  21 [octal_lines= 0] [EF, ER, MJ, READER, TP]
+    Header: 10   TJ   M514    RDI          If not next to last, recycle | 11   EF   0       MSI          Stop reader | 12   ER   0       7777         La
+Page  22 [octal_lines= 0] [EF, EW, MJ, TP]
+    Header: 400              o         Execute the storage of excess-three | symbol | S   RA CS        EA23      Advance storage address
+Page  23 [octal_lines= 0] [EF, ER, READER, ROUTINE, TP]
+    Header: ~4} | 11   TP   WS4 | 12   SP   WS2              Restore Q and A
+Page  26 [octal_lines= 0] [EF, EW, MJ, ROUTINE, TP]
+    Header: Changes in Flex to Excess-Three Routine | To Produce the 1103A Version | IA   FC33
+Page  27 [octal_lines= 0] [MJ, ROUTINE]
+    Header: B.   Compilation Service Routines | This group of routines is used to start compilation and to act as a go- | between for the different phas
+Page  28 [octal_lines= 0] [ROUTINE]
+    Header: If words 3 to 6 are not as above, tape 1 is rewound and the following print-out | occurs on the typewriter: | MOUNT UNICODE SYSTEM TAPE ON
+Page  29 [octal_lines= 0] [ROUTINE]
+    Header: Compilation Service Routine (ZA) | 77000 or | 77004
+Page  30 [octal_lines= 0] [SUBROUTINE]
+    Header: Read Subroutine (BB) | Set Up     Set Up      Read Block up to            6 Pari ty | Six Times if     ~----~
+Page  31 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Regional Assignments for Compilation Service Routine | (Both 1103A and 1105) | Drum                                                     Core
+Page  33 [octal_lines= 0] [EF, MJ, TP]
+    Header: 1st & 2nd Drivers (1105) | IA   ZB | YC    0   MJ   0       (30000)            Exit
+Page  34 [octal_lines= 0] [EF, ER, MJ, TP]
+    Header: Read One Block of Tape #1 (1105) | Parameter Format | Op       u                      v
+Page  35 [octal_lines= 0] [EF, ER]
+    Header: 53   0    07777   0          Mask | 54   0    170     0          12010 | 55   RP   0       (30000)    Set up RP
+Page  36 [octal_lines= 0] [MJ, TP]
+    Header: Print (1105) | IA PD | PC    0   MJ 0        (30000)          Exit
+Page  37 [octal_lines= 0] [MJ, TP]
+    Header: Unicode Compilation Service Routines (1103A) | IA    ZA | 1st
+Page  39 [octal_lines= 0] [EF, MJ, TP]
+    Header: 1st and 2nd Drivers (1103A) | IA   ZB | YC    0   MJ   0       (30000)      Exit
+Page  40 [octal_lines= 0] [EF, ER, MJ, TP]
+    Header: Read One Block of Tape Ul (1103A) | Parameter Format | Op             u                  v
+Page  41 [octal_lines= 0] [MJ, TP]
+    Header: Print (1103A) | 1A   PD | PC   0    MJ   0           (30000)            Exit
+Page  42 [octal_lines= 0] [LOADER, ROUTINE, TP]
+    Header: C.    Object Program Service Routines | 1.   Flex Code Print-out | Stored at:          77250-77272
+Page  43 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Regions for Flex Print Routine | RE   PR77250                  Storage address | RE   RP750                    Operating area
+Page  45 [octal_lines= 0] [ER, LOADER, MJ]
+    Header: Transfer Box 1       Box 1           Transfer Remainder | From Drum to       Set MJ at O.      of Object Program | HSS            Clear Rest
+Page  47 [octal_lines= 0] [LOADER, MJ, ROUTINE, TP]
+    Header: Regions for 1103A Object Program Loader | RE DA77300                 Storage address | RE PR77250                 Flex print routine
+Page  48 [octal_lines= 0] [EF, ER, MJ, TP]
+    Header: IA   DAI0 | EF                             Move back one block | ffi   LD    0
+Page  50 [octal_lines= 0] [ER, LOADER, MJ, SUBROUTINE]
+    Header: Box 1              Transfer Remainder | Transfer Box 1                             of Object Program | From Drum           Set MJ at O.
+Page  52 [octal_lines= 0] [LOADER, MJ, ROUTINE, TP]
+    Header: Regions for 1105 Object Program Loader | RE DA77300                     Storage address | RE PR77250                     Flex print routine
+Page  53 [octal_lines= 0] [EF, ER, MJ, TP]
+    Header: 1A DAIO | LD    0   EF 0     LT3       Move back one block | a5          1
+Page  54 [octal_lines= 0] [EF, MJ, TP]
+    Header: 62   MJ   0       LD47    Try again | ®   63   TP   (SN24) A | 64   EJ   ( LE42) LD7l
+Page  58 [octal_lines=27] [MJ, TP]
+    Header: 2.   Library Routines | a.   Unicode Librarian Symbolic Listing | X    1.            , SUB      ,WFUA05    ,714       ,UNICODE LIBRARIAN    
+Page  59 [octal_lines=34] [EF, MJ, TP]
+    Header: 00043 00043 11       00433   31000 X     35.            , TP    ,C12      ,Q                                 $ | 00044 00044 75       10004 
+Page  60 [octal_lines=37] [TP]
+    Header: 00105   00105 31     00520   00000   X   69.             , 5P     ,Tl       ,         ,READ CATALOGUE        $ | 00106   00106 73     00504 
+Page  61 [octal_lines=38] [MJ, TP]
+    Header: 00152   00152   43   00421   00177    X 106.           , EJ     ,C2         ,51:2                                 $ | 00153   00153   51   0
+Page  62 [octal_lines=38] [MJ, SUBROUTINE, TP]
+    Header: 00220   00220   37   00543   00535   X   144.             , RJ     ,MTWREX   ,MTWRE2   ,                        $ | 00221   00221   37   001
+Page  63 [octal_lines=35] [MJ, TP]
+    Header: 00266 00266 31       00473 00000     X   182.           , SP    ,IV       ,0         ,WRITE S UBROUrINE LABEL     $ | 00267 00267 37       0
+Page  64 [octal_lines=35] [TP]
+    Header: 00332   00332   21 31000     00473   X 218.          , RA    ,Q        ,IV                                $ | 00333   00333   41 01324     0
+Page  65 [octal_lines=33] [EF, MJ, TP]
+    Header: 00375   00375 37     00565 00556     X 253.              , RJ    ,MTRDEX   ,MTHEAD+l ,READ REST OF ROUfINE      $ | 00376   00376 21     005
+Page  66 [octal_lines=38] [TP]
+    Header: 00440 00440 00 00000 07770   X   288.   , C17    , B                ,7770      $ | 00441 00441 00 00000 00200   X   289.   , C18    , B     
+Page  67 [octal_lines=38] [EF, MJ, TP]
+    Header: 00506    00506   00    00000   01001    XI | 326.   , 513V                      ,513      ,                         $ | 00507   00507    00 
+Page  68 [octal_lines=38] [EF, MJ, TP]
+    Header: 00554   00554   11   10000   30000   X   364.   , MTEW , EWB    ,          ,FILL      ,                   $ | 00555   00555   16   00613   0
+Page  69 [octal_lines=38] [EF, MJ, TP]
+    Header: 00622   00622   75   10170   00624   X 402.   , MfCHEK, RPV    ,J20       ,L+~~     ,ENTRY TO CHECK MAG TAPE $ | 00623   00623   11   00674 
+Page  70 [octal_lines=35] [TP]
+    Header: 00670 00670 02 00200     00000   X   440.   , MTINRW, B02       ,00200    ,00000                            $ | 00671 00671 02 00014     000
+Page  71 [octal_lines=38] [MJ, TP]
+    Header: 01155   01155   45   00000 01222 X   478.   ,       , MJ    ,          ,HSPEX     ,                       $ | 01156   01156   11   01316 310
+Page  72 [octal_lines=38] [EF, MJ, TP]
+    Header: 01223   01223   17   00000 01272    x 516.     , HSP2A , EF               ,HSPWR                            $ | 01224   01224   23   01140 3
+Page  73 [octal_lines=21] []
+    Header: 01271 01271 37   60010   10101 X 554.   , HSPK6 , B37      ,60010    ,10101    $ | 01272 01272 02   00646   30000 X 555.   t HSPWR , B02    
+Page  74 [octal_lines= 0] [ROUTINE]
+    Header: B.    Permanent Library Routines | The Permanent Library consists of routines required by UNICODE to provide | its Input/Output facilities, 
+Page  79 [octal_lines= 0] [ROUTINE, TP]
+    Header: Flex-Print Routine (50002) | Purpose | To print out a stored sequence of Flex codes, with automatic
+Page  80 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Flex-Print Routine (50002) | IA    TP | o     50002    45               Call word; No. of lines prelude &
+Page  81 [octal_lines= 0] [ROUTINE]
+    Header: General Power Routine (50012) | This routine is called from the Permanent Library as a result of thp | appearance in the source program of a
+Page  82 [octal_lines= 0] [MJ, TP, USE]
+    Header: Y | GENPOW (50012)   X | IA   PW
+Page  83 [octal_lines= 0] [MJ, TP, USE]
+    Header: 37    MJ   0       GP2 | 40    TP   GP4     50051 | 10   0       4           Use SQRT (50051)
+Page  84 [octal_lines= 0] [ROUTINE]
+    Header: Vari ab Ie Expone nt Rout i ne (50022) | This routine is referenced directly from the Object Program equations as | a result of the appearan
+Page  85 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Y | VAREXP (50022) X | IA   VP
+Page  86 [octal_lines= 0] [MJ, TP]
+    Header: ~E27 } | 25   TM   VE5 | 26   ZJ   VE32
+Page  88 [octal_lines= 0] [ROUTINE, SUBROUTINE, USE]
+    Header: Natural Logarithm Routine (50031) | This routine is adapted from the USE subroutine, WFMR03, Natural | Logarithm - Single Precision Floating
+Page  89 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Natural Logarithm Routine (50031) | IA     LN | o      50031      77            Cw; No. of lines on tape
+Page  91 [octal_lines= 0] [ROUTINE, SUBROUTINE, USE]
+    Header: Exponential Routine (50041) | This routine is adapted from the USE subroutine, WFMR06, Exponential - | Single Precision Floating Point.
+Page  92 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Exponential Routine (50041) | IA   EX | o    50041   107           Cw; no. of lines on tape
+Page  94 [octal_lines= 0] [ROUTINE, SUBROUTINE, USE]
+    Header: Square Root Routine (50051) | This routine is adapted from the USE subroutine, WFMR04, Square Root - | Single Precision Floating Point.
+Page  95 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Square Root Routine (50051) | IA SQ | o  50051      63           Cw; no. of words on tape
+Page  97 [octal_lines= 0] [ROUTINE, TP]
+    Header: Floating-Point Conversion & Print-Out (50062) | To convert to decimal, and print out on-line, a binary floating- | point number, with a carr
+Page  98 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Floating Point to Decimal Print Routine (50062) | IA     VC | o      50062   204           Call word; no. of lines prelude + routine
+Page  99 [octal_lines= 0] [MJ, TP]
+    Header: 52     TU CV140             CVl16            Non-zerg integral part. Start dividing | by 10 | 53     TP CV143             CV201            9
+Page 100 [octal_lines= 0] [MJ, TP]
+    Header: 130   TP CV133 C\l122 } | MJ 0       CV122     Set switch to commence printing | 131
+Page 101 [octal_lines= 0] [ROUTINE, TP, USE]
+    Header: "Inner" List Routine (50077) | Pu~e | Either: - To convert a binary floating-point number to decimal
+Page 103 [octal_lines= 0] [SUBROUTINE]
+    Header: Floating-Point Conversion | Clear 24 Digit | Code Storages, 1      Put Point in                                              Put Negative
+Page 104 [octal_lines= 0] [LOADER, ROUTINE]
+    Header: Set Up Storing                                  Obtain Next Digit | Instruction so                                  of Decimal Con- | versio
+Page 105 [octal_lines= 0] [ROUTINE]
+    Header: Integral Conversion | Divide by 10 and | Store Quotient for      Add 3 to Re-              Store Code in
+Page 107 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Inner List Routine (50077) | IA    WI | o     50077    206               u is call word
+Page 108 [octal_lines= 0] [MJ, TP]
+    Header: 52   SP   TZ33    2 | 53   ZJ   IW54    1W6l | 54   SA   TZ33    1
+Page 109 [octal_lines= 0] [MJ, TP]
+    Header: 137   TP   A       Q          Integer -+Q | 140   SP   Q       o | 141   ZJ   IW142   IW146
+Page 110 [octal_lines= 0] [ROUTINE]
+    Header: Explanation of Temporaries Used | TZ-TZ27 are used for storing the XS3 codes of the 4 words resulting from | anyone number that is listed by
+Page 111 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: "Inner" READ Routine (50100) | Purpose | Either:      To position data tape to beginning of required data
+Page 113 [octal_lines= 0] [OCTAL]
+    Header: INDEX FORMAT AND DESCRIPTION | The necessary information to describe the data index is contained in two | (running) fixed locations:
+Page 115 [octal_lines= 0] [ROUTINE]
+    Header: Entry I            Clear Input           Set CC~ 1110        Enable Routine | Lines to Routine      (Index for          GG Only. | START   D
+Page 116 [octal_lines= 0] [ROUTINE]
+    Header: Normal | Exit | M    ... MI
+Page 117 [octal_lines= 0] [ROUTINE]
+    Header: Scan to End of Field | ----------------------------~~--------------------------l | Normal Exi
+Page 118 [octal_lines= 0] [ROUTINE]
+    Header: Add in C(XX4) | Subtract 3           Times 1010' and | from Character       Place Result bac    CC-l~   CC
+Page 119 [octal_lines= 0] [ROUTINE]
+    Header: START -..-,. | XX2 -1 ---;. XX2   XX1-1~XXl | (i.e., Decrease    (Le., Decrease
+Page 120 [octal_lines= 0] [ROUTINE]
+    Header: Box 1 | Send Word from                        Shift C(XX3) | r   + 1~ r                       pth row, rth pOSe                     Left in 
+Page 121 [octal_lines= 0] [ROUTINE]
+    Header: Box 2     Box 3 | n-6~   n | START    LA     A n                     in Box 2
+Page 122 [octal_lines= 0] [CARD, MJ, ROUTINE, TP]
+    Header: "Inner" Read Routine (50100) | IA    ~I | o     50100   557          Call word; no. of lines prelude & routine
+Page 123 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 40   TJ     CFI           DR5l               If " or - lout | 41   EJ     CF20          DR47               If, } c 1ear, out | 42   EJ     C
+Page 124 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: 5   TP    ST6        ST        Yes, set entrance skip | 6    MJ     o         ST12      And out | 7    RA    STI        CF30      Augment u 
+Page 125 [octal_lines= 0] [EF, MJ, TP]
+    Header: 50   MJ    o           PS36       Not 1st set, so go back and read more | 51   SP    TN          14         Now move 1 block forward | 52   
+Page 126 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: XS3 to Floating Point Conversion | Routine GGO-CFl6 used here (See Section | III, 3-Translation Subroutines)
+Page 127 [octal_lines= 0] [ROUTINE, TP]
+    Header: Integer Conversion & Print-Out Routine C50ll2) | Purpose | To convert to decimal, and printout on-line a positive binary fixed-
+Page 128 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Integer Conversion and Print-Out Routine (50112) | IA     CI | o      50112    77           Call word; no. of lines prelude + routine
+Page 132 [octal_lines= 0] [BOOTSTRAP, LOADER, OCTAL, USE]
+    Header: 3.   UNICODE SYSTEM TAPE PACKAGE | This package makes possible a reproduction of a UNICODE Master Tape and | a quick comparison by sections 
+Page 133 [octal_lines= 0] [OCTAL, ROUTINE]
+    Header: Compilation with UNICODE or running an Object Program destroys this | package. | On the Master Tape, UNICODE has been divided logically into
+Page 134 [octal_lines= 0] [OCTAL, ROUTINE, USE]
+    Header: Following is a brief description of the routines and their use: | 1.   Reproduce UNICODE Master Tapes | The UNICODE Master Tape should be lo
+Page 135 [octal_lines= 0] [LOADER, OCTAL, READER, ROUTINE, USE]
+    Header: 4.   Read Magnetic Tape | Op                       u                        v | First                     Last
+Page 136 [octal_lines= 0] [OCTAL, ROUTINE, USE]
+    Header: where z = 0 means use of Tape Control Unit 1 | z = 1 means use of TCU2 if on the 1105. If on the 1103A,               Z | must be set at 1 f
+Page 137 [octal_lines= 0] [OCTAL, ROUTINE]
+    Header: Reproduce System Tape (KK) | Set Up                 Print Digit           MSl   ON? | Restart
+Page 142 [octal_lines= 0] [MJ, TP]
+    Header: Produce Master Tape | 1A       GG | 0   TU       CC      GG5                           Set to print ~l
+Page 144 [octal_lines= 0] [EF, MJ, TP]
+    Header: Update System Tape or Reproduce System Tape | IA   KK | 0   TU   CC        KKII                  Set to print :It 1
+Page 145 [octal_lines= 0] [MJ, TP]
+    Header: Dump System Tape on Servo 3 TCU2 | IA   ZB | 0    TP   CP3       CP2                  Set index
+Page 146 [octal_lines= 0] [TP]
+    Header: Compare System Tapes | 1A   HH | 0   TU   CC        HH17                Set to print 1
+Page 147 [octal_lines= 0] [EF, TP]
+    Header: 60        TP    FFll       Q | 61        RJ    Z045       ZO        }      Read generator (11:1 ) | 62        TP    CC12       CE7
+Page 148 [octal_lines= 0] [MJ, TP]
+    Header: IA   VV | 0   0    0       0                Q for CWPM | 1   0    0       0                A for CWPM
+Page 149 [octal_lines= 0] [BOOTSTRAP]
+    Header: Regions for Read-Write | Core        (Coding for both 1103A and 1105 versions shown) | B55267
+Page 150 [octal_lines= 0] [BOOTSTRAP, MJ, TP]
+    Header: Write Magnetic Tape | IA   MD | DD    0   MJ   0         MU                    --+ Setup
+Page 151 [octal_lines= 0] [MJ, TP]
+    Header: No room this load | IA   ME | EE   0    TV   DD4     EE5
+Page 152 [octal_lines= 0] [BOOTSTRAP, EF, EW, MJ, TP]
+    Header: Write Buffer | IA   MB | WB    0   MJ   0         (30000)             Exit
+Page 154 [octal_lines= 0] [MJ, TP]
+    Header: Read Tape N | IA   ZD | ZA    0   TP   Q         Z02
+Page 156 [octal_lines= 0] [MJ, TP]
+    Header: Read Tape | IA   DC | ZC    0   MJ   0       30000               Exit
+Page 157 [octal_lines= 0] [EF, ER, MJ, TP]
+    Header: Read One Block of Tape | IA          DB | Of)                                                        r. __ !
+Page 158 [octal_lines= 0] [MJ, TP]
+    Header: Print | IA   PD | PC    0   MJ   0       30000           Exit
+Page 162 [octal_lines= 0] [ROUTINE]
+    Header: 4.       UNICODE SAMPLE CODING. | a.   Matrix Inversion by UNICODE | Assume A is the matrix to be inverted and iC is the i-th approximation
+Page 170 [octal_lines= 0] [CARD]
+    Header: s. UNICODE CARD INPUT
+Page 172 [octal_lines= 0] [CARD, PUNCH, ROUTINE, USE]
+    Header: 5.   UNICODE Card Input | Card input to UNICODE is possible without any change in the UNICODE Master | Tape if a Card-to-Excess-Three Routin
+Page 173 [octal_lines= 0] [CARD, ROUTINE, USE]
+    Header: tty < = X".   If the converse of the latter is wanted, in addition, in an IF | sentence, it is supplied automatically by a jump to the follo
+Page 174 [octal_lines= 0] [CARD, ROUTINE]
+    Header: Card input for UNICODE programs and Data can be used at a computer in- | stallation which has no direct provision for card input to the comp
+Page 175 [octal_lines= 0] [CARD, PUNCH, ROUTINE, USE]
+    Header: Cards to UNICODE Tape | This routine has as input a magnetic tape obtained from cards via the | Card-to-Magnetic Tape Converter.     The cha
+Page 176 [octal_lines= 1] [CARD, OCTAL, ROUTINE, USE]
+    Header: Card-to-Tape Produced Excess-Three Value | 00 00000 00016                 & | 00 00000 00035                 #
+Page 177 [octal_lines= 0] [ROUTINE, USE]
+    Header: The flex copy of this routine loads in the drum from 77460-77714.                           It may | be added to the bioctal tape of UNICODE
+Page 178 [octal_lines= 0] [CARD, ROUTINE]
+    Header: Flow Charts for Routine to Convert Card-To-Tape Converted | Tape to UNICODE Tape (1103A or 1105) | Transfer Routine                         
+Page 180 [octal_lines= 0] [ROUTINE]
+    Header: Read Tape Back-           Is There a               Set Low       Read Tape For- | _r--~ ward  1 Block                                       
+Page 181 [octal_lines= 0] [CARD, ROUTINE]
+    Header: Regions for 1103A or 1105 Routine To Convert Card-To-Tape | Converted Tape to UNICODE Tape | RE DH77460
+Page 182 [octal_lines= 0] [CARD, EF, MJ, ROUTINE, TP]
+    Header: 1105 Routine to Convert Card-to-Tape Converted Tape to UNICODE Tape | IA DH | RP 30233 HL         Transfer Routine from drum to core
+Page 183 [octal_lines= 0] [TP]
+    Header: 36 | 37 | 76 0 A
+Page 184 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: BL        o    MJ 0 30000 | 25 | 1    TV TC        BL6          Set-up to read from last address of buffer
+Page 185 [octal_lines= 0] [MJ, TP]
+    Header: 45   76 0 A        {         Is there a parity error? | ZJ BL47 BL 52 | 46
+Page 186 [octal_lines= 0] [CARD]
+    Header: 25   o 0 T5167                    Address of last word in block | 7-r 0 0 | 26                                Mask
+Page 187 [octal_lines= 0] [CARD, ROUTINE, TP]
+    Header: 1103A Routine to Convert Card-to-Tape Converted | Tape to UNICODE Tape | IA DH
+Page 188 [octal_lines= 0] [ROUTINE, TP]
+    Header: 35   SN Q 17 | 36   SA HL33 0                Replace character by the corresponding | 37 TU A HL44                  one in second table
+Page 189 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: BL 0   MJ 0 30000 | Pari ty      1   TV TC 20 BL6          Set-up to read from last address of buffer | Reread           TP TC 17 UC lO
+Page 190 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 45   75 0 A | Is there a parity error? | 46   Z J BL47 BL52
+Page 191 [octal_lines= 0] [CARD, ROUTINE]
+    Header: 000 | 000 | 000                   Dummy fill lines put in to maintain
+Page 194 [octal_lines= 0] [ROUTINE]
+    Header: 6.        STATISTICAL MISCELLANY | a.        Call words of UNICODE | 1.    Regular call words
+Page 195 [octal_lines= 0] [OCTAL, ROUTINE]
+    Header: 2.    SUPPLEMENTARY CALL WORDS AND ASSOCIATED PRELUDE ENTRIES | The following supplementary call words will be unique only within a given | 
+Page 196 [octal_lines= 0] [OCTAL, ROUTINE, USE]
+    Header: the routine.     This word will be divided into four groups of three octal digits | each.     Each group will contain the number of entries 
+Page 197 [octal_lines= 4] []
+    Header: 10000   00   77000     00000   ~       Relative constants | > | 10001   00   00000     77005
+Page 198 [octal_lines= 0] [OCTAL, USE]
+    Header: 3.     USE OF CALL WORDS TO REFERENCE SUB-PROGRAM INPUT LIST | The inputs for a sub-program are designated by means of dummy variables | app
+Page 200 [octal_lines= 9] [OCTAL]
+    Header: The entries in the sub-program input list and the associated dummy call | words would be: | Dummy            Dummy
+Page 201 [octal_lines= 0] [OCTAL, USE]
+    Header: 4.     USE OF CALL WORDS TO REFERENCE ARGUMENT LIST FOR FUNCTIONS | The dummy arguments for a function are specified on the left of the | fu
+Page 202 [octal_lines= 8] []
+    Header: arguments appear on the left of the equation; the file for the first (leftmost) | argument beginning at the initial address of the Argument 
+Page 207 [octal_lines= 0] [USE]
+    Header: d. Corrections to UNICODE Manual (U-1451 Rev. 3) | Page 4:   Insert after tenth line of first paragraph the following: | This size restricti
+Page 208 [octal_lines= 0] [USE]
+    Header: e. Use of Second and Third Memory Cores in Object Program | To modify the UNICODE Master Tape so that more than one core of 10000 | 8
+Page 212 [octal_lines= 0] [ROUTINE]
+    Header: III.   Translation and Correction | 1.   UNICODE Sentinel Blocks (ZZ) | The first two blocks of the system tape contain coding to:
+Page 214 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: Unicode System Tape Sentinel Blocks | (1105 & 1103A Regions and Coding) | Region    Address                            Name
+Page 215 [octal_lines= 0] [EF, MJ, TP]
+    Header: Unicode System Tape Sentinel Blocks | (1103A) | IA      ZZ                       = 7230
+Page 216 [octal_lines= 0] [EF, MJ, TP]
+    Header: Unicode System Tape Sentinel Blocks | (1105) | IA    zz                     = 7230
+Page 217 [octal_lines= 0] [MJ, TP]
+    Header: Check LIB Tape | ( 11 03A &. 1105) | IA   ZU
+Page 218 [octal_lines= 0] [MJ, TP]
+    Header: Check Generation Tape Sentinel | (1103A & 1105) | 1A   ZY
+Page 219 [octal_lines= 0] [MJ, TP]
+    Header: Check "Unicode Program" | (1103A & 1105) | IA   zx
+Page 221 [octal_lines= 0] [ROUTINE]
+    Header: Constants & Variables (Cont.) | LA   CE | 0   0    0       (0 )           ~ blk. servo 5
+Page 222 [octal_lines= 0] [MJ, TP]
+    Header: Read n Blocks to Storage | (1103A & 1105) | IA   2C
+Page 226 [octal_lines= 0] [ER, ROUTINE]
+    Header: 2.   Tape Merge | The tape merge routine is used to produce a corrected program tape, or, | if no corrections are desired, to copy the progr
+Page 227 [octal_lines= 0] [ROUTINE]
+    Header: When all corrections have been read in and all table entries have been | formed, the table is sorted so that the corrections can be brought 
+Page 228 [octal_lines= 0] [ROUTINE]
+    Header: and all errors occurring on program tape are listed. | When either the merge or the copy tape is completed, the routine prints | PROGRAM NOW
+Page 229 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine | TCUl or TCU2 | TCUl   Set tape                  Set bypass                                  Merge
+Page 230 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Start read on Servo 4   Set counter for 15 | Set initial table       blocks. Set initial
+Page 231 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Read 1st word of b10ck- | Set end of tape
+Page 232 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | End of                               Is buffer    Yes | tape switch                                        ~--~ Stop
+Page 233 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Stop              line no.                              Rewind        ransfer | corrections
+Page 234 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Set no. of in sequence | items into instruction
+Page 235 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Set total number of | items into no. compares          Fill out table with               Set exit from
+Page 236 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Com are A | Is item of in                                                        Set address of
+Page 237 [octal_lines= 0] [ROUTINE]
+    Header: Compare B                               Compare I | Merge Routine (Cont.) | Compare two items.                    Compare 2 items - put
+Page 238 [octal_lines= 0] [ROUTINE]
+    Header: Compare E                                  Compare K               Merge Routine (Cont.) | Compare two items.Put                      Compar
+Page 239 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Compare P | Compare two items.
+Page 240 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Set parity reread                                 Set up tout of se-                    Reset label check | ~_   ~. 
+Page 241 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Set up printout | for sentence               Read one block
+Page 242 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Set blockette           Item no. from     Set test A                                 Read blockette to next | Test A
+Page 243 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: Merge Routine (Cont.) | Store in tout of se- | sequence \ list.
+Page 244 [octal_lines= 0] [ROUTINE, USE]
+    Header: Merge Routine (Cont.) | Is                                                               Set line no. from table | into correction buffer
+Page 245 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Extract next item       Is 1st delete          Is last delete           Fill buffer item | ~""--~no  from buffer~A  
+Page 246 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Test next | correction item:       Set for next                 correction
+Page 247 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Reset 'fill counter'         Start Write             Program item no. | from tfill tempt             Servo 5        
+Page 248 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Set for next   Test: is it                       Set for next | all spaces?
+Page 249 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Compute no. of                                                Put largest number | blockettes in pro-               
+Page 250 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Set switch to Band | and write blockette I
+Page 251 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Process | Blockette
+Page 252 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Print: TOO MANY | Set to ignore      Set end of tape                                Stop
+Page 253 [octal_lines= 0] [ROUTINE]
+    Header: Merge        Routine (Cont.) | Process delete | item numbers
+Page 254 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Set A not zero to | indicate
+Page 255 [octal_lines= 0] [ROUTINE]
+    Header: Par i ty Rereads                                  Merge Routine (Cont.) | Set addresses | into reread clear                                 
+Page 256 [octal_lines= 0] [ROUTINE]
+    Header: Set reread switch | to   8 | Set blockette
+Page 257 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Check | Parity
+Page 258 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Set to ignore sub-               Store address of all Z               Set exit from parity | sequent lines of Z's   
+Page 259 [octal_lines= 0] [ER, ROUTINE]
+    Header: Merge Routine (Cont.) | Copy   Set end of tape | Tape
+Page 260 [octal_lines= 0] [ROUTINE]
+    Header: Merge Routine (Cont.) | Write          Set for next          Finished            Is buffer        Yes   Stop | blockette         blockette  
+Page 262 [octal_lines= 0] [EF, ER, MJ, ROUTINE, TP]
+    Header: TAPE MERGE ROUTINE | IA   RQ | o   RJ   PZ2     PZ             MJ 0 RQ2 on 1103A tape
+Page 263 [octal_lines= 0] [EF, EW, MJ, ROUTINE, TP]
+    Header: 20    EF      o             VF10                If so, stop tape | 21    EF      o             VF12                Start write on Servo 5 | 
+Page 264 [octal_lines= 0] [EF, MJ, TP]
+    Header: IA    SV | o    TP    CX40    UP3 | I    RJ    UP2     UP     }     Print: MERGE
+Page 265 [octal_lines= 0] [EF, ER, MJ, TP]
+    Header: IA      WX | 0 | 1
+Page 266 [octal_lines= 0] [EF, MJ, TP]
+    Header: 13    RJ   FT13    FT14        End of tape switch | 14    RJ   FT14    FT15        Last block of group switch | 15    IJ   TM5     FT24     
+Page 267 [octal_lines= 0] [MJ, TP]
+    Header: 26   MJ    0       PB36        If not, go ~o PB36 | 27   SP    PB5     17 | 30
+Page 268 [octal_lines= 0] [MJ, TP]
+    Header: IA    DL | o   TU    PB24    DL2 | 1    RP    30006   DL3   }     Put aligned delete command into TM6-TM13
+Page 269 [octal_lines= 0] [MJ, TP]
+    Header: 13    SP   TMII    44 | 14    SA   TMI0    36      }   If so, align TMIO and TMll | 15    TP   A       30000       Store 1st line number in 
+Page 270 [octal_lines= 0] [EF, MJ, SUBROUTINE, TP]
+    Header: IA    ET | o   RJ    FT13    FT4        Set end of tape switch to exit to ETI and | go to FT4
+Page 271 [octal_lines= 0] [MJ, TP]
+    Header: 50   TU   CN46      ET52 | 51 | 52
+Page 273 [octal_lines= 0] [MJ, TP]
+    Header: 10   TU   CN46    XZ | 11   SP   CN45    20 | 12   AT   XZ      A
+Page 274 [octal_lines= 0] [MJ, TP]
+    Header: 72   0    0       NZ | 73   0    0       WT44 | 74   0    0       WT46
+Page 275 [octal_lines= 0] [MJ, TP]
+    Header: 50    TU   WT50    XZ42 | 51    MJ   0       WT22        Switch E | 52
+Page 276 [octal_lines= 0] [MJ, TP]
+    Header: 20   TV    XZ30    Nl23 | 21   MJ    0       WT44        Swi tch J | 22   RJ    XZ51    XZ52        Set Swi tch E to exit to WT23 and go to 
+Page 277 [octal_lines= 0] [EF, ER, EW, MJ, TP]
+    Header: 10   MJ    0       Nl26        Switch M | 11   RJ    WT32    WT34 | 12
+Page 278 [octal_lines= 0] [EF, ER, MJ, TP]
+    Header: 16   EF    0       VF         Start read | 17   SP    MNI     17 | 20   W     A       MN5
+Page 279 [octal_lines= 0] [MJ, TP]
+    Header: 35   RJ   LN2     LNI         Process line number | 36   TP   LN3     30000       Put processed line number back in buffer | 37   TP   LN3  
+Page 280 [octal_lines= 0] [MJ, TP]
+    Header: IA    NW | o   RJ    MN56    MNI02       Set equal switch for drum items | 1   RJ    NW44    NW44
+Page 281 [octal_lines= 0] [EF, MJ, TP]
+    Header: IA   NW52 | 52   LQ   NW24    Q25     } | 53   TV   Q       NW54        Set zero as 1st address of delete command
+Page 282 [octal_lines= 0] [EF, EW, MJ, TP]
+    Header: IA   BJ | o   IJ   1M7     BJ26        Has whole block been set up?     If not, go | to BJ26
+Page 283 [octal_lines= 0] [EF, MJ, TP]
+    Header: 20         RJ    BJ34           BJ | 21         IJ    UN64           UN20    }   Write remaining block(s) | 22         EF    o              
+Page 284 [octal_lines= 0] [EF, MJ, TP]
+    Header: TP                         Compute no. of line number left to be | 10 | 11   ST
+Page 285 [octal_lines= 0] [EF, MJ, ROUTINE, TP]
+    Header: Parity Error Routine | IA       JL | ... , .. ,.,..
+Page 286 [octal_lines= 0] [EF, ER, MJ, TP]
+    Header: Reread Cycles for Parity Error | IA     XY | 0   00     0      XYI
+Page 287 [octal_lines= 0] [EF, MJ, TP]
+    Header: 52    RJ   XY60     XY55           Set XY go to exit to NI and go to XY55 | 53    EF   o        VF             Start read | 54    MJ   o    
+Page 288 [octal_lines= 0] [MJ, TP]
+    Header: 30   111   LCll    LC36 | 31 | 32
+Page 290 [octal_lines= 0] [TP]
+    Header: Constants | IA    CN | 0   00    0       1          Constants
+Page 291 [octal_lines= 0] [EW]
+    Header: 55 | 56 | 57
+Page 292 [octal_lines= 0] [MJ, TP]
+    Header: Line-Number Processor | IA   LN | 0   MJ   0       LN5
+Page 293 [octal_lines= 0] [MJ, TP]
+    Header: 12     RJ     MR12        MR13 | 13     RJ     MR12        MR22 | 14     RJ     MR12        MR22
+Page 295 [octal_lines= 0] [MJ, TP]
+    Header: IA   PA | 0   MJ   0       PAl | 1   MJ   0       0
+Page 302 [octal_lines= 0] [EW, OCTAL, ROUTINE]
+    Header: (3)   Core During Translation (Not all regions mentioned) | Name                                 Region        Addresses | 1.   Indicates 5 
+Page 305 [octal_lines= 0] [OCTAL, ROUTINE]
+    Header: (6)     List Formats | (a)   Combination List (CB)        40101-46100 | This list consists of an item for each variable, library routine, an
+Page 307 [octal_lines= 0] [ROUTINE]
+    Header: F = Format as described under Pseudo Operation item. | Z = Same as Z described under subscripted variable. | N   = The number of commas.
+Page 309 [octal_lines= 0] [OCTAL]
+    Header: 2 5 X X X - Equation for other variables (before START) | 2 6 X X X - VARY sentence (not in pseudo op.) | 2 7 X X X - Sentence (other than V
+Page 311 [octal_lines= 0] [ROUTINE]
+    Header: address 10 =00 2 ( N ) 0 ( N ) | N = Number of constants in list CL. | The constants are assigned call words according to their position in 
+Page 312 [octal_lines= 0] [EW, MJ, ROUTINE, SUBROUTINE]
+    Header: Sometimes a translator will find a sentence so full of errors that it is a | waste of time to continue checking it.                  Then th
+Page 313 [octal_lines= 0] [ROUTINE]
+    Header: No. of Places to shift | Character             word at address                   Set shift count | Number                 put in GN2        
+Page 314 [octal_lines= 0] [ROUTINE]
+    Header: 9.     I                            14.    > | 10.     superscript    -             15.   < | 11.     superscript /                16.   Var
+Page 315 [octal_lines= 0] [ROUTINE]
+    Header: (g)   Build Symbol (BS) | This routine adds the last character picked up by the Get Next Character | (GN) routine to the symbol in SY2-SY4. 
+Page 316 [octal_lines= 0] [EW, ROUTINE]
+    Header: TS2 = XS3 of symbol | TS3 = Call word in v address | If RJ TS TSI is at address Y, then the exit is as follows:
+Page 317 [octal_lines= 0] [OCTAL, ROUTINE]
+    Header: The sum of the errors per program is kept in UZ2, the number of errors | per sentence in U23. | (s)    Check Floating Point Constant (RB)
+Page 318 [octal_lines= 0] [ROUTINE]
+    Header: X can not be A or Q.    If X is an illegal address, an sec fault will occur. | The character count is in UW21.      It is counted down. | Th
+Page 319 [octal_lines= 0] [OCTAL, ROUTINE, SUBROUTINE, USE]
+    Header: RJ OT OTI and RJ UB UBI are the instructions needed for these set-up sub- | routines. | (x)   Write Translation List on Tape (WT or 55)
+Page 320 [octal_lines= 0] [OCTAL, ROUTINE, USE]
+    Header: position of the input line causes an early exit from the routine with the out- | put line cleared to zero. | RS4 is the input line.   RS3 is
+Page 321 [octal_lines= 0] [OCTAL, ROUTINE, SUBROUTINE, USE]
+    Header: the output line is cleared to zero.     The routine converts to floating point | only the figures preceding an end-of-digits representation.
+Page 322 [octal_lines= 0] [OCTAL, ROUTINE, TP]
+    Header: The counter for number of constants, 10, is set at 00 20000 00000 at the | start of translation. | (ac)  Tape Handlers (TH or GT)
+Page 324 [octal_lines= 0] [ROUTINE]
+    Header: The purpose of this routine is to process all input Line numbers so that | each processed number can be represented in one and only one way.
+Page 325 [octal_lines= 0] [ROUTINE]
+    Header: 5.     All character positions which are not filled with digits or a              " | . are | II
+Page 326 [octal_lines= 0] [ROUTINE, USE]
+    Header: WAf is used to print the number and type of the sentence in which the illegal | Line number occurred. This is then followed by one of the fo
+Page 327 [octal_lines= 0] [OCTAL, ROUTINE]
+    Header: (8)   Region Assignments of Translation Subroutines | RE    TN20                   Indicates 5 or 7 servos | RE    GT21       1
+Page 328 [octal_lines= 0] [ROUTINE]
+    Header: RE | RE | TA2546
+Page 333 [octal_lines= 0] [ROUTINE]
+    Header: (c)   Get Next Sentence (GS) | Errors/Sent.          beginning of        In last | =0                    blockette         blockette
+Page 340 [octal_lines= 0] [EW]
+    Header: (0)   Send Call Word to Translation List (EW) | Send (EW2) | \---~
+Page 344 [octal_lines= 0] [ROUTINE]
+    Header: (s)   Error Routine (U2) | Error s/Prog.         More than      No    Errors/sent.   More than | 'r---~
+Page 349 [octal_lines= 0] [EF]
+    Header: (z)   Tape Handlers (TH) 1105 and 1103A | Yes   Read fwd | (bwd)
+Page 350 [octal_lines= 0] [ROUTINE]
+    Header: (aa)    Routine To Set TN Indicator for 5 or 7 (MJl) Uniservos (OT) | Puts 0000003 00000 into | indicator TN to show
+Page 351 [octal_lines= 0] [ROUTINE]
+    Header: Routine To Write Title Block of String-Out Tape and Select Proper Parameter for | WT Tape-Write Routine Depending on Value in TN or Availabi
+Page 352 [octal_lines= 0] [ROUTINE]
+    Header: (ab)        Translation Tape Write Routine (SS or WT) | Calculate no. blocks     Make up parameter   Reference generalized | Has error      
+Page 353 [octal_lines= 0] [ROUTINE]
+    Header: (ac)     Put Referenced Sentence Number Into List 12 (IX) | s line number   No   Up counter 11 | reference          of referenced
+Page 354 [octal_lines= 0] [OCTAL]
+    Header: (ad)   Excess-Three Decimal to Octal (RS) | Clearing and resetting   Conversion      Checking for end       No | working storage          fr
+Page 355 [octal_lines= 0] [MJ]
+    Header: (ae)    Excess-Three Decimal to Floating Point (GG) | \7 | ,~
+Page 356 [octal_lines= 0] [ROUTINE]
+    Header: (af)   Assign Constant Call Word (GW) | CD Add base number | r---------------~
+Page 358 [octal_lines= 0] [USE]
+    Header: To what class does this   Unityper   code belong? | [Illegal | Code]
+Page 359 [octal_lines= 0] [SUBROUTINE]
+    Header: (10) Coding of Translation Subroutines | (a) Regions Setup Translation | (Translation Subroutine Regions necessary also)
+Page 360 [octal_lines= 0] [MJ, TP]
+    Header: Setup Translation Phase | (the 2 blocks after the merge) | IA   72                    7230
+Page 362 [octal_lines= 0] [MJ, TP]
+    Header: Setup Translation Subroutines | IA   ZY | 0   MJ   0       (30000)       Exit
+Page 363 [octal_lines= 0] [MJ, TP]
+    Header: Read n blks to storage | IA    ZC | 0   MJ    0      (30000)       Exit
+Page 364 [octal_lines= 0] [MJ, TP, TR]
+    Header: ( b)       Tr an s 1a t ion Con t r 0 1 | IA    CT | 0
+Page 365 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: After S~RT Control | IA   HA | 0   RJ   XJ     XJl            Stm't CW + 1
+Page 366 [octal_lines= 0] [MJ, TP]
+    Header: IA   UA                Not variable type symbol | 0   RJ   UZ     UZI | 1
+Page 367 [octal_lines= 0] [MJ, TP]
+    Header: (c)    Switch to Translator List | IA   FW | 0   RP   OA     OQl
+Page 369 [octal_lines= 0] [EW, MJ, TP]
+    Header: (d)       Get Next Sentence | IA     GS | 0   MJ     0      (30000)
+Page 370 [octal_lines= 0] [MJ, TP]
+    Header: IA   GX                    Ll'S within line | RA   GU2       KA14       Check 19 10 word S for Ll' S | 0
+Page 371 [octal_lines= 0] [MJ, TP]
+    Header: (e)       Get Next Character | IA     GN | 0    MJ     0      (30000)              Exit
+Page 373 [octal_lines= 0] [MJ, TP]
+    Header: (f)   Get Next Symbol | IA   Sy | 0   MJ   0       (30000)        Exit
+Page 374 [octal_lines= 0] [MJ, TP]
+    Header: Lower Period or Point | IA   XMO | 0   TP   SY14    Q             fl indo set ~ XM
+Page 375 [octal_lines= 0] [MJ, TP]
+    Header: Get rest of lower Symbol | 1.11.   RLO | 0   MJ      0        (30000)       Exit
+Page 376 [octal_lines= 0] [MJ, TP]
+    Header: Get rest of upper symbol | IA   RUO | 0   MJ   0         (30000)        Exit
+Page 377 [octal_lines= 0] [MJ, TP]
+    Header: (h)    Fill Symbo 1 | IA   FSO | 0     MJ    0      (30000)          Exit
+Page 380 [octal_lines= 0] [MJ, TP]
+    Header: (k)    Send File Back to CB list | IA   TO | a    MJ   a       (30000)        Exit
+Page 381 [octal_lines= 0] [MJ, TP]
+    Header: (m)   Get File From CB List | RJ    TA     TAl | MJ    0      0          not in list
+Page 382 [octal_lines= 0] [TP]
+    Header: Constants | IA   m | 0   RP   0      TA23
+Page 383 [octal_lines= 0] [MJ, TP]
+    Header: (n)    Get CW From Dummy P.O. Li st | y      RJ     TS TSI | y +    1      (not in list)
+Page 384 [octal_lines= 0] [TP]
+    Header: Translation Variables | IA     VB | 0   0      0          37700         Next P.O C. W.
+Page 385 [octal_lines= 0] [EW, MJ, TP]
+    Header: (0)        Ca 11 Word ~ Translation Li st | IA    EW | 0   MJ    0      (30000)              Exit
+Page 386 [octal_lines= 0] [MJ, TP]
+    Header: (q)     Increase Sentence C.W. Counter (Output-A or VB4,) | 26, 27, 22 | IA         XJ
+Page 387 [octal_lines= 0] [MJ, TP]
+    Header: (r)   Print Error Heading | RJ WA WAI Set Error | WA2 Don't Set Error
+Page 388 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: (5)     Error Routine | IA   UZ | 0    MJ   0      (30000)        Exit
+Page 389 [octal_lines= 0] [MJ, TP]
+    Header: (t)       Check Floating Point Constant | TI\     DO | .Ll"l   UU
+Page 390 [octal_lines= 0] [MJ, TP]
+    Header: (u)    Check Fixed-Point Constant | IA   RD | 0    MJ   0        (30000)       Exit
+Page 391 [octal_lines= 0] [MJ, TP]
+    Header: (v) Check Variable Type Symbol | IA   RH | 0   MJ   0       (30000)               Exit
+Page 392 [octal_lines= 0] [MJ, TP]
+    Header: (x)   Print Text | IA    UP | 0   MJ    0       UP4          Start
+Page 393 [octal_lines= 0] [MJ, TP]
+    Header: 10   EJ    UW1     US34          ~ ~US34        No ~ | 11   EJ    UW6     US36          77 ~ US36 | 12   TV    U537    US35          Test fo
+Page 394 [octal_lines= 0] [MJ, TP]
+    Header: (y)        Sentence CW to Reference List 12 | IA    RA | 0   MJ    0      (30000)            Exit
+Page 395 [octal_lines= 0] [SUBROUTINE]
+    Header: (aa)    1105 Tape Handler Regions | TH21    Control Region | EX70    Exit
+Page 396 [octal_lines= 0] [EF, MJ, TP]
+    Header: (ab)     1105 Tape Handler | IA   TH | 0   MJ   20000    TH4            Start - TCU2
+Page 397 [octal_lines= 0] [EF, EW, MJ, TP]
+    Header: Exit | IA   EX | 0   TV   CE15    IA              Set ignore
+Page 398 [octal_lines= 0] [EF, ER, MJ, SUBROUTINE, TP]
+    Header: Read Subroutine | IA   RR | 0    MJ   0       (30000)       Exit
+Page 399 [octal_lines= 0] [EF, MJ, TP]
+    Header: Read Fwd (Bwd) | IA   RE | o   TV   TH3     RRII            Set address
+Page 400 [octal_lines= 0] [EF, MJ, TP]
+    Header: Read Bwd | IA   RB | 0   RA   VV        CC20         Set read bwd~VV
+Page 401 [octal_lines= 0] [MJ, TP]
+    Header: Print Out | IA    PC | 0    MJ    0      (30000)        Exit
+Page 404 [octal_lines= 0] [EF, TP]
+    Header: Variables | IA   VV | 0    0    0       0                      EF code word
+Page 405 [octal_lines= 0] [SUBROUTINE]
+    Header: (ac)   Regions for 1103A Tape Handler | TH21    Control Region | RR55    Read Subroutine
+Page 406 [octal_lines= 0] [MJ, TP]
+    Header: (ad)   II03A Tape Handler | IA   TH | 0   MJ   0        TH4            Start
+Page 407 [octal_lines= 0] [EF, EW, MJ, TP]
+    Header: Build Write Codes | IA   riB | 0   RA   VV      CC25           "A" = 2
+Page 408 [octal_lines= 0] [EF, ER, MJ, TP]
+    Header: Read Sub | IA    RR | 0   MJ    0        (30000)       Exit
+Page 409 [octal_lines= 0] [EF, MJ, TP]
+    Header: Read Fwd. or Bwd. | IA   nil | n}\
+Page 410 [octal_lines= 0] [MJ, TP]
+    Header: Read Fwd. | IA   RF | 0   RJ   RE     REI      Set index and address
+Page 411 [octal_lines= 0] [EF, MJ, TP]
+    Header: Rewinds | IA    RW | 0    RA    VV        CC13     Rewind
+Page 412 [octal_lines= 0] [MJ, TP]
+    Header: Print Sub. | IA    PC | 0   MJ    0       (30000)         Exit
+Page 414 [octal_lines= 0] [EF, MJ, PUNCH, TP]
+    Header: IA   CD | 0    2    0       0            Tape bi t | 1    1    0       0
+Page 423 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: (af)     Set TN for Five or Seven Uniservos | IA   OT | o    MJ   o            30000        Exit
+Page 424 [octal_lines= 0] [MJ, ROUTINE, TP, USE]
+    Header: (ah)   Write Translation List on Tape (also region SS) | IA      WT | 0   MJ      0        30000
+Page 425 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: (ai)     Put Referenced Sentence Number in List IZ | IA     IX | o   MJ     o         30000
+Page 426 [octal_lines= 0] [MJ, OCTAL, TP]
+    Header: (aj)     Excess-Three Decimal to Octal | IA   RS | a   MJ   o        RS5            Entrance
+Page 427 [octal_lines= 0] [MJ, TP]
+    Header: (ak)        Excess-Three Decimal to Floating Point | T/\ | .I.n,     GG
+Page 428 [octal_lines= 0] [MJ, OCTAL, TP]
+    Header: 55   RA   GG33    CF3 | 56   IJ   CC      GG43 | 57   IJ   CCI     GG61
+Page 429 [octal_lines= 0] [MJ, TP]
+    Header: 136   TP   CC      Q           If round-off caused a carry-over | 137   QJ   GG140   GG143       from first significant digit 1 | 140   W   
+Page 430 [octal_lines= 0] [OCTAL]
+    Header: Sequential Uses of Working Storage CC | Index 5 for 6 characters in a line of input. | o Varying multiplier to determine size of fractional 
+Page 431 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: (al)   Assign Constant Call Word | IA   GW | o   MJ   0           30000        Exi t
+Page 432 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 1      0       1       1 | 2      0       o       1 | 3      0       o       67777        Maximum call word. Given to all new
+Page 433 [octal_lines= 0] [MJ, TP]
+    Header: 14   IJ   VI4     VG13 | CD   15 | 16
+Page 437 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: (ao) Line Number Processor | IA   LN | o   MJ   o         LN5          Case -T an+    ... "
+Page 438 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 14   RJ    MR12    MR22         II J | 15 | 16
+Page 439 [octal_lines= 0] [ROUTINE]
+    Header: IA   RC | 0   0    0      MR17        Sets ADD/NO ADD switch to ADD | 1   0    0      MR21        Sets ADD/NO ADD switch to NO ADD
+Page 440 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 23   1    1010    10100 | 24   1    1012    20101 | CA   UC25
+Page 444 [octal_lines= 0] [ROUTINE]
+    Header: Dimension String-Out.   No. 1 | Dimension String-o~No. 1 is entered when Dimension Statement occurs as the | 1st Sentence of a program. The 
+Page 452 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Dimension String-Out No. 1 | RE    OY4400 | RE    OT4424
+Page 453 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: IA   DY | 0    MJ   0           CR            Exit to Dim. String-out No. 2 | 1    MJ   0           DV            Jump to start
+Page 454 [octal_lines= 0] [MJ, OCTAL, TP]
+    Header: 27   TP   DZl14   A | 30   TJ   DZ25    DT37 | }   Test:   Is modulus ~ 2?
+Page 455 [octal_lines= 0] [MJ, TP]
+    Header: 11       24   TP   RS3       IJll15 }      2nd subscript to temp.+ 1 and to TF5v | 25   TV   RS3       TF5 | 26   MP   DZl14     DZl15      
+Page 456 [octal_lines= 0] [MJ, TP]
+    Header: Exit 12   20   MJ   0        OW | CA   DW2l | IA   DX
+Page 459 [octal_lines= 0] [ROUTINE]
+    Header: Dimension No. 2 Translator. | This translator reads the Permanent Library Catalog    from the master | tape and the Catalog   for the UNICOD
+Page 462 [octal_lines= 0] [SUBROUTINE]
+    Header: Dimension No. 2 Translator Page 3 of 3 | Subroutine A Add Library Catalog to Combination List. | ill the                                    
+Page 464 [octal_lines= 0] [MJ, TP, USE]
+    Header: IA   CR | o   TP   CW6    TH3 }      Read fixed library catalog to Buffer CZ | 1   RJ   TH2    TH
+Page 465 [octal_lines= 0] [TP]
+    Header: IA   CV | o       SP   CY      17 | 1       AT   CY      CY
+Page 467 [octal_lines= 0] [ROUTINE]
+    Header: Compute String-Out. | The string-out that this routine produces contains the call words of | the alpha-numeric symbols of compute sentences.
+Page 468 [octal_lines= 0] [ROUTINE]
+    Header: In cases where single-valued variables are used in place of subscripts, | or vice versa, the routine gives an alarm but assumes that this fo
+Page 472 [octal_lines= 0] [EW]
+    Header: COMPUTE Stringout (Cont.) | JA136                   JA 137 | in extra                                                    Adv. extra level
+Page 476 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Compute String-Out | Regions | RE   1J4400
+Page 477 [octal_lines= 0] [MJ, TP]
+    Header: IA   JA | o   TP   JC14    A     "40 0 0" ~A | 1   EJ   SY7     JA4 } I s fir st symbol alpha-n umeric?
+Page 478 [octal_lines= 0] [EW, MJ, TP]
+    Header: 62    TP   JC20    A     } Are We not inside subscr. var.? | 63    EJ   JD16    JA76 | 64    TP   JC20    JD16    We are inside; clear index
+Page 479 [octal_lines= 0] [MJ, TP]
+    Header: Before      135   RJ   JB410   JB406        Restore SY and SZ | EXTRA | EXTRA       136   TP   JC20    JD30       Put 0 in extra Level Meter
+Page 480 [octal_lines= 0] [EW, MJ, OCTAL, SUBROUTINE, TP]
+    Header: TP | 216 | 217    RJ
+Page 481 [octal_lines= 0] [MJ, TP]
+    Header: 300    EJ   JC45    JA3l4       Is CW 4 ---- type (pse udo)? | 301    MJ   o       JB303       Case CD in list | ~45 }
+Page 482 [octal_lines= 0] [MJ, TP]
+    Header: 360   MJ     0       JB333       Case ® in Comb. List | 361   RJ    JB5      JB3         Get CW from Comb. List | 362   MJ    0        JB3ll
+Page 483 [octal_lines= 0] [MJ, TP]
+    Header: I | 445   TP   TJ1      JK5 | 446   TU   JK       JB420        Alarm 6-3/4
+Page 484 [octal_lines= 0] [MJ, TP]
+    Header: 532   TP   SZ2     IB4 | 533   TP   JD27    IBlO         Alarm 19 | 534
+Page 485 [octal_lines= 0] [MJ, TP]
+    Header: 617 TV   JB231 | 620 TP   SZ2 | JB223
+Page 486 [octal_lines= 0] [MJ, TP]
+    Header: IA   JB | o   RJ   TS      TSI         Get file from Dummy List    Get file from | 1   MJ   0       JB3         not in Dummy List           
+Page 487 [octal_lines= 0] [MJ, TP]
+    Header: 50   TP   JCllO   TJ          Put 2 in u and v of TFO | 51   TV   JC32    JA157       Change exit 19 | 52   RJ   JB400   JB376       Place z
+Page 488 [octal_lines= 0] [MJ, SUBROUTINE, TP, USE]
+    Header: ~8136 } | 125   TP   JC13                Next symbol ( ?             Subroutine for equal- | 126   EJ   JD2                                 
+Page 489 [octal_lines= 0] [EW, MJ, TP]
+    Header: 205     EJ      JC21     J8224        Is No. of subscr. = 1 ? | 206     TJ      JC24     J8232        Is 4 > no. of subscr.? (case 2 or 3 | 
+Page 490 [octal_lines= 0] [MJ, TP]
+    Header: 265 | 266 | TP
+Page 491 [octal_lines= 0] [EW, MJ, TP]
+    Header: 346   MJ   o       JA502              Jump to alarm 13 | ~A514 } | 347   TP   JC13                       Is next symbol ( ?
+Page 492 [octal_lines= 0] [EW, MJ, ROUTINE, TP]
+    Header: 427   RJ   UZ      UZI     } | 430   TP   II      UP3          Entrance alarm print error | 431   MJ   o       JB416
+Page 493 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 503     TP    TS3      TA4   }          Set dummy CW's aside for storing in | 504     MJ    o        J8341             string-out(when found
+Page 509 [octal_lines= 0] [TR]
+    Header: Warning Alarm 2 | 1A    1G | A      1"\   Tr'l      (\
+Page 512 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Read String-Out Regions | RE   RG4400 | RE   E04474
+Page 513 [octal_lines= 0] [MJ, TP]
+    Header: 45         RJ    IX              IXI         Line number put in referenced-line number | list. | 46         TP    RG26           A          
+Page 514 [octal_lines= 0] [ER, MJ, TP]
+    Header: 1   RJ     WA       WAI | 2   TP     EQ20     UP3 | 3   RJ     UP2      UP
+Page 516 [octal_lines= 0] [ROUTINE]
+    Header: Type String-Out. | The type string-out saves a call word and an excess-three representation | for every symbol of a type sentence even for p
+Page 522 [octal_lines= 0] [ER, ROUTINE]
+    Header: TiPE Stringout (Cont.) | MK                               MK 1                                             MKll                  MKl2       
+Page 523 [octal_lines= 0] [SUBROUTINE]
+    Header: Type String-Out Regions | RE   MG4400 | RE   MH4512
+Page 524 [octal_lines= 0] [MJ, TP]
+    Header: IA   MG | o   MJ   o       CT           Exit | 1   TP   MC36    EW3          Set EW3
+Page 525 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 55    ZJ    MG56       MG5l         Is counted no. of var. of subscr. | var. OK? | 56    TP    MC12       ME22         Clear counter of subs
+Page 526 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: IA   MH | Alpha-     0    TP   MCl2   A            Put zero ~A | Numeric     I   TJ   MEl6   MBIO         Is word ind. > zero? When yes,
+Page 527 [octal_lines= 0] [MJ, TP]
+    Header: Sub-      50   RA   ME22   MC14          Adv. counter of subscr. by 1 | script 2A 51   MJ   o      MG4           Go to "before get next" | ~
+Page 528 [octal_lines= 0] [MJ, OCTAL, TP]
+    Header: IA   MJ | TP   MC5                 Is next symbol ( ? Yes, go to | ~67 }
+Page 529 [octal_lines= 0] [MJ, TP]
+    Header: fA   MK | Bef.Go    0   RA   ME17                     Adv. Level Meter | 1OC14
+Page 530 [octal_lines= 0] [EW, MJ, ROUTINE, TP]
+    Header: Subroutines | IA   MB | o   TV   ML16    MG4     }     Put "JUMP to EXIT" in place "bef.
+Page 531 [octal_lines= 0] [MJ, TP]
+    Header: 46   RJ   UZ      UZ1                              Error count | 47   TP   YZ1     UP3 | 50   TP   WL1     YZ4                              
+Page 532 [octal_lines= 0] [MJ, TP]
+    Header: Alarm Entries and Exits | IA    MF | }
+Page 533 [octal_lines= 0] [MJ, TP]
+    Header: 61    TP    SZ2     YP4 } | 62    TO    YP      MB52              Alarm 17 | 63    MJ    0       MB46
+Page 540 [octal_lines= 0] [ROUTINE]
+    Header: Alarm 14 = 12A | IA   YM | 0   0    YMI     0
+Page 547 [octal_lines= 0] [ROUTINE, USE]
+    Header: List String-Out Routine | The List String-Out Routine translates the pseudo code "List" sentences | from the corrected Problem Tape on Unise
+Page 554 [octal_lines= 0] [ROUTINE]
+    Header: VARIABLE ==         Check for legal    Number of                               SYMBOL ::::=. | "tape"?            variable symbol   characte
+Page 556 [octal_lines= 0] [OCTAL]
+    Header: Octal constan | SYMBOL ==     Check for fixed          Convert XS3                                          Call word | to constant
+Page 558 [octal_lines= 0] [SUBROUTINE]
+    Header: Subroutine to Process Arguments of Function (Referenced by Alarms #17A & #26) | Set function                                                
+Page 561 [octal_lines= 0] [OCTAL]
+    Header: Tape Number | fixed point         Tape Number ==    Check                  Alarm #37 | Stri~7
+Page 563 [octal_lines= 0] [SUBROUTINE]
+    Header: List String.out (Heading Phase) | Variable indicator                     Advance assembly | Preset          All variable    No word ~ inputo
+Page 568 [octal_lines= 0] [SUBROUTINE]
+    Header: List Subroutine to Send Call Word to Stringout | Send call word from           Stringout subroutine to | ~---;;..t "Q"register to in-       
+Page 569 [octal_lines= 0] [SUBROUTINE]
+    Header: List Subroutine to Advance and Check Variable or Column Heading Count, Cont. | No                                                           
+Page 570 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: List Subroutine to Store XS3 Character for Heading Edit | Variable | entrance
+Page 571 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: List Subroutine to Store XS3 Character for Heading Edit, Cont. | Title | entrance
+Page 572 [octal_lines= 0] [SUBROUTINE]
+    Header: List Subroutine to Edit Title | Preset heading         Divide number of | list address           characters in title                     Yes
+Page 573 [octal_lines= 0] [SUBROUTINE]
+    Header: List Subroutine 'to Edit Title, Cont. | Preceding | quot ient=numbe r
+Page 574 [octal_lines= 0] [SUBROUTINE]
+    Header: List Subroutine to Edit Title, Cont. | Box 1                       Box 2 | Current title word     Add next word from assembly          Box 3
+Page 575 [octal_lines= 0] [SUBROUTINE]
+    Header: List Subroutine to Edit Variable or Column Heading, Cont. | Preset index counter | Number of char-                   Is this floating       
+Page 576 [octal_lines= 0] [SUBROUTINE]
+    Header: ~ist   Subroutine to Edit Variable or Column Heading, Cont. | Preset index counter | (box 4) to one to pro-       Advance heading           
+Page 577 [octal_lines= 0] [SUBROUTINE]
+    Header: List Subroutine to Edit Variable or Column Heading, Gont. | Box I                                Box 2 | Current variable word             A

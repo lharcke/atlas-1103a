@@ -1,0 +1,427 @@
+# 1961 UNICODE Compute Generator Subroutine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.3, pp. 1060-1071
+# Drum load address: ED 51367, size: DY 551 (octal)
+
+RE LA2512
+RE LB2710
+RE LC3117
+RE LJ3172
+RE LK3213
+RE LO3217
+RE LS3230
+RE LT3241
+RE LV3251
+
+RE LP2000
+RE LQ5360
+RE LR6777
+RE LU7777
+
+RE LD3263
+RE LE5360
+RE LI7000
+RE LF3300
+
+RE CW1211
+RE BK2242
+RE OP1047
+RE WA653
+RE UP421
+RE BQ632
+RE WB677
+
+IA LA
+0   MJ    0           30000       ; Exit
+1   RP    10014       LA3         ; Clear temporaries
+2   TP    LC          LD
+3   RP    10005       LA6         ; Clear space for prelude
+4   TP    LC          LE
+5   10    0           1           ; Const. used by LA14
+6   SP    BK3         17          ; Place sent. CW in prelude and Op File I
+7   TP    A           LE
+10  TP    A           LF
+11  TP    BK1         LE5         ; Place XS3 code of line number in Op File I
+12  TP    LC20        LE6         ; Prepare exit line in prelude
+13  TV    LC6         LD3         ; Set starting value in temporaries
+14  TP    LA5         LD14
+15  TP    LC2         LD5
+16  TP    LC22        LD4
+17  RA    LA20        LC1         ; (Pre-advanced) bring next string-out word
+20  TP    BK3         LD6         ; in storage LD6 and to A
+21  TP    LD6         A
+22  EJ    LC          LB144       ; Is it zero?
+23  EJ    LC7         LB173       ; Is it ^.?
+24  TP    LC          A           ; Are we inside something?
+25  TJ    LD          LA46
+26  TP    LD6         Q           ; Put string-out word -> Q
+27  QT    LC23        LD7         ; Mask out operation code into LD7 and A
+30  EJ    LC23        LA40        ; CW type 77?
+31  EJ    LC17        LA42        ; CW type 61?
+32  TJ    LC15        LA35        ; CW type 4?
+33  RJ    LB36        LB42        ; Left only CW type 64,65,66; RJ CW CW / 10 0 1
+34  MJ    0           LA17        ; Go to get next string-out word
+35  TP    LC2         LD1         ; Set index "inside pseudo operation"
+36  RJ    LB36        LB32        ; Jump to set aside RJ CW CW / 10 0 1 (CW4)
+37  MJ    0           LA17        ; Go to get next string-out word
+40  RJ    LB36        LB37        ; Jump to set aside RJ CW CW / 10 0 1 (CW77)
+41  MJ    0           LB176       ; Jump to handle 77 CW
+42  TP    LD6         LD13        ; Save CW 61--- in LD13 v address
+43  TV    LC34        LA22        ; Change exit for zero string-out word to LA113
+44  TP    LC2         LD          ; Set "inside something" to 1
+45  MJ    0           LA17        ; Jump to get next string-out word
+46  TJ    LD1         LA74        ; Are we inside pseudo? Yes -> LA74
+47  TP    LD6         Q           ; In parent. but not inside pseudo:
+50  QT    LC23        LD7         ; mask out Operation Code
+51  EJ    LC23        LA55        ; CW type 77?
+52  EJ    LC10        LA60        ; CW type 76?
+53  RJ    LB133       LB116       ; Left only type 63,64,65 or 67: gen. with 62...
+54  MJ    0           LA17
+55  RJ    LB14        LB21        ; CW Type 77 (not inside pseudo)
+56  RJ    LB143       LB134       ; RJ to taking care of Op File I
+57  MJ    0           LB112       ; Jump to handle subscr. var. case
+60  RJ    LB133       LB167       ; CW type 76 (not inside pseudo)
+61  TP    LC21        Q           ; Mask out bit # of subscripts
+62  QT    LD6         LD10
+63  LQ    LD10        36          ; # of subscr. in v of LD10
+64  TP    LC46        Q           ; Prepare to get next string-out word
+65  QT    LD6         A
+66  AT    LC15        LD6         ; Bring CW-1 of first subscript in LD6
+67  MJ    0           LA70        ; Space filling jump (free)
+70  RA    LD6         LC2         ; Update CW
+71  RJ    LB133       LB116       ; Gen. and place TP [CW] 62...+#loc
+72  IJ    LD10        LA73        ; IJ on # of subscr.
+73  ZJ    LA70        LA17        ; Jump to get next string. word
+74  TP    LD6         Q           ; Operat. code -> A and LD7
+75  QT    LC23        LD7
+76  EJ    LC23        LA102       ; CW type 77?
+77  EJ    LC12        LA105       ; CW type 66?
+100 RJ    LB133       LB160       ; Left only CW type 64, 65, or 67
+101 MJ    0           LA17        ; Go to get next string-out word
+102 RJ    LB14        LB23        ; CW type 77 inside pseudo
+103 RJ    LB143       LB134       ; RJ to take care of Op File I
+104 MJ    0           LB114       ; Jump to handle subscr. var. case
+105 RJ    LB14        LB15        ; CW type 66 inside pseudo
+106 TP    LC23        Q           ; Put mask for CW code -> Q
+107 QS    LC14        LD6         ; Change CW in LD6 to sent. CW 25...
+110 RJ    LB14        LB15
+111 RJ    LB143       LB134       ; RJ to take care of Op File I
+112 MJ    0           LA17        ; Jump to get next string-out word
+113 RA    LD13        LC2         ; Adv. CW by 1
+114 SP    LD13        17          ; Move CW + 1 to u addr.
+115 TU    A           LC30        ; Place CW in u of TU [ ] [ ]
+116 TU    A           LC31        ; TV [ ] [ ]
+117 TP    LC24        A           ; Put "1003" in v of A
+120 AT    LD5         A           ; Add # of addr. in gener. coding excl. 10 lines
+121 TV    A           LC30        ; Place "next addr.+2" in v of TU [ ] [ ]
+122 TV    A           LC31        ; TV [ ] [ ]
+123 MJ    0           LA167       ; Place "next addr." (incl. 10 lines) in RP cmd
+124 RP    30004       LA126       ; Place 4 rows of generated coding
+125 TP    LC30        30000
+126 TV    LC36        LA22        ; Restore exit of case zero string. word
+127 RA    LD5         LC5         ; Adv. counters resp. clear
+130 RJ    LJ12        LJ7         ; # of locat. rel. 100 and both insides
+131 RP    10003       LA133
+132 TP    LC          LD
+133 MJ    0           LA17
+134 TV    LD3         LE          ; Fill v of LE (LE7+...) - LE
+135 RS    LE          LC37
+136 TV    LE          LE1         ; Fill v of LE1 (LE7+...) - LE - 6
+137 RS    LE1         LC43
+140 RS    LD4         LC22        ; Fill v of LE2
+141 TV    LD4         LE2
+142 LQ    LE2         11
+143 RS    LB140       LC42        ; Fill v of LF
+144 TV    A           LF
+145 RA    LE6         LD5         ; Fill v of LE6 (second addr. of next routine)
+146 RA    LE6         LC2
+147 ST    LC20        LF1         ; Fill v of LF1 (LE6 - LC20)
+150 RS    LF1         LC2
+151 SP    LE2         6           ; Prepare moving of generated constants
+152 AT    LA162       LA162
+153 TV    LE          LA163
+154 RA    LA163       LC37
+155 LQ    LE2         Q33         ; Add constants to # of generated addresses
+156 RA    LE          Q
+157 RA    LE1         Q
+160 RA    LF1         Q
+161 RA    LE6         Q
+162 RP    30000       LJ          ; Move constants to end of coding
+163 TP    LI          30000
+164 TP    LC44        OP1         ; Bring generated coding to tape
+165 RJ    OP          OP2
+166 MJ    0           LA
+167 SP    LC30        17          ; Patch for generating RA addr. 1
+170 TU    A           LC32
+171 TP    LC2         A           ; Get a CW for const. 1
+172 RJ    CW          CW1
+173 TV    Q           LC32
+174 TV    LD3         LA125
+175 MJ    0           LA124       ; Jump back to coding
+CA LA176
+
+IA LB
+0   SP    LD6         17          ; Form 0 CW CW in next storage addr.
+1   AT    LD6         LI          ; save CW in u in LC36 (used by LB135 in VI)
+2   TU    A           LC36
+3   MJ    0           LJ15
+4   TU    LD4         LC26        ; Generate TP 01... CW + # of locat.
+5   RA    LC26        LD2
+6   TV    LD3         LB7
+7   TP    LC26        30000
+10  RA    LD2         LC2         ; Advance counters
+11  RJ    LJ12        LJ11
+12  RA    LD4         LC27
+13  RA    LD5         LC2
+14  MJ    0           30000       ; I exit
+15  TV    LC17        LC26        ; Put 61000 in v of LC26 (I 61)
+16  MJ    0           LB
+17  TV    LC16        LC26        ; Put 62000 in v of LC26 (I 62)
+20  MJ    0           LB
+21  TV    LC11        LC26        ; Put 75000 in v of LC26 (I 75)
+22  MJ    0           LB
+23  TU    LA20        LB25        ; Get next string-out word (I 76x)
+24  RA    LB25        LC1
+25  TP    30000       LD7
+26  SP    LD7         6           ; Shift # of subscripts 9(10) bits left
+27  TV    A           LC26        ; Put 76X000 in v of LC26
+30  RA    LC26        LC10
+31  MJ    0           LB
+32  SP    LD6         17          ; Form RJ CW CW / 10 0 1 and set aside (II)
+33  AT    LD6         A
+34  AT    LC35        LD13
+35  TP    LC2         LD          ; Set index "inside something" to 1
+36  MJ    0           30000       ; II exit
+37  TP    LC23        Q           ; Make 24...CW before going to II (II 24)
+40  QS    LC13        LD6
+41  MJ    0           LB32
+42  TP    LC23        Q           ; Make 25...CW before going to II (II 25)
+43  QS    LC14        LD6
+44  MJ    0           LB32
+45  RP    10004       LB47        ; Clear temp. storage. Handl. of subscr. var. (III)
+46  TP    LC          LD7
+47  RJ    LB111       LB106       ; Get next string-out word -> A
+50  TU    A           LD10        ; Modulus -> u of LD10
+51  TV    A           LD7         ; # of subscr. - 1 -> v of LD7
+52  RS    LD7         LC2
+53  SP    LD10        71          ; Get const. CW for mod.
+54  RJ    CW          CW1
+55  TP    A           LD10        ; CW for mod. -> u of LD10
+56  IJ    LD7         LB60        ; First IJ on # of subscripts
+57  MJ    0           LB103
+60  RJ    LB111       LB106       ; Get next string-out word -> A
+61  TU    A           LD12        ; Store multiplier 2 in LD12(u)
+62  TV    A           LD11        ; Store multiplier 1 in LD11(v)
+63  TP    LD11        A           ; Get CW for multiplier 1
+64  RJ    CW          CW1
+65  TU    A           LC26        ; Generate and place TP [CW mult. 1] 62/63...
+66  RJ    LB133       LB121
+67  IJ    LD7         LB71        ; Second IJ on # of subscr.
+70  MJ    0           LB103
+71  SP    LD12        71          ; Get const. CW for mult. 2
+72  RJ    CW          CW1
+73  TU    A           LC26        ; Generate and place TP [CW mult. 2] 62/63...
+74  RJ    LB133       LB121
+75  IJ    LD7         LB77        ; Third IJ on # of subscr.
+76  MJ    0           LB103
+77  RJ    LB111       LB106       ; Get next string-out word -> A
+100 RJ    CW          CW1         ; Get const. CW for mult. 3
+101 TU    A           LC26        ; Generate and place TP [CW mult. 3] 62/63...
+102 RJ    LB133       LB121
+103 TU    LD10        LC26        ; Generate and place TP [CW modulus] 62/63...
+104 RJ    LB133       LB121
+105 MJ    0           LA17        ; Go to get next string-out word
+106 RA    LA20        LC1         ; Get next string-out word to A
+107 TU    LA20        LB110
+110 TP    30000       A
+111 MJ    0           30000
+112 TV    LC40        LB121       ; Set jump to IV 62 in IV (III 62)
+113 MJ    0           LB45
+114 TV    LC41        LB121       ; Set jump to IV 63 in IV (III 63)
+115 MJ    0           LB45
+116 SP    LD6         17          ; Prepare IV 16
+117 TU    A           LC26
+120 MJ    0           LB122
+121 MJ    0           30000       ; IV jump to right entry
+122 TV    LC16        LC26        ; Place 62... in LC26 (IV 62)
+123 MJ    0           LB125
+124 TV    LC15        LC26        ; Place 63... in LC26 (IV 63)
+125 RA    LC26        LD2         ; Add # of locat. to 62/63... in LC26 v addr.
+126 TV    LD3         LB127       ; Place "next addr. for gen. coding" in NI
+127 TP    LC26        30000       ; Place one line of generated coding
+130 RA    LD2         LC2         ; Adv. counters and check exceeded region
+131 RJ    LJ12        LJ11
+132 RA    LD5         LC2
+133 MJ    0           30000       ; IV exit
+134 TP    LC25        Q           ; Mask CW at hand -> A in u address (VI)
+135 QT    LC36        A
+136 RP    20000       LB140       ; Compare whether already in Op File I
+137 EJ    LF2         LB143
+140 TP    A           LF2         ; When not yet in Op File I, put CW in it
+141 MJ    0           LJ3
+142 RA    LB136       LC1         ; Advance addresses (1 in v, 1 in u)
+143 MJ    0           30000       ; VI exit
+144 TV    LD3         LB146       ; Place the 2 rows that have been set aside (V)
+145 RP    30002       LB147
+146 TP    LD13        30000
+147 RA    LD5         LC2         ; Adv. counters
+150 RJ    LJ12        LJ10
+151 RP    10003       LB153       ; Clear all "inside's" and counter
+152 TP    LC          LD
+153 TU    LD13        LC36        ; Put CW in u of LC36
+154 RJ    LB143       LB134       ; RJ to take care of Op File I
+155 MJ    0           LA17        ; Jump to get next string-out word
+156 TV    LC15        LC26        ; Prepare I 63
+157 MJ    0           LB
+160 SP    LD6         17          ; Prepare IV 17
+161 TU    A           LC26
+162 MJ    0           LB124
+163 TP    LA34        LA23        ; Shortcut (skip everything up to next zero word)
+164 RJ    LA22        LA17
+165 TP    LC45        LA23        ; Restore LA23
+166 MJ    0           LB144       ; Jump to handle zero word situation
+167 SP    LD6         17          ; Place MJ in end
+170 TU    A           LC26
+171 TV    LC11        LC26
+172 MJ    0           LB125
+173 TP    LC20        LC26
+174 RJ    LB133       LB126
+175 MJ    0           LA134
+176 TP    LC46        Q           ; Mask for last 3 bits, come from LA41
+177 RA    LA20        LC1         ; Advance to next string-out word
+200 TU    LA20        LB201       ; Mask out # of subscripts
+201 QT    30000       A
+202 EJ    LC2         LB206       ; Is it 1?
+203 TJ    LC5         LB205       ; Is it < 4?
+204 RA    LA20        LC1         ; It is 4: advance once more
+205 RA    LA20        LC1         ; It is 2 or 3: advance once more
+206 MJ    0           LA17        ; It is 1: go to get next string-out word
+CA LB207
+
+# Constants
+IA LC
+0   0     0           0
+1   0     1           0
+2   0     0           1
+3   0     0           2
+4   0     0           3
+5   0     0           4
+6   0     0           LE7
+7   01    22777       77777       ; XS3 "^."
+10  0     0           76000
+11  0     0           75000
+12  0     0           66000
+13  0     0           24000
+14  0     0           25000
+15  0     0           63000
+16  0     0           62000
+17  0     0           61000
+20  MJ    0           01000
+21  0     0           00700
+22  0     10000       10000
+23  0     0           77000
+24  0     0           1003
+25  0     77777       0
+26  TP    30000       30000
+27  0     1           1
+30  TU    30000       30000       ; These four rows belong together
+31  TV    30000       30000
+32  RA    30000       30000
+33  RJ    30000       30000
+34  0     0           LA113
+35  RJ    0           0           ; This instr.-const. must have zero's !!!
+36  0     30000       LB144
+37  0     0           LE
+40  TU    0           LB122
+41  TV    0           LB124
+42  TP    A           LF
+43  0     0           6
+44  0     LE          LF
+45  EJ    LC7         LB173
+46  0     0           7
+47  TP    A           LQ          ; For exceeded region checks
+50  0     0           LR
+51  MJ    0           LP
+52  AT    LD6         LU
+CA LC53
+
+# Exceeded Region Tests
+IA LJ
+0   TJ    LC51        LA164       ; Gen. constants
+1   TU    LS          LK1
+2   MJ    0           LK          ; Alarm
+3   RA    LB140       LC2         ; Region LE
+4   TJ    LC47        LB142
+5   TU    LT          LK1
+6   MJ    0           LK          ; Alarm
+7   RA    LD3         LC3         ; Region LF
+10  RA    LD3         LC2
+11  RA    LD3         LC2
+12  TJ    LC50        30000
+13  TU    LO          LK1
+14  MJ    0           LK          ; Alarm
+15  RA    LB1         LC2         ; Region LI
+16  TJ    LC52        LB4
+17  TU    LV          LK1
+20  MJ    0           LK          ; Alarm
+CA LJ21
+
+# Alarm Entrance
+IA LK
+0   RJ    WA          WA2
+1   TP    30000       UP3
+2   RJ    UP2         UP
+3   MJ    0           BQ6
+CA LK4
+
+# Alarm 1: Generated code exceeds 1777 addresses.
+IA LS
+0   0     LS1         0
+1   40    LS2         7
+2   32    30503       05424
+3   66    30270       12651
+4   27    30013       07226
+5   30    30276       50104
+6   12    12120       12427
+7   27    54306       56530
+10  65    22777       77777
+CA LS11
+
+# Alarm 2: Region for Op File I is exceeded.
+IA LT
+0   0     LT1         0
+1   40    LT2         6
+2   54    30323       45150
+3   01    31515       40151
+4   52    01313       44630
+5   01    04013       46501
+6   30    72263       03027
+7   30    27227       77777
+CA LT10
+
+# Alarm 3: Region for generated coding is exceeded.
+IA LO
+0   0     LO1         0
+1   40    LO2         7
+2   54    30323       45150
+3   01    31515       40132
+4   30    50305       42466
+5   30    27012       65127
+6   34    50320       13465
+7   01    30722       63030
+10  27    30272       27777
+CA LO11
+
+# Alarm 4: Region for generated constants is exceeded.
+IA LV
+0   0     LV1         0
+1   40    LV2         10
+2   54    30323       45150
+3   01    31515       40132
+4   30    50305       42466
+5   30    27012       65150
+6   65    66245       06665
+7   01    34650       13072
+10  26    30302       73027
+11  22    77777       77777
+CA LV12
+END.

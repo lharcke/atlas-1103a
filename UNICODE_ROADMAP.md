@@ -37,7 +37,7 @@ Currently `examples/use/` contains the **6 generators** required for `hello.uni`
 
 ## 2. Permanent Library Routines (`PX 1790 Vol. I`, Section II.B, pp. 74–128)
 
-**6 of 10 routines (plus Catalog `LC` and Op File I `PF`) are complete and verified end-to-end** in `run_mathlib_test.py`:
+**All 10 of 10 routines (plus Catalog `LC` and Op File I `PF`) are complete** (`2ef1427`, packaged onto `u1_pass4.tap`):
 
 | Library ID | Routine Name | Status | File / PDF Pages (Vol. I) | Purpose & Sample Deck Usage |
 | :--- | :--- | :--- | :--- | :--- |
@@ -47,10 +47,10 @@ Currently `examples/use/` contains the **6 generators** required for `hello.uni`
 | `50031` | Natural Logarithm (`LN`/`LG`) | **Done** | `lib_ln_1103a.use` (pp. 88–89) | $\ln(x)$ single-precision floating point |
 | `50041` | Exponential (`EX`/`XP`) | **Done** | `lib_exp_1103a.use` (pp. 91–92) | $e^x$ single-precision floating point |
 | `50051` | Square Root (`SQ`/`SR`) | **Done** | `lib_sqrt_1103a.use` (pp. 94–95) | $\sqrt{x}$ single-precision floating point |
-| `50062` | Floating-Point Print (`VC`) | Todo | pp. 97–100 | Decimal conversion & typewriter print (`TYPE E .` in `matinv.uni`) |
-| `50077` | "Inner" List (`WI`) | Todo | pp. 101–110 | Tape formatting & output (`LIST ... TAPE 4 .` in `matinv.uni`, `simplex.uni`) |
-| `50100` | "Inner" Read (`RI`) | Todo | pp. 111–126 | Automatic Data Read-In & `READ` (`matinv.uni`, `simplex.uni`) |
-| `50112` | Integer Print (`CI`) | Todo | pp. 127–128 | Fixed-point decimal print (`TYPE K .`, `TYPE MR .` in `simplex.uni`) |
+| `50062` | Floating-Point Print (`VC`) | **Done** | `lib_fpprint_1103a.use` (pp. 97–100) | Decimal conversion & typewriter print (`TYPE E .` in `matinv.uni`) |
+| `50077` | "Inner" List (`WI`) | **Done** | `lib_inner_list_1103a.use` (pp. 101–110) | Tape formatting & output (`LIST ... TAPE 4 .` in `matinv.uni`, `simplex.uni`) |
+| `50100` | "Inner" Read (`RI`) | **Done** | `lib_inner_read_1103a.use` (pp. 111–126) | Automatic Data Read-In & `READ` (`matinv.uni`, `simplex.uni`) |
+| `50112` | Integer Print (`CI`) | **Done** | `lib_intprint_1103a.use` (pp. 127–128) | Fixed-point decimal print (`TYPE K .`, `TYPE MR .` in `simplex.uni`) |
 
 * **Key tape-layout note:** Per PX 1790, the Permanent ("Fixed") Library (`50002`–`50112`) resides on **Uniservo 1** (`u1_pass3a.tap` Op File I right after `seg2`, `u1_pass4.tap` routine bodies right after `proc_main`). **Uniservo 2** (`u2.tap`) carries the `WFUA05`-formatted catalog and user/variable library (`50200+`, pp. 49–64).
 

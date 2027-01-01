@@ -1,0 +1,86 @@
+# 1961 UNICODE Print Generator Subroutine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.3, pp. 1048-1050
+# Drum load address: EC 51260, size: DO 107 (octal)
+
+RE UR2512
+RE GL5360
+RE BK2242
+RE VX1670
+RE CW1211
+RE LS1465
+RE OP1047
+
+IA UR
+0   MJ    0           30000       ; Exit
+1   TP    BK          A           ; Entry. No. of lines of input -> a
+2   RS    A           UR75        ; No. of words of excess 3 to parameter line
+3   TV    A           UR50
+4   TP    UR50        VX4         ; Parameter words to X3 to Flex code routine
+5   TP    UR51        VX3
+6   RJ    VX2         VX          ; Jump to X3 to Flex code routine
+7   TP    VX3         GL20        ; Output parameter line from X3 to Flex code
+10  TU    UR76        GL20        ; Changing u to address relative to 1000
+11  TV    GL20        UR106       ; Computing and putting temporary storage
+12  RA    UR106       UR77        ; address in running program where needed
+13  TV    UR106       UR65
+14  TV    UR106       UR63        ; Preparing jump exit of running program to
+15  RA    UR63        UR100       ; 2nd line of succeeding subroutine
+16  SP    UR106       17          ; Temp storage address in u and v sent to
+17  AT    UR106       GL21        ; region accumulating subroutine, later to be used as parameter in print tag rtne.
+20  TP    UR101       A           ; Getting call word for carriage return Flex
+21  RJ    CW          CW1         ; code
+22  TV    Q           UR64        ; Inserting call word for carriage return in program
+23  TP    UR102       A           ; Getting call word for index 117
+24  RJ    CW          CW1
+25  TU    A           UR65        ; Call word to running program
+26  SP    BK3         17          ; Call word of statement to 1st line of Op File
+27  TU    A           UR52
+30  TU    A           UR55
+31  TV    GL20        UR53        ; Computing & putting no. of lines in running
+32  RA    UR53        UR103       ; program, including temporaries, into Op File
+33  TP    UR54        A           ; Putting call word for print tag rtne. into
+34  RJ    LS          LS1         ; LN, so this routine will be available in the library
+35  TP    UR104       UR56        ; No. address modification lines to prelude
+36  TV    GL20        UR57        ; Number unmodifiable constants to prelude
+37  TP    BK1         UR62        ; Line no. to prelude
+40  TV    GL20        UR55        ; Computing & putting proper number in v
+41  RA    UR55        UR105       ; of prelude 1st line
+42  RP    30020       UR44        ; Prelude & 1st line of running program to
+43  TP    UR55        GL          ; assembly region
+44  TP    UR47        OP1         ; Transferring Op File & subroutine to Op
+45  RJ    OP          OP2         ; File from where it will go on tape later
+46  MJ    0           UR          ; Exit to 1st line
+47  0     GL          UR52        ; Parameter line for Op control routine
+50  0     BK4         0           ; Parameter lines for X3 to Flex code
+51  0     GL22        0
+52  0     30000       3           ; Op File I Item: u = CW of print stmt, v = # lines
+53  0     0           30000
+54  0     50002       0           ; Call word for print tag routine
+55  0     30000       30000       ; GL 0: Prelude
+56  0     0           30000       ; GL 1
+57  0     0           0           ; GL 2
+60  0     0           0           ; GL 3
+61  0     0           0           ; GL 4
+62  0     0           0           ; GL 5: Line number
+63  MJ    0           30000       ; GL 6: Exit - 1st line of running program
+64  PR    0           30000       ; GL 7: v = 1 (45)
+65  TP    30000       30000       ; GL 10: u = 1 (117), v = temp. storage address
+66  TP    01007       50002       ; GL 11: Parameter lines to Print Tag Routine
+67  10    0           3           ; GL 12
+70  TP    01010       50002       ; GL 13
+71  10    0           4           ; GL 14
+72  RJ    50002       50002       ; GL 15: Jump to print tag routine
+73  10    2           0           ; GL 16
+74  MJ    0           01000       ; GL 17: Jump back to first line of running program
+75  0     0           4           ; Constant 4
+76  0     01011       0
+77  0     0           01011
+100 0     0           2
+101 0     0           45
+102 0     0           117
+103 0     0           12
+104 0     0           14
+105 0     0           22
+106 0     0           30000
+CA UR107
+END.

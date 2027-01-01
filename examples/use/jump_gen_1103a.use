@@ -1,0 +1,40 @@
+# 1961 UNICODE Jump Generator Subroutine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.3, p. 1018
+# Drum load address: EA 50242, size: DM 33 (octal)
+
+RE JU2512
+RE BK2242
+RE LW1250
+RE KI1336
+RE OP1047
+
+IA JU
+0   MJ    0           30000
+1   SP    BK3         17          ; Call word of sentence to 1st line of Op
+2   TU    A           JU17        ; File in u position
+3   TU    A           JU22        ; Call word of sentence to 1st line of prelude in u position
+4   TP    BK1         JU27        ; Line no. to prelude
+5   TP    BK4         A           ; Getting call word of line number to be
+6   RJ    LW          LW1         ; jumped to from ref. list
+7   TV    Q           JU31        ; Call word to v of running prog. jump line
+10  TU    A           JU21        ; Call word to Op File cross reference
+11  TP    BK5         Q           ; Puts pseudo op indicator into Q
+12  RJ    KI          KI1         ; Check to see if jump is permitted
+13  TP    JU16        OP1         ; Writes Op File & prelude & running program
+14  RJ    OP          OP2         ; on tape
+15  MJ    0           JU          ; Exit
+16  0     JU22        JU17        ; Parameter for writing Op File & generated routine on tape
+17  0     30000       3           ; Op File "dummy" lines
+20  0     0           2
+21  0     30000       0
+22  0     30000       11          ; Prelude "dummy" lines
+23  0     0           3
+24  0     0           0
+25  0     0           0
+26  0     0           0
+27  0     0           0
+30  MJ    0           30000       ; Running program "dummy" lines
+31  MJ    0           30000
+32  10    0           1
+CA JU33
+END.

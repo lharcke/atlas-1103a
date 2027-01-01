@@ -1,5 +1,36 @@
 2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* Pass II generators complete (18/18): Transcribed and assembled the
+	  remaining 12 PX 1790 Vol. II Pass II generators with exact octal
+	  drum word-count matches and zero errors/warnings/duplicates:
+	  examples/use/jump_gen_1103a.use (EA50242, DM 33, verified p. 1018),
+	  examples/use/if_gen_1103a.use (EB50275, DK 763),
+	  examples/use/print_gen_1103a.use (EC51260, DO 107),
+	  examples/use/compute_gen_1103a.use (ED51367, DY 551),
+	  examples/use/vary_gen_1103a.use (EF52140, DU 766),
+	  examples/use/resume_gen_1103a.use (EY53126, DQ 174),
+	  examples/use/exit_gen_1103a.use (EH53322, DW 34),
+	  examples/use/type_gen_1103a.use (EI53356, DT 560),
+	  examples/use/list_gen_1103a.use (EJ54136, DN 461),
+	  examples/use/read_gen_1103a.use (EK54617, DP 430),
+	  examples/use/dim_gen_1103a.use (EM55674, DZ 53),
+	  examples/use/pseudo_op_gen_1103a.use (EN55747, DX 24).
+	* run_pass2_test.py, run_pass34_test.py, run_mathlib_test.py: Stage
+	  all 18 generators onto pass2_md / u1_pass2.tap (50212-64731); all
+	  three tests pass.
+	* docs/PX1790/: Add PX 1790 Vol. I-III summary.txt page indices.
+	* Phase A complete (2ef1427): Transcribed, assembled, and packaged all
+	  remaining 4 Permanent Library I/O routines (50062-50112) from PX 1790
+	  Vol. I pp. 97-128 onto u1_pass4.tap:
+	  examples/use/lib_fpprint_1103a.use (VC, 50062),
+	  examples/use/lib_inner_list_1103a.use (WI, 50077),
+	  examples/use/lib_inner_read_1103a.use (RI, 50100),
+	  examples/use/lib_intprint_1103a.use (CI, 50112).
+	* UNICODE_ROADMAP.md: Mark Phase A complete (10/10 Permanent Library
+	  routines done).
+
+2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* fpu.c (fp_finish, fpu_exec NPuv): Round at bit A34 (half-LSB of
 	  A61..A35) per U-1519 2-133d p. 2-54 instead of A35, and leave the
 	  packed NPuv result in Q unconditionally per U-1519 2-159 p. 2-69.

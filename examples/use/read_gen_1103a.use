@@ -1,0 +1,351 @@
+# 1961 UNICODE Read Generator Subroutine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.3, pp. 1153-1160
+# Drum load address: EK 54617, size: DP 430 (octal)
+
+RE CS1211
+RE LS1465
+RE OP1047
+RE BR537
+RE LW1250
+RE KI1336
+RE VX1670
+RE BP564
+RE BQ632
+
+RE DL40102
+RE LL47246
+RE BK2242
+RE GL5360
+RE WW12
+
+RE RE2512
+RE IN2513
+RE FW2647
+RE GK2726
+RE RL3041
+RE ST3044
+RE FD3047
+RE TS3063
+RE FB3073
+RE CN3077
+
+RE OK3142
+RE ER3143
+RE FL3150
+
+IA RE
+0   MJ    0           30000       ; Exit
+CA RE1
+
+IA IN
+0   SP    BK3         17          ; Call word to 1st line of prelude, GLu
+1   TP    A           GL
+2   TP    A           FL          ; Call word to 1st line of Op File I item
+3   TP    CN          GL3         ; Clearing input and output lines of prelude
+4   TP    CN          GL4
+5   TP    BK1         GL5         ; Line number to prelude
+6   TV    CN3         FL          ; Number (3) to v of 1st line of Op File
+7   TP    CN40        FL2         ; Call word (50100) to 3rd line of Op File
+10  TV    CN31        ST          ; Initializing ST (load routine) to GL6
+11  TP    CN13        OK          ; Initializing OK to read 0 0 1000
+12  TV    CN32        FB          ; Sets up v of FB to FL3
+13  SP    BK4         0           ; Is there a "jump to" line number in the
+14  ZJ    GK110       IN15        ; sentence?
+15  SP    BK5         0           ; Is 3 > number of variables?
+16  TJ    CN3         FW
+17  AT    CN10        GL1         ; 31 + number variables = no. lines subject to mod.
+20  SP    BK5         1           ; Number of unmodifiable constants = twice
+21  TP    A           GL2         ; number of variables
+22  SA    GL1         0           ; Thrice no. of variables + 31 - 1 = no. of
+23  ST    CN1         FL1         ; lines of running program incl. temporaries
+24  SA    CN4         0           ; Thrice no. of variables + 31 + 6 = no. of
+25  TV    A           GL          ; lines prelude and routine
+26  AT    CN12        ER1         ; 767 + above gives addr of 1st temp of run. prog.
+27  SA    CN3         0           ; MJ 0 above+3 formed to make 1st line a
+30  TP    RE          ER          ; jump to 2nd line of next sentence
+31  TV    A           ER
+32  RJ    RL2         RL          ; Line to generated routine output
+33  SP    BK5         0           ; Getting constant call word for no.
+34  SS    CN1         0           ; variables minus one
+35  RJ    CS          CS1
+36  TP    CN33        ER          ; TP CW(Variables Index) First temp of Obj Prog
+37  TU    A           ER
+40  TV    ER1         ER
+41  RJ    RL2         RL          ; formed and sent to output
+42  TP    CN41        ER          ; TU 1023 1011 to output
+43  RJ    RL2         RL
+44  RA    ER          BP45        ; TU 1024 1005 to output
+45  ST    BQ16        ER
+46  RJ    RL2         RL
+47  RA    ER          CN15        ; TU 1025 1010 to output
+50  RJ    RL2         RL
+51  RP    10003       IN53        ; 00 30000 30000 to 3 temporaries
+52  TP    CN26        GK73
+53  RA    ER1         CN1         ; Puts in u and v of ER1 the address of 2nd
+54  SP    ER1         17          ; temporary of Object Program
+55  AT    ER1         ER1
+56  RJ    GK72        GK          ; Puts a succession of lines in output
+57  SP    BP45        0           ; Gets constant call word for 0 1 0
+60  RJ    CS          CS1
+61  TP    CN32        ER          ; RA 1005 CW(0 1 0) to output
+62  TU    CN27        ER
+63  TV    Q           ER
+64  RJ    RL2         RL
+65  RA    ER          CN16        ; RA 1010 CW(0 1 0) to output
+66  RJ    RL2         RL
+67  RA    ER          BP45        ; RA 1011 CW(0 1 0) to output
+70  RJ    RL2         RL
+71  TP    CN34        ER          ; IJ CW(Variables Index) 1005 to output
+72  SP    GL7         17
+73  TU    A           ER
+74  TV    GL11        ER
+75  RJ    RL2         RL
+76  TP    RE          ER          ; MJ 0 1000 to output
+77  TV    CN13        ER
+100 RJ    RL2         RL
+101 TP    CN1         ER1         ; 1 -> ER1
+102 SP    CN14        17          ; 0 1026 0 to output
+103 TP    A           ER
+104 RJ    RL2         RL
+105 SP    BK5         17          ; 0 (1026 + v) 0 to output
+106 AT    ER          ER
+107 RJ    RL2         RL
+110 IJ    ER1         IN105       ; 0 (1026 + 2v) 0 to output
+111 TU    CN31        IN122       ; Setup to get variables from string-out at BK6
+112 TV    CN33        FD3         ; Setup to store call words in output
+113 SP    CN33        0           ; Setup to store call words at above loc + v
+114 SA    BK5         0
+115 TV    A           IN123
+116 SA    BK5         0           ; Setup to store modulus indexes at 1st loc + 2v
+117 TV    A           IN125
+120 SP    BK5         0           ; Variables index (v - 1) formed in ER1
+121 ST    CN1         ER1
+122 TP    30000       ER          ; Get variable from string-out input
+123 TP    ER          30000       ; Store variable as fixed const. in output
+124 RJ    FD13        FD          ; Get Dim List CW, store in output & Op File,
+125 TP    A           30000       ; & get modulus - 1 and store in output
+126 RA    IN122       BP45        ; Modifying instr. to get next variable
+127 RA    IN123       CN1
+130 RA    IN125       CN1
+131 RA    FD3         CN1
+132 IJ    ER1         IN122       ; Index jump to get remaining variables
+133 MJ    0           FW44        ; Jump to termination of generation
+CA IN134
+
+IA FW
+0   TP    CN          GL2         ; Zeroize number of unmodifiable constants
+1   TU    CN31        FW25        ; Setup to scan string-out at BK6
+2   TP    RE          ER          ; MJ 0 ___ to temporary ER
+3   ST    CN1         ER2         ; Variables index set up in ER2
+4   ZJ    FW15        FW5         ; Is number of variables one?
+5   TP    CN6         GL1         ; 17 = number of lines subject to addr. mod.
+6   TV    CN27        GL          ; 25 = number of lines gen. rtne incl 10 & prel.
+7   TP    CN5         FL1         ; 15 = Op File count incl. temps
+10  TP    CN17        GK75        ; 0 1013 0 to temp as addr holding CW of var
+11  TP    CN23        ER1         ; 0 1014 1014 to temp as addr of temp in Obj Prog
+12  TV    CN34        FD3         ; Sets up FD routine to store CW in output
+13  TV    CN30        ER          ; MJ 0 1016 formed in ER
+14  MJ    0           FW24
+15  TP    CN11        GL1         ; 36 = no. of lines subject to addr. mod.
+16  TV    CN36        GL          ; 42 = no. of lines gen. rtne incl 10 & prel.
+17  TP    CN7         FL1         ; 27 = Op File count incl. temps
+20  TP    CN20        GK75        ; 0 1024 0 to temp as addr holding CW of var
+21  TP    CN24        ER1         ; 0 1026 1026 to temp as addr of temp in Obj Prog
+22  TV    CN35        FD3         ; Setup FD rtne to store CW in output
+23  TV    CN37        ER          ; MJ 0 1030 formed in ER
+24  RJ    RL2         RL          ; Line to output
+25  TP    30000       ER          ; Get constant CW for name of subscripted var
+26  TP    ER          A           ; and store name in constant pool
+27  RJ    CS          CS1
+30  TP    A           GK73        ; Store constant CW in temporary
+31  RJ    FD13        FD          ; Get Dim List CW, store in output & Op File
+32  RJ    CS          CS1         ; Get CW of modulus - 1 and store in temp
+33  TP    A           GK74
+34  RJ    GK72        GK          ; Put a succession of lines into output
+35  RA    GK75        BP45        ; Altering instructions to get a remaining var
+36  RA    FW25        BP45
+37  RA    FD3         CN1
+40  IJ    ER2         FW25        ; Jump back to get a remaining variable
+41  TP    RE          ER          ; MJ 0 1000 to output
+42  TV    CN13        ER
+43  RJ    RL2         RL
+44  SP    BK4         0           ; Is there a "jump to" line number?
+45  ZJ    FW46        FW50
+46  SP    ER3         0           ; Store CW of "jump to" line no. as cross ref.
+47  RJ    FB3         FB          ; in Op File
+50  SP    CN40        0           ; Call word referencing read routine in Library
+51  RJ    LS          LS1         ; put into Library List
+52  TP    CN42        OP1         ; Op File to storage and generated routine
+53  RJ    OP          OP2         ; to tape
+54  TP    VX153       Q           ; Indicator bit (0 2 0) put in WW (fixed loc 12)
+55  QS    VX153       WW          ; to show a "READ" is present
+56  MJ    0           RE
+CA FW57
+
+IA GK
+0   TP    CN33        ER          ; TP 30000 50100 or TP CW 50100
+1   TV    CN21        ER
+2   TU    GK73        ER
+3   RJ    RL2         RL
+4   TP    CN25        ER          ; 10 0 1 formed in ER
+5   TV    CN1         ER
+6   RJ    ST2         ST          ; Line to output without upping OK
+7   TP    CN21        ER          ; RJ 50100 50100 to output
+10  RJ    RL2         RL
+11  TP    CN25        ER          ; 10 0 2 to output
+12  TV    CN2         ER
+13  RJ    ST2         ST
+14  TP    RE          ER          ; MJ 0 0 to ER
+15  TP    BK4         A           ; Is there a "jump to" line no. in sentence?
+16  ZJ    GK76        GK17
+17  SP    OK          0           ; MJ 0 100X - 1 to output
+20  SS    CN1         0
+21  TV    A           ER
+22  RJ    RL2         RL
+23  MJ    0           GK32
+24  RJ    RL2         RL          ; MJ 0 CW(Line No.) to output
+25  TP    CN25        ER          ; 10 0 1 to output
+26  TV    CN1         ER
+27  RJ    ST2         ST
+30  RA    GL          CN1         ; Adding one to prelude counts
+31  RA    GL1         CN1
+32  TP    CN33        ER          ; TP 30000/CW(ModIdx) TempObjProg to output
+33  TU    GK74        ER
+34  TV    ER1         ER
+35  RJ    RL2         RL
+36  TP    CN35        ER          ; TV 30000/1013/1024 100X+2 to output
+37  TU    GK75        ER
+40  TV    OK          ER
+41  RA    ER          CN2
+42  RJ    RL2         RL
+43  TP    CN21        ER          ; RJ 50100 50100 to output
+44  RJ    RL2         RL
+45  TP    CN25        ER          ; 10 0 3 to output
+46  TV    CN3         ER
+47  RJ    ST2         ST
+50  TP    CN33        ER          ; TP Q 30000 to output
+51  TV    CN26        ER
+52  TU    CN30        ER
+53  RJ    RL2         RL
+54  SP    CN1         0           ; Putting 1 into constant pool and getting
+55  RJ    CS          CS1         ; its call word into Qv
+56  TP    CN32        ER          ; RA 100X-1 CW(1) to output
+57  SP    OK          0
+60  SS    CN1         17
+61  TU    A           ER
+62  TV    Q           ER
+63  RJ    RL2         RL
+64  TP    CN34        ER          ; IJ TempObjProg 100X-3 to output
+65  TU    ER1         ER
+66  SP    OK          0
+67  SS    CN3         0
+70  TV    A           ER
+71  RJ    RL2         RL
+72  MJ    0           30000       ; Subroutine exit
+73  0     30000       30000       ; Temporaries used in generation
+74  0     30000       30000
+75  0     30000       30000
+76  RJ    LW          LW1         ; Getting call word for line number
+77  TV    Q           ER          ; MJ 0 CW(Line No.) to ER
+100 TP    A           ER3         ; Storing call word of line no. in 2 temps
+101 TP    A           ER4
+102 TP    CN22        A           ; Is call word of sentence > 22777?
+103 TJ    BK3         GK105
+104 TP    GK107       Q           ; Put a word with U35 filled into Q (Pseudo-Op)
+105 TP    ER4         A           ; Call word of line no. to Au
+106 RJ    KI          KI1         ; Test if jump is legal
+107 MJ    0           GK24
+110 RA    CN35        CN2         ; Increase XS3 var loading addr by 2
+111 RP    20002       IN15        ; Increase initial loading addr of XS3 vars
+112 RA    CN33        CN1         ; to allow for added "10" line
+CA GK113
+
+# Generated Routine Loader Plus 100X Counter
+IA RL
+0   RJ    ST2         ST          ; Loads line into output
+1   RA    OK          CN1         ; Ups count of 100X
+2   MJ    0           30000
+CA RL3
+
+# Generated Routine Line Loader
+IA ST
+0   TP    ER          30000       ; Loads line into output
+1   RA    ST          CN1         ; Alters loading line for next line
+2   MJ    0           30000
+CA ST3
+
+# Control Subroutine to get CW of variable from Dim List
+IA FD
+0   TP    ER          A           ; Get call word of variable from Dim List
+1   TU    6           TS
+2   RJ    TS7         TS
+3   TP    A           30000       ; Put call word in output
+4   LA    A           17          ; Put call word in Op File I
+5   RJ    FB3         FB
+6   RA    TS6         BP45        ; Extract modulus from Dim List,
+7   TU    A           FD10        ; subtract one from it, and put into Av
+10  TP    30000       Q
+11  QT    CS35        A
+12  SS    BP45        71
+13  MJ    0           30000
+CA FD14
+
+# Get Call Word of a variable in Dimension List
+IA TS
+0   RP    0           BR1         ; If variable is not in list, Alarm 1
+1   EJ    DL          TS2
+2   SN    Q           17          ; Computing position of variable in list
+3   SA    TS          0           ; and getting call word of it into A
+4   SA    TS1         0
+5   TU    A           TS6
+6   TP    30000       A
+7   MJ    0           30000
+CA TS10
+
+# Load Op File I
+IA FB
+0   TP    A           30000       ; Storing line in Op File
+1   RA    FB          CN1         ; Increase storing order
+2   RA    FL          CN1         ; Up count of number of lines
+3   MJ    0           30000
+CA FB4
+
+# Constants and Dummy Commands
+IA CN
+0   0     0           0
+1   0     0           1
+2   0     0           2
+3   0     0           3
+4   0     0           7
+5   0     0           15
+6   0     0           17
+7   0     0           27
+10  0     0           31
+11  0     0           34
+12  0     0           767
+13  0     0           1000
+14  0     0           1026        ; Addr holding CW of 1st var (>2 vars)
+15  0     1           3
+16  0     3           0
+17  0     1013        0           ; Addr holding CW of var (1-var case)
+20  0     1024        0           ; Addr holding CW of 1st var (2-var case)
+21  RJ    50100       50100
+22  0     0           22777
+23  0     1014        1014        ; Addr of temp of Obj Prog (1-var case)
+24  0     1026        1026        ; Addr of temp of Obj Prog (2-var case)
+25  10    0           0
+26  0     30000       30000
+27  0     1005        25
+30  0     Q           1016
+31  0     BK6         GL6
+32  RA    DL          FL3
+33  TP    LL          GL37
+34  IJ    0           GL24
+35  TV    0           GL40
+36  0     0           42
+37  0     0           1030
+40  0     50100       0           ; Call word of Read permanent library routine
+41  TU    1023        1011
+42  0     GL          FL
+CA CN43
+END.

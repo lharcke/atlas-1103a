@@ -1,0 +1,954 @@
+=== SUMMARY FOR PX1790_unicodCmpTecV2_Apr61.pdf (633 pages) ===
+
+Page   3 [octal_lines= 0] [CARD, LOADER]
+    Header: VOLUME I                                                           Page | Table of Contents                           . . I-v | I.   INTRODU
+Page   5 [octal_lines= 0] [ROUTINE]
+    Header: ......... - ..... ".- | vnlllAA~ | ..II
+Page   6 [octal_lines= 0] [LOADER, ROUTINE, SUBROUTINE]
+    Header: TABLE OF CONTENTS (cont.)                                             VOLUME II | START String-Out | Flow Chart. • •                        
+Page   7 [octal_lines= 0] [ROUTINE]
+    Header: TABLE OF CONTENTS (cont.)                                              VOLUME II | Excess-Three to Flex Code Table • • •                    
+Page   9 [octal_lines= 0] [SUBROUTINE]
+    Header: List String-out Regions | (String-out Subroutine Regions also Required) | RE       LA4000
+Page  11 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: List String-Out Routine | IA   LA                        Begin List String-out | o    MJ   0        CT               Exit to string-out cont
+Page  12 [octal_lines= 0] [MJ, OCTAL, TP]
+    Header: Variable Phase (Fix & Fl. Pt. Var. Section) | IA   LC | CD     0
+Page  13 [octal_lines= 0] [MJ, TP]
+    Header: Subscripted Variable Section | IA   LD | ®   0    RJ   LO         LOI            77---- CW ~ Var. List S.O.
+Page  14 [octal_lines= 0] [EW, MJ, OCTAL, TP]
+    Header: IA    MD | 11   o    EJ    LX12       ZC14       Variable = "Tape"? Yes ===0 Alarm #15 | 1   RJ    RH         RU1        Legal variable sym.
+Page  15 [octal_lines= 0] [MJ, OCTAL, ROUTINE, TP]
+    Header: IA   NO | @    o    TP   SY13       Q          Superscript indicator --+ Q | 1
+Page  16 [octal_lines= 0] [MJ, TP]
+    Header: Variable Phase (Function Section) | IA   LE | 21   0    RJ   LO          LOl         66--- CW ~ Var. list string-out
+Page  17 [octal_lines= 0] [MJ, TP]
+    Header: Tape Designation Phase | IA   LF | o    RJ   SY         SYI        Get next symbol
+Page  18 [octal_lines= 0] [MJ, OCTAL, TP]
+    Header: Tape Designation Phase (cont.) | IA     NF | o    RP     20011         NF2
+Page  19 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Heading Phase (Edit Variable Names) | IA   LG | o    TP   LV17        A           .5 in "v" ' - + A
+Page  20 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Heading Phase (Column Heading Section) | IA   LH | o   TF   GN4          A          Get next chara cter ~ A
+Page  21 [octal_lines= 0] [MJ, TP]
+    Header: Heading Phase (Title Section) | IA   LI | o    TP   LV12      LY         Set level indo = zero
+Page  22 [octal_lines= 0] [MJ, TP]
+    Header: End List String-out | IA   LJ | o    TP   EW3        LY15            Add. of last entry in string-out ~
+Page  23 [octal_lines= 0] [EW, MJ, SUBROUTINE, TP]
+    Header: Adv. and Ck. Var. (Col. Hdg.) Count Subroutine | IA     LP | o    MJ     0           [3000 oJ
+Page  24 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Store XS3 Char. for Hdg. Edi t | IA     LQ                        Input:   XS3 char. in "v'''' of A | @)       0    MJ     0           [3000
+Page  25 [octal_lines= 0] [MJ, TP]
+    Header: Store XS3 Sym. for Heading Edit | II\   LR                        Input:   XS3 sym. in SY2,# char. in SY5 | 0    MJ    0             [30000]
+Page  26 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Edit Title Subroutine | IA    LS | o    MJ    0         [30000]
+Page  27 [octal_lines= 0] [TP]
+    Header: 44   RP   30024   LJ | 45   TP   LY20    LZ   Trans. 119        char.   title~hdg.   list. | 10
+Page  28 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Edit Variable (Col. Hdg.) Subroutine | IA   LT | o     MJ   o           [30000]     Exit
+Page  29 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Edit Var. (Col. Hdg.) Subroutine (cont.) | IA    LU | o    DV    LVI         A           #char/2; Quot ~ A
+Page  31 [octal_lines= 0] [ROUTINE]
+    Header: Relative Constants | IA   LW | o   o    LVl2      o             Add. fl. pt. indo
+Page  33 [octal_lines= 0] [MJ, TP]
+    Header: IA   ZA | Alarm     0     RJ   WA      WAl | ttl       1     TP   PB      UP3
+Page  34 [octal_lines= 0] [MJ, TP]
+    Header: IA   ZB | Alarm   0   RJ   WA     WAI       Print hdg. & set error bit | u8      1   TP   SY2    PG6       Pseudo OPe sym.~ printout
+Page  35 [octal_lines= 0] [MJ, TP]
+    Header: IA   ZC | Alarm    0    RJ   WA       WAl        Print hdg. and set error bit | #13      1    TP   LY16     PI3I       Subso Varo sym. ~ pri
+Page  36 [octal_lines= 0] [MJ, TP]
+    Header: IA   ZE | Alarm    0   RJ   WA     WAI        Print hdg. & set error bit | #18      1   TP   SY2    PL6        Latest subs. var.~ printout
+Page  37 [octal_lines= 0] [MJ, TP]
+    Header: IA   ZF | Alarm    0    RJ   WA          WAl     Print hdg. & set error bit | #19      1    TP   SY2         PM5     Lib. rtn. sym. ~ printo
+Page  38 [octal_lines= 0] [MJ, TP]
+    Header: IA   ZG | Alarm  0   RJ   WA     WAI | u23    1   TP   LY16   P027
+Page  39 [octal_lines= 0] [MJ, TP]
+    Header: IA    ZH | Alarm   0   'Dl | £~u   WA     WAl
+Page  40 [octal_lines= 0] [MJ, TP]
+    Header: IA   ZI | Alarm   0   RJ   WA     WAI | #36     1   TP   SY2    PW16
+Page  41 [octal_lines= 0] [MJ, TP]
+    Header: IA    ZJ | Warn-    0     RJ    WA      WA2         Print hdg.; do not set error bit | ing       1    TP    SAl6    HP3
+Page  42 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: IA   ZK | Warn-   0   RJ   WA     WA2 | ing    1    TP   SF     UP3
+Page  43 [octal_lines= 0] [MJ, TP]
+    Header: IA   ZL | Warn-  A | v    RJ    WA       WA2
+Page  76 [octal_lines= 0] [ROUTINE]
+    Header: PRINT STRING-OUT | Print string-out uses three lines of GN (Get Next Character Routine) with | the following understanding concerning their 
+Page  77 [octal_lines= 0] [ROUTINE, SUBROUTINE, USE]
+    Header: GN6 is given the proper number of this blockette. The exit to the Control Rou- | tine eventually puts future analysis in the Get Next Senten
+Page  78 [octal_lines= 0] [ROUTINE]
+    Header: Flow Chart for PRINT String-Out Routine        Page 1 of 2 | Replace with 77's all                Find last word in    ompute number | chara
+Page  79 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: Flow Chart for PRINT String-Qut Routine-Cont.    Page 2 of 2 | Flow Chart for Subroutine that looks for   b.. in Two Lines | Set up to exami
+Page  80 [octal_lines= 0] [SUBROUTINE]
+    Header: PRINT STRING-OUT REGIONS | RE VN3507 | RE WT3207
+Page  81 [octal_lines= 0] [MJ, TP]
+    Header: Print String-Out | IA   PS | o MJ     o         CT                  Exit
+Page  82 [octal_lines= 0] [MJ, TP]
+    Header: 2 RJ      WT      WT1           Getting output written on tape | 3    MJ   o       PS            Exit | 4    RJ   HT24    HT20          Gett
+Page  83 [octal_lines= 0] [MJ, TP]
+    Header: 15 MJ     o       TZ | 16 RJ     HT24    HT20         Getting a new block of data in | 17   MJ   o       TZ7
+Page  84 [octal_lines= 0] [USE]
+    Header: IA   BB | o 0      o       VI( | 1 0      o       VK24          Address of beginning lines of
+Page  86 [octal_lines= 0] [ROUTINE, SUBROUTINE, USE]
+    Header: IF STRING-OUT | There are two separate analyses in this routine - one of the first clause | started by IF subroutine and the second of one o
+Page  87 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: 1.234 e 34 | 20 | 3.4567235641 * 10
+Page  88 [octal_lines= 0] [ROUTINE]
+    Header: acceptable.    Thus, NOT NOT is not acceptable, but other double-up relation | symbols are interpreted as single symbols.        For example
+Page  89 [octal_lines= 0] [ROUTINE, USE]
+    Header: of how it works is the following:        Let X < -Y be contained in the first clause | and -Y < X in the second clause.     The routine inte
+Page  90 [octal_lines= 0] [OCTAL, ROUTINE, SUBROUTINE]
+    Header: If either X or Y is a fixed-point variable, the other must be a fixed- | point constant or fixed-point variable.      If either X or Y is a 
+Page  92 [octal_lines= 0] [ROUTINE, SUBROUTINE, USE]
+    Header: IF Control | IF subroutine is the control of analysis of the first clause of the IF | s,~ntence. It clears VN output lines (except for first
+Page  93 [octal_lines= 0] [OCTAL, SUBROUTINE, USE]
+    Header: If the number of characters is > 6, the number is converted to floating | point via proper subroutine.   Also, a floating-point constant ind
+Page  94 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: IH and IL--Floating-Point Variable Analysis | On entry to IH, two separate courses are taken, depending on whether the | sentence is within 
+Page  95 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: Assigned Call word | 630RR                     Subscripted variable | 630RR + 1                 Ium - 1st multiplier
+Page  96 [octal_lines= 0] [OCTAL, ROUTINE, SUBROUTINE]
+    Header: IJ--Jump Subroutine | Failure of the next symbol to be '~O" causes Ga without error reference. | A loop of symbol recognition similar to tha
+Page  97 [octal_lines= 0] [ROUTINE, SUBROUTINE, USE]
+    Header: IY--Number Analysis | This routine (the counterpart to IE) has similar checks on scientific | notation.  G or G follow a misuse of the latte
+Page  98 [octal_lines= 0] [ROUTINE, SUBROUTINE, USE]
+    Header: JF--Second Jump Subroutine | Let us call the X symbol the second or third time through X and the Y | 2
+Page  99 [octal_lines= 0] [ROUTINE]
+    Header: Prior to analysis of the third clause, this routine puts 00 00003 00000 | in VN34.   This indicator is later used to check if sufficient dat
+Page 102 [octal_lines= 0] [OCTAL, ROUTINE, USE]
+    Header: Scientific Notation Checking Routine | The purpose of this routine is to check the size of a number in scientific | notation form and then c
+Page 103 [octal_lines= 0] [ROUTINE]
+    Header: Superior To Lower-Case Translation of Figures | Input to this routine is one line of superscript figures packed starting | at the left with 
+Page 104 [octal_lines= 0] [ROUTINE]
+    Header: IF Control Routine | r-l-e-a-r~in-g--o-u-t-p-u-t--a-nd--' | Number of lines (34)
+Page 106 [octal_lines= 0] [ROUTINE]
+    Header: Constant Termination Loop | Get next                Is symbol an                                                    No | symbol             
+Page 107 [octal_lines= 0] [ROUTINE]
+    Header: IH and IL Floating-Point Variable Routines | Check if valid           Is sentence within    Is symbol in pseudo- | Set ups        floating-p
+Page 110 [octal_lines= 0] [SUBROUTINE]
+    Header: Combination List Symbol Search Subroutine | Obtain a call word for | No   variable and store in    Add file on variable
+Page 111 [octal_lines= 0] [SUBROUTINE]
+    Header: Subroutine to put call word of subscript multiplier (not for a pseudo-op sub variable) to | u of a storage line | Extract 3rd multiplier    
+Page 112 [octal_lines= 0] [OCTAL]
+    Header: f< | I-Handling subscript if a constant and checking if it is a fixed-point variable | Get next symbol            symbol                Is s
+Page 113 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: 3-Checking if fixed-point variable is in Combination List and, if not, | adding it in. Call word to location. | A       ,
+Page 114 [octal_lines= 0] [ROUTINE]
+    Header: Sentence _____ (IF) Scientific Notation Incorrectly Written | Print:                Print:                Print:              Referen ce | 6
+Page 115 [octal_lines= 0] [ROUTINE]
+    Header: Sentence ___ (IF) Oisallowable Character in Exponent _____ | Print-out: Oi sallow- | able character in ex-
+Page 116 [octal_lines= 0] [ROUTINE]
+    Header: Sentence _____ (IF) Open Absolute Sign Missing | Reference             Print:                Print: Open | error                 Sentence   
+Page 117 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: Sentence _~___ (IF) Incorrectly Wri tten •____ | Print-out of symbol | Subroutine to reference        Print-Out:                which caused
+Page 118 [octal_lines= 0] [ROUTINE]
+    Header: 11 Divider Routine | I-shot switch jump to             Error reference and | ~      On a second time          print-o'Jt: Sentence
+Page 119 [octal_lines= 0] [ROUTINE]
+    Header: X is f1. pt. var. | IJ Jump Routine | Transfer X and Y
+Page 120 [octal_lines= 0] [SUBROUTINE]
+    Header: Subroutine to change Y to floating point and store | Change Y to floating          Is negative value    No     Transfer output to | I--~
+Page 121 [octal_lines= 0] [OCTAL, SUBROUTINE]
+    Header: Subroutine to change X to octal and store | Is negative value   No   Transfer output to                   ] | Change X to octal             
+Page 122 [octal_lines= 0] [ROUTINE]
+    Header: IU - Initial Control for Second or Third Clause | Set-up storing of                Clearing region of                                       
+Page 123 [octal_lines= 0] [ER, ROUTINE, SUBROUTINE]
+    Header: IY Constant and Fixed-Point Vari.able Routine for Sec:ond or Third Clause | Was X a number in            Was Y a number in | scientific nota
+Page 124 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: JB Floating-Point Variable Routine for Second or Third Clause | JB tennina tion | Is variab Ie                    check loop sub-           
+Page 126 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: JF Jump Routine for Second or Third Clause | 76~----------------~ | Subroutine to check                                                 Yes 
+Page 129 [octal_lines= 0] [ROUTINE]
+    Header: Flow Chart for IQ - SCientific Notation Evaluation Routine | Clear temporary         Is floating-           Is exponent          "fs floatin
+Page 132 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: IF STRING-OUT REGIONS | RE   SC4417        Two auxiliary print-out routines | RE   IE4430        Constant routine
+Page 133 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, TP]
+    Header: IF String-Out (Tape 1) | Auxiliary Print-Out Routines | IA SC
+Page 134 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, TP]
+    Header: 41   TP   UF27    VNI07         Puts absolute sign indicator in proper | storage space | 42 MJ 0           IF12
+Page 135 [octal_lines= 0] [MJ, OCTAL, ROUTINE, TP]
+    Header: 50   EJ   UF4      IEl12       Is symbol a negative sign? | 51   EJ   UFS      IEl12       Is symbol a superior negative sign? | 52   TP   S
+Page 136 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 124    EJ   UF1S       IJ             If symbol is JUMP, go to IJ jump routine | 125    EJ   UF14       IK             ~.  exit | 126    RJ 
+Page 137 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Wi thin      13   RJ   IS      TSl             Is symbol in pseudo-op list? | Pseudo ...   14   MJ   o       1846            No | Op        
+Page 138 [octal_lines= 0] [MJ, TP]
+    Header: 57   IJ   VNl15    IH52 | 60   MJ   0        !E115 | Not within 61   TV   ILl 42   IL20
+Page 139 [octal_lines= 0] [MJ, OCTAL, TP]
+    Header: T"/\    TT | .L.t\   .Ll.. | RJ      SY      SYI               Getting next symbol
+Page 140 [octal_lines= 0] [EF, MJ, TP]
+    Header: Getting 136      TU   IL134     IL53                Is in List | call word . 37   RJ   IL55      IL53                Call word to location |
+Page 141 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 117   TP    UF44                       1st Multip1ier----+A | 120   QT    TA6        ~     } | 121   MJ    0          IL125
+Page 142 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: One         22    TP   VN66    A | ~ ~SymbOl tests | relation    23    EJ   UF10    II27
+Page 143 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 76   MJ   o        1n04          >       = | 77   TP   UF63    VN4            NOT = indicator "6" to output | 100   MJ   o        IF12
+Page 144 [octal_lines= 0] [MJ, TP]
+    Header: 25   TP   VN143   A | 1 in vn4    26   EJ   UF10    J132          <       ? | 1 coming    27   EJ   UF11    JI34          > ?
+Page 145 [octal_lines= 0] [MJ, TP]
+    Header: 104   MJ   0       JI | 1 in vn4   105   Tf   UF6     VN142           =     = ~ Correction of 2 count to 1 | 1 in vn6   106   TP   UF60    V
+Page 147 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: If String-Out (Tape 2) | Error Print-Out Routines | IA ID
+Page 148 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 60    RJ   WA        WA2 | 61    TP   1064      UP3        Sentence -- (If) "To" should follow | "Jump"
+Page 150 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 71   54   34655    15001          R I  S 0 N fl | 72   65   73472    55146          S y M B 0 L | 73   65   01244    72534          S ~ A M 
+Page 151 [octal_lines= 0] [MJ, OCTAL, ROUTINE, TP]
+    Header: Storage for i'IN   Ti | IA        10 | ..,..,
+Page 152 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 30    TP    IQ3     A | 31    ZJ    IQ32    IQ45          Is exponent zero? | 32    SJ    IQ33    IQ5l          Is exponent negative?
+Page 154 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: If String-Out (Tape 3) | Jump Routine | IA   IJ
+Page 155 [octal_lines= 0] [MJ, OCTAL, TP]
+    Header: ;i!:d- (~~ ~ VN121  IJ57 ~J72        } | Is Y floating-point constant? | ~~!~~ant ~~b61 :~TP VN41
+Page 156 [octal_lines= 0] [MJ, OCTAL, ROUTINE, TP]
+    Header: 137   RJ   IJ116   IJI07           Y to octal and storage | X is     140   TP   VN72 | fixed-   141   RJ   GW      GWI
+Page 157 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 20      TJ   IT      IT32 | 21      MJ   o       IFI | S    22      TP   ITI     A
+Page 158 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 5   RJ    SY      SYI        Get next symbol | 6   TP    SY2     A | 7   TP    SY2     VN152l     Store 1st two symbol words in temporary
+Page 159 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 30   MJ    0       IYIO | 31   RJ    SY      SYI        Get next symbol | 32   MJ    0       IYIO
+Page 160 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, TP, USE]
+    Header: TP | ~46} | 44        SYIO
+Page 161 [octal_lines= 0] [MJ, TP]
+    Header: 10    RJ     JI      JIl          Checks consistency of relation symbols | and assigns code figures | 11    TP     VN130   A
+Page 162 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: ~F66 } | Check of   57   TP    VN7 | 60   ZJ    JF6l                    Is line no. for 2nd test zero?
+Page 163 [octal_lines= 0] [MJ, TP]
+    Header: ...lAl | ..,. ...   TO    U1\T"lA    r\ | ""
+Page 164 [octal_lines= 0] [ROUTINE]
+    Header: VARY Translation Routine | The VARY translation routine builds from the input VARY sentence the | required lists of symbols for generating t
+Page 166 [octal_lines= 0] [ROUTINE]
+    Header: VLO    0   0   address counter   address counter | Previous entries in | the list, if any
+Page 167 [octal_lines= 0] [ROUTINE]
+    Header: A VARY F1le item consists of two words for each VARY sentence: | Sentence nwmber of last sentence | in range.
+Page 168 [octal_lines= 0] [USE]
+    Header: Error Print-Outs Used in VARY Translator | ZA   - - - is not a variable symbol. | ZB    Format error i.e. t   no parenthesis.
+Page 170 [octal_lines= 0] [ROUTINE]
+    Header: Ia Region I | Get next symbol | Illegal variable          Test for letter               Set op position
+Page 174 [octal_lines= 0] [ROUTINE]
+    Header: Get next symbol                                                                      Error     No absolute | RJ SY SYI                      
+Page 175 [octal_lines= 0] [OCTAL, TP]
+    Header: Fixed or floating point                                            JV | constant branch | ZZ2 to 2212
+Page 179 [octal_lines= 0] [OCTAL, ROUTINE, TP]
+    Header: Detection of *(asterisk) proceedings                        Exit | Exit | TN RS3 IQ3
+Page 180 [octal_lines= 0] [OCTAL, TP]
+    Header: Detection of "E" Procedings | Exit | t
+Page 183 [octal_lines= 0] [MJ, SUBROUTINE]
+    Header: Dr;'        T[;'L.,.t).,. | UL:.        .Ll'U It:;. I | RE          XV6730
+Page 184 [octal_lines= 0] [MJ, TP]
+    Header: Master Control for Vary Translator | IA   MC | o    MJ   o       CT
+Page 185 [octal_lines= 0] [MJ, TP]
+    Header: l | 60       RJ       rn2        rn J       Put line number in proper form | 61       TP       rn3        WL5        Line number ~ string-ou
+Page 186 [octal_lines= 0] [MJ, TP]
+    Header: 144   RJ     SS      S51 | 145   MJ     0       Me | 146   66     33546   77777       THRU
+Page 187 [octal_lines= 0] [MJ, TP]
+    Header: Process a          Region | IA      LV | 0   l'vlJ   0      30000
+Page 188 [octal_lines= 0] [MJ, TP]
+    Header: Search Variable List "VL" for Modifiers Previously Mentioned | IA   VV | 0     MJ   0       30000
+Page 189 [octal_lines= 0] [MJ, TP]
+    Header: Increment Region "b" | IA     BV | 0         MJ     0          30000             Exit
+Page 190 [octal_lines= 0] [MJ, TP]
+    Header: Variable Branch | IA   GV | o    MJ   o        30000
+Page 191 [octal_lines= 0] [MJ, TP, USE]
+    Header: 61    MJ   0        ZDl     Error print | 62          SY7             Test | ZAI }
+Page 192 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Constant Branch | TA    HV | 0   MJ    0       [30000]
+Page 193 [octal_lines= 0] [MJ, OCTAL, TP]
+    Header: Fixed or Floating Point Constant Branch | IA     JV | 0    MJ     0     30000
+Page 194 [octal_lines= 0] [MJ, TP]
+    Header: Exit for Constant Branch | IA      'II" | 0   MJ    0        30000
+Page 195 [octal_lines= 0] [MJ, TP]
+    Header: Build Variable List | IA   DV | 0    MJ   0       30000
+Page 196 [octal_lines= 0] [MJ, TP]
+    Header: Preface for Indicator Region | IA   PV | 0   MJ   0      30000
+Page 197 [octal_lines= 0] [MJ, TP]
+    Header: Build Indicator WX | IA   IV | 0    MJ   0        30000
+Page 198 [octal_lines= 0] [MJ, TP]
+    Header: Mover Region | IA    SV | 0    MJ    0       30000
+Page 199 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Presetter Region for Re-entry to LV | IA     VZ | 0    MJ     0     30000
+Page 200 [octal_lines= 0] [MJ, OCTAL, ROUTINE, SUBROUTINE, TP]
+    Header: Subroutine for Detection of "E" | 1A   TV | 0    MJ   0      EVI        Exit
+Page 201 [octal_lines= 0] [MJ, TP]
+    Header: Set Up Reference Table Used by VL, "WX", and Preface | IA    VT | 0   MJ    0          [30000]       Exit
+Page 202 [octal_lines= 0] [MJ, TP]
+    Header: Constant Pool | IA   PL | 0   0    0       0
+Page 203 [octal_lines= 0] [MJ, TP]
+    Header: IA   XU | 0       TP   XU6     TF | 1       TP   SY2     TFI           SY2
+Page 204 [octal_lines= 0] [MJ, TP]
+    Header: 1A   2B | 0   MJ   0       1D3 | 1   RJ   WA      WAI
+Page 205 [octal_lines= 0] [MJ, TP]
+    Header: 1A   ZE | 0   MJ   0       1D3 | 1   RJ   WA      WA1
+Page 206 [octal_lines= 0] [MJ, TP]
+    Header: 1A   ZG | 0   MJ   0       1D3 | 1   RJ   WA      WAI
+Page 207 [octal_lines= 0] [MJ, TP]
+    Header: IA     ZI | 0      MJ     0       MC | 1      RJ     WA      WAI
+Page 208 [octal_lines= 0] [MJ, TP]
+    Header: IA    ZK | 0       MJ    0       we | 1   RJ    WA     WAl
+Page 209 [octal_lines= 0] [MJ, TP]
+    Header: IA   ZM | 0      MJ   0               1D3 | 1     RJ   WA              WA1
+Page 210 [octal_lines= 0] [MJ, TP]
+    Header: Build VARY File | (Entered after processing sentence number of last statement in range) | IA   VP
+Page 211 [octal_lines= 0] [MJ, TP]
+    Header: IA   VQ | ®     0    RJ   WA      WAI | 1    TP   NV      UP3
+Page 213 [octal_lines= 0] [ROUTINE, TP]
+    Header: RESUME STRING-OUT | Get next symbo 1 RJ SY SYI | Yes
+Page 214 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: RESUME STRING-OUT | RE   RT44 00 | RE   NA4431
+Page 215 [octal_lines= 0] [MJ, TP]
+    Header: 10 30       01240   1171-0   E i::l A ~ ( V | 11 24       54734   30165    A R Y ) II S | 12 30       50663   05026    E N T E N C
+Page 217 [octal_lines= 0] [ROUTINE]
+    Header: JUMP STR lNG-OUT | Following JUMP in this instruction there should be the word TO.        If this | word does not appear in this sequence, t
+Page 218 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: Now a final reference is made to the "Get Next Symbol Routine.~   If the | next symbol is not a ~ • , the error routine is referenced, the s
+Page 219 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, TP]
+    Header: Jump String-Out | IA      5J | 0     MJ      0       CT           Exit
+Page 220 [octal_lines= 0] [MJ, TP]
+    Header: 5   TP   JK21    UP3 | 6 | 7
+Page 222 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: STOP STRING-OUT | RE   SV4400 | String-Out Subroutine regions are needed for assembly of
+Page 223 [octal_lines= 0] [ROUTINE]
+    Header: END OF TAPE STRING-OUT | The End of Tape string-out routine closes out the translation phase | (Pass I) of the Unicode compilation run. If t
+Page 225 [octal_lines= 0] [ROUTINE]
+    Header: Number of single | Were there errors              valued variables to   End of tape | in problem'? ~heck   .....N_o_~ fixed location        
+Page 226 [octal_lines= 0] [OCTAL]
+    Header: Flow Charts for Subroutines Supplied to End-of-Tape String-Out | Print-Out of FX13, Number of Excess Constant Referrals | Print-Out: Excess
+Page 227 [octal_lines= 0] [OCTAL]
+    Header: Octal to Decimal Print-Out for Numbers ~ 777778 and ~ 0 | No | Print-Out:
+Page 228 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Regions for End of Tape String-Out | (String-out Subroutine Regions Also Required) | RE   ZA77000
+Page 229 [octal_lines= 0] [MJ, TP, TW]
+    Header: IA      Tw | ®    0    TP      UZ2           A          # errors in problem -+ A | 1    ZJ      TV17          'lW2       Were there errors i
+Page 230 [octal_lines= 0] [MJ, OCTAL, ROUTINE, TP]
+    Header: Print-Out of FX13, Number of Excess Constant Referrals | IA   EA | o MJ       o       30000       Exit
+Page 231 [octal_lines= 0] [MJ, OCTAL, SUBROUTINE, TP]
+    Header: 10 fO      o      64          4 | 11 0       o      62          5, | Flex               o
+Page 233 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Exit String...;Out | RE    SW4400 | RE    SX4416
+Page 235 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: START STRING-OUT | RE   S04400 | String-Out Subroutine regions are needed for assembly of this tape
+Page 236 [octal_lines= 0] [ROUTINE, USE]
+    Header: EQUATION TRANSLATION ROUTINE | When an equation is encountered in a UNICODE Program the translation con- | trol transfers this routine from 
+Page 240 [octal_lines= 0] [ROUTINE]
+    Header: Error Texts for Equations | El.    Function symbol, ----, (sub program dummy) in fixed point equation. | E2.    Subscripted variable symbol,
+Page 241 [octal_lines= 0] [ROUTINE]
+    Header: E2l.   Floating point variable,          (function dummy) among subscripts of | E22.   Fixed point variable, ----, (function dummy) in float
+Page 242 [octal_lines= 0] [USE]
+    Header: E40.   Number of subscripts on ---- (by comma count) is not equal to number | obtained from dimension sentence. | E4l.   Open parenthesis am
+Page 243 [octal_lines= 0] [ROUTINE]
+    Header: SYMBOL PAm CHKCKER | Almost every pair of symbols is checked by this routine.     The bit in | the array on the following page corresponding
+Page 244 [octal_lines= 0] [OCTAL]
+    Header: Meaning of Region PD Used by Symbol Pair Checker (PC) | Right Symbol | "......
+Page 245 [octal_lines= 0] [MJ, ROUTINE, TP, USE]
+    Header: Get Call Word from Dummy Function List | This routine searches addresses WL4 - WL23 for the symbol in SY2. If | the symbol is found it is pu
+Page 246 [octal_lines= 0] [OCTAL]
+    Header: Equation Translation (P8IJe I) | Left | First Symbol
+Page 252 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: Equation Translation Routine | RE   FR04000          Setups | RE   CA04027
+Page 253 [octal_lines= 0] [SUBROUTINE]
+    Header: RE     MU05372 | RE     MV05404 | RE
+Page 256 [octal_lines= 0] [MJ, TP]
+    Header: Equation Translation - Setups and Subroutines | Region                       Name | FR                 Setups
+Page 257 [octal_lines= 0] [MJ, TP]
+    Header: Get CW from Dummy Function List | RJ TU TUl | MJ 0 Not in list
+Page 258 [octal_lines= 0] [MJ, TP]
+    Header: Lower ( Level on Left | IA   XL | 0    MJ   0      (30000)      Exit
+Page 259 [octal_lines= 0] [MJ, TP]
+    Header: Delete LIB, SS, FTN | Y RJ FV ];,lT1 | &,-   •   .L
+Page 260 [octal_lines= 0] [MJ, TP]
+    Header: Pair Checker PC | IA   PC | 0   MJ   0      (30000)        Exit
+Page 261 [octal_lines= 0] [MJ, TP]
+    Header: Conversion of Upper Case XS-3 Constant to Lower Case | IA     MI | 0    MJ     0       (30000)
+Page 262 [octal_lines= 0] [TP]
+    Header: 60    0    0     00075 | I | 61    0    0     00036
+Page 265 [octal_lines= 0] [TP]
+    Header: Constants (cont.) | IA CHO | 0       0 CH35     0          F1tpt. /
+Page 271 [octal_lines= 0] [EW, MJ, TP]
+    Header: Left-Before START-1st Symbol | TA   YB | 0       TP   VD       A      )
+Page 272 [octal_lines= 0] [EW, MJ, TP]
+    Header: End of Left Symbols | IA    YH | 0    RJ    SY      SYI
+Page 273 [octal_lines= 0] [MJ, TP]
+    Header: 66XXX | IA   YG | £\
+Page 274 [octal_lines= 0] [EW, MJ, TP]
+    Header: 77XXX ( | IA   YJ | 0    TP   VAl    VA5       Set Ss. mode
+Page 275 [octal_lines= 0] [EW, MJ, TP]
+    Header: No previous Equation | IA   YI | 0    RA   TA5    CAl        Set eq.
+Page 276 [octal_lines= 0] [MJ, TP]
+    Header: Not in CB List 1st Letter IJKLM | IA   YM | 0    TP   VBI                    64 XXX
+Page 277 [octal_lines= 0] [EW, MJ, TP]
+    Header: Left After Start 1st symbol | IA     YW | 0   RJ     TS              TSl}             Not in P. Op. list ~YP
+Page 278 [octal_lines= 0] [EW, MJ, TP]
+    Header: 63XXX ~ | IA   YRO | ~H }
+Page 279 [octal_lines= 0] [EW, MJ, TP]
+    Header: Not in Vary List | IA   YD | ~}
+Page 280 [octal_lines= 0] [MJ, TP]
+    Header: Left - Not 1st symbol | IA   YX | {~
+Page 281 [octal_lines= 0] [EW, MJ, TP]
+    Header: Left; not     1st sym. | ) | TJ\   ?J\
+Page 282 [octal_lines= 0] [EW, MJ, TP]
+    Header: Left         )-leaving 5s. mode | IA   ZB | 0    RJ   PC          PCl               Do PC
+Page 283 [octal_lines= 0] [ER, EW, MJ, TP]
+    Header: Left          ( | IA     yy | 0    TP     GA4        PC3                Set PC
+Page 284 [octal_lines= 0] [MJ, TP]
+    Header: Var.- Ftn. mode-. not Ss. mode | IA   ZFO | ~GO }
+Page 285 [octal_lines= 0] [MJ, TP]
+    Header: Ftn. mode-Var.   ( | IA   ZHO | 0    RA   VB3
+Page 286 [octal_lines= 0] [EW, MJ, TP]
+    Header: Left - Not 1st symbol | Not Ftn. mode | Var.
+Page 287 [octal_lines= 0] [EW, MJ, TP]
+    Header: 1st Letter IJKL\i | IA   ZI                                      I | Before START ~
+Page 288 [octal_lines= 0] [EW, MJ, OCTAL, TP]
+    Header: Level Checking Sub. | IA   DA | 0   MJ   0          (30000)       Exit
+Page 289 [octal_lines= 0] [MJ, TP]
+    Header: Check Vary List | ,./l   1"7"t7 | ~Jo\   1\..1
+Page 290 [octal_lines= 0] [MJ]
+    Header: Equation Translation | Right | Section D - Switch = r / * - + , ; constant
+Page 292 [octal_lines= 0] [MJ, TP]
+    Header: Equation Translation         Right | IA   ZM | {I   RJ    PC         PCl             Pair check
+Page 293 [octal_lines= 0] [EW, MJ, TP]
+    Header: Right    Absolute Value | , | open
+Page 294 [octal_lines= 0] [EW, MJ, TP]
+    Header: Absolute Value | I (Closed) | IA   ME
+Page 295 [octal_lines= 0] [MJ, TP]
+    Header: Right | / | IA   ~1AO
+Page 296 [octal_lines= 0] [MJ, TP]
+    Header: Right | (minus) | IA   Zy
+Page 297 [octal_lines= 0] [EW, MJ, TP]
+    Header: Right | + | IA     zxo
+Page 298 [octal_lines= 0] [MJ, TP]
+    Header: 1st Superscript Symbol | IA     Me | D2   0    RP     10010    MC2 'I        Clear variables
+Page 299 [octal_lines= 0] [MJ, TP]
+    Header: #Sym          ~     4 | IA   MJ                           Not superscript   ~ | 0    TP   CH17      A
+Page 300 [octal_lines= 0] [MJ, OCTAL, TP]
+    Header: Possible Special Case | IA   MMO | 0    TP   VA32         A             - ~MM4
+Page 301 [octal_lines= 0] [EW, MJ, TP]
+    Header: #   symbols in sequence = 3 | IA   MG | 0   TU   CH34         MG3            Set loop addresses
+Page 302 [octal_lines= 0] [MJ, TP]
+    Header: Superscript Symbol | IA   MKO | 0    TP   SYll       Q       "      Constant ~MTO
+Page 303 [octal_lines= 0] [EW, MJ, TP]
+    Header: Superscript          Up Constant | IA   MT | 0   TP   CA14    PC3             Set PC
+Page 304 [octal_lines= 0] [EW, MJ, TP]
+    Header: Constant   =3 | IA   MV | 0   TP   VC3    A
+Page 305 [octal_lines= 0] [MJ, TP]
+    Header: Right POW | IA   ZR | 0   TP   CH37      EW2 }              CW~       string
+Page 306 [octal_lines= 0] [MJ, TP]
+    Header: Leaving Lib. | L4.   FN | 0
+Page 307 [octal_lines= 0] [EW, MJ, TP]
+    Header: Interlocking ( and | IA   FP | 0   RJ   WA     WAl}
+Page 308 [octal_lines= 0] [MJ, TP]
+    Header: Right-Constant | IA   ZVO | 01   0    TP   CA6     PC3          Set PC
+Page 309 [octal_lines= 0] [ER, EW, MJ, TP]
+    Header: Right - Yare - Before | IA   ZT | C9   0
+Page 310 [octal_lines= 0] [EW, MJ, TP]
+    Header: Not SSe mode-in Ftn. list | IA   XF | 0        TU3          Q               xxOOO ~A
+Page 311 [octal_lines= 0] [EW, MJ, TP]
+    Header: Right-Before-Var. | Not in Ftn. list | IA     XE
+Page 312 [octal_lines= 0] [MJ, TP]
+    Header: 66xxx | IA   xv | o TP      CAI0   PC3 }
+Page 313 [octal_lines= 0] [MJ, TP]
+    Header: Var. | Before - In CB List | Floating Point Equation
+Page 314 [octal_lines= 0] [MJ, TP]
+    Header: Room for Lib. | IA   lllI | 0    TV   A
+Page 315 [octal_lines= 0] [EW, MJ, TP]
+    Header: 77xxx ~ | IA   Xl | 0   IP   CA7    PC3}            Pair check
+Page 316 [octal_lines= 0] [ER, MJ, TP]
+    Header: SSe mode - Right - In CB List | IA   XY | 0    TP   TA4     Q
+Page 317 [octal_lines= 0] [MJ, TP]
+    Header: 66xxx | IA   JIM | 0      TP   CAIO    PC3 }
+Page 318 [octal_lines= 0] [EW, MJ, TP]
+    Header: Variable Right - Before Not in Ftn. or CB Lists | IA   XQ | 0    RJ RH          RHI          Check symbol
+Page 319 [octal_lines= 0] [EW, MJ, TP]
+    Header: Not Ss. Mode | IA   HIl | 0   TP   CA6      PC3           Set PC
+Page 320 [octal_lines= 0] [EW, MJ, TP]
+    Header: Right-After-Var. In P.Op. List | IA   XD | 0    0
+Page 321 [octal_lines= 0] [MJ, TP]
+    Header: 63xxx | IA      HZ | TP      SYIO
+Page 322 [octal_lines= 0] [EF, MJ, TP]
+    Header: Fixed Equation | IA   HW | 0   TP   TS3
+Page 323 [octal_lines= 0] [MJ, TP]
+    Header: 63xxx | IA   NE | o    TP   SY10                   IJKLM~©
+Page 324 [octal_lines= 0] [EW, MJ, TP]
+    Header: Right, After, Yare Not in Pseudo Ope List | lA         HV | 0        RJ         TA        TAl]
+Page 325 [octal_lines= 0] [EW, MJ, TP]
+    Header: 64xxx | I4.   NJ | 0    RJ    WA
+Page 326 [octal_lines= 0] [MJ, TP]
+    Header: SSe Mode | IA   NH | TP
+Page 327 [octal_lines= 0] [MJ, TP]
+    Header: 65xxx | IA   NP | 0    RJ   WA
+Page 328 [octal_lines= 0] [MJ, TP]
+    Header: Fixed Equation | IA   NG | TP   TA4                             A
+Page 329 [octal_lines= 0] [MJ, TP]
+    Header: 66xxx | IA     NV | 0    TP     CA10   PC3 )
+Page 330 [octal_lines= 0] [EW, MJ, TP]
+    Header: Right, After, Not in P.Op. list | 4xxxx | IA   FU
+Page 331 [octal_lines= 0] [EW, MJ, TP]
+    Header: Not SS mode - IJKIM | TA | ..LJ'\   FK
+Page 332 [octal_lines= 0] [EW, MJ, TP]
+    Header: A· | IA   YV | ®   0
+Page 333 [octal_lines= 0] [EF, ER]
+    Header: Equation Translation | Error Prints | Region                          Error Numbers
+Page 334 [octal_lines= 0] [EF]
+    Header: Error Prints for Equation Translation | IA   EF | 0   40   EF1        15
+Page 344 [octal_lines= 0] [ER]
+    Header: IA   ER | E21    0   40   ERI     2.1 | 1   31   46512   46634         F    L 0      A T       I
+Page 361 [octal_lines= 0] [ROUTINE]
+    Header: Pseudo Operation Heading Translator | This routine provides the necessary input and output ref- | erences required by the sentences of the s
+Page 369 [octal_lines= 0] [SUBROUTINE]
+    Header: Regions for Pseudo Operation Heading Translator | RE    PU4400 | RE    PV4471
+Page 370 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Master Control Region for Pseudo-op Heading Translator. | IA    PU | o   MJ    0          PW
+Page 371 [octal_lines= 0] [MJ, TP]
+    Header: Master Control Region for Pseudo-op Heading Translator (continued) | 55    o    0          o | 56    o    0          7            Mask
+Page 372 [octal_lines= 0] [MJ, TP]
+    Header: Sub Region for Subscripted Variable | IA    PV | 0    MJ    0         PU42       Exit
+Page 373 [octal_lines= 0] [MJ, TP]
+    Header: Sub Region for Subscripted Variable                  (continued) | 61    TP   SY2        [DP] | 62    TP   PVl14      PV61       Insert XS-3
+Page 374 [octal_lines= 0] [MJ, TP]
+    Header: Sub Region for Filing Functions in DP | IA      PX | 0   MJ      0          PU42
+Page 375 [octal_lines= 0] [MJ, TP]
+    Header: Sub Region for FIXED PO !NT OPERAND | IA        PY | 0    MJ        0       PD42
+Page 376 [octal_lines= 0] [MJ, TP]
+    Header: Sub Region for FLOATING POINT OPERAND | IA     PZ | 0    MJ     0       PU42
+Page 377 [octal_lines= 0] [MJ, TP]
+    Header: IA   PE | 0   MJ   0       CT | @    1   TP   TA4     WL3            Pseudo Op CW ~ WL3
+Page 378 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Test Duplication of Symbol | IA    IlJ | 0    MJ    0       [30000]
+Page 379 [octal_lines= 0] [MJ, TP]
+    Header: Error Print-Outs | IA   ZA | 0    MJ   0       PU
+Page 380 [octal_lines= 0] [MJ, TP]
+    Header: IA   zc | 0   MJ   0       PU | 1   RJ   WA      WAI
+Page 381 [octal_lines= 0] [MJ, TP]
+    Header: IA   ZG | 0   MJ   0       Z01 | 1   RJ   WA      WA1
+Page 382 [octal_lines= 0] [MJ, TP]
+    Header: IA   ZI | 0   MJ   0       PU42 | 1   RJ   WA      WAI
+Page 383 [octal_lines= 0] [MJ, TP]
+    Header: IA   ZJ | 0   MJ   0       PU42 | 1   RJ   WA      WA1
+Page 384 [octal_lines= 0] [MJ, TP]
+    Header: IA   ZK | 0    MJ   0       Z01 | 1   RJ   WA      WAI
+Page 385 [octal_lines= 0] [MJ, TP]
+    Header: IA       ZM | 0    MJ       0       ZOl | 1    RJ       WA      WAI
+Page 386 [octal_lines= 0] [MJ, TP]
+    Header: IA   XN | 0   EJ   PU54     PU7 | 1   MJ   0        PU14    }         Test closing parenthesis
+Page 389 [octal_lines= 0] [LOADER, ROUTINE, SUBROUTINE]
+    Header: IV.    GENERATION PHASE | 1.   Generation Setup and Drum Loader | After the initial print-out:    Pass II.          Generation of Computer C
+Page 390 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: Generation Set-Up Routines - Flow Charts | Print-Out: Pass | II. Generation
+Page 391 [octal_lines= 0] [ROUTINE]
+    Header: Generation Set-Up Routines- Flow Charts | RQ Routine To Set Up Op Control Routines and Write Title Blocks For | Op File I and Generated Rout
+Page 392 [octal_lines= 0] [LOADER, SUBROUTINE]
+    Header: Generation Setup and Drum Loader Regions | RE   DA7230 | RE   RQ7256
+Page 393 [octal_lines= 0] [LOADER, MJ, ROUTINE, SUBROUTINE, TP]
+    Header: Generation Setup and Drum Loader | Print-Out: | Pass II. Gener- 1           IA     DA
+Page 394 [octal_lines= 0] [MJ, TP]
+    Header: 22 RA     ES5     GPlO   Count of blocks | Gen.Routines | Setup
+Page 395 [octal_lines= 0] [EF, ROUTINE, TP]
+    Header: Routine used to load Generators from Core to Drum (used only in assembling | initially the UNICODE generators; operated by console manipulat
+Page 399 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: 2.   Generation Subroutine Regions | RE     'T'l\TI)f\ | .I..!',," V        Temporary to indicate whether 5 or 7 servos (set In
+Page 400 [octal_lines= 0] [ROUTINE]
+    Header: l:~ | OV502        End of tape | OW34         Exit
+Page 401 [octal_lines= 0] [ROUTINE]
+    Header: Control Generation Routine | As with the Generation Set-Up Routine, the indicator TN is used to determine | on which Uniservo the string-out
+Page 402 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: If the End of Tape sentence is not recognized as suggested in the preceding | paragraph, the call word of the sentence is checked to see if 
+Page 403 [octal_lines= 0] [ROUTINE]
+    Header: Flow Chart for Control Generation Routine | Read in first                           Read in second | block string-out                       
+Page 404 [octal_lines= 0] [ROUTINE]
+    Header: Is sentence an End           Is sentence call       No   Transfer eq~ no. I | of Tape type?              word> 40000?                (listin
+Page 405 [octal_lines= 0] [ROUTINE]
+    Header: Flow Chart for Control Generation Routine (cont.) | Bring in Start gener- | ator to core from drum
+Page 406 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: CONTROL GENERATION ROUTINE | IA   CG | o TP     TN         A } Bringing in 1st block (for anyone sentence)
+Page 407 [octal_lines= 0] [EF, MJ, ROUTINE, TP]
+    Header: 53 RP      DY30000   CG41} | KB           . | Same wIth  Compute
+Page 408 [octal_lines= 0] [ROUTINE]
+    Header: 16   54   30242   77777   READ | 17   65   66515   27777   STOP | 20   27   34473   5065    DIMENS
+Page 409 [octal_lines= 0] [ROUTINE]
+    Header: COMPUTER ERROR ROUTINE | This routine is used when a compilation inconsistency occurs in the | Generation Phase or later.     It prints the 
+Page 410 [octal_lines= 0] [ROUTINE]
+    Header: COMPILER INCONSISTENCY OR COMPUTER ERROR ALARMS | Print-out   Entry                              Description | ALARM I     BR I            S
+Page 411 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Machine Error Print | IA   BR | 0    0    0       BRI ...
+Page 412 [octal_lines= 0] [TP]
+    Header: IA     BP | 0 0      0       30000   Set by entry "return jump~ lines and used | to compute alarm no.
+Page 414 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: WA Subroutine to Print-Out ....Sentence (Line Number) (Sentence Type)" | without Error Referencing | IA   WA
+Page 415 [octal_lines= 0] [ROUTINE, SUBROUTINE, USE]
+    Header: ROUTINE TO CONTROL TRANSFER OF OP FILE 1 ITEMS | AND GENERATED SUBROUTINES TO TAPE | To use Op Control Routine, a parameter word must be sen
+Page 416 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: temporary purposes.   In this respect it differs from region NP which is | reserved exclusively for Op File 1 item storage during generation
+Page 417 [octal_lines= 0] [ROUTINE]
+    Header: Flow Charts for Op Control Routines - Generation | Op Routine To Store Op Files and Write Buffer Loads on Tape | Add call word to RG        
+Page 418 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: Flow Charts For Op Control Routines - Generation - (Cont.) | XP Routine To Write Generated Routines on Tape | Is subroutine or bal-         
+Page 419 [octal_lines= 0] [ROUTINE]
+    Header: Flow Charts for Op Control Routines - Cont. | RG Routine to Insert Vary Call Word in Exit Line and in Op File I Item of Last Statement in a 
+Page 420 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, TP]
+    Header: OP CONTROL SUBROlJfINE | Routine to        IA   OP | Store Op     o MJ      o       30000 Exit
+Page 421 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, TP]
+    Header: 53 SP    ESll    17 } Sets up u of Op 56 to correct address | 54 TU    A       OP56 | 55 RP    30000   XP 1 Transfers last quantity of Op Fi
+Page 422 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 47   TP   GP5              Setting up u of XP55 such that remainder of | 50   SS   ES12    17 } | A          GN is filled with right number 
+Page 423 [octal_lines= 0] [SUBROUTINE]
+    Header: Op Control Subroutine-Sequential Uses | of Temporary Storage (ES) | o     Number of lines in NP, buffer region in which Op Files are accumul
+Page 424 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, TP]
+    Header: OP CONTROL SUBROUTINE - RG ROUTINE | To Insert Vary Call Word in Exit Line of Last Statement of | Range and in the Op File I Item
+Page 425 [octal_lines= 0] [MJ, TP]
+    Header: 53   RP   30000   RG55 } Move Op File I item up one location | 54   TP   30000   30000 | 55   TP   RG      RG7l   Set QJ indicator bit = 1
+Page 426 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: CONSTANT CALL WORD ROUTINE FOR GENERATION | At the start of string-out 00 20000 00000 is put in fixed address 10, | which is a counter regis
+Page 427 [octal_lines= 0] [ROUTINE]
+    Header: Flow Chart - CW Call Word Routine of Constants - Generation | Is constant in       Up count in 10                       Yes Add constant to 
+Page 428 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Call Word-Generation | IA   CW | o MJ     0       30000   Exit
+Page 429 [octal_lines= 0] [ROUTINE, USE]
+    Header: Routine D to Get Call Word of Referenced Line | Number from List IZ - Generation | To use this routine, the referenced line number is put in
+Page 430 [octal_lines= 0] [SUBROUTINE]
+    Header: Flow Chart - LW Generator Subroutine to Get Call Word of Referenced | Line Number From Referenced-Line-Number List IZ | Is referenced       
+Page 431 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Generation--LW Routine to Get Call Word of Referenced | Line No. from List IZ--Routine D | IA    LW
+Page 432 [octal_lines= 0] [ROUTINE]
+    Header: Line Number Check Routine C -- Generation | Instruction RJ HI HII activates this routine without input.     The routine | picks out the line
+Page 433 [octal_lines= 0] [ROUTINE]
+    Header: Flow Chart for Routine C Generation - HI Reference-List Line-Number Checking Routine | Extract word fol- | Is line number in        lowing l
+Page 434 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Reference-List Line-Number Checking Routine C-- Generation | IA   HI | o MJ     o       30000   Exit
+Page 435 [octal_lines= 0] [ROUTINE]
+    Header: KI Illegal Line Jump Check Routine -- Generation | After a call word has been obtained for a line number, it should be put | in A (the rest 
+Page 436 [octal_lines= 0] [ROUTINE]
+    Header: KI Illegal Line Jump Check Routine - Flow Chart | Line No. Call Word Input in A -Pseudo-Op Indicator in Q | u
+Page 437 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: KI Illegal Line Jump Check Routine--Generation | Line No. Call Word Input in Au | Pseudo-Op Indicator in Q
+Page 439 [octal_lines= 0] [ROUTINE]
+    Header: LS Library List Routine - Generation | The list LN built up on the drum starting at 50046 during Generation is a | list of call words of lib
+Page 440 [octal_lines= 0] [ROUTINE]
+    Header: Flow Chart for Generation I.S Library List Routine | Puts indicator into | Is 50200 > call word          1- shot
+Page 441 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Library List Routine--Generation | Input Call Word in Au | IA   LS
+Page 442 [octal_lines= 0] [ROUTINE]
+    Header: Routine for Conversion of Excess-Three to Flex Code | Three regions    VX (154 addresses), FC (100 8 addresses). and VE (6 ad- | 8
+Page 447 [octal_lines= 0] [SUBROUTINE]
+    Header: Excess Three To Flex Code Subroutine Flow Chart | Convert excess | three character of
+Page 448 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, TP]
+    Header: Excess-Three to Flex Code Subroutine | Must be set at zero | before usina subroutine
+Page 449 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 41    SJ   VX42       VX45      Test if character is lower case. Negative | means lower case | 42    LA   A          3       1 Left shift an
+Page 450 [octal_lines= 0] [MJ, TP]
+    Header: 117   RA   VX31    VE2    VX31 is increased to take next line of input | 120   MJ   0       VX27   Jump back to input-word index | 121   TP 
+Page 453 [octal_lines= 0] [SUBROUTINE]
+    Header: 3..   GENERATORS | The generators are described in the order in which they are loaded on | the drum. See Generation Subroutine Regions in th
+Page 454 [octal_lines= 0] [MJ]
+    Header: Start Generator Flow Chart | Generate prelude | & MJ 0 30000                 Generate Op File   Prelude & Op
+Page 455 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: START GENERATOR SUBROUTINE | RE    PT2512 | RE    PL5360
+Page 456 [octal_lines= 0] [MJ, ROUTINE]
+    Header: Jump Generation Routine | The string-out input to the Jump Generator consists of 6 lines. The first | four conform to the standard format: n
+Page 458 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, TP]
+    Header: Jump Generation | RE    JU2512 | Generation Subroutine regions are also needed to assemble
+Page 459 [octal_lines= 0] [MJ, ROUTINE, USE]
+    Header: If Generat ion | The "if" string-out output VN - VN33 t as described in the write-up for samet | becomes the input BK - BK33 of this routine
+Page 460 [octal_lines= 0] [ROUTINE, SUBROUTINE, TP, USE]
+    Header: 1 [X(O,O,O,O)] to give the final address of 1 [X(I,J,K,L~. This address is | transferred to A where it is used in a TU instruction to set up
+Page 461 [octal_lines= 0] [ROUTINE, SUBROUTINE, USE]
+    Header: 100x on ~if~ generation annotated coding, is used to compute jump addresses and | to calculate total lines at end of ~if~ generation. | Prin
+Page 462 [octal_lines= 0] [MJ, ROUTINE]
+    Header: Initial Lines of Output | GL | o   o     u       v      Call word of sentence to u of GL. v = lOOx -
+Page 463 [octal_lines= 0] [MJ, TP]
+    Header: IF GENERATION - SAMPLE CODING | *Example 1 | NOT in Pseudo-Op List
+Page 464 [octal_lines= 0] [MJ]
+    Header: 1032      40   MJ        o    v       v = Call word of line number of 2nd test.    X > Y. | 41   10        o        1 | 1033      42   MJ   
+Page 465 [octal_lines= 0] [MJ, TP]
+    Header: *Example 2 | In Pseudo Op List with a Pseudo Op subscripted variable of 3 subscripts for X | & 2 for Y
+Page 466 [octal_lines= 0] [MJ, TP]
+    Header: *Example 3 | < First test | > Second test
+Page 467 [octal_lines= 0] [OCTAL, SUBROUTINE, TP]
+    Header: IIJ 0 30000 to 1st | line of object | Flow Charts for If Generation
+Page 468 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Line Number Call Word Subroutine | Get ting call word           Call word to v of | of line number               temporary holding          
+Page 469 [octal_lines= 0] [SUBROUTINE, TP]
+    Header: Subroutine to Generate Coding for a Subscripted Variable | 4   Subscripts | number
+Page 470 [octal_lines= 0] [ROUTINE, SUBROUTINE, TP]
+    Header: Termination Subroutine | Sentence call        Two relative               Compute number of        Compute running | word to u of 1st     con
+Page 471 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: <                                        ;:. | ~lst test                           Is 1st                   60000 A         Is 2nd test    N
+Page 472 [octal_lines= 0] [SUBROUTINE, TP]
+    Header: < | TP 60000 A                     2nd test    No   EJ   60001 100x+4          TJ 60001 30000 | to output                       >?          
+Page 473 [octal_lines= 0] [SUBROUTINE]
+    Header: IF Generation Regions | RE   KB2512 | RE   KA2644
+Page 474 [octal_lines= 0] [MJ, TP]
+    Header: If Generation | KD - Unconditional jump with second test | KB - Start- Control
+Page 475 [octal_lines= 0] [MJ, TP]
+    Header: <2nd test   45 TP     KEl4     GLIOO   EJ 60001 30000 | 46 RJ     KH30     KH25    100X + 4 to v of above | 47 RJ     KH40     KH35    Line 
+Page 476 [octal_lines= 0] [MJ, TP]
+    Header: 127 TP    KA4     GLI06     3 to count of "10'" lines | 130 MJ    o       KK47      To termination loop | CA    KD131
+Page 477 [octal_lines= 0] [MJ, TP]
+    Header: 55 TP      KE4     GLlOO} TN 60000 60000 to output | 56 RJ      KH40    KH35 | Generation
+Page 478 [octal_lines= 0] [MJ, TP]
+    Header: Uncon-            IA   KF | "'I | ditional      0   RJ           SA
+Page 479 [octal_lines= 0] [MJ, TP]
+    Header: 2nd test> 64      TP    KEll    GLIOO        TJ 60001 30000 | 65      RJ    KH24    KH21         100X + 3 to v of above | 66      RJ    KH40
+Page 480 [octal_lines= 0] [MJ, TP]
+    Header: 4 MJ 2       KKII < ? | 5 MJ 3       KK23 = ?     Determination of type of 1st test | 6 MJ 4       KK27 > ?
+Page 481 [octal_lines= 0] [MJ, TP]
+    Header: 71 RA      GL      KA13         100X - 1000 + 6 to v of prelude 1st line | 72 TP      GLIOI   A        1 | 73 ST      GLI06   A        ~   1
+Page 482 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, TP]
+    Header: 43        TP   KE26    GLlOO       MA     30000 30000 to output line | 2 sub- 1 44        MJ   o       KC14 | scripts  45        TP   KE25  
+Page 483 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, TP, USE]
+    Header: Loads 0 p | File | for call
+Page 484 [octal_lines= 0] [MJ, TP]
+    Header: 16   TJ   60000   30000 | 17   10   0       1 | 20   MJ   0       1000
+Page 485 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: Print Generation Routine | It is assumed that everything following PRINT# in this instruction is to | be printed.     Thus, parentheses are 
+Page 486 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: After the instruction in BK, the buffer region, has been identified during | generation as PRINT, the control generation routine by instruct
+Page 487 [octal_lines= 0] [ROUTINE]
+    Header: Flow Chart of Print Generation Routine | Prepare and insert  C!>mpute storage ad ....   Prepare object pro- | Translate "excess             
+Page 488 [octal_lines= 0] [SUBROUTINE]
+    Header: Print Generation | Regions | RE   UR2512   Print generator
+Page 489 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, TP]
+    Header: Print Generation | T 1\    TTn | J.l-\   un
+Page 490 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: GL   0    55    0   30000   30000     u = Call word of print statement. v = # | lines prelude & routine | 1    56    0   0       30000     v
+Page 491 [octal_lines= 1] [MJ, ROUTINE, TP]
+    Header: Compute Generation Routine | This routine forms a code that sets up data in the proper location for | the equation coding, followed by a ret
+Page 492 [octal_lines= 0] [ROUTINE, TP]
+    Header: 3)    And for dummy functions ( call-word type 61) | TU     Call word + 1       a | TV     Call word + 1       a
+Page 493 [octal_lines= 0] [TP]
+    Header: 7)   For subscripted variables ( call-word types 76 or 77) | 8     00    Call word    Call word      relative constants | TP       8        
+Page 494 [octal_lines= 0] [MJ, ROUTINE]
+    Header: Flow Chart of Compute Generation Routine | LA7                     LA 11                  LA 13 | Clear spaces for Op        Set CW of sente
+Page 496 [octal_lines= 0] [MJ]
+    Header: Changed exit of zero string. word | LA 113                                     LA 134 | Generate TO CW+l a                    Set no. of lin
+Page 497 [octal_lines= 0] [MJ, TP]
+    Header: LAlOO | L.11.77                      LA74               I Thus single val. | N          /            ' \ No    Ivar. 64, 65, or 67.
+Page 498 [octal_lines= 0] [TP]
+    Header: LA53 | LA47                       L.A52 | Thus single valued
+Page 499 [octal_lines= 0] [TP]
+    Header: Subroutines | I     Generate and place               III Handle 77 CW cases with dif-    v    When zero stringout word, | o CW CW           
+Page 501 [octal_lines= 0] [MJ, TP]
+    Header: IA   LA | o MJ     o       30000       Exit | 1   RP   10014   LA3 }       Clear temporaries
+Page 502 [octal_lines= 0] [MJ, TP]
+    Header: @    55   RJ   LB14    LB2l        RJ to gener. and placing | 0 CW CW                   l | TP Addr.75---
+Page 503 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: III   RJ   LB143    LB134    RJ to take care of Op | File I | 112   MJ   o        L.A17    Jump to get reset string-
+Page 504 [octal_lines= 0] [MJ, TP]
+    Header: 167   SP    LC30    17        Come from LA123          Patch for generating | 170   TU    A       LC32                               RA addr
+Page 505 [octal_lines= 0] [MJ, TP]
+    Header: 51 | 52 RS | TV   A
+Page 506 [octal_lines= 0] [MJ, TP]
+    Header: 135   QT   LC36    A       J | 136   RP   20000   LB140 } Compare whether already in Op File 1 | 137   EJ   LF2     LB143
+Page 507 [octal_lines= 0] [MJ, TP]
+    Header: Constants | IA      LC | 0 0       0       0
+Page 508 [octal_lines= 0] [MJ]
+    Header: Exceeded Region Tests | IA   LJ | TJ
+Page 509 [octal_lines= 0] [MJ, TP]
+    Header: Alarm Entrance | IA   LK | 0    RJ   WA      WA2
+Page 511 [octal_lines= 0] [MJ]
+    Header: Temporaries                             Compute Generate | LD    0 | 1
+Page 512 [octal_lines= 0] [MJ, ROUTINE]
+    Header: Vary Generation Routine | The Vary generator uses the string-out and the Vary File as built during | the Translation Phase to prepare the re
+Page 513 [octal_lines= 0] [MJ]
+    Header: Clear prelude          MJ-O- __                                  MJ-0-OI003 | area - 6 words, | and Op File I                               
+Page 514 [octal_lines= 0] [MJ]
+    Header: Insert call         Insert call           Advance CT2 | ord of initial     word of vari-         to next vari | ~   GL           alue in u- 
+Page 516 [octal_lines= 0] [MJ]
+    Header: Is 'dummy·                                            TM- _____    -Q     Insert call word of | able fixed                                  
+Page 517 [octal_lines= 0] [ROUTINE, TP, TR]
+    Header: 0:) | I | 'V
+Page 518 [octal_lines= 0] [ROUTINE]
+    Header: Is test indicator | = 22? | (B variable, C-A = 0)
+Page 519 [octal_lines= 0] [MJ]
+    Header: Insert call | word of in-            ZJ-___ --__      Insert relative           Insert relative | crement in                              ad
+Page 520 [octal_lines= 0] [MJ]
+    Header: Insert relative                                                       Add five (5) | address of next                                        
+Page 521 [octal_lines= 0] [ROUTINE]
+    Header: Put in relative con-     Adjust Op File I item     Adjust prelude to ac- | stants and Flex codes    to account for gen-       count for gene
+Page 522 [octal_lines= 0] [TP]
+    Header: Insert call word | TP-____-A                        TM-___ ..:--A           of initial value | in u-portion of GL
+Page 525 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: RE       CWl2ll               Obtain CW for constant | RE       LSl465               Insert Library CW in List I | RE       OPlO47          
+Page 526 [octal_lines= 0] [MJ, TP]
+    Header: IA    VA | VA 0   TP    CN34    GL           M.l o - ~GL | 1   RJ    RS2     RS           Store
+Page 527 [octal_lines= 0] [MJ, TP]
+    Header: IA   VE | @   VE    0   RJ   LW      LWI           Obtain call word for Exit | 1   TU   A       CT            Save call word
+Page 528 [octal_lines= 0] [MJ, TP]
+    Header: IA   CE | RS2     RS             Store Exit line | ~CE r ~~        o
+Page 529 [octal_lines= 0] [MJ, TP]
+    Header: IA   FX      Fixed Variable (Build test for completion) | @   FX    0    TP   CN27   GL     TM -Q~GL | 1    TO   TE3    GL     TM CWo      Q
+Page 530 [octal_lines= 0] [MJ, TP]
+    Header: IA   VC      (Increment Variable Control) | @   VC   0    TP   BK4    CT         Set index to U of WITH words | 1    TP   CN23   CT2        
+Page 531 [octal_lines= 0] [MJ, TP]
+    Header: IA    FD     (Bu i Id fixed increment variable instr5. and Jump Back) | @   FD   0    TP    TE3     Q            Increment to Q | 1    QJ   
+Page 532 [octal_lines= 0] [MJ, TP]
+    Header: IA   VT | ®   VT 0 | 1
+Page 533 [octal_lines= 0] [MJ, TP]
+    Header: IA   OJ     Indicators: 10, 14, 20(part 1) | @ Indic.=   OJ 0           RJ   EM22   EM    Build and store test instI. for case 2 | 14       
+Page 534 [octal_lines= 0] [MJ, TP]
+    Header: IA   OL   (b variable, a and/or c variable Indicator = 30) | @ Indic.= 30DL 0     TP   TE3 Q | 1   QJ   OL4 OI2      }
+Page 535 [octal_lines= 0] [MJ, TP]
+    Header: IA     EM | 0 | 1
+Page 536 [octal_lines= 0] [MJ, TP]
+    Header: IA    VS | VS 0       TP    CN34    CT4     Set indicator when tests are generated | 1       RA    CT2     CN5     Advance to next indicator
+Page 537 [octal_lines= 0] [MJ, TP]
+    Header: IA   CV | r'U | vV
+Page 538 [octal_lines= 0] [MJ, TP]
+    Header: IA   CN | 0   0    0       0 | 1   0    0       1
+Page 539 [octal_lines= 0] [ROUTINE]
+    Header: 63     54   30656   74730   R E    S  U M E | 64     01   30723   46601   ~ E   X I T ~ | 65     47   67656   60154   M U   S T /\ R
+Page 540 [octal_lines= 0] [TP]
+    Header: TP WL3 A                            RESUME GENERATION | Send resume C/W to A                         Flow Chart | "27!t type               T
+Page 541 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: RESUME GENERATION | REGIONS | RE   NC2512
+Page 542 [octal_lines= 0] [MJ, TP]
+    Header: ll~~ | EJ   NC66    NC37         Test with CW in NC66 for equality | RA   NC32    NCl06        Increment VFm + 2 by 2
+Page 543 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 120      TP   NC56  A | 1 | n~A
+Page 545 [octal_lines= 0] [MJ]
+    Header: Generate standard prel-                         Prelude + generated | ~ | ude and MJ   0   30000          Generate       coding and Op File 
+Page 546 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, TP]
+    Header: EXIT GENERATOR | RE   PX2512 | RE   PL5360
+Page 548 [octal_lines= 0] [TR]
+    Header: Then multi- | valued data | NO     C (A )
+Page 550 [octal_lines= 0] [TP]
+    Header: Form C (MK) + ML,    Form                     Box 2 | Form 0 C(MK)+3500 | Send to Box 2        o C(UK)+36000                             "PT
+Page 553 [octal_lines= 0] [MJ, TP]
+    Header: Box 5 | Form                  TP TEMP 1 [?] | Form                                                                           (store 77 ___ C
+Page 555 [octal_lines= 0] [ROUTINE, TR]
+    Header: TYPE GENERATOR | REGIONS | RE   LSl465               Library List Routine
+Page 556 [octal_lines= 0] [MJ, ROUTINE, TP, TR]
+    Header: Type Generator | IA   TY | MJ   0       30000         Exit
+Page 557 [octal_lines= 0] [MJ, TP, TR]
+    Header: 24 TJ     CN23 TG30          < 77000? | 25 TP     TG134 TG126      No - i.e., 77--- type variable. | 26 RJ     FU4   FU         Insert in Op
+Page 558 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: IA     TGlOO | 100 SA     CNll    17             + 36000 = "u" of parameter | 101 AT     TM3   [ 30000]
+Page 559 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: 13   SA   MVI0      o | 14   SA   MVl1      o             ~Address       of 2nd line of box | 15   TU   A         MV16
+Page 560 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Sub-Processor | IA   PR | o SP     CN6      o             MJ 0 1000
+Page 561 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Subroutine to Extract Multipliers and Obtain Appropriate CW's | Til   lIJrV | J.A   lV1A
+Page 562 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Subgenerator t to Produce Coding Handling Parameters | IA   SG | o TP     A      Q            "un & ttv" ~Q for PT, IC, CV
+Page 563 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: IA     ST | 0 TV     GK           STI | 1 TP     A          [ 30000]        Store
+Page 564 [octal_lines= 0] [MJ, TP]
+    Header: 5 0      0       117 | 6 MJ     0       1000 | 7 0      0       777
+Page 566 [octal_lines= 0] [ER]
+    Header: OK ~14l0 | TK~   3 | MK-+O                     Prepare Op
+Page 568 [octal_lines= 0] [ROUTINE]
+    Header: #   columns                                   So 2-4 | = # vari-                                     vbles | ables in                       
+Page 570 [octal_lines= 0] [TP]
+    Header: Place current | line "# in const. | 0-   pool (to be used
+Page 573 [octal_lines= 0] [ER]
+    Header: Gen.                       Gen. | "SA f3 17"   where         "TO A a +1", where | N
+Page 574 [octal_lines= 0] [ER, TP]
+    Header: l~ER | Yes   Clear ER, as 1 - - - : : . 1 | (i.e. assume ~~ C/W ~     65000?                                                   LA   A   17
+Page 575 [octal_lines= 0] [MJ]
+    Header: f;\ | ~ | _(,~:n BI G(NG)" I--~ It~~n L(BF165)
+Page 576 [octal_lines= 0] [ROUTINE, USE]
+    Header: LIST GENERATOR | REGIONS | LS1465    Library List Routine
+Page 577 [octal_lines= 0] [ER, MJ, ROUTINE, TP]
+    Header: IA    LI | MJ     0       30000          Exit | CA     LII
+Page 578 [octal_lines= 0] [ER, MJ, TP]
+    Header: 26   MJ   0       PA32           Jump to extract v-field | 27   LQ   Q       25             Q "u" ~ Q n v" | 30   RA    PA24   CN15         
+Page 579 [octal_lines= 0] [ER, MJ, TP]
+    Header: Initialization t Pass 2 | IA   PB | o    SP   OK     o
+Page 580 [octal_lines= 0] [ER, TP]
+    Header: 14   TV   CN21    ER               ~"TP         CW( LN)     FLN | 15   SP   ER      0 | 16   RJ   RL2     RL
+Page 581 [octal_lines= 0] [ER, MJ, TP]
+    Header: 72    TU    A      PC73 | 73    SP   [30000] o       Subscript ~ v field | 74    SA   [30000] o       Multip1ier--;'u field
+Page 582 [octal_lines= 0] [ER, MJ, TP]
+    Header: IA    PC140 | 140   SP    CN16  o                Basic 10-line (10    3 0) | 141   SA    ER    o                Plus 0 or 1
+Page 583 [octal_lines= 0] [MJ, TP]
+    Header: 214      SP    BK4   0              Tape#CW~A | 215      TU    RW    PC216 | 216      RP   [0]    PC220
+Page 585 [octal_lines= 0] [LOADER, ROUTINE]
+    Header: Flow Charts oi Read Generator | Call word to 1st line        Increase 2 initial | of prelude & Ope File        loading addresses of
+Page 586 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE, TP]
+    Header: 31 + no. variables =       Twice number of vari-   Thrice no. of vars. | number of lines subject    ables = number of un-   +31 - 1 = no. of
+Page 587 [octal_lines= 0] [MJ, SUBROUTINE]
+    Header: RA 1005 { Call word of   IJ       Call word }IOO5     MJ    0        1000 | . (0 1 0) | Call word of             of vari-             o 1026
+Page 588 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Zeroize 3rd line of                                    17 = no. of lines sub- | prelude for no. of un-         IS number of     ~ .Les ject 
+Page 589 [octal_lines= 0] [MJ, ROUTINE, SUBROUTINE]
+    Header: FD subroutine to | Get constant call      get subscripted | MJ 0 1016 formed          RL routine to                                      var
+Page 590 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: A             GK Subroutine to Put Group of Lines in Output | TP   30000 50100         10    0       1 | lOR I            RJ 50100 50100
+Page 591 [octal_lines= 0] [ROUTINE, SUBROUTINE, USE]
+    Header: RL Routine to Load Temporary in Output | ST subroutine to               Up count of lines rel- | ~-~ load    line of generated              
+Page 592 [octal_lines= 0] [ER, ROUTINE, SUBROUTINE]
+    Header: FD Subroutine to Get Call Word of Variable, Store It in Output, Put it | in Op. File and Get Modulus Index in A | Set up TS dimension       
+Page 593 [octal_lines= 0] [SUBROUTINE]
+    Header: READ GENERATOR REGIONS | RE | RE
+Page 594 [octal_lines= 0] [ER, MJ, ROUTINE, TP]
+    Header: READ GENERATOR | IA   RE | MJ   0      30000            Exit
+Page 595 [octal_lines= 0] [ER, MJ, TP, TR]
+    Header: Setups | 51 | 52
+Page 596 [octal_lines= 0] [ER, MJ, ROUTINE, TP]
+    Header: 133     MJ   0       FW44   Jump to termination of generation | CA   IN134 | IA   FW
+Page 597 [octal_lines= 0] [ER, MJ, ROUTINE, TP]
+    Header: ~W50 } | Termi-   44   5P    BK4 | Is there a "jump to" line number?
+Page 598 [octal_lines= 0] [ER, LOADER, MJ, ROUTINE, SUBROUTINE, TP]
+    Header: 43 | 44 | TP
+Page 599 [octal_lines= 0] [ER, LOADER, MJ, ROUTINE, SUBROUTINE, TP]
+    Header: IA   ST | Generated 0   TP   ER        30000       Loads line into output | Routine   1   RA   ST        eNl         Alters loading line for
+Page 600 [octal_lines= 0] [ROUTINE, TP]
+    Header: 10    0    o       31 | 11    0    o       34 | 12    0    o       767
+Page 601 [octal_lines= 0] [EF, TP]
+    Header: Generate | Stop Generator Flow Charts | GL 0 27--- 11
+Page 603 [octal_lines= 0] [MJ, SUBROUTINE, TP]
+    Header: Stop Generator Flow Charts | ~~et up TU in Box 1                Set up TP in Box 1 | n +-n-l
+Page 604 [octal_lines= 0] [EF, MJ, TP]
+    Header: Stop Generator Flow Charts | TP - X+20 - 0                                                               ~     _____ 10 0 PR3 | No
+Page 605 [octal_lines= 0] [MJ, ROUTINE]
+    Header: Stop Generator Flow Charts | ®---i   RJ    GT2 GT   ~ MJ 0 30000 ~ 0 x+2 13 | Increment
+Page 606 [octal_lines= 0] [ROUTINE]
+    Header: STOP GENERATOR REGIONS | Generation | Subroutines   fE
+Page 607 [octal_lines= 0] [EF, ER, MJ, TP]
+    Header: STOP GENERATOR | IA    ST | ,...
+Page 608 [octal_lines= 0] [ER, MJ, TP]
+    Header: 51    SP   A         1         2n | 52    AT   ERI       ERI       Form inc. for prelude (3n or 20 + 3) | 53    SA   CN15      17        Add
+Page 609 [octal_lines= 0] [ER, MJ, TP]
+    Header: 132   TU    6        HT136   Set up RP | 133   IJ    ER       HT135   Count down on index | 134   MJ    0        HT155   Exit - no auto-read
+Page 610 [octal_lines= 0] [EF, ER, MJ, TP]
+    Header: IA   SG167 | PG    0   SP   RL4     17         Add. entr. ~ A "u" | 1   AT   CN43    ER         Add TP 20 0
+Page 611 [octal_lines= 0] [ER, MJ, TP]
+    Header: 55    AT   CN52    ER        Add TP 6 0 | 56    IJ   HT166   PG60      or less than 4? | 57    RS   ER      CN22      Yes - subtract 3 tlu"
+Page 612 [octal_lines= 0] [EF, MJ, TP]
+    Header: IA   SG311 | CNO   0    0       0 | 1   0    0       1
+Page 613 [octal_lines= 0] [MJ]
+    Header: 60    10   PR2     PR | 61    MJ   0       1000 | 62    0    1006    3
+Page 614 [octal_lines= 0] [ROUTINE]
+    Header: Flow Chart for Dimension Generator | o Call word           2        Preceding made-up Op | of variable                 File and the dummy li
+Page 615 [octal_lines= 0] [MJ, TP]
+    Header: DIMENSION GENERATOR | RE   CQ2512 | HE   C02547
+Page 616 [octal_lines= 0] [ROUTINE, SUBROUTINE]
+    Header: Pseudo-Operation Heading (Generation) - Flow Chart | Call word of second         Call word of pseudo-           Transfer gener- | line of ps
+Page 617 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: PSEUDO-OP HEADING-GENERATION | HE   BK2242 | RE   OPI047
+Page 618 [octal_lines= 0] [EW, READER, ROUTINE, SUBROUTINE]
+    Header: End of Tape--Generation | Control of the End of Tape Generator is in the last part of the Control | Generation subroutine. First the Op File
+Page 620 [octal_lines= 0] [ROUTINE]
+    Header: End of Tape - Generation - Flow Chart | A1 | Transfer "End of Tape"
+Page 621 [octal_lines= 0] [ROUTINE]
+    Header: CONS~A  and (10) to | buff~r  region. Block           Build excess-three | to tape 5. Constant                                     SYMBOL an
+Page 623 [octal_lines= 0] [SUBROUTINE]
+    Header: End of Tape--Generation | Regions | Generation Subroutine regions are also needed for assembly of this tape.
+Page 624 [octal_lines= 0] [EW, MJ, ROUTINE, TP]
+    Header: End of Tape -- Generation | (See Control Generation Routine (CG77-lll) for control portion of these | End-of-Tape Subroutines.)
+Page 625 [octal_lines= 0] [EW, MJ, ROUTINE, SUBROUTINE, TP]
+    Header: IA   TF | o 30     50270      15131        END60F | 1 01     30506      65473        ~ENTRY
+Page 626 [octal_lines= 0] [EW, MJ, ROUTINE, SUBROUTINE, TP]
+    Header: 22   DV     GP5      FSI         No. of whole blocks to be transferred ~FSI | List in   23   TP      A       FS2         Remainder ~ FS2 | C
+Page 627 [octal_lines= 0] [ER, EW, MJ, ROUTINE, SUBROUTINE, TP]
+    Header: 11     RJ   IW      IWI         Sends list to tape via subroutine | 12     TP   FS      FS3         Count of blocks to FS3 | 13     RA   FS5
+Page 628 [octal_lines= 0] [ER, EW, MJ, ROUTINE, SUBROUTINE, TP]
+    Header: End of Generation Print-Out Routine | IA     BE | 0 MJ     0          30000       Exit
+Page 629 [octal_lines= 0] [MJ, ROUTINE, TP]
+    Header: Routine to Build Excess-Three Symbol List | 1A   BX | o MJ      o         30000       Exit
+Page 630 [octal_lines= 0] [MJ, TP]
+    Header: 13   RA   803     B014       (A) ~ 0 = remainder - add 1 + label + end | 14   SP   803     41 | Constant 15   TP   A       14          ~ 143
+Page 631 [octal_lines= 0] [MJ, TP]
+    Header: 17   RA     807         B04         Add Dimension List | 20   SP     807         0 | 21   AT     14          14          Totals thru constan

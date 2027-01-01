@@ -151,14 +151,26 @@ for b in range(5):
 u1_blocks.append([0] * 120)
 write_tap("u1.tap", u1_blocks)
 
-# 2. Build Pass II System Tape (u1_pass2.tap)
+# 2. Build Pass II System Tape (u1_pass2.tap — all 18 generators, 50212..64731)
 p2_generators = [
-    ("start_gen_1103a.use", "2512", "50212"),
-    ("stop_gen_1103a.use",  "2512", "55247"),
-    ("eot_gen_1103a.use",   "2512", "55773"),
-    ("eq_gen1_1103a.use",   "2512", "56475"),
-    ("eq_gen2_1103a.use",   "2512", "57307"),
-    ("eq_gen3_1103a.use",   "2512", "62113"),
+    ("start_gen_1103a.use",     "2512", "50212"),
+    ("jump_gen_1103a.use",      "2512", "50242"),
+    ("if_gen_1103a.use",        "2512", "50275"),
+    ("print_gen_1103a.use",     "2512", "51260"),
+    ("compute_gen_1103a.use",   "2512", "51367"),
+    ("vary_gen_1103a.use",      "2512", "52140"),
+    ("resume_gen_1103a.use",    "2512", "53126"),
+    ("exit_gen_1103a.use",      "2512", "53322"),
+    ("type_gen_1103a.use",      "2512", "53356"),
+    ("list_gen_1103a.use",      "2512", "54136"),
+    ("read_gen_1103a.use",      "2512", "54617"),
+    ("stop_gen_1103a.use",      "2512", "55247"),
+    ("dim_gen_1103a.use",       "2512", "55674"),
+    ("pseudo_op_gen_1103a.use", "2512", "55747"),
+    ("eot_gen_1103a.use",       "2512", "55773"),
+    ("eq_gen1_1103a.use",       "2512", "56475"),
+    ("eq_gen2_1103a.use",       "2512", "57307"),
+    ("eq_gen3_1103a.use",       "2512", "62113"),
 ]
 for src, b_oct, d_oct in p2_generators:
     run(f"./stpaulasm examples/use/{src} -b {b_oct} --drum-load {d_oct} -d pass2_md -o p1_tmp.lst")

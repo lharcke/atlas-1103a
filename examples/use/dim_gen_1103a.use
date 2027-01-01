@@ -1,0 +1,58 @@
+# 1961 UNICODE Dimension Generator Subroutine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.3, p. 1175
+# Drum load address: EM 55674, size: DZ 53 (octal)
+
+RE CQ2512
+RE CO2547
+RE OP1047
+RE DL40102
+
+IA CQ
+0   MJ    0           30000       ; Exit
+1   TP    6           Q           ; Mask # of arrays to establish index
+2   QT    CO11        A
+3   TP    A           CO10        ; Set index
+4   IJ    CO10        CQ5
+5   SP    DL2         17          ; Call word -> Op File I
+6   TU    A           CO13
+7   SP    DL3         71          ; Modulus -> Op File I
+10  TV    A           CO14
+11  TP    CO12        OP1         ; Parameters to Op.
+12  RJ    OP          OP2
+13  IJ    CO10        CQ15
+14  MJ    0           CQ          ; Exit
+15  TP    DL3         Q           ; Mask # of subscripts
+16  QT    CO11        A
+17  TJ    CO2         CQ31        ; 2 > (A)? No - add 4 (it must be 0,1)
+20  TJ    CO4         CQ25        ; 4 > (A)?
+21  RA    CQ5         CO7         ; Add 6
+22  RA    CQ7         CO7
+23  RA    CQ15        CO7
+24  MJ    0           CQ5
+25  RA    CQ5         CO6         ; Add 5
+26  RA    CQ7         CO6
+27  RA    CQ15        CO6
+30  MJ    0           CQ5
+31  RA    CQ5         CO5         ; Add 4
+32  RA    CQ7         CO5
+33  RA    CQ15        CO5
+34  MJ    0           CQ5
+CA CQ35
+
+IA CO
+0   0     0           0           ; No. of subscripts
+1   0     0           1
+2   0     0           2
+3   0     0           3
+4   0     0           4
+5   0     4           0           ; Modifiers
+6   0     5           0
+7   0     6           0
+10  0     0           0           ; Index
+11  0     0           77777       ; Mask
+12  0     CO15        CO13        ; Parameters
+13  0     0           2           ; Op File I
+14  0     0           0
+15  0     30000       0
+CA CO16
+END.

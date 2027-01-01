@@ -1,0 +1,31 @@
+# 1961 UNICODE Pseudo-Op Heading Generator Subroutine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.3, p. 1177
+# Drum load address: EN 55747, size: DX 24 (octal)
+
+RE BK2242
+RE OP1047
+RE PS2512
+
+IA PS
+0   MJ    0           30000       ; Exit
+1   TV    BK4         PS21        ; Call word of second line of subprogram to v of output line
+2   LQ    BK3         17          ; Call word of Pseudo-Op heading to u of 1st line of Op File I
+3   TU    Q           PS10
+4   TU    Q           PS12        ; Same to u of 1st line of prelude
+5   TP    PS23        OP1         ; Transfer generated routine to tape and Op File to storage
+6   RJ    OP          OP2
+7   MJ    0           PS          ; Exit
+10  0     0           2           ; Op File I
+11  0     0           2
+12  0     0           11          ; Prelude of generated routine
+13  0     0           3
+14  0     0           0
+15  0     0           0
+16  0     0           0
+17  0     0           0
+20  MJ    0           30000       ; Generated routine plus "10" line
+21  MJ    0           0
+22  10    0           1
+23  0     PS12        PS10        ; Parameter word for transfer of generator to tape and Op File
+CA PS24
+END.

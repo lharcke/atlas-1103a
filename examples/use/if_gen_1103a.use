@@ -1,0 +1,562 @@
+# 1961 UNICODE If Generator Subroutine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.3, pp. 1033-1044
+# Drum load address: EB 50275, size: DK 763 (octal)
+
+RE KB2512
+RE KA2644
+RE KC2660
+RE KD2737
+RE KE3070
+RE KF3123
+RE KH3265
+RE KK3353
+RE SA3457
+RE KR3462
+
+# Generation Subroutine and Buffer Regions
+RE BK2242
+RE GL5360
+RE LW1250
+RE KI1336
+RE OP1047
+
+# Unconditional jump with second test
+IA KD
+0   TP    BK7         A           ; Is there a second test?
+1   ZJ    KD2         KF
+2   TP    BK4         A           ; Is first test an =?
+3   EJ    KA4         KD41
+4   EJ    KA5         KD75        ; Is first test > ?
+5   TP    KE10        GL100       ; TP 60000 A to output
+6   RJ    KH40        KH35
+7   TP    BK6         A           ; Is 2nd test an =?
+10  EJ    KA4         KD25
+11  TP    KE11        GL100       ; TJ 60001 30000
+12  RJ    KH24        KH21        ; To put proper jump (+3) in v of above
+13  RJ    KH40        KH35        ; Line to output
+14  RA    GL102       KA          ; Adding 1 to jump storage line in GL102
+15  TP    KE14        GL100       ; EJ 60001 30000
+16  TV    GL102       GL100       ; Jump (100X + 4) to v of above
+17  RJ    KH40        KH35        ; Line to output
+20  RJ    KH3         KH          ; Line no. of 2nd test to output plus "10" line
+21  RJ    KH7         KH4         ; 1st test line no. + "10" line to output
+22  RJ    KH13        KH10        ; Unconditional jump line number + 10 line to output
+23  TP    KA4         GL106       ; 3 to GL106 as count of number of 10 lines
+24  MJ    0           KK47        ; Jump to termination loop
+25  TP    KE11        GL100       ; TJ 60001 30000
+26  RJ    KH30        KH25        ; 100X + 4 to v of above instruction
+27  RJ    KH40        KH35        ; Line to output
+30  RS    GL102       KA          ; 100X + 3 now in GL102
+31  TP    KE14        GL100       ; EJ 60001 30000
+32  TV    GL102       GL100       ; 100X + 3 to v of above
+33  RJ    KH40        KH35        ; Line to output
+34  RJ    KH13        KH10        ; MJ 0 v followed by 10 line to output (uncond.)
+35  RJ    KH3         KH          ; MJ 0 v followed by 10 0 1 (2nd test)
+36  RJ    KH7         KH4         ; MJ 0 v (first test) with 10 0 1 to output
+37  TP    KA4         GL106       ; Number of 10 lines (3) to storage
+40  MJ    0           KK47        ; Jump to termination loop
+41  TP    KE10        GL100       ; TP 60000 A to output
+42  RJ    KH40        KH35
+43  TP    BK6         A           ; Is 2nd test >
+44  EJ    KA5         KD61
+45  TP    KE14        GL100       ; EJ 60001 30000
+46  RJ    KH30        KH25        ; 100X + 4 to v of above
+47  RJ    KH40        KH35        ; Line to output
+50  RS    GL102       KA          ; 100X + 4 - 1
+51  TP    KE11        GL100       ; TJ 60001 30000
+52  MJ    0           KD32
+53  TP    KE32        GL100       ; TU A 30000
+54  TU    A           GL100       ; Puts 61--- CW into u of above
+55  RJ    KR4         KR1         ; TU 61--- NI to output
+56  MJ    0           30000
+57  0     0           0
+60  0     0           0
+61  TP    KE14        GL100       ; EJ 60001 30000
+62  RJ    KH24        KH21        ; 100X + 3 to v of above instruction
+63  RJ    KH40        KH35        ; Line to output
+64  RA    GL102       KA          ; 100X + 3 + 1
+65  TP    KE11        GL100       ; TJ 60001 30000
+66  TV    GL102       GL100       ; 100X + 4 to v of above
+67  RJ    KH40        KH35        ; Line to output
+70  RJ    KH3         KH          ; 2nd test
+71  RJ    KH7         KH4         ; 1st test
+72  RJ    KH13        KH10        ; Unconditional test
+73  TP    KA4         GL106       ; 3 to count of ten lines
+74  MJ    0           KK47        ; To termination loop
+75  TP    KE15        GL100       ; TP 60001 A to output
+76  RJ    KH40        KH35
+77  TP    BK6         A           ; Is 2nd test =?
+100 EJ    KA4         KD115
+101 TP    KE16        GL100       ; TJ 60000 30000
+102 RJ    KH24        KH21        ; 100X + 3 to v of above
+103 RJ    KH40        KH35        ; Line to output
+104 RA    GL102       KA          ; 100X + 3 + 1
+105 TP    KE24        GL100       ; EJ 60000 30000
+106 TV    GL102       GL100       ; 100X + 4 to v of above
+107 RJ    KH40        KH35        ; Line to output
+110 RJ    KH3         KH          ; 2nd test
+111 RJ    KH7         KH4         ; 1st test
+112 RJ    KH13        KH10        ; Unconditional test
+113 TP    KA4         GL106       ; 3 to count of "10" lines
+114 MJ    0           KK47        ; To termination loop
+115 TP    KE16        GL100       ; TJ 60000 30000
+116 RJ    KH30        KH25        ; 100X + 4 to v of above
+117 RJ    KH40        KH35        ; Line to output
+120 RS    GL102       KA          ; 100X + 4 - 1
+121 TP    KE24        GL100       ; EJ 60000 30000
+122 TV    GL102       GL100       ; 100X + 3 to v of above
+123 RJ    KH40        KH35        ; Line to output
+124 RJ    KH13        KH10        ; Unconditional test
+125 RJ    KH3         KH          ; 2nd test
+126 RJ    KH7         KH4         ; 1st test
+127 TP    KA4         GL106       ; 3 to count of "10" lines
+130 MJ    0           KK47        ; To termination loop
+CA KD131
+
+# Start-Control
+IA KB
+0   MJ    0           30000       ; Exit
+1   TV    KK101       KH35        ; GL6 to v of KH35
+2   TV    KK102       KH41        ; KH6 to v of KH41
+3   TP    KA1         GL103       ; Clearing GL103 (counter of rel. constants)
+4   TP    KE12        GL2         ; 0 20000 0 to output
+5   TP    KA1         GL3         ; Clear GL3, GL4
+6   TP    KA1         GL4
+7   TP    BK1         GL5         ; Line no. to GL5
+10  TP    KA2         GL101       ; 0 0 1000 to GL101
+11  TP    KE          GL100       ; MJ 0 30000 to GL6, first line of Object Program
+12  RJ    KH40        KH35
+13  TP    BK11        A           ; If BK11 isn't zero, X is a subscripted variable
+14  ZJ    KB15        KR5
+15  SP    BK14        17          ; If 77000 > call word, it is a pseudo-op sub.
+16  TJ    KA10        KB37        ; variable
+17  RJ    KH16        KH14        ; Puts call word of sub. var. in Op File & ups count
+20  TU    KA11        KE31        ; 10000 to u of SA 30000 17
+21  TP    BK14        GL104       ; Storing call word of variable given 10000 CW
+22  RA    GL103       KA          ; Count of relative const. used increased by 1
+23  TP    KA7         Q           ; 0 77777 0 mask to Q
+24  QT    BK11        A           ; Call word of modulus to Au
+25  TU    A           KE27        ; Modulus call word to u of TJ 30000 30000
+26  TU    A           KE30        ; and DV 30000 Q
+27  RP    30004       KB31        ; Subscript data to GL107-12
+30  TP    BK15        GL107
+31  TP    KA6         Q           ; Mask of 0 0 77777 to Q
+32  QT    BK11        A           ; Number of subscripts to A
+33  RJ    KC          KC1         ; Generation of coding for subscripted variable
+34  TP    KE1         GL100       ; TP 30000 60000 to GL100 and output
+35  RJ    KH40        KH35
+36  MJ    0           KB47
+37  TU    A           KE31        ; Call word to u of SA 30000 17 for pseudo op
+40  MJ    0           KB23
+41  TP    KE1         GL100       ; TP 30000 60000 to GL100
+42  SP    BK14        17          ; Call word to u of above
+43  TU    A           GL100
+44  RJ    KH40        KH35        ; Line to generated coding output
+45  TP    BK31        Q           ; Is X a constant?
+46  QJ    KB57        KB47
+47  TP    BK13        Q           ; Is absolute value desired?
+50  QJ    KB51        KB53
+51  TP    KE3         GL100       ; TM 60000 60000 to output
+52  RJ    KH40        KH35
+53  TP    BK12        Q           ; Is negative value desired?
+54  QJ    KB55        KB57
+55  TP    KE4         GL100       ; TN 60000 60000 to output
+56  RJ    KH40        KH35
+57  TP    BK21        A           ; Is Y a subscripted variable?
+60  ZJ    KB61        KR10
+61  SP    BK24        17          ; If 77000 > call word, it is a pseudo op sub.
+62  TJ    KA10        KB110       ; variable
+63  RJ    KH16        KH14        ; Puts call word of sub. var. in Op File & ups count
+64  TP    GL103       A           ; Have any relative constants of 10000 type
+65  ZJ    KB66        KB71        ; been used?
+66  TU    KA12        KE31        ; 10001 to u of SA 30000 17
+67  TP    BK24        GL105       ; Storing call word of variable given 10001 CW
+70  MJ    0           KB73
+71  TU    KA11        KE31        ; 10000 to u of SA 30000 17
+72  TP    BK24        GL104       ; Storing call word of variable given 10000 CW
+73  RA    GL103       KA          ; Count of relative constants increased
+74  TP    KA7         Q           ; 0 77777 0 to Q
+75  QT    BK21        A           ; Modulus call word to Au
+76  TU    A           KE27        ; Modulus call word to u of TJ 30000 30000
+77  TU    A           KE30        ; and DV 30000 Q
+100 RP    30004       KB102       ; Subscript data of Y to temporary storage
+101 TP    BK25        GL107
+102 TP    KA6         Q           ; 0 0 77777 to Q
+103 QT    BK21        A           ; Number of subscripts to A
+104 RJ    KC          KC1         ; Gen. of coding for subscripted variable
+105 TP    KE2         GL100       ; TP 30000 60001 to output
+106 RJ    KH40        KH35
+107 MJ    0           KB120
+110 TU    A           KE31        ; Call word to u of SA 30000 17 for pseudo op
+111 MJ    0           KB74
+112 TP    KE2         GL100       ; TP 30000 60001 to output line
+113 SP    BK24        17          ; Call word to u of above line
+114 TU    A           GL100
+115 RJ    KH40        KH35        ; Line to output
+116 TP    BK32        Q           ; Is Y a constant?
+117 QJ    KB130       KB120
+120 TP    BK23        Q           ; Is absolute value desired?
+121 QJ    KB122       KB124
+122 TP    KE5         GL100       ; TM 60001 60001 to output
+123 RJ    KH40        KH35
+124 TP    BK22        Q           ; Is negative value desired?
+125 QJ    KB126       KB130
+126 TP    KE6         GL100       ; TN 60001 60001 to output
+127 RJ    KH40        KH35
+130 TP    BK10        A           ; Is there an unconditional jump?
+131 ZJ    KD          KF53
+CA KB132
+
+# Unconditional Jump and no 2nd Test
+IA KF
+0   RJ    SA2         SA          ; Puts MJ Z 0 in A where Z is code number
+1   TP    KE7         A           ; for relation test
+2   RP    30005       KF47        ; >= ?
+3   TJ    KF4         KF4
+4   MJ    2           KF11        ; < ?
+5   MJ    3           KF22        ; = ?
+6   MJ    4           KF26        ; > ?
+7   MJ    5           KF32        ; <= ?
+10  MJ    6           KF43        ; NOT = ?
+11  TP    KE10        GL100       ; TP 60000 A to output
+12  RJ    KH40        KH35
+13  TP    KE11        GL100       ; TJ 60001 30000
+14  RJ    KH34        KH31        ; 100X + 2 to v of above
+15  RJ    KH40        KH35        ; Line to output
+16  RJ    KH13        KH10        ; Unconditional test
+17  RJ    KH7         KH4         ; 1st test
+20  TP    KA3         GL106       ; 2 to count of "10" lines
+21  MJ    0           KK47        ; To termination loop
+22  TP    KE10        GL100       ; TP 60000 A to output
+23  RJ    KH40        KH35
+24  TP    KE14        GL100       ; EJ 60001 30000
+25  MJ    0           KF14
+26  TP    KE15        GL100       ; TP 60001 A to output
+27  RJ    KH40        KH35
+30  TP    KE16        GL100       ; TJ 60000 30000
+31  MJ    0           KF14
+32  TP    KE15        GL100       ; TP 60001 A to output
+33  RJ    KH40        KH35
+34  TP    KE16        GL100       ; TJ 60000 30000
+35  RJ    KH34        KH31        ; 100X + 2 to v of above
+36  RJ    KH40        KH35        ; Line to output
+37  RJ    KH          KH4         ; 1st test
+40  RJ    KH13        KH10        ; Unconditional jump
+41  TP    KA3         GL106       ; 2 to count of "10" lines
+42  MJ    0           KK47        ; To termination loop
+43  TP    KE10        GL100       ; TP 60000 A to output
+44  RJ    KH40        KH35
+45  TP    KE14        GL100       ; EJ 60001 30000
+46  MJ    0           KF35
+47  TP    KE10        GL100       ; TP 60000 A to output
+50  RJ    KH40        KH35
+51  TP    KE11        GL100       ; TJ 60001 30000
+52  MJ    0           KF35
+# No unconditional jump and a second test
+53  TP    BK7         A           ; Is there a second test?
+54  ZJ    KF55        KK
+55  TP    BK4         A           ; Is 1st test =?
+56  EJ    KA4         KF106
+57  EJ    KA5         KF124       ; Is 1st test >?
+60  TP    KE10        GL100       ; TP 60000 A to output
+61  RJ    KH40        KH35
+62  TP    BK6         A           ; Is 2nd test =?
+63  EJ    KA4         KF75
+64  TP    KE11        GL100       ; TJ 60001 30000
+65  RJ    KH24        KH21        ; 100X + 3 to v of above
+66  RJ    KH40        KH35        ; Line to output
+67  TP    KE21        GL100       ; EJ 60001 1000 to output
+70  RJ    KH40        KH35
+71  RJ    KH3         KH          ; 2nd test setup
+72  RJ    KH7         KH4         ; 1st test setup
+73  TP    KA3         GL106       ; 2 to count of "ten" lines
+74  MJ    0           KK47        ; To termination
+75  TP    KE11        GL100       ; TJ 60001 30000
+76  RJ    KH30        KH25        ; 100X + 4 to v of above
+77  RJ    KH40        KH35        ; Line to output
+100 TP    KE14        GL100       ; EJ 60001 30000
+101 RS    GL102       KA          ; 100X + 4 - 1
+102 TV    GL102       GL100       ; 100X + 3 to v of above
+103 RJ    KH40        KH35        ; Line to output
+104 TP    KE20        GL100       ; MJ 0 1000
+105 MJ    0           KF70
+106 TP    KE10        GL100       ; TP 60000 A to output
+107 RJ    KH40        KH35
+110 TP    BK6         A           ; Is 2nd test >?
+111 EJ    KA5         KF117
+112 TP    KE14        GL100       ; EJ 60001 30000
+113 RJ    KH30        KH25        ; 100X + 4 to v of above
+114 RJ    KH40        KH35        ; Line to output
+115 TP    KE11        GL100       ; TJ 60001 30000
+116 MJ    0           KF101
+117 TP    KE14        GL100       ; EJ 60001 30000
+120 RJ    KH24        KH21        ; 100X + 3 to v of above
+121 RJ    KH40        KH35        ; Line to output
+122 TP    KE22        GL100       ; TJ 60001 1000
+123 MJ    0           KF70
+124 TP    KE15        GL100       ; TP 60001 A to output
+125 RJ    KH40        KH35
+126 TP    BK6         A           ; Is 2nd test =?
+127 EJ    KA4         KF135
+130 TP    KE16        GL100       ; TJ 60000 30000
+131 RJ    KH24        KH21        ; 100X + 3 to v of above
+132 RJ    KH40        KH35        ; Line to output
+133 TP    KE23        GL100       ; EJ 60000 1000
+134 MJ    0           KF70
+135 TP    KE16        GL100       ; TJ 60000 30000
+136 RJ    KH30        KH25        ; 100X + 4 to v of above
+137 RJ    KH40        KH35        ; Line to output
+140 TP    KE24        GL100       ; EJ 60000 30000
+141 MJ    0           KF101
+CA KF142
+
+# No Unconditional Jump & no Second Test
+IA KK
+0   RJ    SA2         SA          ; Puts MJ Z 0 in A where Z is code number
+1   TP    KE7         A           ; for relation test
+2   RP    30005       KK43        ; >= ?
+3   TJ    KK4         KK44
+4   MJ    2           KK11        ; < ?
+5   MJ    3           KK23        ; = ?
+6   MJ    4           KK27        ; > ?
+7   MJ    5           KK33        ; <= ?
+10  MJ    6           KK37        ; NOT =?
+11  TP    KE10        GL100       ; TP 60000 A to output
+12  RJ    KH40        KH35
+13  TP    KE11        GL100       ; TJ 60001 30000
+14  RJ    KH34        KH31        ; 100X + 2 to v of above
+15  RJ    KH40        KH35        ; Line to output
+16  TP    KE20        GL100       ; MJ 0 1000 to output
+17  RJ    KH40        KH35
+20  RJ    KH7         KH4         ; 1st test set-up
+21  TP    KA          GL106       ; 1 to count of "10" lines
+22  MJ    0           KK47        ; To termination loop
+23  TP    KE10        GL100       ; TP 60000 A to output
+24  RJ    KH40        KH35
+25  TP    KE14        GL100       ; EJ 60001 30000
+26  MJ    0           KK14
+27  TP    KE15        GL100       ; TP 60001 A to output
+30  RJ    KH40        KH35
+31  TP    KE16        GL100       ; TJ 60000 30000
+32  MJ    0           KK14
+33  TP    KE15        GL100       ; TP 60001 A to output
+34  RJ    KH40        KH35
+35  TP    KE13        GL100       ; TJ 60000 1000
+36  MJ    0           KK17
+37  TP    KE10        GL100       ; TP 60000 A to output
+40  RJ    KH40        KH35
+41  TP    KE21        GL100       ; EJ 60001 1000
+42  MJ    0           KK17
+43  TP    KE10        GL100       ; TP 60000 A to output
+44  RJ    KH40        KH35
+45  TP    KE22        GL100       ; TJ 60001 1000
+46  MJ    0           KK17
+# Termination Loop
+47  SP    BK3         17          ; Sentence call word to u of 1st line of Op File
+50  TU    A           KH57
+51  TP    A           GL          ; Call word to u of 1st line of prelude
+52  TP    GL103       A           ; Is number of relative const. equal to zero?
+53  ZJ    KK54        KK64
+54  EJ    KA          KK62        ; Is number of rel. cons. equal to 1?
+55  TP    GL104       GL100       ; Relative constant call words put at end of
+56  RJ    KH40        KH35        ; generated program
+57  TP    GL105       GL100
+60  RJ    KH40        KH35
+61  MJ    0           KK64
+62  TP    GL104       GL100       ; Call word of no. equated to 10000 put at end
+63  RJ    KH40        KH35
+64  TP    GL101       A           ; Ordinal 100X program line to A
+65  ST    KA2         GL1         ; Subtracting 1000 and putting in GL1
+66  TV    A           GL          ; 100X-1000 to GLv
+67  ST    GL106       A           ; 100X-1000 - no. of "ten" lines + 2 to 2nd
+70  AT    KA3         KH60        ; line of Op File
+71  RA    GL          KA13        ; 100X - 1000 + 6 to v of prelude 1st line
+72  TP    GL101       A           ; 100X - no. of "ten" lines + 3 to v of
+73  ST    GL106       A           ; 1st line of running program
+74  AT    KA4         A
+75  TV    A           GL6
+76  TP    KK103       OP1         ; Writing Op File and gen. routines on tape
+77  RJ    OP          OP2
+100 MJ    0           KB
+101 0     0           GL6
+102 0     0           KH61
+103 0     GL          KH57
+CA KK104
+
+# Subscripted Variable Coding
+IA KC
+0   MJ    0           30000
+1   EJ    KA          KC53        ; Are no. of subscripts 1?
+2   EJ    KA3         KC45        ; Are no. of subscripts 2?
+3   EJ    KA4         KC37        ; Are no. of subscripts 3?
+4   TP    KE25        GL100       ; SP 30000 0
+5   SP    GL112       17          ; Call word of L subscript to above line
+6   TU    A           GL100
+7   RJ    KH40        KH35        ; Line to output
+10  TP    KE26        GL100       ; MA 30000 30000
+11  TU    GL111       GL100       ; KM -> u of above line
+12  TV    GL111       GL100       ; K -> v of above
+13  RJ    KH40        KH35        ; Line to output
+14  TU    GL110       GL100       ; JM to u of MA 30000 30000
+15  TV    GL110       GL100       ; J to v of above
+16  RJ    KH40        KH35        ; Line to output
+17  TU    GL107       GL100       ; IM to u of MA 30000 30000
+20  TV    GL107       GL100       ; I to v of above
+21  RJ    KH40        KH35        ; Line to output
+22  TP    KE27        GL100       ; TJ Mod. 30000
+23  TV    GL101       GL100       ; 100X + 2 to v of above
+24  RA    GL100       KA3
+25  RJ    KH40        KH35        ; Line to output
+26  TP    KE30        GL100       ; DV Mod. Q to output
+27  RJ    KH40        KH35
+30  TP    KE31        GL100       ; SA CW 17 to output
+31  RJ    KH40        KH35
+32  RJ    KR4         KR          ; TU A NI to output
+33  MJ    0           KC
+34  0     62000       0           ; Dummy pseudo op function mask
+35  RJ    KD56        KD53        ; TU 61--- NI to output
+36  MJ    0           KB105       ; Return to finish handling variable Y
+37  TP    KE25        GL100       ; SP 30000 0
+40  SP    GL111       17          ; K subscript call word to u of above
+41  TU    A           GL100
+42  RJ    KH40        KH35        ; Line to output
+43  TP    KE26        GL100       ; MA 30000 30000 to output line
+44  MJ    0           KC14
+45  TP    KE25        GL100       ; SP 30000 0
+46  SP    GL110       17          ; J subscript call word to u of above
+47  TU    A           GL100
+50  RJ    KH40        KH35        ; Line to output
+51  TP    KE26        GL100       ; MA 30000 30000 to output line
+52  MJ    0           KC17
+53  TP    KE25        GL100       ; SP 30000 0
+54  SP    GL107       17          ; I call word to u of above
+55  TU    A           GL100
+56  MJ    0           KC21
+CA KC57
+
+# Subsidiary Subroutines
+IA KH
+0   TP    KE          GL100       ; MJ 0 30000 to output line (2nd test)
+1   TP    BK7         A           ; Line number of 2nd test to A
+2   RJ    KH56        KH45        ; Get CW, put in Op File, output + 10 line
+3   MJ    0           30000
+4   TP    KE          GL100       ; MJ 0 30000 (1st test)
+5   TP    BK5         A           ; Line number 1st test to A
+6   RJ    KH56        KH45        ; Line number call word subroutine
+7   MJ    0           30000
+10  TP    KE          GL100       ; MJ 0 30000 (unconditional jump)
+11  TP    BK10        A           ; Line no. of unconditional jump to A
+12  RJ    KH56        KH45        ; Line number call word subroutine
+13  MJ    0           30000
+14  RJ    KH44        KH41        ; Call word sent to Op File (sub. var.)
+15  RA    GL2         KA2         ; Ups count of rel. consts. in prelude
+16  MJ    0           30000
+17  RJ    KD56        KD53        ; TU 61--- NI to output
+20  MJ    0           KB34        ; Return to finish handling variable X
+21  TP    GL101       GL102       ; +3 Jump setter
+22  RA    GL102       KA4         ; + 3
+23  TV    GL102       GL100       ; v of GL100 set to 100X + 3
+24  MJ    0           30000
+25  TP    GL101       GL102       ; +4 Jump setter
+26  RA    GL102       KA5         ; 100X + 4 to v of output line
+27  TV    GL102       GL100
+30  MJ    0           30000
+31  TP    GL101       GL102       ; +2 Jump setter
+32  RA    GL102       KA3         ; 100X + 2 to v of output line
+33  TV    GL102       GL100
+34  MJ    0           30000
+35  TP    GL100       GL6         ; Put line in output
+36  RA    KH35        KA          ; Upping v of KH35 by 1
+37  RA    GL101       KA          ; Count of 1000 plus number of lines
+40  MJ    0           30000
+41  TP    A           KH61        ; Loads Op File with call word
+42  RA    KH41        KA          ; Ups v of above by 1
+43  RA    KH57        KA          ; Increases count of Op File lines by 1
+44  MJ    0           30000
+45  RJ    LW          LW1         ; Line number call word subroutine
+46  TV    Q           GL100       ; Call word to v of output line
+47  RJ    KH44        KH41        ; Call word to Op File
+50  SP    Q           17          ; Call word of line no. to Au
+51  TP    BK33        Q           ; Puts Pseudo-Op indicator in Q
+52  RJ    KI          KI1         ; Check for illegal line numbers
+53  RJ    KH40        KH35        ; Line to output
+54  TP    KE17        GL100       ; 10 0 1 to output
+55  RJ    KH40        KH35
+56  MJ    0           30000
+57  0     30000       2           ; Op File build-up space
+60  0     0           0
+61  0     0           0
+62  0     0           0
+63  0     0           0
+64  0     0           0
+65  0     0           0
+CA KH66
+
+# Constants
+IA KA
+0   0     0           1
+1   0     0           0
+2   0     0           1000
+3   0     0           2
+4   0     0           3
+5   0     0           4
+6   0     0           77777
+7   0     77777       0
+10  0     77000       0
+11  0     10000       0
+12  0     10001       0
+13  0     0           6
+CA KA14
+
+# Dummy Instructions Used in Building Generated Routine
+IA KE
+0   MJ    0           30000
+1   TP    30000       60000
+2   TP    30000       60001
+3   TM    60000       60000
+4   TN    60000       60000
+5   TM    60001       60001
+6   TN    60001       60001
+7   MJ    0           0
+10  TP    60000       A
+11  TJ    60001       30000
+12  0     20000       0
+13  TJ    60000       1000
+14  EJ    60001       30000
+15  TP    60001       A
+16  TJ    60000       30000
+17  10    0           1
+20  MJ    0           1000
+21  EJ    60001       1000
+22  TJ    60001       1000
+23  EJ    60000       1000
+24  EJ    60000       30000
+25  SP    30000       0
+26  MA    30000       30000
+27  TJ    30000       30000
+30  DV    30000       Q
+31  SA    30000       17
+32  TU    A           30000
+CA KE33
+
+IA SA
+0   SP    BK4         17          ; Puts 1st test code relation number in Au
+1   TU    A           KE7         ; and then in KE7u
+2   MJ    0           30000
+CA SA3
+
+# Subroutine to put TU A NI in output
+IA KR
+0   TP    KE32        GL100       ; TU A 30000
+1   TV    GL101       GL100       ; 100X + 1 to v of above
+2   RA    GL100       KA
+3   RJ    KH40        KH35        ; Line to output
+4   MJ    0           30000
+5   SP    BK14        17          ; Is call word of variable X a dummy function
+6   TJ    KC34        KH17        ; of pseudo op?
+7   MJ    0           KB41
+10  SP    BK24        17          ; Is call word of variable Y a dummy function
+11  TJ    KC34        KC35        ; of pseudo op?
+12  MJ    0           KB112
+CA KR13
+END.

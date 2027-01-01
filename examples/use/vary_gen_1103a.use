@@ -1,0 +1,645 @@
+# 1961 UNICODE Vary Generator Subroutine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.3, pp. 1072, 1084-1099
+# Drum load address: EF 52140, size: DU 766 (octal)
+
+RE VY2512
+RE IN2513
+RE VA2517
+RE VE2567
+RE CE2627
+RE VB2650
+RE FX2673
+RE FL2717
+RE VC2746
+RE FG2760
+RE FD2776
+RE VT3020
+RE DJ3071
+RE DK3130
+RE DL3142
+RE DM3177
+RE EM3212
+RE EN3235
+RE VS3260
+RE BP3304
+RE CV3333
+RE RS3353
+RE ST3356
+RE SA3361
+RE CN3365
+RE RC3460
+RE CT3473
+RE GL3501
+RE TE3502
+RE PF3507
+
+RE CW1211
+RE LS1465
+RE OP1047
+RE BR537
+RE KI1336
+RE LW1250
+RE UP421
+RE WA653
+RE BQ632
+RE BK2242
+RE PL5360
+RE GC5366
+RE VF47101
+
+IA VY
+0   MJ    0           30000       ; Exit line
+CA VY1
+
+IA IN
+0   RP    10006       IN2         ; Zeroize Prelude area
+1   TP    CN          PL
+2   RP    10005       IN4         ; Zeroize Op File I area
+3   TP    CN          PF
+# 4   MJ    0           VA        ; (VA0 = IN4 fall-through)
+CA IN4
+
+IA VA
+0   TP    CN34        GL          ; MJ 0 - -> GL
+1   RJ    RS2         RS          ; Store
+2   TP    CN34        GL          ; MJ 0 1003 -> GL
+3   RJ    RS2         RS          ; Store
+4   TP    CN34        GL          ; MJ 0 - -> GL
+5   SP    BK7         0           ; Is exit sentence number stated?
+6   ZJ    VE          VA7
+7   TU    VF          VA11        ; No, so search Vary file for sentence
+10  SP    BK6         0           ; number of last sentence in range
+11  RP    30000       BR3
+12  EJ    VF1         VA13
+13  SP    VA11        0           ; Add r to VF1 to find Exit call word
+14  LQ    Q           17
+15  TU    Q           VA11
+16  SS    Q           0
+17  SA    VA12        0
+20  TU    A           VA12        ; Set to continue search
+21  TU    A           VA25        ; Set up
+22  TU    A           VA30
+23  TU    A           VA31
+24  TP    CN15        Q           ; Vary call word for this Vary File
+25  QT    30000       A           ; item -> A
+26  EJ    BK3         VA30        ; Has the cor. Vary File item been found?
+27  MJ    0           VA10        ; No, back to continue search
+30  TU    30000       CT          ; Save Exit call word
+31  SP    30000       45          ; Is there an implied resume?
+32  SJ    VA33        VA34
+33  TV    CN31        CE1         ; Yes, so set (C) to (C2)
+34  LT    10024       Q           ; Save Exit call word in CTv
+35  TV    Q           CT
+36  TP    CN55        Q           ; 0 -> Q35
+37  SP    BK3         0           ; Sentence CW -> Acc
+40  TJ    CN54        VA43        ; Is 26000 > Sentence CW? If yes, then 22--
+41  QT    CT          A           ; Exit CW -> Au
+42  MJ    0           VA45
+43  QT    CT          A           ; Exit CW -> Au
+44  TP    CN34        Q           ; 1 -> Q35 indicates within Pseudo-Op.
+45  RJ    KI          KI1         ; Illegal sentence number check
+46  TV    CT          GL          ; Fill v of Exit line
+47  MJ    0           CE
+CA VA50
+
+IA VE
+0   RJ    LW          LW1         ; Obtain call word for Exit
+1   TU    A           CT          ; Save call word
+2   TV    Q           CT
+3   TP    BK10        Q           ; Is stated Exit a Resume?
+4   QJ    VE5         VA36
+5   TP    CN15        Q           ; Yes, so Exit CW to CT2v and Acc
+6   QT    CT          CT2
+7   TJ    CN54        VE12        ; 26000 > CW?
+10  TJ    CN60        VE32        ; No, so is 27000 > CW? If so OK
+11  MJ    0           VE34        ; No, so to alarm
+12  SP    VF          17          ; m + VF2 -> Au
+13  SA    CN24        0           ; Set beginning of search
+14  TU    A           VE26
+15  LT    6           A           ; jn -> Av
+16  TP    CN61        Q           ; n -> CT3
+17  QT    A           CT3
+20  QT    VF          Q           ; m -> Q
+21  RS    CT3         Q           ; n-m -> CT3
+22  LT    43          CT3         ; / 2
+23  IJ    CT3         VE25        ; Checked all items?
+24  MJ    0           VE34        ; Yes, and not found, so error
+25  TP    CN15        Q           ; Does exit CW agree
+26  QT    30000       A           ; with next Vary CW
+27  EJ    CT2         VE32        ; in Vary File?
+30  RA    VE26        CN53        ; No, so advance to next item
+31  MJ    0           VE23        ; and back
+32  TV    CN31        CE1         ; Set (C) to (C2) to avoid gen. 10--line
+33  MJ    0           VA36
+34  RJ    WA          WA2         ; Print alarm
+35  TP    CN62        UP3
+36  RJ    UP2         UP
+37  MJ    0           BQ6         ; Rewind tapes and stop
+CA VE40
+
+IA CE
+0   RJ    RS2         RS          ; Store Exit line
+1   MJ    0           CE2         ; (C)
+2   TP    CN17        GL          ; 10 0 1 -> GL
+3   RJ    ST2         ST          ; Store
+4   TP    BK4         CT          ; Set index to # of WITH words
+5   TP    CN23        CT2         ; String-out address of 1st indicator -> CT2
+6   RJ    SA3         SA          ; Store next variable info in TE-TE4
+7   TP    TE2         Q           ; Is initial value absolute value?
+10  QJ    CE11        CE13
+11  TP    CN27        GL          ; Yes, so TM - - -> GL
+12  MJ    0           CE14
+13  TP    CN26        GL          ; No, so TP - - -> GL
+14  TU    TE2         GL          ; TP/TM CWinit CWvar
+15  TV    TE1         GL
+16  RJ    RS2         RS          ; Store
+17  RA    CT2         CN5         ; Advance to next variable's indicator
+20  IJ    CT          CE6         ; Have we built all 'set initial value' instrs?
+# 21  MJ    0           VB        ; (VB0 = CE21 fall-through)
+CA CE21
+
+IA VB
+0   TP    CT1         CT3         ; Save address of JUMP TO RANGE
+1   TP    CN34        GL          ; MJ 0 - -> GL
+2   SP    BK5         0           ; To find CW of first sentence of range
+3   RJ    LW          LW1
+4   TV    Q           GL          ; Insert CW in MJ instruction
+5   RJ    RS2         RS          ; Store
+6   TP    CN17        GL          ; 10 0 1 -> GL
+7   RJ    ST2         ST          ; Store
+10  TV    CT1         GC          ; Fill in RESUME entry line
+11  TP    BK4         CT          ; Set index to # of WITH words
+12  TP    CN23        CT2         ; Set address of first variable
+13  RJ    SA3         SA          ; Transfer variable to temporary area
+14  TP    CN15        Q           ; CW of variable -> A
+15  QT    TE1         A
+16  TJ    CN12        VB21        ; 64000 > CW?
+17  TJ    CN13        FX          ; No, 65000 > CW?
+20  MJ    0           FL          ; No, so floating variable
+21  TP    TE1         Q           ; CW is 63..., so determine if fixed or
+22  QJ    FL          FX          ; floating
+CA VB23
+
+# Fixed Variable (Build test for completion)
+IA FX
+0   TP    CN27        GL          ; TM - Q -> GL
+1   TU    TE3         GL          ; TM CWinc Q -> GL
+2   RJ    RS2         RS          ; Store
+3   TP    TE4         Q           ; Is limit variable absolute value?
+4   QJ    FX22        FX5
+5   TP    VB2         GL          ; No, so SP CWL 0 -> GL
+6   TU    TE4         GL
+7   RJ    RS2         RS          ; Store
+10  TP    BP4         GL          ; SS - 0 -> GL
+11  TU    TE1         GL          ; SS CWvar 0 -> GL
+12  RJ    RS2         RS          ; Store
+13  TP    CN30        GL          ; TM A A -> GL
+14  RJ    RS2         RS          ; Store
+15  TP    CN33        GL          ; TJ Q 1002 -> GL
+16  RJ    RS2         RS          ; Store
+17  RA    CT2         CN5         ; Advance to next indicator address
+20  IJ    CT          VB13        ; Back if all tests for completion not generated
+21  MJ    0           VC
+22  TP    CN30        GL          ; TM - A -> GL
+23  MJ    0           FX6
+CA FX24
+
+# Floating Variable (Build for completion)
+IA FL
+0   TP    CN27        GL          ; TM - -> GL
+1   TV    RC1         GL          ; TM - 70000
+2   TU    TE3         GL          ; TM CW 70000 (CW of increment)
+3   RJ    RS2         RS          ; Store
+4   TP    TE4         Q           ; Is limit variable absolute value?
+5   QJ    FL6         FL11
+6   TP    CN30        GL          ; Yes, so TM - A -> GL
+7   TU    TE4         GL          ; TM CW A (CW of limit)
+10  RJ    RS2         RS
+11  TP    CN32        GL          ; FS A - -> GL
+12  TV    TE1         GL          ; FS A CW (CW of variable)
+13  TP    TE4         Q           ; Is limit variable absolute value?
+14  QJ    FL16        FL15
+15  TU    TE4         GL          ; No, so FS CW CW (CWu of limit)
+16  RJ    RS2         RS          ; Store
+17  TP    CN30        GL          ; TM - A -> GL
+20  TU    CN27        GL          ; TM Q A
+21  RJ    RS2         RS          ; Store
+22  TP    CN33        GL          ; TJ - 01002 -> GL
+23  TU    RC1         GL          ; TJ 70000 01002
+24  TU    CN16        PL2         ; Set # working temps into 3rd word of Prelude
+25  TV    CN1         PF1         ; Set word 2 of Op File I item = 1
+26  MJ    0           FX16        ; To store
+CA FL27
+
+# Increment Variable Control
+IA VC
+0   TP    BK4         CT          ; Set index to # of WITH words
+1   TP    CN23        CT2         ; Set address of first variable indicator
+2   RJ    SA3         SA          ; To store group of CW's in TE
+3   TP    CN15        Q           ; Send CW of variable to A
+4   QT    TE1         A
+5   TJ    CN12        VC10        ; 64000 > CW?
+6   TJ    CN13        FD          ; 65000 > CW?
+7   MJ    0           FG          ; No, so floating variable
+10  TP    TE1         Q           ; CW is 63---; determine if fixed or
+11  QJ    FG          FD          ; floating
+CA VC12
+
+# Build Floating increment variable instructions
+IA FG
+0   TP    TE3         Q           ; Increment CW -> Q
+1   QJ    FG2         FG5         ; Absolute value?
+2   TP    CN27        GL          ; Yes TM - Q -> GL
+3   TU    TE3         GL          ; TM CWinc Q -> GL
+4   RJ    RS2         RS          ; Store
+5   TP    CN31        GL          ; FA Q - -> GL
+6   TV    TE1         GL          ; FA Q CWvar -> GL
+7   TP    TE3         Q           ; Is increment absolute value?
+10  QJ    FG12        FG11
+11  TU    TE3         GL          ; No; so FA CWinc CWvar -> GL
+12  RJ    RS2         RS          ; Store
+13  TP    CN26        GL          ; TP Q - -> GL
+14  TV    TE1         GL          ; TP Q CWvar -> GL
+15  MJ    0           FD14        ; To store
+CA FG16
+
+# Build fixed increment variable instrs. and Jump Back
+IA FD
+0   TP    TE3         Q           ; Increment to Q
+1   QJ    FD2         FD5         ; Absolute value?
+2   TP    CN27        GL          ; Yes, so TM - Q -> GL
+3   TU    TE3         GL          ; TM CWinc Q -> GL
+4   RJ    RS2         RS          ; Store
+5   TP    FD15        GL          ; RA - - -> GL
+6   TU    TE1         GL          ; RA CWvar - -> GL
+7   TP    TE3         Q           ; Is increment abs. value?
+10  QJ    FD11        FD13
+11  TV    CN27        GL          ; Yes, RA CWvar Q -> GL
+12  MJ    0           FD14
+13  TV    TE3         GL          ; No, RA CWvar CWinc -> GL
+14  RJ    RS2         RS          ; Store
+15  RA    CT2         CN5         ; Advance to next indicator
+16  IJ    CT          VC2         ; Back if all increment instructions not generated
+17  TP    CN34        GL          ; MJ 0 - -> GL
+20  TV    CT3         GL          ; MJ 0 01--- (Back to Jump to Range)
+21  RJ    RS2         RS          ; Store
+# 22  MJ    0           VT        ; (VT0 = FD22 fall-through)
+CA FD22
+
+IA VT
+0   TP    BK4         CT          ; Set index to # of WITH words
+1   TP    CN23        CT2         ; Set address of 1st indicator
+2   RJ    SA3         SA          ; Transfer 5 words to temporary
+3   SP    TE          0           ; Is indicator zero?
+4   ZJ    VT5         VS1
+5   MJ    0           VT6         ; (B)
+6   TV    CN36        VT5         ; Set (B) to (B2)
+7   TP    CT1         CT3         ; (CT1) -> CT3. Save alarm print address
+10  TP    CN26        GL          ; TP - - -> GL
+11  TV    RC1         GL          ; TP - 70000
+12  SP    CN3         0           ; Find CW for 79(10)
+13  RJ    CW          CW1
+14  TU    A           GL          ; TP 67... 70000 -> GL
+15  RJ    RS2         RS          ; Store
+16  TP    CN26        GL          ; TP - - -> GL
+17  TU    CN35        GL          ; TP 10000 -
+20  TV    CN25        GL          ; TP 10000 50002
+21  RJ    RS2         RS          ; Store
+22  TP    CN20        GL          ; 10 0 3 -> GL
+23  RJ    ST2         ST          ; Store
+24  TP    CN25        GL          ; TP 10001 50002 -> GL
+25  RJ    RS2         RS          ; Store
+26  TP    CN21        GL          ; 10 0 4 -> GL
+27  RJ    ST2         ST          ; Store
+30  TP    CN36        GL          ; RJ 50002 - -> GL
+31  TV    CN25        GL          ; RJ 50002 50002 -> GL
+32  RJ    RS2         RS          ; Store
+33  TP    CN22        GL          ; 10 2 0 -> GL
+34  RJ    ST2         ST          ; Store
+35  TP    CN7         GL          ; MS 0 - -> GL
+36  TV    CT1         GL          ; MS 0 01000+...
+37  RJ    RS2         RS          ; Store
+40  TV    CT1         GC1         ; Change entry to jump into first test
+41  LQ    TE          Q20         ; (B2)
+42  QJ    VT45        VT43
+43  LQ    Q           1
+44  QJ    DJ          DJ2         ; DJ, indic=14; DJ2, indic=10
+45  QJ    DL          VT46        ; DL, indicator = 30
+46  LQ    Q           1
+47  QJ    DJ4         VT50        ; DJ4, indicator = 22
+50  QJ    DK          DJ16        ; DK12, indic=21; DJ16, indic=20
+CA VT51
+
+# Indicators: 10, 14, 20(part 1)
+IA DJ
+0   RJ    EM22        EM          ; Indic=14: Build & store test instr. for case 2
+1   MJ    0           VS
+2   RJ    EN22        EN          ; Indic=10: Build & store test instr. for case 1
+3   MJ    0           VS
+4   TP    CN26        GL          ; Indic=22: TP - A -> GL
+5   TU    TE3         GL          ; TP CWinc A -> GL
+6   RJ    RS2         RS          ; Store
+7   TP    VA6         GL          ; ZJ - - -> GL
+10  SP    CT1         0
+11  SA    CN1         17
+12  TU    A           GL          ; ZJ NI - -> GL
+13  TV    CT3         GL          ; ZJ NI alarm entry -> GL
+14  RJ    RS2         RS          ; Store
+15  MJ    0           VS
+16  TP    TE3         Q           ; Indic=20: Is increment absolute value?
+17  QJ    DJ4         DJ20
+20  TP    VA5         GL          ; SP - 0 -> GL
+21  SP    CN          0           ; Find CW for zero
+22  RJ    CW          CW1
+23  TU    A           GL          ; SP CWzero 0 -> GL
+24  RJ    RS2         RS          ; Store
+25  TP    CN33        GL          ; TJ - - -> GL
+26  TU    TE3         GL          ; TJ CWinc - -> GL
+27  SP    CN2         0
+30  SA    CT1         0
+31  TV    A           GL          ; TJ CWinc NI+1 -> GL
+32  RJ    RS2         RS          ; Store
+33  TP    CN34        GL          ; MJ 0 - -> GL
+34  TV    CT3         GL          ; MJ 0 alarm entry -> GL
+35  RJ    RS2         RS          ; Store
+36  MJ    0           VS
+CA DJ37
+
+# Indicator = 21
+IA DK
+0   TP    CN26        GL          ; TP - A -> GL
+1   TU    TE3         GL          ; TP CWinc A -> GL
+2   RJ    RS2         RS          ; Store
+3   TP    CN35        GL          ; SJ - - -> GL
+4   SP    CT1         0
+5   SA    CN1         17
+6   TU    A           GL          ; SJ NI - -> GL
+7   TV    CT3         GL          ; SJ NI alarm entry -> GL
+10  RJ    RS2         RS          ; Store
+11  MJ    0           VS
+CA DK12
+
+# b variable, a and/or c variable, Indicator = 30
+IA DL
+0   TP    TE3         Q           ; Is increment absolute value?
+1   QJ    DL4         DL2
+2   TP    CN26        GL          ; No, TP - A -> GL
+3   MJ    0           DL5
+4   TP    CN30        GL          ; Yes, TM - A -> GL
+5   TU    TE3         GL          ; TP/TM CWinc A
+6   RJ    RS2         RS          ; Store
+7   TP    TE3         Q           ; Is increment absolute value?
+10  QJ    DL24        DL11
+11  TP    CN35        GL          ; SJ - - -> GL
+12  SP    CT1         0
+13  SA    CN1         0
+14  TV    A           GL          ; SJ - NI -> GL
+15  TP    TE2         Q           ; Is initial value absolute value?
+16  QJ    DL21        DL17
+17  SA    CN4         17          ; No, so add 4 to (A)
+20  MJ    0           DL22
+21  SA    CN5         17          ; Yes, so add 5 to (A)
+22  TU    A           GL          ; SJ b<0 NI -> GL
+23  RJ    RS2         RS          ; Store
+24  TP    VA6         GL          ; ZJ - - -> GL
+25  SP    CT1         0
+26  SA    CN1         17
+27  TU    A           GL          ; ZJ NI - -> GL
+30  TV    CT3         GL          ; ZJ NI alarm entry -> GL
+31  RJ    RS2         RS          ; Store
+32  RJ    EN22        EN
+33  TP    TE3         Q           ; Is increment absolute value?
+34  QJ    VS          DM
+CA DL35
+
+IA DM
+0   TP    CN34        GL          ; MJ 0 - -> GL
+1   SP    CT1         0
+2   TP    TE4         Q           ; Is limit absolute value?
+3   QJ    DM6         DM4
+4   SA    CN52        0           ; No, so add 3 to current address in GC region
+5   MJ    0           DM7
+6   SA    CN4         0           ; Yes, so add 4 to current address in GC region
+7   TV    A           GL          ; MJ 0 NI+{2,3}
+10  RJ    RS2         RS          ; Store
+11  RJ    EM22        EM          ; Now build and store tests for b < 0 case
+12  MJ    0           VS
+CA DM13
+
+IA EM
+0   TP    TE2         Q           ; Is initial value absolute value?
+1   QJ    EM4         EM2
+2   TP    CN26        GL          ; TP - A -> GL
+3   MJ    0           EM5
+4   TP    CN30        GL          ; TP/TM - A -> GL
+5   TU    TE2         GL          ; TP/TM CWinit A -> GL
+6   RJ    RS2         RS          ; Store
+7   TP    TE4         Q           ; Is limit absolute value?
+10  QJ    EM11        EM14
+11  TP    CN27        GL          ; Yes, TM - Q -> GL
+12  TU    TE4         GL          ; TM CW1 Q -> GL
+13  RJ    RS2         RS          ; Store
+14  TP    CN33        GL          ; TJ Q - -> GL
+15  TV    CT3         GL          ; TJ Q alarm entry -> GL
+16  TP    TE4         Q           ; Is limit value absolute value?
+17  QJ    EM21        EM20
+20  TU    TE4         GL          ; No, so change u of TJ to CW of limit
+21  RJ    RS2         RS          ; Store
+22  MJ    0           30000       ; Out
+CA EM23
+
+IA EN
+0   TP    TE4         Q           ; Is limit absolute value?
+1   QJ    EN4         EN2
+2   TP    CN26        GL          ; TP - A -> GL
+3   MJ    0           EN5
+4   TP    CN30        GL          ; TM - A -> GL
+5   TU    TE4         GL          ; TP/TM CW1 A -> GL
+6   RJ    RS2         RS
+7   TP    TE2         Q           ; Is initial value absolute value?
+10  QJ    EN11        EN14
+11  TP    CN27        GL          ; TM - Q -> GL
+12  TU    TE2         GL          ; TM CWinit Q -> GL
+13  RJ    RS2         RS          ; Store
+14  TP    CN33        GL          ; TJ Q - -> GL
+15  TV    CT3         GL          ; TJ Q alarm entry -> GL
+16  TP    TE2         Q           ; Is initial value absolute value?
+17  QJ    EN21        EN20
+20  TU    TE2         GL          ; No, so change u of TJ to initial value CW
+21  RJ    RS2         RS
+22  MJ    0           30000
+CA EN23
+
+IA VS
+0   TP    CN34        CT4         ; Set indicator when tests are generated
+1   RA    CT2         CN5         ; Advance to next indicator's address
+2   IJ    CT          VT2         ; Have all variables been checked?
+3   TP    CT4         Q           ; Yes, so have we put in tests?
+4   QJ    VS5         BP
+5   TP    CN34        GL          ; Yes, so MJ 0 1003 -> GL
+6   RJ    RS2         RS          ; Store
+7   RJ    CV3         CV          ; Convert sentence # to Flex code
+10  TV    ST          VS12
+11  RP    30013       VS13        ; Put in relative constants and Flex codes
+12  TP    RC          30000
+13  TP    CN1         PF          ; Set word 1 of Op File I = 1
+14  TV    CN7         PF1         ; Set word 2 of Op File I = 14(8)
+15  TU    CN36        PF4         ; Insert 50002 CW into 5th word of Op File I
+16  TV    RC          PL          ; Set V of 1st word of Prelude = 11(8)
+17  TP    CN2         PL1         ; Set 2nd word of Prelude = 2
+20  TP    CN16        PL2         ; Build 3rd word of Prelude
+21  TP    CN55        Q           ; 50002 call word -> Au
+22  QT    CN36        A
+23  RJ    LS          LS1         ; Insert call word in List I
+# 24  MJ    0           BP        ; (BP0 = VS24 fall-through)
+CA VS24
+
+IA BP
+0   LQ    BK3         Q17
+1   TU    Q           PL          ; Sentence CW to Prelude & Op File I
+2   TU    Q           PF
+3   SP    ST          0           ; # lines subject to address modification
+4   SS    CN24        0           ; + 1 to word 2 of Prelude
+5   SA    PL1         0
+6   TV    A           PL1
+7   SA    PL          0           ; # lines in Prelude + Rtne to 1st word
+10  SA    CN6         0           ; of Prelude
+11  TV    A           PL
+12  TP    BK1         PL5         ; Store sentence number in word 6 of Prelude
+13  SP    CT1         0           ; # words in running rtne. to 2nd word of
+14  SS    CN10        0           ; Op File I item
+15  AT    PF1         PF1
+16  SP    BK6         0           ; CW of last sentence to word 3 of Op File I
+17  RJ    LW          LW1
+20  TU    A           PF2
+21  SP    GC2         17          ; CW of Exit sentence to word 4 of Op File I
+22  TU    A           PF3
+23  RA    PF          CN4         ; Add 4 to # lines in Op File I item
+24  TP    CN57        OP1         ; To write Op File I and generated routines
+25  RJ    OP          OP2         ; on tape
+26  MJ    0           VY          ; To Exit
+CA BP27
+
+IA CV
+0   TP    CN6         CT5         ; Set index
+1   TP    BK1         Q           ; Sentence # -> Q
+2   IJ    CT5         CV4         ; Finished?
+3   MJ    0           30000       ; Yes, so out
+4   LA    RC5         6
+5   LQ    Q           6
+6   QT    CN51        A           ; Next digit -> A
+7   TJ    CN52        CV15        ; 3 > digit?
+10  SS    CN52        0           ; No, so subtract 3
+11  SA    CN32        0           ; Add Base Flex code address
+12  TV    A           CV13
+13  RA    RC5         30000       ; Add into Flex word
+14  MJ    0           CV2
+15  SA    CN52        0           ; Add 3
+16  AT    RC5         RC5         ; Add into Flex word
+17  MJ    0           CV2
+CA CV20
+
+IA RS
+0   RJ    ST2         ST
+1   RA    CT1         CN1
+2   MJ    0           30000
+CA RS3
+
+IA ST
+0   TP    GL          GC          ; Store generated coding
+1   RA    ST          CN1
+2   MJ    0           30000
+CA ST3
+
+IA SA
+0   TU    CT2         SA2
+1   RP    30005       SA3
+2   TP    30000       TE
+3   MJ    0           30000
+CA SA4
+
+IA CN
+0   0     0           0
+1   0     0           1
+2   0     0           2
+3   0     0           117
+4   0     0           4
+5   0     5           5
+6   0     0           6
+7   MS    0           14
+10  0     0           1000
+11  0     0           63000
+12  0     0           64000
+13  0     0           65000
+14  0     0           67000
+15  0     0           77777
+16  0     10          2011
+17  10    0           1
+20  10    0           3
+21  10    0           4
+22  10    2           0
+23  0     BK11        BK11
+24  0     VF2         GC
+25  TP    10001       50002
+26  TP    Q           A
+27  TM    Q           Q
+30  TM    A           A
+31  FA    Q           CE4
+32  FS    A           CN37
+33  TJ    Q           1002
+34  MJ    0           1003
+35  SJ    10000       0
+36  RJ    50002       VT41
+37  0     0           37
+40  0     0           52
+41  0     0           74
+42  0     0           70
+43  0     0           64
+44  0     0           62
+45  0     0           66
+46  0     0           72
+47  0     0           60
+50  0     0           33
+51  0     0           77
+52  0     0           3
+53  0     2           0
+54  0     0           26000
+55  0     77777       0
+56  0     0           42
+57  0     PL          PF
+60  0     0           27000
+61  0     0           07777
+62  40    CN63        10
+63  54    30656       74730       ; RESUME
+64  01    30723       46601       ;  EXIT
+65  47    67656       60154       ; MUST R
+66  30    31305       40166       ; EFER T
+67  51    01240       17024       ; O A VA
+70  54    73016       53050       ; RY SEN
+71  66    30502       63001       ; TENCE
+72  22    77777       77777
+CA CN73
+
+IA RC
+0   0     20000       11
+1   0     70000       70000
+2   45    47173       01225       ; CR ^ VARY
+3   04    24200       60120       ;  SENTE
+4   06    16200       45700       ; NCE v
+5   0     0           0
+6   47    04053       02404       ; ^ HAS
+7   30    06041       40622       ; AN IND
+10  20    26140       61401       ; EFINIT
+11  20    04110       30315       ; E LOOP
+12  57    42454       50000       ; v . CR CR
+CA RC13
+
+IA CT
+0   0     0           0
+1   0     0           01000
+2   0     0           0
+3   0     0           0
+4   0     0           0
+# 5   0     0           0         ; Index for sentence no. conv. (not stored on MD)
+CA CT5
+END.

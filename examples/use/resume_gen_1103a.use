@@ -1,0 +1,153 @@
+# 1961 UNICODE Resume Generator Subroutine (1103A)
+# Remington Rand Univac PX 1790 Vol. II, Section IV.3, pp. 1101-1104
+# Drum load address: EY 53126, size: DQ 174 (octal)
+
+RE NC2512
+RE ND2651
+RE NE2667
+RE WL2242
+RE LW1250
+RE VF47101
+RE GL5360
+RE TF2706
+RE OP1047
+RE KI1336
+RE UP421
+RE BQ632
+RE WA653
+
+IA NC
+0   MJ    0           30000
+1   TP    WL3         Q           ; Send CW to Q from Resume String-Out
+2   QT    NC61        A           ; Mask i14-9
+3   SS    NC62        0           ; Test for 27___ (subtract 27000v)
+4   ZJ    NC13        NC5
+5   TP    WL4         A           ; Send line no. k (referring to Vary sent.)
+6   RJ    LW          LW1         ; Routine D finds CW for vary sent. in IZ
+7   TP    Q           NC66        ; Save CW in NC66
+10  QT    NC61        A           ; Mask i14-9 (xx000)v
+11  SS    NC63        0           ; Test for 26___ (subtract 26000v)
+12  ZJ    ND1         NC41        ; To prelude generation or error
+13  TP    WL4         A           ; Send line no. k (referring to Vary sent.)
+14  RJ    LW          LW1         ; Routine D finds CW for vary sent. in IZ
+15  TP    Q           NC66        ; Save CW in NC66
+16  QT    NC61        A           ; Mask i14-9 (xx000)v
+17  SS    NC64        0           ; Test for 22___ (subtract 22000v)
+20  ZJ    ND1         NC21        ; To test Vary file or error
+21  TP    VF          Q           ; Code word of Vary file (no. of words)
+22  QT    NC57        NC56        ; Mask "n" & store in Index = NC56
+23  QT    NC60        NC107       ; Mask "m" & save in NC107
+24  MJ    0           NC120       ; Jump to correction (1)
+25  0     0           0
+26  RS    NC56        NC110       ; Subtract 1 from Index
+27  RA    NC107       NC111       ; Add 2 to m
+30  MJ    0           NC130       ; Jump to correction (2)
+31  0     0           0
+32  TP    VF          Q           ; Changed to VFm + 2
+33  QT    NC60        A           ; Mask CW
+34  EJ    NC66        NC37        ; Test with CW in NC66 for equality
+35  RA    NC32        NC106       ; Increment VFm + 2 by 2
+36  MJ    0           NC112       ; Jump to correction (3)
+37  TP    NC66        A           ; Vary CW in A
+40  MJ    0           NC103       ; Jump to correction (4)
+41  RP    30010       NC43        ; Generate Prelude Format
+42  TP    NC70        GL
+43  LQ    WL3         17          ; Move CW of Resume to "u" portion
+44  TU    Q           GL          ; (0, CW, 0)Q -> (0, 0, 0)gl
+45  TP    WL1         GL5         ; Line no.
+46  TV    NC66        GL7         ; CW
+47  RP    30003       NC51        ; Generate Op File I format
+50  TP    NC100       TF
+51  TU    GL          TF          ; CW Resume
+52  MJ    0           NC125       ; Jump to correction (5)
+53  TP    NC114       OP1         ; (0 GL TF)
+54  RJ    OP          OP2
+55  MJ    0           NC
+56  0     0           0           ; Index
+57  0     7777        0
+60  0     0           77777
+61  0     0           77000
+62  0     0           27000
+63  0     0           26000
+64  0     0           22000
+65  0     1           0
+66  0     0           0           ; L(Vary CW)
+67  40    0           0
+70  0     0           10          ; CW Resume in u
+71  0     0           2
+72  0     0           0           ; Prelude format
+73  0     0           0
+74  0     0           0
+75  0     0           0           ; Line number
+76  MJ    0           30000
+77  MJ    0           0           ; CW Vary in v
+100 0     0           3           ; CW Resume in u
+101 0     0           2           ; Op File I format
+102 0     0           0           ; CW Vary in u
+103 TP    NC67        Q           ; Send parameter to Q
+104 RJ    KI          KI1         ; (4)
+105 MJ    0           NC41
+106 0     2           0
+107 0     0           0
+110 0     0           1
+111 0     0           2
+112 IJ    NC56        NC32        ; (3)
+113 MJ    0           NE1
+114 0     GL          TF          ; Parameter for Op routine
+115 0     0           0
+116 0     0           0
+117 0     0           0
+120 TP    NC56        A           ; n -> A
+121 LT    25          NC56        ; Shift n to A0
+122 RS    NC56        NC107       ; (1) n-m -> NC56 = Index
+123 LT    43          NC56        ; Index shifted right 1 or NC56/2
+124 MJ    0           NC26
+125 TP    NC66        A           ; Move CW of Vary sent. to u address
+126 LT    10017       TF2         ; jump to correction (6)
+127 MJ    0           NC134       ; (5)
+130 LT    63          NC133       ; Shift to u position
+131 RA    NC32        NC133       ; (2) Add to (VF), i.e., VFm + 2
+132 MJ    0           NC32
+133 0     0           0
+134 TP    NC136       NC32        ; Preset NC32
+135 MJ    0           NC53        ; (6)
+136 TP    VF          Q           ; Presetter for NC32
+CA NC137
+
+# Error Routine
+IA ND
+0   MJ    0           BQ6
+1   RJ    WA          WA1
+2   TP    ND15        UP3
+3   RJ    UP2         UP
+4   MJ    0           ND
+5   66    33305       43001       ; THERE
+6   34    65015       05101       ; IS NO
+7   54    30313       05430       ; REFERE
+10  50    26300       16651       ; NCE TO
+11  01    24011       77024       ;  A (VA
+12  54    73430       16566       ; RY) ST
+13  24    66304       73050       ; ATEMEN
+14  66    22777       77777       ; T.
+15  40    ND5         10
+CA ND16
+
+# Error Routine
+IA NE
+0   MJ    0           BQ6
+1   RJ    WA          WA1
+2   TP    NE16        UP3
+3   RJ    UP2         UP
+4   MJ    0           NE
+5   65    66246       63047       ; STATEM
+6   30    50660       15430       ; ENT RE
+7   31    30543       05026       ; FERENC
+10  30    65012       40150       ; ES A N
+11  51    50023       07234       ; ON-EXI
+12  65    66305       06601       ; STENT
+13  17    70245       47343       ; (VARY)
+14  01    65305       06630       ;  SENTE
+15  50    26302       27777       ; NCE.
+16  40    NE5         11
+CA NE17
+END.
