@@ -5,6 +5,23 @@ atlas \- an 1103A emulator for UNIX systems
 
 .SH SYNOPSIS
 .B atlas
+.RB [ \-n | \-\-no\-save\-drum ]
+.RB [ \-e | \-\-strict ]
+.RB [ \-h | \-\-help ]
+
+.SH OPTIONS
+.TP
+.BR \-n ", " \-\-no\-save\-drum
+skip writing the magnetic drum image
+.RB ( ./md )
+to disk on exit
+.TP
+.BR \-e ", " \-\-strict
+immediately abort remaining scripted input and exit with status 1 if a
+hardware, instruction, address, or tape fault occurs
+.TP
+.BR \-h ", " \-\-help
+print command-line usage and exit
 
 .SH DESCRIPTION
 Atlas is an emulator for the Univac Scientific 1103A.  In addition to
@@ -90,7 +107,11 @@ addresses range from 00000-27777 octal; drum addresses range from
 40000-77777 octal.
 
 The magnetic drum data are persistent; they are stored to disk between
-invocations of the interpreter.  These drum images are binary dumps of
+invocations of the interpreter (unless
+.B \-n
+or
+.B \-\-no\-save\-drum
+is specified).  These drum images are binary dumps of
 the interpreter memory, and are not intended to be portable between
 implementations.
 
@@ -382,6 +403,13 @@ octal (variable-block mod-6 error).
 
 .SS Emulator Interface
 
+With
+.B \-e
+or
+.BR \-\-strict ,
+Atlas immediately aborts remaining scripted input and exits with status 1
+if a hardware, instruction, address, or tape fault occurs.
+.P
 The emulator
 .I main()
 routine accepts simple one- or two-word commands using the GNU
@@ -406,7 +434,20 @@ IOB, S, and NEFF, reset PAK to 40000, and fetch (40000))
 show machine registers, mounted Uniservo tape units, and disassembly
 .TP
 .B start
-start machine
+start machine (respects
+.BR maxsteps )
+.TP
+.BR run " [" \fIn\fP ]
+start machine, optionally stopping cleanly after decimal
+.I n
+instructions (prints limit message and machine state if hit; defaults to
+.BR maxsteps ,
+which is unlimited)
+.TP
+.BR maxsteps " [" \fIn\fP ]
+show or set persistent decimal instruction step limit for
+.B start
+(0 = unlimited, default)
 .TP
 .BR step " (" st ", " s ")"
 step machine one instruction
@@ -431,15 +472,15 @@ set q register to octal value
 set 10-bit S characteristic register to octal value
 .I <val>
 .TP
-.B neff
-toggle normalize exit flip-flop (NEFF)
+.BR neff " [" 0 | 1 ]
+set or toggle normalize exit flip-flop (NEFF)
 .TP
-.BI mj " <val>" 
-toggle manual jump switch,
+.BI mj " <val>" " \fR[\fP0|1\fR]\fP"
+set or toggle manual jump switch,
 .IR <val> "= 1|2|3"
 .TP
-.BI ms " <val>" 
-toggle manual stop switch, 
+.BI ms " <val>" " \fR[\fP0|1\fR]\fP"
+set or toggle manual stop switch,
 .IR <val> "= 1|2|3"
 .TP
 .BI <addr> " <val>"
@@ -448,14 +489,48 @@ set octal address
 to octal value
 .I <val>
 .TP
-.BI show " <addr> "
-disassemble memory at octal address
-.I <addr>
+.BR show " " \fI<start>\fP " [" \fI<end>\fP ]
+disassemble memory around octal address
+.IR <start> ,
+or dump the contiguous octal range
+.IR <start> .. <end>
+if
+.I <end>
+is given
+.TP
+.BR dump " " \fI<start>\fP " [" \fI<end>\fP ]
+disassemble the octal address range
+.IR <start> .. <end>
+(or the single word at
+.I <start>
+if
+.I <end>
+is omitted)
+.TP
+.BR fshow " " \fI<start>\fP " [" \fI<end>\fP ]
+display 1103AF packed floating-point word(s) at octal
+.IR <start> .. <end>
+in octal alongside their decimal value, flagging unnormalized
+.RB ( (unnorm) )
+and zero-mantissa non-zero-characteristic
+.RB ( (zero-mant) )
+words in a trailing note column
 .TP
 .BR bp " [" \fIaddr\fP "] (" b ")"
 toggle breakpoint at octal address
 .IR <addr> ,
 or list all active breakpoints if omitted
+.TP
+.BI sb " <addr>"
+idempotently set breakpoint at octal address
+.I <addr>
+(no-op if already set)
+.TP
+.BR cb " [" \fIaddr\fP | all ]
+clear breakpoint at octal address
+.I <addr>
+(no-op if unset), or clear all active breakpoints if omitted or
+.B all
 .TP
 .BI mt " <unit> <file>"
 mount host tape image
@@ -471,11 +546,51 @@ unmount the tape image on Uniservo
 .I <unit>
 (1-10)
 .TP
+.B tapes
+list mounted Uniservo units with filename, block number, flags, and
+read/write counts
+.TP
+.BR trace " io [" 0 | 1 ]
+set or toggle live tracing of Uniservo
+.BR EF ,
+read, write, rewind, and flush operations
+.TP
+.BR last " [" \fIn\fP ]
+display the last decimal
+.I n
+executed instructions (default 16, max 64) from the ring buffer
+with
+.BR pak ,
+instruction word, opcode,
+.BR al ,
+.BR ar ,
+and
+.B q
+(also printed automatically on fault)
+.TP
+.BR wp " [" \fIaddr\fP ]
+set a memory write watchpoint at octal
+.I <addr>
+(halts execution during
+.BR start / run
+on store to
+.IR <addr> ;
+manual console
+.I <addr> <val>
+writes do not trigger it),
+or list all active watchpoints if omitted
+.TP
+.BR cwp " [" \fIaddr\fP | all ]
+clear write watchpoint at octal
+.IR <addr> ,
+or clear all active watchpoints if omitted or
+.B all
+.TP
 .B rew 
 rewind the paper tape reader
 .TP
-.B f1  
-toggle F1 switch between 00000 (default) and 40001
+.BR f1 " [" 0 | 1 ]
+set or toggle F1 switch between 00000 (0, default) and 40001 (1)
 .TP
 .B help
 print help information

@@ -90,6 +90,7 @@ static void fp_finish(int exp, uint64_t mag62, int neg, int allow_neff) {
         al = fp_signed_72_to_al(mag62, neg);
         ar = 0ULL;
         printf("\aCharacteristic overflow fault: s=%04o al=%012llo\n", s, al);
+        fault_flag = 1;
         run_flag = 0;
         return;
     }
@@ -224,6 +225,7 @@ void fpu_exec(unsigned int op) {
         fp_unpack(vw, &ec2, &m2, &n2);
         if (m2 == 0) {
             printf("\aFDuv: floating divide by zero\n");
+            fault_flag = 1;
             run_flag = 0;
             break;
         }
@@ -272,6 +274,7 @@ void fpu_exec(unsigned int op) {
                 if (pmant_exp > 255) {
                     s = pmant_exp & S_MASK;
                     printf("\aCharacteristic overflow fault: s=%04o\n", s);
+                    fault_flag = 1;
                     run_flag = 0;
                     break;
                 }

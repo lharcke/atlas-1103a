@@ -1,13 +1,13 @@
 CC ?= cc
 CFLAGS = -Wall -O2
-LDFLAGS = -lreadline
+LDFLAGS = -lreadline -lm
 
 OBJS = atlas.o tape.o fpu.o
 TOOLS = as2md c2t t2p tap2hsp u1103asm stpaulasm uni2tap
 MANPAGES = atlas.1 c2t.1 t2p.1 tap2hsp.1 u1103asm.1 use2uasm.1 stpaulasm.1 uni2tap.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-unicode-pass1 test-unicode-pass2 test-unicode-pass34 test-unicode-mathlib test-unicode-matinv test-unicode-fixsub test-unicode-simplex test-unicode-pass5 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 docs
+.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-unicode-pass1 test-unicode-pass2 test-unicode-pass34 test-unicode-mathlib test-unicode-matinv test-unicode-fixsub test-unicode-simplex test-unicode-pass5 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 test-atlas-cli docs
 
 all: atlas $(TOOLS)
 
@@ -529,8 +529,48 @@ test-u1519-ch3: all
 	@rm -f md tw u1519_ch3_1.out u1519_ch3_2.out u1519_ch3_3.out
 	@echo "U-1519 Chapter 3 Master Clear, Print-Fault, and MCT-Fault test passed!"
 
+test-atlas-cli: atlas
+	@rm -f md tw atlas_cli_test.out
+	printf "sb 04400\nsb 04400\nsb 77010\nbp\ncb 04400\nbp\ncb all\nbp\nmj 1 1\nmj 1 1\nmj 2 1\nmj 2 0\nms 3 1\nf1 1\nf1 0\nneff 1\nneff 0\nquit\n" | ./atlas -n > atlas_cli_test.out
+	test ! -f md
+	grep -q "Breakpoint set at addr: 04400" atlas_cli_test.out
+	grep -q "Breakpoint already set at addr: 04400" atlas_cli_test.out
+	grep -q "No breakpoints set" atlas_cli_test.out
+	grep -q "f1: 40001  ms: 0 0 1  mj: 1 0 0  neff: 0" atlas_cli_test.out
+	grep -q "f1: 00000  ms: 0 0 1  mj: 1 0 0  neff: 1" atlas_cli_test.out
+	grep -q "f1: 00000  ms: 0 0 1  mj: 1 0 0  neff: 0" atlas_cli_test.out
+	grep -q "skipping drum save (-n)" atlas_cli_test.out
+	printf "40000 450000040000\npak 40000\nrun 5\nmaxsteps 3\nstart\nmaxsteps 0\nquit\n" | ./atlas -n > atlas_cli_test.out
+	grep -q "Step limit reached (5 instructions)" atlas_cli_test.out
+	grep -q "maxsteps: 3" atlas_cli_test.out
+	grep -q "Step limit reached (3 instructions)" atlas_cli_test.out
+	grep -q "maxsteps: unlimited" atlas_cli_test.out
+	! (printf "40000 060000000000\npak 40000\nstart\nstate\nquit\n" | ./atlas -n -e > atlas_cli_test.out)
+	grep -q "MCT-Fault: unknown opcode: 06" atlas_cli_test.out
+	printf "07774 201600000000\n07775 202700000000\n07776 202340000000\n07777 202000000000\n10000 000000000000\n10001 777777777777\nshow 07774 07775\ndump 07776 07777\nfshow 07774 10001\nquit\n" | ./atlas -n > atlas_cli_test.out
+	grep -q "07774   20 16000 00000" atlas_cli_test.out
+	grep -q "07775   20 27000 00000" atlas_cli_test.out
+	grep -q "07776   20 23400 00000" atlas_cli_test.out
+	grep -q "07774  20 16000 00000    1.5" atlas_cli_test.out
+	grep -q "07775  20 27000 00000    3.5" atlas_cli_test.out
+	grep -q "07776  20 23400 00000    1.75         (unnorm)" atlas_cli_test.out
+	grep -q "07777  20 20000 00000    0            (zero-mant)" atlas_cli_test.out
+	grep -q "10000  00 00000 00000    0" atlas_cli_test.out
+	grep -q "10001  77 77777 77777    -0" atlas_cli_test.out
+	printf "40000 114000240003\n40001 570000000000\n40002 000000000042\n40003 000000000000\nwp 40003\nwp\npak 40000\nstart\nlast 4\ncwp 40003\ncwp all\nquit\n" | ./atlas -n > atlas_cli_test.out
+	grep -q "Watchpoint set at addr: 40003" atlas_cli_test.out
+	grep -q "watchpoint write at addr: 40003 (val=000000000042, from pak=40000)" atlas_cli_test.out
+	grep -q "40000  11 40002 40003   TPuv" atlas_cli_test.out
+	grep -q "All watchpoints cleared" atlas_cli_test.out
+	printf "trace io 1\nmt 1 atlas_cli_tmp\ntapes\n40000 170000040001\n40001 020020010000\n40002 570000000000\npak 40000\nstart\ntapes\nquit\n" | ./atlas -n > atlas_cli_test.out
+	grep -q "trace io: on" atlas_cli_test.out
+	grep -q "atlas_cli_tmp.tap" atlas_cli_test.out
+	grep -q "\[trace io\] rew   u1 -> BOT" atlas_cli_test.out
+	@rm -f md tw atlas_cli_test.out atlas_cli_tmp.tap
+	@echo "Atlas CLI control (Groups 1-4) test passed!"
 
-test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-unicode-pass1 test-unicode-pass2 test-unicode-pass34 test-unicode-mathlib test-unicode-matinv test-unicode-fixsub test-unicode-simplex test-unicode-pass5 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3
+
+test: all test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-unicode-pass1 test-unicode-pass2 test-unicode-pass34 test-unicode-mathlib test-unicode-matinv test-unicode-fixsub test-unicode-simplex test-unicode-pass5 test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 test-atlas-cli
 	./as2md cpu_diag.txt >/dev/null
 	printf "bp 01572\nbp 01606\npak 46000\nstart\nquit\n" | ./atlas | grep -q "breakpoint at addr: 01572"
 	@echo "CPU diagnostic routine (cpu_diag.txt) test passed!"

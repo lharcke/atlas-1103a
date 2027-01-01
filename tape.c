@@ -31,6 +31,23 @@
 
 Uniservo tape_units[MAX_TAPES];
 int ef_device = DEV_NONE;
+int trace_io = 0;
+unsigned long tape_reads[MAX_TAPES];
+unsigned long tape_writes[MAX_TAPES];
+
+static int tape_unit_num(const Uniservo *u) {
+  if (u >= tape_units && u < tape_units + MAX_TAPES) {
+    return (int)(u - tape_units) + 1;
+  }
+  return -1;
+}
+
+void tape_reset_stats(int unit_idx) {
+  if (unit_idx >= 0 && unit_idx < MAX_TAPES) {
+    tape_reads[unit_idx] = 0;
+    tape_writes[unit_idx] = 0;
+  }
+}
 
 static int tape_unit_idx = 0;          /* 0x4795ea (0..9) */
 static uint8_t tape_cmd = 0;           /* 0x4795ec */
@@ -138,13 +155,24 @@ void tape_backspace_hdr(void *dst, Uniservo *u) {
 }
 /* 0x40615d: read one block forward into buf */
 uint16_t tape_read_block(void *buf, uint16_t max_len, Uniservo *u) {
+  int un = tape_unit_num(u);
   tape_read_hdr(&u->cur_len, u);
-  if (u->eot) return 0;
+  if (u->eot) {
+    if (trace_io) {
+      printf("[trace io] read  u%d blk=%d %s\n", un, u->block_num,
+             (u->flags & 0x40) ? "TM" : (u->eof ? "EOF" : "EOT"));
+    }
+    return 0;
+  }
   uint8_t *tmp = (uint8_t *)malloc(u->cur_len);
   uint16_t got = (uint16_t)fread(tmp, 1, u->cur_len, u->fp);
   uint16_t copy_len = (max_len < got) ? max_len : got;
   memcpy(buf, tmp, copy_len);
   free(tmp);
+  if (un >= 1 && un <= MAX_TAPES) tape_reads[un - 1]++;
+  if (trace_io) {
+    printf("[trace io] read  u%d blk=%d bytes=%u\n", un, u->block_num, copy_len);
+  }
   return copy_len;
 }
 
@@ -271,6 +299,7 @@ static uint16_t tape_read_group_back(uint8_t *buf, Uniservo *u) {
 
 /* 0x406213: write 6-byte header + len bytes to tape */
 uint16_t tape_write_block(void *buf, uint16_t len, Uniservo *u) {
+  int un = tape_unit_num(u);
   fseek(u->fp, 0, SEEK_CUR); /* ISO C: synchronize stream before switching read -> write */
   u->prev_len = u->cur_len;
   u->cur_len = len;
@@ -280,6 +309,10 @@ uint16_t tape_write_block(void *buf, uint16_t len, Uniservo *u) {
   fflush(u->fp);
   u->bot = 0;
   u->eof = 1;
+  if (un >= 1 && un <= MAX_TAPES) tape_writes[un - 1]++;
+  if (trace_io) {
+    printf("[trace io] write u%d blk=%d bytes=%u\n", un, u->block_num, written);
+  }
   return written;
 }
 
@@ -305,6 +338,7 @@ void tape_skip_backward(Uniservo *u) {
 }
 /* 0x40631a: rewind tape to BOT */
 void tape_rewind(Uniservo *u) {
+  int un = tape_unit_num(u);
   fseek(u->fp, 0, SEEK_SET);
   u->bot = 1;
   u->eot = 0;
@@ -312,6 +346,9 @@ void tape_rewind(Uniservo *u) {
   u->block_num = 1;
   u->cur_len = 0;
   u->prev_len = 0;
+  if (trace_io) {
+    printf("[trace io] rew   u%d -> BOT\n", un);
+  }
 }
 
 /* 0x406331: advance tape to EOT */
@@ -399,6 +436,10 @@ static int tape_flush_pending(int prev_unit, uint8_t prev_cmd, uint8_t prev_mode
   if ((prev_cmd == 3 || prev_cmd == 7) && tape_buf_len > 0) {
     int saved_unit = tape_unit_idx;
     tape_unit_idx = prev_unit;
+    if (trace_io) {
+      printf("[trace io] flush u%d pending=%d mode=%u\n",
+             prev_unit + 1, tape_buf_len, prev_mode);
+    }
     if (!tape_unit_valid()) {
       tape_unit_idx = saved_unit;
       return 0;
@@ -489,6 +530,10 @@ static int tape_ef(void) {
     return 0;
   }
   if (tape_cmd != 0) {
+    if (trace_io) {
+      printf("[trace io] EF    u%d cmd=%u sub=%u mode=%u cnt=%u word=%012llo\n",
+             tape_unit_idx + 1, tape_cmd, tape_sub, tape_mode, tape_count, iob);
+    }
     switch (tape_cmd) {
     case 1: /* Read forward (02 00002 u0000 fixed, 02 00062 u0000 var) */
       if (!tape_unit_valid()) return 0;
@@ -538,6 +583,11 @@ static int tape_ef(void) {
       if (!tape_flush_pending(prev_unit, prev_cmd, prev_mode)) return 0;
       tape_buf_pos = 0;
       tape_buf_len = tape_read_group_back(tape_buf, &tape_units[tape_unit_idx]);
+      if (tape_buf_len > 0) tape_reads[tape_unit_idx]++;
+      if (trace_io) {
+        printf("[trace io] rdbk  u%d blk=%d bytes=%d\n",
+               tape_unit_idx + 1, tape_units[tape_unit_idx].block_num, tape_buf_len);
+      }
       tape_need_block = 0;
       tape_active = 1;
       break;
@@ -561,6 +611,10 @@ static int tape_ef(void) {
     }
   } else {
     /* tape_cmd == 0, subcommand in tape_sub / bit 24 (Table VIII) */
+    if (trace_io) {
+      printf("[trace io] EF    u%d cmd=0 sub=%u mode=%u word=%012llo\n",
+             tape_unit_idx + 1, tape_sub, tape_mode, iob);
+    }
     if (tape_sub == 1 || tape_sub == 2) {
       if (!tape_unit_valid()) return 0;
       if (!tape_flush_pending(prev_unit, prev_cmd, prev_mode)) return 0;

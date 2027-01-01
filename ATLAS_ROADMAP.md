@@ -2,74 +2,67 @@
 
 Prioritized monitor, CLI, and debugging improvements motivated by staged multi-pass runs and debugging across Phases A–D of the 1961 UNICODE compiler (`PX 1790`), and aimed at making **Phase E** (monolithic single-reel Uniservo 1 System Tape) and regression scripting simpler and more deterministic.
 
+**Status:** All 4 groups (items 1–10) implemented, documented in `atlas.1` / `docs/atlas.pdf`, and verified via `make test` (`test-atlas-cli` + all CPU, FPU, Uniservo, SLAP, `stpaulasm`, and UNICODE regression suites).
+
 ---
 
-## Group 1: Idempotent Scripted Control (Highest Priority, Small Diff)
+## Group 1: Idempotent Scripted Control (Done)
 
 Eliminates hidden toggle state in stdin-driven scripts while keeping existing bare commands backwards-compatible for interactive use.
 
-1. **Clear / set breakpoint commands (`cb`, `sb`)**
-   * **Current limitation:** `bp <addr>` (`b`) toggles the breakpoint at `<addr>`, forcing external drivers to track toggle state across multi-pass runs (e.g., `04400` in Pass I, `77010` in Passes I–V).
-   * **Planned change:**
-     * `cb <addr>` — clear breakpoint at octal `<addr>` (no-op if unset).
-     * `cb all` (or bare `cb`) — clear all active breakpoints.
-     * `sb <addr>` — idempotently set breakpoint at octal `<addr>` (no-op if already set).
-     * Keep `bp <addr>` as-is (or optionally document `sb`/`cb` as preferred for scripts).
-2. **Explicit `0|1` arguments for panel switches (`mj`, `ms`, `f1`, `neff`)**
-   * **Current limitation:** `mj <n>`, `ms <n>`, `f1`, and `neff` all toggle.
-   * **Planned change:** Accept optional `0|1` (e.g., `ms 1 1`, `ms 1 0`, `mj 2 0`, `f1 1`, `f1 0`, `neff 1`, `neff 0`), keeping the bare form as a toggle for backwards compatibility.
-3. **Read-only / no-drum-save flag (`--no-save-drum` / `-n`)**
-   * **Current limitation:** `./atlas` always writes `md` on `quit`, so staged tests must copy `pass1_md` → `md` before each run.
-   * **Planned change:** Optional flag to skip writing `md` on exit.
+1. **[x] Clear / set breakpoint commands (`cb`, `sb`)**
+   * `cb <addr>` — clear breakpoint at octal `<addr>` (no-op if unset).
+   * `cb all` (or bare `cb`) — clear all active breakpoints.
+   * `sb <addr>` — idempotently set breakpoint at octal `<addr>` (no-op if already set).
+   * `bp [<addr>]` / `b [<addr>]` preserved as toggle/list.
+2. **[x] Explicit `0|1` arguments for panel switches (`mj`, `ms`, `f1`, `neff`)**
+   * Optional `0|1` supported (`ms 1 1`, `ms 1 0`, `mj 2 0`, `f1 1`, `f1 0`, `neff 1`, `neff 0`); bare forms remain toggles.
+3. **[x] Read-only / no-drum-save flag (`--no-save-drum` / `-n`)**
+   * Skips writing `md` on exit (also added `-h` / `--help`).
 
 ---
 
-## Group 2: Runaway Protection & Batch Exit Semantics
+## Group 2: Runaway Protection & Batch Exit Semantics (Done)
 
 Turns ad-hoc `subprocess.run(..., timeout=...)` kills into clean, deterministic failures.
 
-4. **Instruction step limit (`run <n>` / `maxsteps <n>`)**
-   * **Current limitation:** `./atlas` runs at native C speed until halt, breakpoint, or `SIGINT`.
-   * **Planned change:** Stop cleanly after `n` executed instructions, report the limit hit, and print `state`.
-5. **Strict batch / error-exit mode (`-e`)**
-   * **Current limitation:** Faults (`MT-Fault`, `MCT-Fault`, `Print-Fault`, `Characteristic overflow fault`) print to stdout, then `./atlas` continues reading stdin and exits `0`.
-   * **Planned change:** With `-e`, return a non-zero exit code on hardware/tape fault (and optionally abort remaining scripted input).
+4. **[x] Instruction step limit (`run [<n>]` / `maxsteps [<n>]`)**
+   * `run [<n>]` runs up to decimal `n` instructions, prints a limit message and `state` if hit, and defaults to `maxsteps` (`0` = unlimited, preserving original `run()` / `start` semantics).
+   * `maxsteps [<n>]` shows or sets the persistent decimal limit for `start` and bare `run`.
+5. **[x] Strict batch / error-exit mode (`-e` / `--strict`)**
+   * Tracks `fault_flag` across all 12 fault sites in `atlas.c` and 3 fault sites in `fpu.c`; with `-e`, aborts remaining scripted input and exits `1` via `io_close(1)`.
 
 ---
 
-## Group 3: Memory & Floating-Point Inspection
+## Group 3: Memory & Floating-Point Inspection (Done)
 
 Reduces repetitive `show` commands and external Python decoding during debugging.
 
-6. **Memory range dump (`show <start> <end>` / `dump <start> <end>`)**
-   * **Current limitation:** `show <addr>` only disassembles a small fixed window around a single address.
-   * **Planned change:** Accept an optional end address to dump a contiguous octal range of instructions/data (useful for arrays, constant pools, and Data Index tables).
-7. **Floating-point display (`fshow <addr>` or float decode in `show`)**
-   * **Current limitation:** Verifying 1103AF packed floats (1's complement, 8-bit biased characteristic + 27-bit mantissa) requires external scripts.
-   * **Planned change:** Add `fshow <addr> [<end>]` (or an optional decoded float column) showing octal alongside the decimal 1103AF value.
+6. **[x] Memory range dump (`show <start> [<end>]` / `dump <start> [<end>]`)**
+   * Single-argument `show <start>` keeps the 8-word window; `show <start> <end>` and `dump <start> [<end>]` disassemble contiguous octal ranges.
+7. **[x] Floating-point display (`fshow <start> [<end>]`)**
+   * Displays 1103AF packed floats (1's complement, 8-bit biased characteristic + 27-bit mantissa) in octal alongside `%.9g` decimal, flagging `(unnorm)` and `(zero-mant)` in a trailing note column (linked with `-lm` for `ldexp()`).
 
 ---
 
-## Group 4: Tape & Post-Mortem Diagnostics
+## Group 4: Tape & Post-Mortem Diagnostics (Done)
 
 Targets the hardest class of bugs encountered in Phases C–D (stray tape writes, wild jumps, and buffer collisions).
 
-8. **Tape status & I/O tracing (`tapes`, `trace io`)**
-   * **Current limitation:** Tape position appears only inside `state` (`[1:obj.tap (blk 1,BOT)]`) with no read/write history.
-   * **Planned change:** Add `tapes` (unit, filename, block, direction/mode, read/write counts) and `trace io` (log `EF`, read, write, rewind, and flush operations with unit and block number).
-9. **Ring-buffer instruction trace (`last <n>`)**
-   * **Current limitation:** When a program jumps wildly (e.g., to `00000` or `30000`), only the final `pak`/`sar` is visible.
-   * **Planned change:** Maintain a small fixed ring buffer (e.g., last 32–64 executed instructions with `pak`, word, opcode, `al`, `ar`, `q`) and display it via `last [<n>]` or automatically on fault.
-10. **Memory write watchpoint (`wp <addr>` / `cwp`)**
-    * **Current limitation:** No way to catch which instruction overwrites a specific cell.
-    * **Planned change:** Optional write watchpoint to halt on store to `<addr>` — useful for self-modifying 1103A code and buffer-overlap bugs (e.g., `obj_loader` vs. compiled segments or shared `WI`/`RI` globals).
+8. **[x] Tape status & I/O tracing (`tapes`, `trace io [0|1]`)**
+   * `tapes` lists mounted units with filename, block number, flags, and read/write counts (keeping the packed 20-byte `Uniservo` struct layout unchanged).
+   * `trace io [0|1]` logs `EF`, forward/backward read, write, rewind, and flush operations with unit and block number.
+9. **[x] Ring-buffer instruction trace (`last [<n>]`)**
+   * 64-entry ring buffer recording `addr`, word, `op`, `al`, `ar`, and `q` in `cycle()`; displayed via `last [<n>]` (default 16) and automatically printed on fault during `start` / `run`.
+10. **[x] Memory write watchpoint (`wp [<addr>]` / `cwp [<addr>|all]`)**
+    * Halts execution during `start` / `run` on store to `<addr>` (manual console writes do not trigger it); guarded by `wp_any && run_flag` for negligible overhead when unset.
 
 ---
 
-## Suggested Implementation Order
+## Completion Summary
 
-1. **Batch 1 (before or alongside Phase E):** Group 1 (`cb`/`sb`, explicit `0|1` on switches, `-n`) + Group 2 (`run <n>`, `-e`).
-2. **Batch 2 (quality-of-life):** Group 3 (`show <start> <end>`, `fshow`).
-3. **Batch 3 (deep diagnostics as needed):** Group 4 (`tapes`, `trace io`, `last <n>`, `wp`).
+1. **Batch 1 — Done:** Group 1 (`sb`/`cb`, explicit `0|1` on switches, `-n`) + Group 2 (`run [<n>]`, `maxsteps [<n>]`, `-e`).
+2. **Batch 2 — Done:** Group 3 (`show <start> <end>`, `dump`, `fshow` with note column).
+3. **Batch 3 — Done:** Group 4 (`tapes`, `trace io`, `last [<n>]`, `wp`/`cwp`).
 
-*(Whenever commands or flags are added to `atlas.c`, update `atlas.1` and add focused regression checks in `Makefile`.)*
+*(All commands and flags are documented in `atlas.1`, rebuilt into `docs/atlas.pdf`, and covered by `make test-atlas-cli`.)*

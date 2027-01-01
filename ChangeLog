@@ -1,5 +1,31 @@
 2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* atlas.c, atlas.h, fpu.c, tape.c, tape.h, atlas.1, Makefile
+	  (test-atlas-cli): Implement Groups 1-4 of ATLAS_ROADMAP.md while
+	  preserving all existing command semantics and test compatibility:
+	  - Group 1 (Idempotent scripted control): add sb <addr>,
+	    cb [<addr>|all], optional explicit 0|1 args on f1/mj/ms/neff
+	    (bare forms still toggle), and -n / --no-save-drum CLI flag
+	    (plus -h / --help).
+	  - Group 2 (Runaway protection & batch exit): add run [<n>] and
+	    maxsteps [<n>] (0 = unlimited; run() and start stay unlimited
+	    by default), add fault_flag across all 12 atlas.c and 3 fpu.c
+	    fault sites, and add -e / --strict CLI flag to abort scripted
+	    input and exit 1 on fault (io_close() now exits with sig_num).
+	  - Group 3 (Memory & FP inspection): extend show <start> [<end>],
+	    add dump <start> [<end>], and add fshow <start> [<end>] to
+	    display 1103AF packed floats with octal, %.9g decimal, and
+	    (unnorm) / (zero-mant) notes (linked with -lm for ldexp()).
+	  - Group 4 (Tape & post-mortem diagnostics): add tapes and
+	    trace io [0|1] with per-unit read/write counters (keeping the
+	    packed 20-byte Uniservo struct unchanged), 64-entry ring-buffer
+	    instruction trace (last [<n>], auto-dumped on fault), and
+	    write watchpoints (wp [<addr>], cwp [<addr>|all]).
+	  - Verified with make test (including test-atlas-cli and all 8
+	    Python UNICODE compiler regression tests).
+
+2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/unicode/simplex_run.uni, run_simplex_test.py, Makefile
 	  (test-unicode-simplex): Add runnable Dantzig Simplex LP deck
 	  (cleaned OCR/syntax from PX 1790 Vol. I pp. 156-158 simplex.uni:

@@ -21,6 +21,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include <readline/readline.h>
 #include <readline/history.h>
 #include <ctype.h>
@@ -58,6 +59,22 @@ unsigned int w;
 unsigned int ms[4];
 unsigned int mj[4];
 int bp[0100000];
+int wp[0100000];
+static int wp_any = 0;
+static unsigned int last_exec_addr = 0;
+
+#define TRACE_BUF_SIZE 64
+typedef struct {
+  unsigned int addr;
+  unsigned long long word;
+  unsigned int op;
+  unsigned long long al;
+  unsigned long long ar;
+  unsigned long long q;
+} TraceEntry;
+static TraceEntry trace_buf[TRACE_BUF_SIZE];
+static unsigned int trace_head = 0;
+static unsigned int trace_count = 0;
 
 unsigned int pak_repeat = 0;
 unsigned int j_rpt = 0;
@@ -65,6 +82,7 @@ unsigned int f1 = 000000;
 unsigned int f2 = 000001;
 unsigned int f3 = 000002;
 int run_flag = 0;
+int fault_flag = 0;
 int vhigh_flag = 0;
 int a71borrow_flag = 0;
 int repeat_flag = 0;
@@ -115,6 +133,9 @@ unsigned char tc[2][64] = {
     '3', '\0', '7', '\0', '2', '\0', '\0', '\177' } };
 
 static char tape_names[MAX_TAPES][256];
+static int no_save_drum = 0;
+static int strict_exit = 0;
+static unsigned long long max_steps = 0;
 
 // mount Uniservo tape unit (1..10)
 void cli_mount(int unit, const char *filename) {
@@ -134,11 +155,13 @@ void cli_mount(int unit, const char *filename) {
     fclose(tape_units[idx].fp);
     memset(&tape_units[idx], 0, sizeof(Uniservo));
     tape_names[idx][0] = '\0';
+    tape_reset_stats(idx);
   }
   tmp = tape_mount(base, "r+b");
   if (tmp != NULL) {
     tape_units[idx] = *tmp;
     free(tmp);
+    tape_reset_stats(idx);
     snprintf(tape_names[idx], sizeof(tape_names[idx]), "%s.tap", base);
     printf("Non-blank tape mounted on unit %d (%s)\n", unit, tape_names[idx]);
     return;
@@ -147,6 +170,7 @@ void cli_mount(int unit, const char *filename) {
   if (tmp != NULL) {
     tape_units[idx] = *tmp;
     free(tmp);
+    tape_reset_stats(idx);
     snprintf(tape_names[idx], sizeof(tape_names[idx]), "%s.tap", base);
     printf("Blank tape mounted on unit %d (%s)\n", unit, tape_names[idx]);
     return;
@@ -165,14 +189,30 @@ void cli_unmount(int unit) {
     fclose(tape_units[idx].fp);
     memset(&tape_units[idx], 0, sizeof(Uniservo));
     tape_names[idx][0] = '\0';
+    tape_reset_stats(idx);
   }
 }
 
 // console interpreter
-int main() {
+int main(int argc, char *argv[]) {
   char *myline;		 // console input line from "readline" library
   char command[80];
   int count;
+
+  for (int i = 1; i < argc; i++) {
+    if (strcmp(argv[i], "-n") == 0 || strcmp(argv[i], "--no-save-drum") == 0) {
+      no_save_drum = 1;
+    } else if (strcmp(argv[i], "-e") == 0 || strcmp(argv[i], "--strict") == 0) {
+      strict_exit = 1;
+    } else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+      printf("Usage: %s [-n|--no-save-drum] [-e|--strict]\n", argv[0]);
+      return 0;
+    } else {
+      fprintf(stderr, "atlas: unknown option: %s\n", argv[i]);
+      fprintf(stderr, "Usage: %s [-n|--no-save-drum] [-e|--strict]\n", argv[0]);
+      return 1;
+    }
+  }
 
   printf("Atlas 1103A emulator version %s\n",VERSION);
   io_open();			// start up I/O devices
@@ -195,40 +235,138 @@ int main() {
 	if (strcmp("start",command) == 0) {
 	  printf("starting... send SIGINT (Ctrl-C) to stop\n");
 	  run_flag = 1;
+	  fault_flag = 0;
 	  signal(SIGINT, halt); // catch Ctrl-C to halt execution
 	  signal(SIGUSR1, prog_int); // catch USR1 for program interrupt
 	  run();
 	  signal(SIGUSR1, SIG_DFL);
 	  signal(SIGINT, catch_int);
+	  if (fault_flag && trace_count > 0) {
+	    print_last_trace(16);
+	  }
+	  if (strict_exit && fault_flag) {
+	    io_close(1);
+	  }
+	} else if (strcmp("run",command) == 0) {
+	  unsigned long long limit = max_steps;
+	  char arg[64] = "";
+	  if (sscanf(myline,"%79s %63s",command,arg) == 2) {
+	    char *endp = NULL;
+	    unsigned long long parsed = strtoull(arg, &endp, 10);
+	    if (endp == arg || *endp != '\0' || arg[0] == '-') {
+	      printf("\aUsage: run [<max_instructions>]\n");
+	      continue;
+	    }
+	    limit = parsed;
+	  }
+	  printf("starting... send SIGINT (Ctrl-C) to stop\n");
+	  run_flag = 1;
+	  fault_flag = 0;
+	  signal(SIGINT, halt);
+	  signal(SIGUSR1, prog_int);
+	  run_steps(limit);
+	  signal(SIGUSR1, SIG_DFL);
+	  signal(SIGINT, catch_int);
+	  if (fault_flag && trace_count > 0) {
+	    print_last_trace(16);
+	  }
+	  if (strict_exit && fault_flag) {
+	    io_close(1);
+	  }
+	} else if (strcmp("maxsteps",command) == 0) {
+	  char arg[64] = "";
+	  if (sscanf(myline,"%79s %63s",command,arg) == 2) {
+	    char *endp = NULL;
+	    unsigned long long parsed = strtoull(arg, &endp, 10);
+	    if (endp == arg || *endp != '\0' || arg[0] == '-') {
+	      printf("\aUsage: maxsteps [<n>]\n");
+	    } else {
+	      max_steps = parsed;
+	      if (max_steps == 0) {
+		printf("maxsteps: unlimited\n");
+	      } else {
+		printf("maxsteps: %llu\n", max_steps);
+	      }
+	    }
+	  } else {
+	    if (max_steps == 0) {
+	      printf("maxsteps: unlimited\n");
+	    } else {
+	      printf("maxsteps: %llu\n", max_steps);
+	    }
+	  }
 	} else if ((strcmp("step",command) == 0) ||
 		   (strcmp("st",command) == 0) ||
 		   (strcmp("s",command) == 0)) {
+	  fault_flag = 0;
 	  cycle();
 	  pstate();
+	  if (strict_exit && fault_flag) {
+	    io_close(1);
+	  }
 	} else if (strcmp("state",command) == 0) {
 	  pstate();
-	} else if (strcmp("f1",command) == 0) { // toggle f1
-	  if (f1 == 00) {
-	    f1 = 040001;
+	} else if (strcmp("f1",command) == 0) { // set or toggle f1
+	  char arg[32] = "";
+	  if (sscanf(myline,"%79s %31s",command,arg) == 2) {
+	    if (strcmp(arg,"0") == 0) {
+	      f1 = 00;
+	      pstate();
+	    } else if (strcmp(arg,"1") == 0) {
+	      f1 = 040001;
+	      pstate();
+	    } else {
+	      printf("\aUsage: f1 [0|1]\n");
+	    }
 	  } else {
-	    f1 = 00;
-	  }
-	  pstate();
-	} else if (strcmp("mj",command) == 0) { // toggle manual jump
-	  unsigned int i = 0;
-	  sscanf(myline,"%79s %u",command,&i);
-	  if ((i >= 1) && (i <= 3)) {
-	    mj[i] = !mj[i];
+	    if (f1 == 00) {
+	      f1 = 040001;
+	    } else {
+	      f1 = 00;
+	    }
 	    pstate();
+	  }
+	} else if (strcmp("mj",command) == 0) { // set or toggle manual jump
+	  unsigned int i = 0;
+	  char arg[32] = "";
+	  int nargs = sscanf(myline,"%79s %u %31s",command,&i,arg);
+	  if ((i >= 1) && (i <= 3)) {
+	    if (nargs == 3) {
+	      if (strcmp(arg,"0") == 0) {
+		mj[i] = 0;
+		pstate();
+	      } else if (strcmp(arg,"1") == 0) {
+		mj[i] = 1;
+		pstate();
+	      } else {
+		printf("\aUsage: mj <1|2|3> [0|1]\n");
+	      }
+	    } else {
+	      mj[i] = !mj[i];
+	      pstate();
+	    }
 	  } else {
 	    printf("\aunknown manual jump number %d\n",i);
 	  }
-	} else if (strcmp("ms",command) == 0) { // toggle manual stop
+	} else if (strcmp("ms",command) == 0) { // set or toggle manual stop
 	  unsigned int i = 0;
-	  sscanf(myline,"%79s %u",command,&i);
+	  char arg[32] = "";
+	  int nargs = sscanf(myline,"%79s %u %31s",command,&i,arg);
 	  if ((i >= 1) && (i <= 3)) {
-	    ms[i] = !ms[i];
-	    pstate();
+	    if (nargs == 3) {
+	      if (strcmp(arg,"0") == 0) {
+		ms[i] = 0;
+		pstate();
+	      } else if (strcmp(arg,"1") == 0) {
+		ms[i] = 1;
+		pstate();
+	      } else {
+		printf("\aUsage: ms <1|2|3> [0|1]\n");
+	      }
+	    } else {
+	      ms[i] = !ms[i];
+	      pstate();
+	    }
 	  } else {
 	    printf("\aunknown manual stop number %d\n",i);
 	  }
@@ -280,10 +418,55 @@ int main() {
 	    pstate();
 	  }
 	} else if (strcmp("neff",command) == 0) {
-	  neff = !neff;
-	  pstate();
+	  char arg[32] = "";
+	  if (sscanf(myline,"%79s %31s",command,arg) == 2) {
+	    if (strcmp(arg,"0") == 0) {
+	      neff = 0;
+	      pstate();
+	    } else if (strcmp(arg,"1") == 0) {
+	      neff = 1;
+	      pstate();
+	    } else {
+	      printf("\aUsage: neff [0|1]\n");
+	    }
+	  } else {
+	    neff = !neff;
+	    pstate();
+	  }
 	} else if (strcmp("help",command) == 0) {
 	  help();
+	} else if (strcmp("sb",command) == 0) {
+	  char arg[32] = "";
+	  if (sscanf(myline,"%79s %31s",command,arg) == 2) {
+	    unsigned int addr = 0;
+	    if (sscanf(arg, "%o", &addr) == 1 && addr <= 077777) {
+	      if (bp[addr]) {
+		printf("Breakpoint already set at addr: %05o\n", addr);
+	      } else {
+		bp[addr] = 1;
+		printf("Breakpoint set at addr: %05o\n", addr);
+	      }
+	    } else {
+	      printf("\aInvalid address: %s\n", arg);
+	    }
+	  } else {
+	    printf("Usage: sb <addr>\n");
+	  }
+	} else if (strcmp("cb",command) == 0) {
+	  char arg[32] = "";
+	  sscanf(myline,"%79s %31s",command,arg);
+	  if (strlen(arg) == 0 || strcmp(arg, "all") == 0) {
+	    memset(bp, 0, sizeof(bp));
+	    printf("All breakpoints cleared\n");
+	  } else {
+	    unsigned int addr = 0;
+	    if (sscanf(arg, "%o", &addr) == 1 && addr <= 077777) {
+	      bp[addr] = 0;
+	      printf("Breakpoint cleared at addr: %05o\n", addr);
+	    } else {
+	      printf("\aInvalid address: %s\n", arg);
+	    }
+	  }
 	} else if ((strcmp("bp",command) == 0) ||
 		   (strcmp("b",command) == 0)) {
 	  char arg[32] = "";
@@ -320,9 +503,128 @@ int main() {
 	    fseek(ptr,0,SEEK_SET);
 	  }
 	} else if (strcmp("show",command) == 0) {
-	  unsigned int addr = 0;
-	  sscanf(myline,"%79s %o",command,&addr);
-	  diss(addr);
+	  unsigned int start = 0, end = 0;
+	  int n = sscanf(myline,"%79s %o %o",command,&start,&end);
+	  if (n == 3) {
+	    if (start <= 077777 && end <= 077777 && start <= end) {
+	      diss_range(start, end);
+	    } else {
+	      printf("\aUsage: show <start> [<end>] (octal, start <= end)\n");
+	    }
+	  } else if (n == 2 && start <= 077777) {
+	    diss(start);
+	  } else {
+	    printf("\aUsage: show <start> [<end>]\n");
+	  }
+	} else if (strcmp("dump",command) == 0) {
+	  unsigned int start = 0, end = 0;
+	  int n = sscanf(myline,"%79s %o %o",command,&start,&end);
+	  if (n == 3) {
+	    if (start <= 077777 && end <= 077777 && start <= end) {
+	      diss_range(start, end);
+	    } else {
+	      printf("\aUsage: dump <start> [<end>] (octal, start <= end)\n");
+	    }
+	  } else if (n == 2 && start <= 077777) {
+	    diss_range(start, start);
+	  } else {
+	    printf("\aUsage: dump <start> [<end>]\n");
+	  }
+	} else if (strcmp("fshow",command) == 0) {
+	  unsigned int start = 0, end = 0;
+	  int n = sscanf(myline,"%79s %o %o",command,&start,&end);
+	  if (n == 3) {
+	    if (start <= 077777 && end <= 077777 && start <= end) {
+	      fshow_range(start, end);
+	    } else {
+	      printf("\aUsage: fshow <start> [<end>] (octal, start <= end)\n");
+	    }
+	  } else if (n == 2 && start <= 077777) {
+	    fshow_range(start, start);
+	  } else {
+	    printf("\aUsage: fshow <start> [<end>]\n");
+	  }
+	} else if (strcmp("tapes",command) == 0) {
+	  print_tapes();
+	} else if (strcmp("trace",command) == 0) {
+	  char sub[32] = "", arg[32] = "";
+	  int n = sscanf(myline,"%79s %31s %31s",command,sub,arg);
+	  if (n >= 2 && strcmp(sub, "io") == 0) {
+	    if (n == 3) {
+	      if (strcmp(arg, "0") == 0) {
+		trace_io = 0;
+	      } else if (strcmp(arg, "1") == 0) {
+		trace_io = 1;
+	      } else {
+		printf("\aUsage: trace io [0|1]\n");
+		continue;
+	      }
+	    } else {
+	      trace_io = !trace_io;
+	    }
+	    printf("trace io: %s\n", trace_io ? "on" : "off");
+	  } else {
+	    printf("Usage: trace io [0|1]\n");
+	  }
+	} else if (strcmp("last",command) == 0) {
+	  unsigned int cnt = 16;
+	  char arg[32] = "";
+	  if (sscanf(myline,"%79s %31s",command,arg) == 2) {
+	    unsigned int parsed = 0;
+	    if (sscanf(arg, "%u", &parsed) != 1 || parsed == 0) {
+	      printf("\aUsage: last [<n>]\n");
+	      continue;
+	    }
+	    cnt = parsed;
+	  }
+	  print_last_trace(cnt);
+	} else if (strcmp("wp",command) == 0) {
+	  char arg[32] = "";
+	  sscanf(myline,"%79s %31s",command,arg);
+	  if (strlen(arg) == 0) {
+	    int found = 0;
+	    for (int i = 0; i <= 077777; i++) {
+	      if (wp[i]) {
+		printf("watchpoint at addr: %05o\n", i);
+		found = 1;
+	      }
+	    }
+	    if (!found) {
+	      printf("No watchpoints set\n");
+	    }
+	  } else {
+	    unsigned int addr = 0;
+	    if (sscanf(arg, "%o", &addr) == 1 && addr <= 077777) {
+	      if (wp[addr]) {
+		printf("Watchpoint already set at addr: %05o\n", addr);
+	      } else {
+		wp[addr] = 1;
+		wp_any++;
+		printf("Watchpoint set at addr: %05o\n", addr);
+	      }
+	    } else {
+	      printf("\aInvalid address: %s\n", arg);
+	    }
+	  }
+	} else if (strcmp("cwp",command) == 0) {
+	  char arg[32] = "";
+	  sscanf(myline,"%79s %31s",command,arg);
+	  if (strlen(arg) == 0 || strcmp(arg, "all") == 0) {
+	    memset(wp, 0, sizeof(wp));
+	    wp_any = 0;
+	    printf("All watchpoints cleared\n");
+	  } else {
+	    unsigned int addr = 0;
+	    if (sscanf(arg, "%o", &addr) == 1 && addr <= 077777) {
+	      if (wp[addr]) {
+		wp[addr] = 0;
+		if (wp_any > 0) wp_any--;
+	      }
+	      printf("Watchpoint cleared at addr: %05o\n", addr);
+	    } else {
+	      printf("\aInvalid address: %s\n", arg);
+	    }
+	  }
 	} else if (strcmp("mt",command) == 0) {
 	  int unit = 0;
 	  char fname[256] = "";
@@ -359,23 +661,34 @@ void help(void) {
   printf("\n");
   printf("state        -- show machine state\n");
   printf("mc           -- master clear registers/flags and reset PAK to 40000\n");
-  printf("start        -- start machine\n");
+  printf("start        -- start machine (respects maxsteps)\n");
+  printf("run [n]      -- start machine, optionally stopping after n instructions\n");
+  printf("maxsteps [n] -- show or set instruction limit for start (0 = unlimited)\n");
   printf("step (st, s) -- step machine one instruction\n");
   printf("pak <addr>   -- set program counter to octal address <addr>\n");
   printf("al  <val>    -- set accumulator left half to octal value <val>\n");
   printf("ar  <val>    -- set accumulator right half to octal value <val>\n");
   printf("q   <val>    -- set q register to octal value <val>\n");
   printf("sreg <val>   -- set 10-bit S characteristic register to octal <val>\n");
-  printf("neff         -- toggle normalize exit flip-flop (NEFF)\n");
-  printf("mj  <val>    -- toggle manual jump switch, <val> = 1|2|3\n");
-  printf("ms  <val>    -- toggle manual stop switch, <val> = 1|2|3\n");
+  printf("neff [0|1]   -- set or toggle normalize exit flip-flop (NEFF)\n");
+  printf("mj <n> [0|1] -- set or toggle manual jump switch, <n> = 1|2|3\n");
+  printf("ms <n> [0|1] -- set or toggle manual stop switch, <n> = 1|2|3\n");
   printf("<addr> <val> -- set octal address <addr> to octal value <val>\n");
-  printf("show <addr>  -- disassemble memory at octal address <addr>\n");
+  printf("show <start> [end] -- disassemble at <start>, or dump octal range\n");
+  printf("dump <start> [end] -- disassemble octal address range\n");
+  printf("fshow <start> [end] -- display 1103AF packed float(s) in octal and decimal\n");
   printf("bp [addr]    -- toggle breakpoint at <addr>, or list breakpoints\n");
+  printf("sb <addr>    -- set breakpoint at <addr> (idempotent)\n");
+  printf("cb [addr|all] -- clear breakpoint at <addr>, or clear all\n");
   printf("rew          -- rewind the paper tape reader\n");
-  printf("f1           -- toggle F1 switch between 00000 (default) and 40001\n");
+  printf("f1 [0|1]     -- set or toggle F1 switch: 0=00000 (default), 1=40001\n");
   printf("mt <unit> <file> -- mount a tape file on unit <unit> (1-10)\n");
   printf("ut <unit>        -- unmount a tape file from unit <unit> (1-10)\n");
+  printf("tapes            -- list mounted tapes with block, flags, and R/W counts\n");
+  printf("trace io [0|1]   -- set or toggle Uniservo I/O operation tracing\n");
+  printf("last [n]         -- show last n executed instructions (max 64)\n");
+  printf("wp [addr]        -- set write watchpoint at <addr>, or list watchpoints\n");
+  printf("cwp [addr|all]   -- clear write watchpoint at <addr>, or clear all\n");
   printf("help         -- print help information\n");
   printf("exit (quit)  -- leave program (also Ctrl-D)\n");
 }
@@ -392,8 +705,20 @@ void prog_int(int sig_num) {
 
 // run the machine
 void run(void) {
+  run_steps(max_steps);
+}
+
+// run the machine for at most limit instructions (0 = unlimited)
+void run_steps(unsigned long long limit) {
+  unsigned long long steps = 0;
   while (run_flag) {
     cycle();
+    steps++;
+    if (limit > 0 && steps >= limit && run_flag) {
+      printf("Step limit reached (%llu instructions)\n", steps);
+      run_flag = 0;
+      pstate();
+    }
   }
 }
 
@@ -435,7 +760,7 @@ void pstate(void) {
   diss(pak_tmp);
 }
 
-// disassemble and print a range of memory
+// disassemble and print a range of memory around addr
 void diss(unsigned int addr) {
   int i;
   for (i = 0; i < 3; i++) {	// print 3 addresses before addr
@@ -446,6 +771,51 @@ void diss(unsigned int addr) {
     paddr(addr);
     printf("\n");
     inc_pak(&addr);
+  }
+}
+
+// disassemble and print an explicit octal range [start, end]
+void diss_range(unsigned int start, unsigned int end) {
+  unsigned int addr;
+  printf("\naddr    value           op\n");
+  for (addr = start; addr <= end; addr++) {
+    paddr(addr);
+    printf("\n");
+  }
+}
+
+// display memory words decoded as 1103AF packed floating-point values
+void fshow_range(unsigned int start, unsigned int end) {
+  unsigned int addr;
+  printf("\naddr   octal             float        note\n");
+  for (addr = start; addr <= end; addr++) {
+    unsigned long long w = readaddr(addr) & WORD_MASK;
+    unsigned int op = (unsigned int)((w & OP_MASK) >> 30);
+    unsigned int u = (unsigned int)((w & U_MASK) >> 15);
+    unsigned int v = (unsigned int)(w & V_MASK);
+    if (w == 0ULL) {
+      printf("%05o  %02o %05o %05o    0\n", addr, op, u, v);
+    } else if (w == WORD_MASK) {
+      printf("%05o  %02o %05o %05o    -0\n", addr, op, u, v);
+    } else {
+      int neg = (w & BIT35) ? 1 : 0;
+      unsigned long long mag = neg ? (w ^ WORD_MASK) : w;
+      int exp = (int)((mag >> 27) & 0377ULL);
+      unsigned long long mant = mag & MANT_MASK;
+      if (mant == 0ULL) {
+        printf("%05o  %02o %05o %05o    %-12s (zero-mant)\n",
+               addr, op, u, v, neg ? "-0" : "0");
+      } else {
+        double val = ldexp((double)mant / (double)(1ULL << 27), exp - 128);
+        if (neg) val = -val;
+        if ((mant & (1ULL << 26)) == 0ULL) {
+          printf("%05o  %02o %05o %05o    %-12.9g (unnorm)\n",
+                 addr, op, u, v, val);
+        } else {
+          printf("%05o  %02o %05o %05o    %.9g\n", addr, op, u, v, val);
+        }
+      }
+    }
   }
 }
   
@@ -479,11 +849,71 @@ void paddr(unsigned int addr) {
 
 // standard machine cycle
 void cycle(void) {
+  unsigned int exec_addr;
+  if (pak_flag) {
+    exec_addr = pak_repeat;
+  } else {
+    exec_addr = pak;
+    dec_pak(&exec_addr);
+  }
+  last_exec_addr = exec_addr;
+  trace_buf[trace_head].addr = exec_addr;
+  trace_buf[trace_head].word = pcr;
+  trace_buf[trace_head].op = mcr;
+  trace_buf[trace_head].al = al;
+  trace_buf[trace_head].ar = ar;
+  trace_buf[trace_head].q = q;
+  trace_head = (trace_head + 1) % TRACE_BUF_SIZE;
+  if (trace_count < TRACE_BUF_SIZE) trace_count++;
+
   decode();		      // stage 1 -- decode current instruction
   if (repeat_flag) {	       // RPjnw (075) instruction is in effect
     repeat_cycle();
   } else {			// otherwise continue as normal
     nextop();			// stage 2 -- fetch next operation
+  }
+}
+
+// print last count executed instructions from ring buffer (oldest -> newest)
+void print_last_trace(unsigned int count) {
+  if (trace_count == 0) {
+    printf("No instructions executed yet\n");
+    return;
+  }
+  if (count > trace_count) count = trace_count;
+  printf("\naddr   value            op      al            ar            q\n");
+  for (unsigned int i = 0; i < count; i++) {
+    unsigned int idx = (trace_head + TRACE_BUF_SIZE - count + i) % TRACE_BUF_SIZE;
+    TraceEntry *e = &trace_buf[idx];
+    unsigned int op = (unsigned int)((e->word & OP_MASK) >> 30);
+    unsigned int u = (unsigned int)((e->word & U_MASK) >> 15);
+    unsigned int v = (unsigned int)(e->word & V_MASK);
+    printf("%05o  %02o %05o %05o   %-6s  %012llo  %012llo  %012llo\n",
+           e->addr, op, u, v, opc[op], e->al, e->ar, e->q);
+  }
+}
+
+// print mounted Uniservo tape units with position, flags, and R/W counts
+void print_tapes(void) {
+  int found = 0;
+  printf("\nunit  file                 blk   flags        reads  writes\n");
+  for (int i = 0; i < MAX_TAPES; i++) {
+    if (tape_units[i].fp != NULL) {
+      Uniservo *u = &tape_units[i];
+      char flags[32] = "";
+      if (u->bot) strcat(flags, "BOT ");
+      if (u->eot) strcat(flags, "EOT ");
+      if (u->eof) strcat(flags, "EOF ");
+      if (u->interlocked) strcat(flags, "INTLK");
+      if (flags[0] == '\0') strcpy(flags, "-");
+      printf("%-4d  %-20s %-5d %-12s %-6lu %-6lu\n",
+             i + 1, tape_names[i], u->block_num, flags,
+             tape_reads[i], tape_writes[i]);
+      found = 1;
+    }
+  }
+  if (!found) {
+    printf("No tapes mounted\n");
   }
 }
 
@@ -535,6 +965,7 @@ void nextop(void) {
 
   if (is_a(sar)) {
     printf("\aSCC-Fault: cannot execute instruction from A (%05o)\n", sar);
+    fault_flag = 1;
     run_flag = 0;
     return;
   }
@@ -661,6 +1092,7 @@ void decode(void) {
     sar = vak;
     if (is_q(sar) || is_a(sar)) { // check for illegal Q/A assignment
       printf("\aTUuv/TVuv: invalid address: %05o\n",sar);
+      fault_flag = 1;
       run_flag = 0;
     } else {
       if (mcr == 015) {
@@ -676,6 +1108,7 @@ void decode(void) {
     x = readaddr(sar);
     iob = x;
     if (!ef_select()) {
+      fault_flag = 1;
       run_flag = 0;
     }
     break;
@@ -793,6 +1226,7 @@ void decode(void) {
   case 037:			// Return Jump, RJuv (U-1519 Sec. 2-83)
     if (is_q(uak) || is_a(uak)) {
       printf("\aRJuv: invalid u address: %05o\n",uak);
+      fault_flag = 1;
       run_flag = 0;
     } else {
       x = 00ULL;
@@ -1032,6 +1466,7 @@ void decode(void) {
       } else {
 	printf("\aPrint-Fault: unknown typewriter code: %02o (\"A\"-Fault)\n",
 	       twr);
+	fault_flag = 1;
 	run_flag = 0;
       }
     }
@@ -1064,6 +1499,7 @@ void decode(void) {
     shifta(36);
     if (((ar >> 35) & 1ULL) != ((ar >> 34) & 1ULL)) {
       printf("\aMAuv: overflow fault (\"A\"-Fault)\n");
+      fault_flag = 1;
       run_flag = 0;
       break;
     }
@@ -1119,6 +1555,7 @@ void decode(void) {
     sar = vak;
     if (is_q(sar) || is_a(sar)) {
       printf("\aSFuv: error: invalid address v: %05o\n",vak);
+      fault_flag = 1;
       run_flag = 0;
     } else {
       writeaddr(sar,x,V_MASK);
@@ -1150,6 +1587,7 @@ void decode(void) {
   case 076:			// External Read, ERjv
     sar = vak;
     if (!ext_read(j)) {
+      fault_flag = 1;
       run_flag = 0;
       break;
     }
@@ -1179,6 +1617,7 @@ void decode(void) {
       ioa = (unsigned char) x;
     }
     if (!ext_write(j)) {
+      fault_flag = 1;
       run_flag = 0;
     }
     break;
@@ -1190,6 +1629,7 @@ void decode(void) {
 
   default:
     printf("\aMCT-Fault: unknown opcode: %02o (\"B\"-Fault)\n",mcr);
+    fault_flag = 1;
     run_flag = 0;
   }
 }
@@ -1391,6 +1831,7 @@ unsigned long long readaddr(unsigned int addr) {
     return md[addr-040000];
   } else {
     printf("\areadaddr: invalid read address: %05o\n",addr);
+    fault_flag = 1;
     run_flag = 0;
     return 0;
   }
@@ -1413,6 +1854,13 @@ void writeaddr(unsigned int addr, unsigned long long val,
     md[addr-040000] = (md[addr-040000] & flaginv) | (val & bitflag);
   } else {
     printf("\awriteaddr: invalid write address: %05o\n",addr);
+    fault_flag = 1;
+    run_flag = 0;
+    return;
+  }
+  if (wp_any && run_flag && addr <= 077777 && wp[addr]) {
+    printf("watchpoint write at addr: %05o (val=%012llo, from pak=%05o)\n",
+           addr, val & bitflag, last_exec_addr);
     run_flag = 0;
   }
 } 
@@ -1443,12 +1891,16 @@ void io_close(int sig_num) {
   fclose(tw);
   printf("done\n");  
 
-  printf("storing drum... ");
-  fid = fopen("md","w");
-  fwrite(md,sizeof(md[0]),MAX_DRUM,fid);
-  fclose(fid);
-  printf("done\n");
-  exit(0);
+  if (no_save_drum) {
+    printf("skipping drum save (-n)\n");
+  } else {
+    printf("storing drum... ");
+    fid = fopen("md","w");
+    fwrite(md,sizeof(md[0]),MAX_DRUM,fid);
+    fclose(fid);
+    printf("done\n");
+  }
+  exit(sig_num);
 }
 
 // load drum memory image from disk and connect I/O

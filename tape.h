@@ -59,6 +59,10 @@ typedef struct {
 
 extern Uniservo tape_units[MAX_TAPES];
 extern int ef_device;
+extern int trace_io;
+extern unsigned long tape_reads[MAX_TAPES];
+extern unsigned long tape_writes[MAX_TAPES];
+void tape_reset_stats(int unit_idx);
 
 /* Tape & I/O functions */
 Uniservo *tape_mount(const char *path, const char *mode);

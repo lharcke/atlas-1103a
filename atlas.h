@@ -41,6 +41,7 @@ char * rl_gets (char * p);
 void halt(int sig_num);
 void catch_int(int sig_num);
 void run(void);
+void run_steps(unsigned long long limit);
 void pstate(void);
 void cycle(void);
 void decode(void);
@@ -72,6 +73,10 @@ void help(void);
 void prog_int(int sig_num);
 void paddr(unsigned int addr);
 void diss(unsigned int addr);
+void diss_range(unsigned int start, unsigned int end);
+void fshow_range(unsigned int start, unsigned int end);
+void print_last_trace(unsigned int count);
+void print_tapes(void);
 void cli_mount(int unit, const char *filename);
 void cli_unmount(int unit);
 
@@ -135,6 +140,7 @@ extern unsigned int f2;
 extern unsigned int f3;
 
 extern int run_flag;
+extern int fault_flag;
 extern int vhigh_flag;
 extern int a71borrow_flag;
 extern int repeat_flag;
@@ -147,6 +153,7 @@ extern int pak_flag;
 // emulator breakpoint array:  bp[i] = 1 if an emulator breakpoint
 // is set at octal address i
 extern int bp[0100000];
+extern int wp[0100000];
 
 // instruction encoding table used in disassembly
 extern char opc[64][6];
