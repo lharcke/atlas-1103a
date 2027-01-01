@@ -1,6 +1,6 @@
 # 1961 UNICODE Compiler (`PX 1790`) — Remaining Modules & Roadmap
 
-**Current Baseline (`79eaac2` / `main`):**
+**Current Baseline (`add0e26` / `main`):**
 * **Pass I (`run_pass1_test.py` / `make test-unicode-pass1`):** Complete (29 modules: `trans_setup`, `trans_subs`, `trans_conv`, `pass1_ln`, `dim1_trans`, `dim2_trans`, `trans_errors`, and all 15 statement translators). Verified on `hello.uni`, `matinv.uni` (46 sentences), and `simplex.uni` (79 sentences) with zero diagnostics.
 * **Pass II–IV + Execution (`run_pass34_test.py` / `make test-unicode-pass34`):** End-to-end compilation and execution working for `examples/unicode/hello.uni` (`START .`, `X = 1.5 .`, `Y = X + 2.0 .`, `END .` → `X = 1.5` at `07774`, exact `Y = 3.5` `20 27000 00000` at `07775`).
 * **Permanent Library Math Suite (`run_mathlib_test.py` / `make test-unicode-mathlib`):** End-to-end 4-pass compilation, automatic Pass IV linking/relocation of all 6 math/print library routines (`50002`–`50051`, `01000–01565` = `0566` octal words), and execution via relocated `obj_loader_1103a.use` (`LD02000`/`LE02064`/`LT02124`) passing for `examples/unicode/mathlib.uni`:
@@ -14,24 +14,32 @@
 
 ---
 
-## 1. Missing Pass II Code Generators (`PX 1790 Vol. II–III`)
+## 1. Pass II Code Generators (`PX 1790 Vol. II–III`)
 
-Currently `examples/use/` contains the **6 generators** required for `hello.uni` and `mathlib.uni` (`start_gen`, `stop_gen`, `eot_gen`, `eq_gen1`, `eq_gen2`, `eq_gen3`). The remaining statement generators are needed to compile the full PX 1790 Vol. I sample programs (`matinv.uni`, `fixsub.uni`, `simplex.uni`):
+**All 18 of 18 Pass II generators are complete** (`add0e26`, verified with `./stpaulasm` for exact octal drum word counts and staged onto `u1_pass2.tap` at `50212`–`64731`):
 
-| Generator Module | UNICODE Statement | Needed By |
-| :--- | :--- | :--- |
-| `vary_gen_1103a.use` | `VARY` loop control (`VARY I 0(1)M ...`) | `matinv.uni`, `fixsub.uni`, `simplex.uni` |
-| `if_gen_1103a.use` | `IF` conditional jump (`IF ... JUMP TO ...`) | `matinv.uni`, `fixsub.uni`, `simplex.uni` |
-| `jump_gen_1103a.use` | `JUMP` unconditional transfer | `matinv.uni`, `fixsub.uni`, `simplex.uni` |
-| `resume_gen_1103a.use` | `RESUME` loop continuation | `matinv.uni`, `simplex.uni` |
-| `type_gen_1103a.use` | `TYPE` online Flexowriter output (`TYPE E .`) | `matinv.uni`, `simplex.uni` |
-| `list_gen_1103a.use` | `LIST` magnetic tape output (`LIST ... TAPE 4 .`) | `matinv.uni`, `simplex.uni` |
-| `read_gen_1103a.use` | `READ` data tape input (`READ X .`) | `simplex.uni` |
-| `compute_gen_1103a.use` | `COMPUTE` sub-program call (`COMPUTE FIX(...)`) | `fixsub.uni` |
-| `exit_gen_1103a.use` | `EXIT` sub-program return | `fixsub.uni` |
-| `print_gen_1103a.use` | `PRINT` high-speed printer output | General UNICODE programs |
+| Generator Module | UNICODE Statement | Drum Addr / Size | Status | Needed By |
+| :--- | :--- | :--- | :--- | :--- |
+| `start_gen_1103a.use` | `START` | `CJ50212` / `DR 30` | **Done** | All decks |
+| `jump_gen_1103a.use` | `JUMP` unconditional transfer | `EA50242` / `DM 33` | **Done** | `matinv.uni`, `fixsub.uni`, `simplex.uni` |
+| `if_gen_1103a.use` | `IF` conditional jump | `EB50275` / `DK 763` | **Done** | `matinv.uni`, `fixsub.uni`, `simplex.uni` |
+| `print_gen_1103a.use` | `PRINT` high-speed printer output | `EC51260` / `DO 107` | **Done** | General UNICODE programs |
+| `compute_gen_1103a.use` | `COMPUTE` sub-program call | `ED51367` / `DY 551` | **Done** | `fixsub.uni` |
+| `vary_gen_1103a.use` | `VARY` loop control | `EF52140` / `DU 766` | **Done** | `matinv.uni`, `fixsub.uni`, `simplex.uni` |
+| `resume_gen_1103a.use` | `RESUME` loop continuation | `EY53126` / `DQ 174` | **Done** | `matinv.uni`, `simplex.uni` |
+| `exit_gen_1103a.use` | `EXIT` sub-program return | `EH53322` / `DW 34` | **Done** | `fixsub.uni` |
+| `type_gen_1103a.use` | `TYPE` online Flexowriter output | `EI53356` / `DT 560` | **Done** | `matinv.uni`, `simplex.uni` |
+| `list_gen_1103a.use` | `LIST` magnetic tape output | `EJ54136` / `DN 461` | **Done** | `matinv.uni`, `simplex.uni` |
+| `read_gen_1103a.use` | `READ` data tape input | `EK54617` / `DP 430` | **Done** | `simplex.uni` |
+| `stop_gen_1103a.use` | `STOP` | `EL55247` / `DS 425` | **Done** | All decks |
+| `dim_gen_1103a.use` | `DIMENSION` | `EM55674` / `DZ 53` | **Done** | General UNICODE programs |
+| `pseudo_op_gen_1103a.use` | Pseudo-op heading | `EN55747` / `DX 24` | **Done** | `fixsub.uni` |
+| `eot_gen_1103a.use` | `END` / end-of-tape | `EO55773` / `DV 502` | **Done** | All decks |
+| `eq_gen1_1103a.use` | Equation Generator No. 1 | `ET56475` / `DH 612` | **Done** | All decks |
+| `eq_gen2_1103a.use` | Equation Generator No. 2 | `EU57307` / `DI 2604` | **Done** | All decks |
+| `eq_gen3_1103a.use` | Equation Generator No. 3 | `EV62113` / `DJ 2615` | **Done** | All decks |
 
-*(Note: Also verify `gen_setup_1103a.use` drum-to-core dispatch table entries and `gen_subs_1103a.use` common subroutines as each generator is added.)*
+*(All 18 are already registered in `gen_setup_1103a.use` and staged in `run_pass2_test.py`, `run_pass34_test.py`, and `run_mathlib_test.py`.)*
 
 ---
 
@@ -64,26 +72,18 @@ Currently `examples/use/` contains the **6 generators** required for `hello.uni`
 
 ## 4. Plan to Move Forward
 
-### Phase A: Finish Remaining 4 Permanent Library I/O Routines (`PX 1790 Vol. I`, pp. 97–128)
-1. Transcribe `50062` (`lib_fpprint_1103a.use`), `50077` (`lib_inner_list_1103a.use`), `50100` (`lib_inner_read_1103a.use`), and `50112` (`lib_intprint_1103a.use`) using `RE <body_reg>1000` (so `stpaulasm.c`'s `emit_off` keeps symbols 1000-relative while emitting after the 6-word prelude) and keeping inline `10 u v` relocation flag words.
-2. Verify each routine's assembled `.tap` word count matches its prelude length (`204`, `206`, `557`, `77` octal), append them to `u1_pass4.tap` after `sqrt`, and verify Pass IV links them cleanly.
-*(Note: Keep `u1_pass3a.tap`'s Op File I `PF0..PF35` intact — it already contains entries for all 10 routines `50002`–`50112`.)*
+### Phase A: Remaining 4 Permanent Library I/O Routines — **DONE (`2ef1427`)**
+* All 10/10 Permanent Library routines (`50002`–`50112`, including `50062` `VC`, `50077` `WI`, `50100` `RI`, `50112` `CI`) are transcribed, assembled, and packaged onto `u1_pass4.tap`.
 
-### Phase B: Transcribe Core Control & I/O Pass II Generators (`PX 1790 Vol. II–III`)
-1. Extract and transcribe the **6 generators** needed for `examples/unicode/matinv.uni`:
-   * `vary_gen_1103a.use`
-   * `if_gen_1103a.use`
-   * `jump_gen_1103a.use`
-   * `resume_gen_1103a.use`
-   * `type_gen_1103a.use`
-   * `list_gen_1103a.use`
-2. Wire them into the Pass II system tape (`u1_pass2.tap`) and `gen_setup_1103a.use` dispatch table.
+### Phase B: Pass II Generators — **DONE (`add0e26`)**
+* All 18/18 Pass II generators (including all 6 needed for `matinv.uni`: `vary_gen`, `if_gen`, `jump_gen`, `resume_gen`, `type_gen`, `list_gen`) are transcribed, verified with `./stpaulasm` (exact octal drum word-count matches), and staged onto `u1_pass2.tap`. `run_pass2_test.py`, `run_pass34_test.py`, and `run_mathlib_test.py` all pass.
 
-### Phase C: End-to-End 2x2 Matrix Inversion (`matinv.uni`) Compilation & Execution
+### Phase C: End-to-End 2x2 Matrix Inversion (`matinv.uni`) Compilation & Execution — **NEXT**
 1. Scale `matinv.uni` to a $2 \times 2$ matrix ($N=2, M=1$, e.g., $A = \begin{pmatrix} 4 & 7 \\ 2 & 6 \end{pmatrix}$) with an input data tape on Uniservo 4.
 2. Compile all 4 passes (`uni2tap` → Pass I → Pass II → Pass III → Pass IV), load via relocated `obj_loader_1103a.use` (choose `LD` above the compiled segment end), execute on `atlas`, and verify the printed error `E < 0.01` on `tw` and inverse matrix $A^{-1} = \begin{pmatrix} 0.6 & -0.7 \\ -0.2 & 0.4 \end{pmatrix}$ on Servo 4.
 
-### Phase D: Remaining Generators (`read_gen`, `compute_gen`, `exit_gen`, `print_gen`) & Pass V
-1. Add `read_gen_1103a.use` to compile and execute `examples/unicode/simplex.uni` (Dantzig Simplex solver).
-2. Add `compute_gen_1103a.use` and `exit_gen_1103a.use` to support user-defined sub-programs (`examples/unicode/fixsub.uni`).
-3. Optionally transcribe `print_gen_1103a.use` and Pass V (High-Speed Printer Listing) from `PX 1790 Vol. III`.
+### Phase D: Sample Decks (`simplex.uni`, `fixsub.uni`) & Optional Pass V — **Generators Done**
+* `read_gen`, `compute_gen`, `exit_gen`, and `print_gen` are already transcribed and staged (`add0e26`).
+1. Compile and execute `examples/unicode/simplex.uni` (Dantzig Simplex solver).
+2. Compile and execute `examples/unicode/fixsub.uni` (user-defined sub-program).
+3. Optionally transcribe Pass V (High-Speed Printer Listing) from `PX 1790 Vol. III`, PDF pp. 610–664.
