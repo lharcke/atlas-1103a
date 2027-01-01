@@ -1,5 +1,17 @@
 2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/unicode/matinv_10x10.uni: Add runnable 10x10 matrix
+	  inversion deck (corrected copy of PX 1790 Vol. I pp. 153-154
+	  matching matinv_2x2.uni, leaving verbatim matinv.uni untouched).
+	* run_monolithic_test.py: Add _verify_matinv10_exec() compiling and
+	  running matinv_10x10.uni under --cores 3 with a 100-element
+	  multi-block PX 1790 DATA tape (17 continuation blocks); verifies
+	  INDEX OK, E = 5.79501736 e -14, END OF RUN, and 100/100 C(I,K)
+	  inverse entries via tap2hsp (25,704 B, max err 3.67e-09).
+	* UNICODE_ROADMAP.md, examples/README: Mark Phase F Task 2 complete.
+
+2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* tools/build_u1_tap.py: Fix Sec 18 init_sec2_in_cf.use base from
 	  RE ID3526 / IA ID IN to RE ID3460 / IA ID46 IN so IN..CF52
 	  subroutines are not shifted forward by +046 octal words.

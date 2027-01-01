@@ -116,7 +116,8 @@
 1. ~~**End-to-End `Init Sec 2` (`IN..CF52`) Automatic `DATA` Read-In:**~~ **DONE**
    * Fixed `RE ID3526` / `IA ID IN` → `RE ID3460` / `IA ID46 IN` in `tools/build_u1_tap.py` (had shifted `IN..CF52` in `Sec 18` forward by `+046` octal words).
    * Integrated `_verify_matinv_exec()` in `run_monolithic_test.py` (`make test-unicode-monolithic`) with `build_index_tape()` and `build_data_tape()` (authentic `PX 1790` 20-word blockette layout, stock `obj_loader_1103a.use` at `LD01500`, `mj 1 1`, Servo 2 swap from `idx2.tap` to `data2.tap`): verifies `INDEX OK`, `DATA TAPE NOT MOUNTED ON SERVOS  2`, `E = 5.79501736 e -14`, `END OF RUN`, `fshow 03407 03416` (`A = 4,7,2,6`, `C = A⁻¹`), and `./tap2hsp` output on `matinv_hsp.tap` (1,512 B).
-2. **Full 10×10 `matinv.uni` under `--cores 3`:**
-   * Compile and execute the original 10×10 matrix inversion deck (`examples/unicode/matinv.uni`) utilizing 3-bank core memory (`00000–27777`).
+2. ~~**Full 10×10 `matinv.uni` under `--cores 3`:**~~ **DONE**
+   * Added `examples/unicode/matinv_10x10.uni` (leaving verbatim `examples/unicode/matinv.uni` untouched, since the original PX 1790 Vol. I sample has `G` for `>`, `23 I = I+1` inside `VARY I`, and `6.5`/`13`/`15`/`20` typos already corrected in `matinv_2x2.uni`).
+   * Integrated `_verify_matinv10_exec()` into `run_monolithic_test.py` (`make test-unicode-monolithic`): compiles via `--cores 3` (`obj=32,670 B`, `list=96,768 B`), reads a 100-element multi-block `PX 1790` `DATA` tape via `Init Sec 1` → `LD01500` → `Init Sec 2`, prints `E = 5.79501736 e -14` and `END OF RUN`, and verifies all 100/100 `C(I,K)` entries on the 25,704-byte Servo 4 HSP output tape (`max err 3.67e-09`).
 3. **Unicode Librarian (`WFUA05`, `PX 1790 Vol. I`, PDF pp. 58–73):**
    * Optional separate utility for managing `50200+` user subroutines on Uniservo 2 (`u2.tap`).

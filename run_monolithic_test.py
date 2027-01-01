@@ -389,9 +389,98 @@ def verify_execution(td, deck_name, obj_path):
     if deck_name == "matinv_2x2.uni":
         return _verify_matinv_exec(td, obj_path)
 
+    if deck_name == "matinv_10x10.uni":
+        return _verify_matinv10_exec(td, obj_path)
+
     # simplex_run.uni compiles with the Sec 18 automatic DATA read-in transfer vector;
     # its standalone numeric execution is verified by run_simplex_test.py.
     return "compile + Pass V verified"
+
+
+def _invert_matrix(A):
+    n = len(A)
+    M = [row[:] + [1.0 if i == j else 0.0 for j in range(n)] for i, row in enumerate(A)]
+    for i in range(n):
+        piv = M[i][i]
+        for j in range(2 * n):
+            M[i][j] /= piv
+        for r in range(n):
+            if r != i:
+                f = M[r][i]
+                for j in range(2 * n):
+                    M[r][j] -= f * M[i][j]
+    return [row[n:] for row in M]
+
+
+def _verify_matinv10_exec(td, obj_path):
+    """Execute 10x10 matinv_10x10.uni through Init Sec 1 -> LD01500 -> Init Sec 2 (multi-block DATA)."""
+    N = 10
+    A = [[4.0 if i == j else (1.0 if abs(i - j) == 1 else 0.0) for j in range(N)] for i in range(N)]
+    C_exp = _invert_matrix(A)
+    flat_vals = [
+        f"{A[i][j]:.1f}{';' if (i == N - 1 and j == N - 1) else ','}"
+        for i in range(N) for j in range(N)
+    ]
+    ldr_lst = os.path.join(td, "mi10_ldr.lst")
+    th_lst = os.path.join(td, "mi10_th.lst")
+    subprocess.run(
+        [os.path.join(REPO, "stpaulasm"), os.path.join(REPO, "examples", "use", "obj_loader_1103a.use"), "-o", ldr_lst],
+        check=True, cwd=REPO, capture_output=True,
+    )
+    subprocess.run(
+        [os.path.join(REPO, "stpaulasm"), os.path.join(REPO, "examples", "use", "tape_handler_1103a.use"),
+         "-b", "210", "-D", "IA=00000", "-o", th_lst],
+        check=True, cwd=REPO, capture_output=True,
+    )
+    build_index_tape(os.path.join(td, "idx2_10.tap"), " INPUT, TAPE 2, A, END. ")
+    build_data_tape(os.path.join(td, "data2_10.tap"), "A", flat_vals)
+    hsp_path = os.path.join(td, "matinv10_hsp.tap")
+    open(hsp_path, "wb").close()
+    tw_path = os.path.join(td, "tw")
+    if os.path.exists(tw_path):
+        os.remove(tw_path)
+    exec_cmds = load_lst_cmds(th_lst) + load_lst_cmds(ldr_lst) + [
+        "mj 1 1",
+        f"mt 1 {os.path.basename(obj_path)}",
+        "mt 2 idx2_10",
+        "mt 4 matinv10_hsp",
+        "pak 77300",
+        "run 500000",
+        "ut 2",
+        "mt 2 data2_10",
+        "run 5000000",
+        "quit",
+    ]
+    res = subprocess.run(
+        [os.path.join(REPO, "atlas"), "-n"],
+        input="\n".join(exec_cmds) + "\n",
+        text=True, capture_output=True, timeout=20, cwd=td,
+    )
+    assert "Fault" not in res.stdout, f"matinv_10x10.uni fault:\n{res.stdout[-1200:]}"
+    tw = open(tw_path).read() if os.path.exists(tw_path) else ""
+    for msg in ["INDEX OK", "DATA TAPE NOT MOUNTED ON SERVOS  2", "E =", "END OF RUN"]:
+        assert msg in tw, f"matinv_10x10.uni missing '{msg}':\n{tw}"
+    hsp = subprocess.run(
+        [os.path.join(REPO, "tap2hsp"), "-o", "-", "-t", "-p", hsp_path],
+        text=True, capture_output=True, timeout=5, cwd=REPO,
+    )
+    in_c = False
+    parsed_c = {}
+    for line in hsp.stdout.splitlines():
+        if "C(I,K)" in line:
+            in_c = True
+            continue
+        if in_c:
+            m = re.match(r"\s*([+-]?\d+\.\d*|\d+)\s*(?:[eE]\s*([+-]?\d+))?\s+(\d+)\s+(\d+)\s*$", line)
+            if m:
+                num = float(m.group(1))
+                if m.group(2) is not None:
+                    num *= 10.0 ** int(m.group(2))
+                parsed_c[(int(m.group(3)), int(m.group(4)))] = num
+    assert len(parsed_c) == 100, f"matinv_10x10.uni parsed {len(parsed_c)}/100 C(I,K) entries"
+    max_err = max(abs(parsed_c[(i, j)] - C_exp[i][j]) for i in range(N) for j in range(N))
+    assert max_err < 1e-6, f"matinv_10x10.uni max error {max_err:.3e}"
+    return f"exec: 100/100 C=A^-1 (max err {max_err:.2e}), HSP ({os.path.getsize(hsp_path)} B)"
 
 
 def _verify_matinv_exec(td, obj_path):
@@ -459,6 +548,7 @@ def main():
         ("hello_hsp.uni", ["PROGRAM LISTING", "END OF LISTING"]),
         ("mathlib.uni", ["PROGRAM LISTING", "SQRT", "FLEXPT", "LN", "EXP", "GENPOW", "VAREXP", "END OF LISTING"]),
         ("matinv_2x2.uni", ["PROGRAM LISTING", "END OF LISTING"]),
+        ("matinv_10x10.uni", ["PROGRAM LISTING", "END OF LISTING"]),
         ("fixsub_run.uni", ["PROGRAM LISTING", "END OF LISTING"]),
         ("simplex_run.uni", ["PROGRAM LISTING", "END OF LISTING"]),
     ]
@@ -472,7 +562,7 @@ def main():
         print("Running monolithic u1.tap 5-pass compile tests:")
         for deck_name, tokens in decks:
             run_deck(u1_path, deck_name, tokens)
-    print("Monolithic 1961 UNICODE Master System Tape (all 5 passes, 6 decks) test passed!")
+    print("Monolithic 1961 UNICODE Master System Tape (all 5 passes, 7 decks) test passed!")
 
 
 if __name__ == "__main__":

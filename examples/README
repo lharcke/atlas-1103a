@@ -73,6 +73,7 @@ Remington Rand / ERA 1103A system software listings:
   examples/unicode/hello_hsp.uni 1961 UNICODE arithmetic deck with two LIST statements to TAPE 4 for HSP output
   examples/unicode/mathlib.uni   1961 UNICODE Permanent Library math test (SQRT, LN, EXP, POW)
   examples/unicode/matinv.uni    1961 UNICODE Matrix Inversion sample deck (PX 1790 Vol. I, pp. 153-154)
+  examples/unicode/matinv_10x10.uni Corrected runnable 10x10 matrix inversion deck (based on matinv_2x2.uni)
   examples/unicode/fixsub.uni    1961 UNICODE Floating-to-Fixed Sub-Program deck (PX 1790 Vol. I, p. 155)
   examples/unicode/fixsub_run.uni Runnable driver wrapping fixsub.uni (Z=3.7, -4.2, 0.0 -> IA=4, IB=-4, IC=0)
   examples/unicode/simplex.uni   1961 UNICODE Dantzig Simplex Linear Programming deck (PX 1790 Vol. I, pp. 156-158)
@@ -356,7 +357,9 @@ Documented deviation from the PX 1790 Vol. II listing:
   matinv_2x2.uni (via stock LD01500, mj 1 1, and authentic PX 1790
   Servo 2 index/DATA tape swap through Init Sec 1 -> Init Sec 2 IN..CF52:
   INDEX OK, E = 5.79501736 e -14, END OF RUN, C = A^-1 at 03413-03416,
-  and 1,512-byte HSP output decoded via ./tap2hsp). (simplex_run.uni's
+  and 1,512-byte HSP output decoded via ./tap2hsp), and matinv_10x10.uni
+  (100-element multi-block DATA tape under --cores 3: 100/100 C = A^-1
+  verified on 25,704-byte HSP output, max error 3.67e-09). (simplex_run.uni's
   standalone numeric run is verified by run_simplex_test.py.)
   build_u1_tap.py accepts --cores {1,2,3} (default 1) to patch addr 02555
   (SO in seg2_1103a.use, Sec 13) to 10000/20000/30000 per PX 1790 Vol. I
