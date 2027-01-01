@@ -21,12 +21,18 @@
 * **0.2 Document String-Out IR contract & Section 1 Token Mapping Matrix:**
   * Record exact Uniservo 3 (`BK`) statement formats, table layouts (`CB` Combination List, `CL` Constant List, `DL` Dimension List, `IZ` Reference Line Number List), and call-word prefixes (`2xxxx`–`7xxxx`).
   * Specify the explicit translation table from FORTRAN II Section 1 / 1-Prime internal structures to UNICODE String-Out:
-    * `SCRIPL` (post-`MC0000` triples) $ightarrow$ `eq_gen1/2/3` (`FA`/`FS`/`FM`/`FD`, `POW`, and Permanent Library `50012`–`50051`).
-    * `FIXCON` / `FLOCON` (`ROYCNV`) $ightarrow$ `CL` Constant List entries (36-bit 1's-complement integers & 1103AF packed floats).
-    * `DIM1`–`3` / `SIZ` $ightarrow$ `DL` Dimension List + `dim_gen` records (handling 1-based FORTRAN indexing).
-    * `TEIFNO` (`EFN -> IFN`), `TIFGO`, `TRAD` $ightarrow$ `IZ` Reference Line Number List + `jump_gen` / `if_gen` targets.
-    * `TDO` (`N1, N2, N3` bounds & variable-bound flags) $ightarrow$ `vary_gen` + `resume_gen` descriptors.
-    * `SUBDEF` / `CLOSUB` $ightarrow$ `PSEUDO-OP` / `COMPUTE` / `EXIT` records.
+    * `SCRIPL` (post-`MC0000` triples) $
+ightarrow$ `eq_gen1/2/3` (`FA`/`FS`/`FM`/`FD`, `POW`, and Permanent Library `50012`–`50051`).
+    * `FIXCON` / `FLOCON` (`ROYCNV`) $
+ightarrow$ `CL` Constant List entries (36-bit 1's-complement integers & 1103AF packed floats).
+    * `DIM1`–`3` / `SIZ` $
+ightarrow$ `DL` Dimension List + `dim_gen` records (handling 1-based FORTRAN indexing).
+    * `TEIFNO` (`EFN -> IFN`), `TIFGO`, `TRAD` $
+ightarrow$ `IZ` Reference Line Number List + `jump_gen` / `if_gen` targets.
+    * `TDO` (`N1, N2, N3` bounds & variable-bound flags) $
+ightarrow$ `vary_gen` + `resume_gen` descriptors.
+    * `SUBDEF` / `CLOSUB` $
+ightarrow$ `PSEUDO-OP` / `COMPUTE` / `EXIT` records.
   * Build a host-side **Python `u3.tap` String-Out detokenizer/dumper** (`tools/dump_stringout.py`) to pretty-print golden `u3.tap` blocks from native UNICODE Pass I (`hello.uni`, `matinv_2x2.uni`, `simplex_run.uni`) for bit-exact IR diffing against FORTRAN II Pass I output.
   * Note: Pass II `CG` (`gen_subs_1103a.use`, `IA CG`) dispatches on a short linear table of 6-char Excess-3 keywords (`RP 20015 CG21`, 13 entries), leaving plenty of room if a new generator overlay is ever needed.
   * Note: Pass III Allocator tape-length limit `TL` (`02243`, default `04704₈` = 2,500 blocks / 300,000 words) can be raised up to `077777₈` (32,767 blocks) if needed.
