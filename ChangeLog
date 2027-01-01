@@ -1,5 +1,19 @@
 2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* tools/build_u1_tap.py: Fix Sec 18 init_sec2_in_cf.use base from
+	  RE ID3526 / IA ID IN to RE ID3460 / IA ID46 IN so IN..CF52
+	  subroutines are not shifted forward by +046 octal words.
+	* run_monolithic_test.py: Add XS3 encoding, build_index_tape(),
+	  build_data_tape() (PX 1790 20-word blockette DATA layout with
+	  continuation-block support), and _verify_matinv_exec() running
+	  matinv_2x2.uni end-to-end through stock LD01500, Init Sec 1
+	  (INDEX OK + Servo 2 swap), Init Sec 2 (IN..CF52 automatic DATA
+	  read-in), E = 5.79501736 e -14, END OF RUN, fshow C = A^-1, and
+	  tap2hsp HSP verification (1,512 B). Verified full make test passes.
+	* UNICODE_ROADMAP.md, examples/README: Mark Phase F Task 1 complete.
+
+2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* Version 0.7.6 released ("UNICODE end-to-end": monolithic
 	  23-section PX 1790 Master System Tape u1.tap, Pass III
 	  Initialization Generator, full 5-pass compile + Pass V HSP

@@ -131,6 +131,75 @@ def write_tap(path, blocks):
             f.write(bytes((x >> s) & 0o77 for x in w for s in (30, 24, 18, 12, 6, 0)))
 
 
+Z_WORD = 0o747474747474
+XS3_SPACE = 0o010101010101
+XS3 = {
+    " ": 0o01, "0": 0o03, "1": 0o04, "2": 0o05, "3": 0o06, "4": 0o07,
+    "5": 0o10, "6": 0o11, "7": 0o12, "8": 0o13, "9": 0o14,
+    ",": 0o21, ".": 0o22, ";": 0o23,
+    "A": 0o24, "B": 0o25, "C": 0o26, "D": 0o27, "E": 0o30, "F": 0o31,
+    "G": 0o32, "H": 0o33, "I": 0o34, "J": 0o44, "K": 0o45, "L": 0o46,
+    "M": 0o47, "N": 0o50, "O": 0o51, "P": 0o52, "Q": 0o53, "R": 0o54,
+    "S": 0o65, "T": 0o66, "U": 0o67, "V": 0o70, "W": 0o71, "X": 0o72,
+    "Y": 0o73, "Z": 0o74, "=": 0o76,
+}
+
+
+def pack_xs3_words(text):
+    pad = (-len(text)) % 6
+    text = text + (" " * pad)
+    words = []
+    for i in range(0, len(text), 6):
+        w = 0
+        for ch in text[i : i + 6]:
+            w = (w << 6) | XS3[ch]
+        words.append(w)
+    return words
+
+
+def build_index_tape(path, text):
+    """Build a PX 1790 Vol. III Init Sec 1 data-index tape (XS3)."""
+    z_blk = [Z_WORD] * BLOCK_WORDS
+    body = pack_xs3_words(text)
+    body_blk = body + [XS3_SPACE] * (BLOCK_WORDS - len(body))
+    write_tap(path, [z_blk, body_blk, z_blk])
+
+
+def build_data_tape(path, var_name, values):
+    """Build a PX 1790 Vol. I pp. 102-117 DATA tape for automatic read-in.
+
+    Layout:
+      blk 0: [Z, Z, " DATA "]
+      blk 1: slot 0 (words 0..19) = [Z, Z, <var_name>, " START"]
+             slots 1..5 (words 20,40,60,80,100) = one comma/semicolon-terminated item per 20-word blockette
+      blk 2+: continuation blocks (slots 0..5 = up to 6 items per block)
+      last:  [Z, Z, " END 0"]
+    """
+    hdr_blk = [Z_WORD, Z_WORD, 0o012724662401] + [XS3_SPACE] * (BLOCK_WORDS - 3)
+    name_word = pack_xs3_words(var_name.rjust(6))[0]
+    blocks = [hdr_blk]
+    # First data block: slot 0 is header, slots 1..5 carry items 0..4
+    first_blk = [XS3_SPACE] * BLOCK_WORDS
+    first_blk[0:4] = [Z_WORD, Z_WORD, name_word, 0o016566245466]
+    for slot_i, val in enumerate(values[:5]):
+        off = 20 * (slot_i + 1)
+        ws = pack_xs3_words(val)
+        first_blk[off : off + len(ws)] = ws
+    blocks.append(first_blk)
+    # Continuation blocks: slots 0..5 carry up to 6 items each
+    rest = values[5:]
+    for base in range(0, len(rest), 6):
+        cblk = [XS3_SPACE] * BLOCK_WORDS
+        for slot_i, val in enumerate(rest[base : base + 6]):
+            off = 20 * slot_i
+            ws = pack_xs3_words(val)
+            cblk[off : off + len(ws)] = ws
+        blocks.append(cblk)
+    end_blk = [Z_WORD, Z_WORD, 0o013050270151] + [XS3_SPACE] * (BLOCK_WORDS - 3)
+    blocks.append(end_blk)
+    write_tap(path, blocks)
+
+
 def build_library_tape(path):
     """Build a minimal WFUA05-formatted Library Tape for Uniservo 2."""
     lib_blk0 = [0] * BLOCK_WORDS
@@ -317,11 +386,71 @@ def verify_execution(td, deck_name, obj_path):
         assert vals[0o27761] == 0, f"IC @ 27761: {vals.get(0o27761, 0):012o}"
         return "exec: IA=4, IB=-4, IC=0 (bank 2)"
 
-    # matinv_2x2.uni and simplex_run.uni compile with the Sec 18 automatic DATA
-    # read-in transfer vector (expecting a formatted DATA tape at runtime);
-    # their standalone numeric execution is verified by run_matinv_test.py and
-    # run_simplex_test.py.
+    if deck_name == "matinv_2x2.uni":
+        return _verify_matinv_exec(td, obj_path)
+
+    # simplex_run.uni compiles with the Sec 18 automatic DATA read-in transfer vector;
+    # its standalone numeric execution is verified by run_simplex_test.py.
     return "compile + Pass V verified"
+
+
+def _verify_matinv_exec(td, obj_path):
+    """Execute matinv_2x2.uni through Init Sec 1 -> LD01500 -> Init Sec 2 (IN..CF52)."""
+    ldr_lst = os.path.join(td, "mi_ldr.lst")
+    th_lst = os.path.join(td, "mi_th.lst")
+    subprocess.run(
+        [os.path.join(REPO, "stpaulasm"), os.path.join(REPO, "examples", "use", "obj_loader_1103a.use"), "-o", ldr_lst],
+        check=True, cwd=REPO, capture_output=True,
+    )
+    subprocess.run(
+        [os.path.join(REPO, "stpaulasm"), os.path.join(REPO, "examples", "use", "tape_handler_1103a.use"),
+         "-b", "210", "-D", "IA=00000", "-o", th_lst],
+        check=True, cwd=REPO, capture_output=True,
+    )
+    build_index_tape(os.path.join(td, "idx2.tap"), " INPUT, TAPE 2, A, END. ")
+    build_data_tape(os.path.join(td, "data2.tap"), "A", ["4.0,", "7.0,", "2.0,", "6.0;"])
+    hsp_path = os.path.join(td, "matinv_hsp.tap")
+    open(hsp_path, "wb").close()
+    tw_path = os.path.join(td, "tw")
+    if os.path.exists(tw_path):
+        os.remove(tw_path)
+    exec_cmds = load_lst_cmds(th_lst) + load_lst_cmds(ldr_lst) + [
+        "mj 1 1",
+        f"mt 1 {os.path.basename(obj_path)}",
+        "mt 2 idx2",
+        "mt 4 matinv_hsp",
+        "pak 77300",
+        "run 200000",     # Init Sec 1 checks index, halts for DATA tape swap on Servo 2
+        "ut 2",
+        "mt 2 data2",
+        "run 200000",     # Init Sec 2 (IN..CF52) loads A, executes matinv_2x2
+        "fshow 03407 03416",
+        "quit",
+    ]
+    res = subprocess.run(
+        [os.path.join(REPO, "atlas"), "-n"],
+        input="\n".join(exec_cmds) + "\n",
+        text=True, capture_output=True, timeout=10, cwd=td,
+    )
+    assert "Fault" not in res.stdout, f"matinv_2x2.uni fault:\n{res.stdout[-1200:]}"
+    tw = open(tw_path).read() if os.path.exists(tw_path) else ""
+    for msg in ["INDEX OK", "DATA TAPE NOT MOUNTED ON SERVOS  2", "E =", "END OF RUN"]:
+        assert msg in tw, f"matinv_2x2.uni missing '{msg}':\n{tw}"
+    vals = parse_octal_words(res.stdout)
+    for label, addr, exp, tol in [
+        ("A00", 0o03407, 4.0, 1e-9), ("A01", 0o03410, 7.0, 1e-9),
+        ("A10", 0o03411, 2.0, 1e-9), ("A11", 0o03412, 6.0, 1e-9),
+        ("C00", 0o03413, 0.6, 1e-6), ("C01", 0o03414, -0.7, 1e-6),
+        ("C10", 0o03415, -0.2, 1e-6), ("C11", 0o03416, 0.4, 1e-6),
+    ]:
+        got = unpack_1103af(vals[addr])
+        assert abs(got - exp) <= tol, f"matinv_2x2 {label} @ {addr:05o}: got {got}, exp {exp}"
+    hsp = subprocess.run(
+        [os.path.join(REPO, "tap2hsp"), "-o", "-", "-t", "-p", hsp_path],
+        text=True, capture_output=True, timeout=5, cwd=REPO,
+    )
+    assert "A(I,J)" in hsp.stdout and "C(I,K)" in hsp.stdout, f"Bad matinv HSP:\n{hsp.stdout}"
+    return f"exec: Init Sec 1/2 DATA, C=A^-1, HSP ({os.path.getsize(hsp_path)} B)"
 
 
 def main():

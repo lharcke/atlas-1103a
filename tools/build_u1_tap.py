@@ -278,10 +278,10 @@ def build_monolithic_u1(out_path, cores=1):
         ]:
             run(f"{cmd} -o {tmp_lst}")
             load_lst_into_mem(tmp_lst, s18_mem, 0o2000, 0o5060)
-        # Build ID46..ID613 (03526..04273, 546 oct words): IN..CF53 from lib_inner_read_1103a.use
+        # Build ID46..ID613 (03526..04273, 546 oct words): IN..CF52 from lib_inner_read_1103a.use
         ir_lines = open("examples/use/lib_inner_read_1103a.use").read().splitlines()
         id_src = [
-            "      RE    ID3526",
+            "      RE    ID3460",
             "      RE    IN2016",
             "      RE    DR2030",
             "      RE    BM2117",
@@ -300,7 +300,7 @@ def build_monolithic_u1(out_path, cores=1):
             "      RE    BF1",
             "      RE    GT210",
             "      RE    PR77250",
-            "      IA    ID    IN",
+            "      IA    ID46    IN",
         ]
         skip_ir = True
         id_cur = 0o46

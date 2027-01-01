@@ -339,8 +339,8 @@ Documented deviation from the PX 1790 Vol. II listing:
   make test-unicode-monolithic / run_monolithic_test.py): Packs all 23
   sections per PX 1790 Vol. I p. 124 (total 259 decimal / 403 octal blocks),
   including Sec 2 Merge with relocated Uniprint (UP2653..FC2771), Sec 18
-  Initialization Generator with IN..CF53 from lib_inner_read_1103a.use
-  (03526-04273) and relocated Tape Handler (TG4461), and Sec 21 with all
+  Initialization Generator with IN..CF52 from lib_inner_read_1103a.use
+  (03526-04273, assembled with RE ID3460 / IA ID46 IN) and relocated Tape Handler (TG4461), and Sec 21 with all
   20_8 (16 decimal) Fixed Library blocks including END OF ENTRY (TC0=02000
   in Sec 20). Boots directly from pak 77000 with WFUA05-formatted u2.tap
   and uni2tap-labeled u3.tap (defaulting Block 0 words 0-2 to
@@ -352,10 +352,12 @@ Documented deviation from the PX 1790 Vol. II listing:
   compiled obj_out.tap executables via obj_loader_1103a.use (pak 77300)
   and the 00210 Tape Handler for hello.uni (X=1.5, Y=3.5), hello_hsp.uni
   (END OF RUN + Servo 4 HSP output decoded via ./tap2hsp), mathlib.uni
-  (SQRT/LN/EXP/POW), and fixsub_run.uni (IA=4, IB=-4, IC=0). (matinv_2x2.uni
-  and simplex_run.uni start at the Sec 18 automatic DATA read-in transfer
-  vector; their standalone numeric runs are verified by run_matinv_test.py
-  and run_simplex_test.py.)
+  (SQRT/LN/EXP/POW), fixsub_run.uni (IA=4, IB=-4, IC=0), and
+  matinv_2x2.uni (via stock LD01500, mj 1 1, and authentic PX 1790
+  Servo 2 index/DATA tape swap through Init Sec 1 -> Init Sec 2 IN..CF52:
+  INDEX OK, E = 5.79501736 e -14, END OF RUN, C = A^-1 at 03413-03416,
+  and 1,512-byte HSP output decoded via ./tap2hsp). (simplex_run.uni's
+  standalone numeric run is verified by run_simplex_test.py.)
   build_u1_tap.py accepts --cores {1,2,3} (default 1) to patch addr 02555
   (SO in seg2_1103a.use, Sec 13) to 10000/20000/30000 per PX 1790 Vol. I
   p. 199 (PDF p. 208); run_monolithic_test.py builds with --cores 3 so
