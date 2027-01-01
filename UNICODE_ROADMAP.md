@@ -107,3 +107,6 @@
    * Combine all compiler phases (sentinel blocks `ZZ`, Pass I, Pass II generators, Pass IIIa + Permanent Library Op File I, Pass IIIb, Pass III Initialization Generator, Pass IV + Permanent Library bodies, and Pass V) into a single Uniservo 1 System Tape image matching the PX 1790 Vol. I System Tape Package layout (pp. 132–158).
    * Remove per-pass `u1_pass*` tape swaps and Python-side `pass1_md` / `pass2_md` drum preloads so `./atlas` boots directly from `pak 77000; start` and runs end-to-end with only authentic 1103A console `MS` pauses.
    * *(Optional / separate: Unicode Librarian `WFUA05`, `PX 1790 Vol. I`, PDF pp. 58–73, for managing `50200+` user subroutines on Uniservo 2 `u2.tap`.)*
+3. **Task 3 — Enable All 3 Core Memory Banks (`PX 1790 Vol. I`, PDF p. 208):**
+   * Atlas already emulates all 3 × 4,096-word core banks (`00000–27777`, `MAX_CORE = 3*4096`), but stock UNICODE hardcodes a 1-bank (`07777`) limit in its Allocator constants (`alloc_setup_1103a.use`, `alloc_1103a.use`).
+   * Patch the Master Tape constants per `PX 1790 Vol. I`, PDF p. 208 (*"e. Use of Second and Third Memory Cores in Object Program"*) so Object Programs can utilize banks 1 and 2 (`10000–17777` and `20000–27777`).
