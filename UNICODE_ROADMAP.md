@@ -69,7 +69,7 @@
 * **Pass V (`list_setup_1103a.use`, `list_phase_1103a.use`):** Transcribed from `PX 1790 Vol. III` (setup block PDF pp. 573–574, manual pp. 1759–1760; Groups I–IV PDF pp. 610–664, manual pp. 1796–1850). Assembles cleanly with `./stpaulasm` (zero errors/warnings, exact `RE`/`CA` region matches: setup `07230..07314` = `65₈` words; phase `00653..01247`, `01252..02306`, `02311..03014` = `2136₈` / 1,118 words).
 * **Off-line HSP Simulator (`tap2hsp.c`, `tap2hsp.1`):** Decodes AWS-format `.tap`/`.aws` 120-word Excess-3 blocks (6 × 120-char blockettes) to plain ASCII with LF line endings, handling HSP fast-feed (`37`, `\f`) and printer stop (`37 60`, `HSPK6`/`XT37`). Verified against both `matinv_2x2.uni` and `hello_hsp.uni`.
 * **Pass V (`run_pass5_test.py` / `make test-unicode-pass5`):** Verified end-to-end Pass I–V compilation → `u1_pass5.tap` → `u4_list.tap` → `./tap2hsp` on both `hello.uni` (7,560 bytes) and `matinv_2x2.uni` (96,012 bytes, 803 lines, 14 pages, `END OF LISTING` + printer stop) with zero source changes needed in `list_setup_1103a.use`, `list_phase_1103a.use`, or `tap2hsp.c`.
-* **Next:** Wire Pass V cleanly into Phase E's monolithic system tape (no `u5_p5.tap` stitching needed once Pass I/II share one Uniservo 5 Corrected Problem Tape).
+* **Monolithic integration (`v0.7.6`):** Pass V is wired cleanly into the monolithic 23-section `u1.tap` (`tools/build_u1_tap.py`, `run_monolithic_test.py` / `make test-unicode-monolithic`) with no `u5_p5.tap` stitching required.
 
 ---
 
@@ -111,3 +111,11 @@
 3. ~~**Task 3 — Enable All 3 Core Memory Banks (`PX 1790 Vol. I`, PDF p. 208 / p. 199):**~~ **DONE**
    * Added `--cores {1,2,3}` (default `1`) to `tools/build_u1_tap.py`, patching absolute address `02555` (`SO` in `seg2_1103a.use`, Section 13) to `10000` (1 core), `20000` (2 cores), or `30000` (3 cores) per `PX 1790 Vol. I, p. 199`.
    * Updated `run_monolithic_test.py` to build with `--cores 3` and verified all 6 decks allocate variables/constants downward from the top of Bank 2 (`27777`), with live execution verified on `hello.uni` (`27774–27775`), `hello_hsp.uni` (HSP `1.5`/`3.5`), `mathlib.uni` (`27765–27772`), and `fixsub_run.uni` (`27756–27761`).
+
+### Phase F: Optional Post-`v0.7.6` Stretch Goals — **PLANNED**
+1. **End-to-End `Init Sec 2` (`IN..CF53`) Automatic `DATA` Read-In:**
+   * Run `matinv_2x2.uni` and/or `simplex_run.uni` compiled `obj_out.tap` through `init_sec1` → `LD01500` → `init_sec2` (`IN..CF53`) with stock `obj_loader_1103a.use` (`LD01500`) and an authentic `PX 1790` `DATA` tape on Servo 2 (`Z----Z`, `Z----Z`, ` DATA ` header).
+2. **Full 10×10 `matinv.uni` under `--cores 3`:**
+   * Compile and execute the original 10×10 matrix inversion deck (`examples/unicode/matinv.uni`) utilizing 3-bank core memory (`00000–27777`).
+3. **Unicode Librarian (`WFUA05`, `PX 1790 Vol. I`, PDF pp. 58–73):**
+   * Optional separate utility for managing `50200+` user subroutines on Uniservo 2 (`u2.tap`).
