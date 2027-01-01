@@ -383,7 +383,7 @@ IA RG
 25  TU    A           RG17        ; Reset EJ to continue search at next word
 26  TU    A           RG33        ; Set address of Vary CW in transfer command
 27  TU    A           RG56        ; Set Vary CW address in shift command
-30  LQ    OP1         25          ; Address of routine -> Q_v
+30  LQ    OP1         Q25         ; Address of routine -> Q_v
 31  TV    Q           RG33        ; Set routine address in transfer command
 32  RA    RG33        RG67        ; Set to address of exit line
 33  TV    30000       30000       ; Transfer Vary CW to exit line of routine
@@ -733,12 +733,12 @@ IA CH
 5   44    67475       27777       ; J U M P
 6   34    31777       77777       ; I F
 7   52    54345       6677        ; P R I N T
-10  26    26766       51475       ; C O M P U T
-11  70    37777       24547       ; V A R Y
-12  54    74730       30656       ; R E S U M E
-13  30    67777       72346       ; E X I T
-14  66    7777        73523       ; T Y P E
-15  46    67777       34656       ; L I S T
+10  26    51475       26766       ; C O M P U T
+11  70    24547       37777       ; V A R Y
+12  54    30656       74730       ; R E S U M E
+13  30    72346       67777       ; E X I T
+14  66    73523       07777       ; T Y P E
+15  46    34656       67777       ; L I S T
 16  54    30242       77777       ; R E A D
 17  65    66515       27777       ; S T O P
 20  27    34473       5065        ; D I M E N S

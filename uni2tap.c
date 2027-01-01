@@ -17,7 +17,7 @@ static uint8_t xs3_code(int ch) {
         case 'A': return 024; case 'B': return 025; case 'C': return 026;
         case 'D': return 027; case 'E': return 030; case 'F': return 031;
         case 'G': return 032; case 'H': return 033; case 'I': return 034;
-        case '^': return 035; case '<': return 037;
+        case '^': return 035; case '<': return 037; case '>': return 016;
         case '|': case '!': case ':': return 042;
         case ')': case '%': return 043;
         case 'J': return 044; case 'K': return 045; case 'L': return 046;

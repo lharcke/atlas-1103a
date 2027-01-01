@@ -235,3 +235,28 @@ V=X POW 3.5, G=3.0 POW 4.0, END) through all 4 compiler passes with the real
   relocated copy at LD02000/LE02064/LT02124, loads obj.tap on Uniservo 1, and
   runs to END (01041), verifying X=2.0 (07765), S=sqrt(2) (07766), Z=ln(2)
   (07767), E=exp(1) (07770), V=2^3.5 (07771), and G=3^4=81 (07772).
+
+2x2 Matrix Inversion Test (examples/unicode/matinv_2x2.uni / run_matinv_test.py)
+--------------------------------------------------------------------------------
+make test-unicode-matinv (run_matinv_test.py) compiles and executes
+examples/unicode/matinv_2x2.uni (scaled 2x2 version of matinv.uni) through all
+4 compiler passes (segment 01175-03406, 2212 octal / 1162 words, linking
+50002 FLEXPT, 50062 FPPRINT, and 50077 Inner LIST) plus the 1103A Tape
+Handler at 00210, loaded via relocated obj_loader_1103a.use (LD04000/LE04064/
+LT04124). With A = [[4, 7], [2, 6]] at 03407-03412 it prints "E = 0" and
+"END OF RUN" on tw, writes formatted LIST output for A(I,J) to Servo 4
+(data4.tap, 756 bytes), and computes C = A^-1 = [[0.6, -0.7], [-0.2, 0.4]]
+at 03413-03416 (errors 1.75e-8 to 7.15e-8).
+
+Documented deviation from the PX 1790 Vol. II listing:
+- if_gen_1103a.use (KK0-KK10, PX 1790 Vol. II pp. 1039-1040): The printed
+  listing has `2 RP 30005 KK43; 3 TJ KK4 KK44` followed by `4 MJ 2 KK11 ..
+  10 MJ 6 KK37`. Because RP (j=3) only increments u while TJ always branches
+  to its fixed v address (KK44 = RJ KH40 KH35), it cannot dispatch to the 5
+  targets KK11/23/27/33/37 on a real 1103A. Replaced KK0-KK10 in place with
+  an equivalent 9-word EJ relation dispatcher (same word count and labels).
+- Transcription fixes verified against PX 1790 scans: trans_setup_1103a.use
+  (ZZ41: EJ CE7 ZZ35 -> ZZ43 for the +6 1103A shift, Vol. I p. 351),
+  gen_subs_1103a.use (RG30: LQ OP1 25 -> LQ OP1 Q25, Vol. II p. 984; CH10-CH15
+  swapped u/v halves), and stop_gen_1103a.use (IA SG227/267/351/411 ->
+  IA PG40/PG100/CN40/CN100).

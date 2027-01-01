@@ -198,7 +198,7 @@ IA PG
 37  RJ    RL3         RL          ; Store this
 CA SG227
 
-IA SG227
+IA PG40
 40  SP    RL4         0           ; Entr. -> A "v"
 41  AT    CN50        ER          ; Add 44 77777 77773 -> MJ line
 42  RJ    RL3         RL          ; Store it
@@ -233,7 +233,7 @@ IA SG227
 77  SP    RL4         17          ; Add entr. -> A "u"
 CA SG267
 
-IA SG267
+IA PG100
 100 AT    CN21        ER          ; Add 0 2 13
 101 RJ    RL3         RL          ; Store it
 102 SP    RL4         17          ; Entr. -> A "u"
@@ -292,7 +292,7 @@ IA CN
 37  RP    30003       1005
 CA SG351
 
-IA SG351
+IA CN40
 40  TP    30002       WB105
 41  RP    10024       1007
 42  TP    RW1         WB144
@@ -327,7 +327,7 @@ IA SG351
 77  0     GL          FL
 CA SG411
 
-IA SG411
+IA CN100
 100 AT    0           GT3
 101 RJ    GT2         GT
 102 0     0           GL11

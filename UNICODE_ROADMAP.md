@@ -78,11 +78,14 @@
 ### Phase B: Pass II Generators — **DONE (`add0e26`)**
 * All 18/18 Pass II generators (including all 6 needed for `matinv.uni`: `vary_gen`, `if_gen`, `jump_gen`, `resume_gen`, `type_gen`, `list_gen`) are transcribed, verified with `./stpaulasm` (exact octal drum word-count matches), and staged onto `u1_pass2.tap`. `run_pass2_test.py`, `run_pass34_test.py`, and `run_mathlib_test.py` all pass.
 
-### Phase C: End-to-End 2x2 Matrix Inversion (`matinv.uni`) Compilation & Execution — **NEXT**
-1. Scale `matinv.uni` to a $2 \times 2$ matrix ($N=2, M=1$, e.g., $A = \begin{pmatrix} 4 & 7 \\ 2 & 6 \end{pmatrix}$) with an input data tape on Uniservo 4.
-2. Compile all 4 passes (`uni2tap` → Pass I → Pass II → Pass III → Pass IV), load via relocated `obj_loader_1103a.use` (choose `LD` above the compiled segment end), execute on `atlas`, and verify the printed error `E < 0.01` on `tw` and inverse matrix $A^{-1} = \begin{pmatrix} 0.6 & -0.7 \\ -0.2 & 0.4 \end{pmatrix}$ on Servo 4.
+### Phase C: End-to-End 2x2 Matrix Inversion (`matinv_2x2.uni`) — **DONE**
+* `run_matinv_test.py` (`make test-unicode-matinv`) compiles `examples/unicode/matinv_2x2.uni` cleanly through Pass I → II → IIIa → IIIb → IV (segment `01175..03406`, `2212` octal words + Tape Handler at `00210`), loads via relocated `obj_loader_1103a.use` (`LD04000`/`LE04064`/`LT04124`), executes on `./atlas` with $A = \begin{pmatrix} 4 & 7 \\ 2 & 6 \end{pmatrix}$, and verifies:
+  * Typewriter output: `E = 0` and `END OF RUN`
+  * Inverse $C = A^{-1}$ at `03413–03416`: `0.599999949` (`err=5.07e-8`), `-0.699999928` (`err=7.15e-8`), `-0.199999982` (`err=1.75e-8`), `0.399999976` (`err=2.38e-8`)
+  * Servo 4 (`data4.tap`): formatted `LIST` output for `A(I,J)` (756 bytes)
+* Bugs fixed during Phase C: `trans_setup_1103a.use` (`ZZ41` `EJ CE7 ZZ35` → `ZZ43`), `uni2tap.c` (`>` → `016`), `gen_subs_1103a.use` (`CH10..CH15` swapped `u`/`v` halves, `RG30` `LQ OP1 25` → `LQ OP1 Q25`), `stop_gen_1103a.use` (4 `IA SG...` → `IA PG40`/`PG100`/`CN40`/`CN100`), `if_gen_1103a.use` (`KK0..KK10` direct `EJ` relation dispatch).
 
-### Phase D: Sample Decks (`simplex.uni`, `fixsub.uni`) & Optional Pass V — **Generators Done**
+### Phase D: Sample Decks (`simplex.uni`, `fixsub.uni`) & Optional Pass V — **NEXT**
 * `read_gen`, `compute_gen`, `exit_gen`, and `print_gen` are already transcribed and staged (`add0e26`).
 1. Compile and execute `examples/unicode/simplex.uni` (Dantzig Simplex solver).
 2. Compile and execute `examples/unicode/fixsub.uni` (user-defined sub-program).

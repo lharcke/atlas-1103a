@@ -77,7 +77,7 @@ IA ZZ
 36    RJ    TH2         TH
 37    RJ    GS          GS1         ; Get sentence
 40    RJ    SY          SY1         ; Get sym -> A
-41    EJ    CE7         ZZ35        ; DIMENS -> ZZ35 no
+41    EJ    CE7         ZZ43        ; DIMENS -> ZZ43 yes, else ZZ42 -> Dim. #2
 42    MJ    0           CR          ; -> Dim. #2
 43    TP    SY2         WL2         ; WL2 = DIMENS
 44    RJ    SS          SS1         ; Send S.O. -> tape

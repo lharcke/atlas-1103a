@@ -312,15 +312,15 @@ CA KF142
 
 # No Unconditional Jump & no Second Test
 IA KK
-0   RJ    SA2         SA          ; Puts MJ Z 0 in A where Z is code number
-1   TP    KE7         A           ; for relation test
-2   RP    30005       KK43        ; >= ?
-3   TJ    KK4         KK44
-4   MJ    2           KK11        ; < ?
-5   MJ    3           KK23        ; = ?
-6   MJ    4           KK27        ; > ?
-7   MJ    5           KK33        ; <= ?
-10  MJ    6           KK37        ; NOT =?
+0   TP    BK4         A           ; A = relation code (2=<, 3==, 4=>, 5=<=, 6=!=, 7=>=)
+1   EJ    KA3         KK11        ; < ?
+2   EJ    KA4         KK23        ; = ?
+3   EJ    KA5         KK27        ; > ?
+4   EJ    KA13        KK37        ; NOT = ?
+5   EJ    KK10        KK33        ; <= ?
+6   MJ    0           KK43        ; >= ?
+7   0     0           0
+10  0     0           5           ; Constant 5
 11  TP    KE10        GL100       ; TP 60000 A to output
 12  RJ    KH40        KH35
 13  TP    KE11        GL100       ; TJ 60001 30000
