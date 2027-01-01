@@ -18,15 +18,24 @@
   * Task 1: Pass III Initialization Generator (`PX 1790 Vol. III`, PDF pp. 421–481).
   * Task 2: Monolithic Uniservo 1 System Tape (`u1.tap`).
   * Task 3: Patch Master Tape constants to enable all 3 core banks (`00000–27777`, `PX 1790 Vol. I`, PDF p. 208).
-* **0.2 Document String-Out IR contract:** Record exact Uniservo 3 (`BK`) statement formats, table layouts (`CB` Combination List, `CL` Constant List, `DL` Dimension List, `IZ` Reference Line Number List), and call-word prefixes (`2xxxx`–`7xxxx`).
+* **0.2 Document String-Out IR contract & Section 1 Token Mapping Matrix:**
+  * Record exact Uniservo 3 (`BK`) statement formats, table layouts (`CB` Combination List, `CL` Constant List, `DL` Dimension List, `IZ` Reference Line Number List), and call-word prefixes (`2xxxx`–`7xxxx`).
+  * Specify the explicit translation table from FORTRAN II Section 1 / 1-Prime internal structures to UNICODE String-Out:
+    * `SCRIPL` (post-`MC0000` triples) $ightarrow$ `eq_gen1/2/3` (`FA`/`FS`/`FM`/`FD`, `POW`, and Permanent Library `50012`–`50051`).
+    * `FIXCON` / `FLOCON` (`ROYCNV`) $ightarrow$ `CL` Constant List entries (36-bit 1's-complement integers & 1103AF packed floats).
+    * `DIM1`–`3` / `SIZ` $ightarrow$ `DL` Dimension List + `dim_gen` records (handling 1-based FORTRAN indexing).
+    * `TEIFNO` (`EFN -> IFN`), `TIFGO`, `TRAD` $ightarrow$ `IZ` Reference Line Number List + `jump_gen` / `if_gen` targets.
+    * `TDO` (`N1, N2, N3` bounds & variable-bound flags) $ightarrow$ `vary_gen` + `resume_gen` descriptors.
+    * `SUBDEF` / `CLOSUB` $ightarrow$ `PSEUDO-OP` / `COMPUTE` / `EXIT` records.
+  * Build a host-side **Python `u3.tap` String-Out detokenizer/dumper** (`tools/dump_stringout.py`) to pretty-print golden `u3.tap` blocks from native UNICODE Pass I (`hello.uni`, `matinv_2x2.uni`, `simplex_run.uni`) for bit-exact IR diffing against FORTRAN II Pass I output.
   * Note: Pass II `CG` (`gen_subs_1103a.use`, `IA CG`) dispatches on a short linear table of 6-char Excess-3 keywords (`RP 20015 CG21`, 13 entries), leaving plenty of room if a new generator overlay is ever needed.
   * Note: Pass III Allocator tape-length limit `TL` (`02243`, default `04704₈` = 2,500 blocks / 300,000 words) can be raised up to `077777₈` (32,767 blocks) if needed.
-* **0.3 Sliced Reference Baseline (`fort2_sliced/`):** Use the pre-sliced 7,401-line front-end extraction from `fort2.sap` (dropping Sections 2–6 704 index-register allocation and BSS assembly):
-  * `01_sec1_core.sap` (**6,030 lines**, `4F10000`–`4F15970`): Section 1 Common (`F014`), State A (`F019` statement assembly, classification, non-arithmetic & I/O parsers), State B (`F018` arithmetic scan, `ROYCNV`, Sheridan Level Analysis `LA0000` -> `LAMBDA`), State C (`F017` `LAMBDA -> SCRIPL` condensation & CSE `CS0000`/`CCS000`), and State D (`F016` `MC0000` mode check).
-  * `03_sec1_prime.sap` (**1,371 lines**, `F1P00010`–`F1P13700`): Section 1-Prime (`F021`, `F022`, `F024`) `EFN -> IFN` resolution (`TEIFNO`), `DIM1`–`3 -> SIZ`, and `EQUIT` equivalence-class canonicalization (`CLEQ`).
-  * `02_sec1_diag.sap` (780 lines) & `04_sec1_double_prime.sap` (710 lines): Optional references for error codes and static flow diagnostics.
-
----
+* **0.3 Sliced Reference Baseline (`fort2_sliced/` & Indexed Manuals):**
+  * Use the pre-sliced 7,401-line front-end extraction from `fort2.sap` (dropping Sections 2–6 704 index-register allocation and BSS assembly):
+    * `01_sec1_core.sap` (**6,030 lines**, `4F10000`–`4F15970`): Section 1 Common (`F014`), State A (`F019` statement assembly, classification, non-arithmetic & I/O parsers), State B (`F018` arithmetic scan, `ROYCNV`, Sheridan Level Analysis `LA0000` -> `LAMBDA`), State C (`F017` `LAMBDA -> SCRIPL` condensation & CSE `CS0000`/`CCS000`), and State D (`F016` `MC0000` mode check).
+    * `03_sec1_prime.sap` (**1,371 lines**, `F1P00010`–`F1P13700`): Section 1-Prime (`F021`, `F022`, `F024`) `EFN -> IFN` resolution (`TEIFNO`), `DIM1`–`3 -> SIZ`, and `EQUIT` equivalence-class canonicalization (`CLEQ`).
+    * `02_sec1_diag.sap` (780 lines) & `04_sec1_double_prime.sap` (710 lines): Optional references for error codes and static flow diagnostics.
+  * Keep large reference PDFs (`704-FO-02`, `PX 1790`) indexed via `.summary.txt` files and inspect only 1–5 page slices via `pdftotext` / `pdftoppm` on demand.
 
 ## Phase 1: Front-End Infrastructure & Source Reader
 
