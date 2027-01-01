@@ -1,0 +1,612 @@
+# 1961 UNICODE Librarian (WFUA05) - 1103A RECO-II Source
+# Remington Rand Univac PX 1790 Vol. I, Sec. II.C.2.a, pp. 49-64 (PDF pp. 58-73)
+#
+# Assembles natively with stpaulasm to exact octal word match against the
+# original printed assembly listing:
+#   00004-00715  Main Librarian, Constants, Temporaries, Mag Tape I/O (WF)
+#   00716-00741  HSPBKT (20 dec = 24 oct words)
+#   00742-01131  HSPBLK (120 dec = 170 oct words)
+#   01132-01137  HSPTS  (6 dec = 6 oct words)
+#   01140-01315  HSPCTR + HSPE1/2/3 + HSP constants & headings (HS)
+#   01316+       BF     (Data buffer)
+#
+# Parameters (00007-00011):
+#   PAR1 (WF3): input/delete control word
+#   PAR2 (WF4): add/output control word
+#   PAR3 (WF5): subroutine name word
+
+RE WF00000
+RE HB00716       ; HSPBKT (20 dec = 24 oct)
+RE HL00742       ; HSPBLK (120 dec = 170 oct)
+RE HT01132       ; HSPTS  (6 dec = 6 oct)
+RE HS01140       ; HSP listing routine base
+RE BF01316       ; Data buffer base
+
+# Main Librarian (00004-00715)
+IA WF4
+4     MJ    0           WF12        ; Entry jump
+5     RJ    40005       40007       ; ALARM
+6     MJ    0           30000       ; EXIT (MJ FILL)
+7     0     0           0           ; PAR1
+10    0     0           0           ; PAR2
+11    0     0           0           ; PAR3
+12    LQ    WF420       Q6          ; ENTRY: Is input servo zero?
+13    QT    WF7         A           ; PAR1
+14    ZJ    WF42        WF15        ; S1
+15    RP    11130       WF17        ; RPV 600, L+2 (yes - load buffer)
+16    TP    WF421       BF          ; C2 -> BF
+17    TP    WF422       BF24        ; C3 -> BF+20
+20    TP    WF423       BF25        ; C4 -> BF+21
+21    TP    WF424       BF170       ; C5 -> BF+120
+22    TP    WF425       BF171       ; C6 -> BF+121
+23    RS    BF172       A           ; BF+122
+24    TP    WF426       BF360       ; C7 -> BF+240
+25    TP    WF427       BF361       ; C8 -> BF+241
+26    RS    BF362       A           ; BF+242
+27    TP    WF422       BF550       ; C3 -> BF+360
+30    TP    WF430       BF551       ; C9 -> BF+361
+31    TP    WF431       BF740       ; C10 -> BF+480
+32    TP    WF432       BF741       ; C11 -> BF+481
+33    TP    WF433       Q           ; C12 -> Q (set servo numbers)
+34    RP    10010       WF36        ; RPV 8, L+2
+35    QS    WF434       WF663       ; C13, MTWRIT
+36    SP    WF477       0           ; 5V (write dummy library)
+37    RJ    WF543       WF533       ; MTWREX, MTWRE1
+40    RJ    WF635       WF622       ; MTCHEX, MTCHEK (check dummy library)
+41    MJ    0           WF46        ; S2
+42    LA    A           6           ; S1: Set servo numbers
+43    TP    WF433       Q           ; C12 -> Q
+44    RP    10004       WF46        ; RPV 4, L+2
+45    QS    A           WF667       ; MTRDFW
+46    LA    WF7         A14         ; S2: PAR1, A+12
+47    RP    10004       WF51        ; RPV 4, L+2
+50    QS    A           WF663       ; MTWRIT
+51    SP    WF474       0           ; 2V (read tape and catalogue labels)
+52    RJ    WF565       WF555       ; MTRDEX, MTREAD
+53    SP    BF24        0           ; BF+20 (alarm if no tape label)
+54    EJ    WF422       WF67        ; C3, S3
+55    TP    WF436       Q           ; C15 -> Q
+56    SP    WF477       0           ; 5V
+57    LQ    Q           6
+60    PR    0           Q
+61    IJ    A           WF57        ; L-2
+62    EF    0           WF660       ; ALARM1: MTNOBI
+63    EF    0           WF670       ; MTINRW
+64    EF    0           WF665       ; MTOURW
+65    TP    WF437       Q           ; C16 -> Q
+66    MJ    0           WF5         ; ALARM
+67    TP    BF172       WF520       ; S3: BF+122 -> T1 (store word count)
+70    LQ    WF7         Q14         ; PAR1, Q+12 (revise word count)
+71    QT    WF440       WF521       ; C17 -> T2
+72    ZJ    WF73        WF74
+73    RS    BF172       WF474       ; BF+122, 2V
+74    LQ    WF10        Q14         ; PAR2, Q+12
+75    QT    WF440       WF522       ; C17 -> T3
+76    ZJ    WF77        WF100
+77    RA    BF172       WF474       ; BF+122, 2V
+100   RA    WF521       WF504       ; T2, 120V
+101   RA    WF522       WF504       ; T3, 120V
+102   TP    BF172       WF523       ; BF+122 -> T4 (store revised word count)
+103   SP    WF474       0           ; 2V (write tape and catalogue labels)
+104   RJ    WF543       WF533       ; MTWREX, MTWRE1
+105   SP    WF520       0           ; T1 (read catalogue)
+106   DV    WF504       WF520       ; 120V -> T1
+107   ZJ    WF110       WF111
+110   RA    WF520       WF473       ; T1, 1V
+111   SP    WF520       0           ; S4: T1
+112   RP    12000       WF114       ; RPV 1024, L+2
+113   TP    WF421       BF          ; C2 -> BF
+114   RJ    WF565       WF555       ; MTRDEX, MTREAD
+115   RJ    WF115       WF116       ; S5: RJ L, L+1
+116   LQ    WF7         Q30         ; PAR1, Q+24 (generate catalogue item)
+117   QT    WF502       A           ; 7V -> A
+120   ZJ    WF121       WF132       ; S6
+121   AT    WF443       WF525       ; C21 -> T6
+122   TP    WF11        Q           ; PAR3 -> Q
+123   TP    WF477       WF524       ; 5V -> T5
+124   LQ    Q           6
+125   QT    WF420       A           ; C1 -> A
+126   ZJ    WF130       WF127
+127   RA    Q           WF420       ; Q, C1
+130   IJ    WF524       WF124       ; T5, L-4
+131   TP    Q           WF524       ; Q -> T5
+132   TP    WF442       WF526       ; S6: C20 -> T7 (generate new catalogue)
+133   TP    WF445       WF134       ; C23 -> L+1
+134   TP    30000       30000       ; FILL, FILL
+135   RS    WF134       WF446       ; L-1, C24
+136   IJ    WF526       WF134       ; T7, L-2
+137   RJ    WF137       WF140       ; S7: RJ L, L+1
+140   TP    WF447       WF527       ; C25 -> T8
+141   TP    WF450       WF530       ; C26 -> T9
+142   TP    WF440       WF531       ; C17 -> T10
+143   TP    WF441       WF526       ; C18 -> T7
+144   TP    WF504       WF514       ; 120V -> ADDCWD
+145   TP    WF451       WF150       ; S8: C27 -> S9
+146   TU    WF452       WF151       ; C28 -> L+3
+147   TV    WF452       WF154       ; C28 -> L+5
+150   TP    30000       30000       ; S9: FILL, FILL
+151   LQ    30000       A           ; FILL, A
+152   EJ    WF421       WF177       ; C2, S12
+153   QT    WF530       A           ; T9 -> A
+154   AT    WF526       30000       ; T7, FILL
+155   QT    WF531       WF514       ; T10 -> ADDCWD
+156   EJ    WF522       WF166       ; T3, S11
+157   EJ    WF521       WF164       ; T2, S10+4
+160   RA    WF526       WF527       ; S10: T7, T8
+161   RA    WF150       WF474       ; S9, 2V
+162   RA    WF154       WF474       ; S9+4, 2V
+163   RJ    WF163       WF164
+164   RP    20002       WF150       ; RPU 2, S9
+165   RA    WF150       WF475       ; S9, 2U
+166   RJ    WF166       WF167       ; S11
+167   TV    WF150       WF171       ; S9, L+2
+170   TV    WF154       WF173       ; S9+4, L+3
+171   TP    WF524       30000       ; T5, FILL
+172   SP    WF526       0           ; T7
+173   AT    WF525       30000       ; T6, FILL
+174   TV    WF164       WF163       ; S10+4, S10+3
+175   TV    WF176       WF166       ; L+1, S11
+176   MJ    0           WF160       ; S10
+177   RA    WF514       WF527       ; S12: ADDCWD, T8
+200   EJ    WF522       WF167       ; T3, S11+1
+201   TV    WF150       WF203       ; S9, L+2
+202   RP    10004       WF204       ; RPV 4, L+2
+203   TP    WF421       30000       ; C2, FILL
+204   RJ    WF166       WF166       ; S11, S11
+205   RJ    WF205       WF206       ; S13: RJ L, L+1
+206   SP    WF523       0           ; T4 (write new catalog)
+207   DV    WF504       WF532       ; 120V -> T11
+210   ZJ    WF211       WF212
+211   RA    WF532       WF473       ; T11, 1V
+212   SP    WF532       0           ; T11
+213   RJ    WF543       WF535       ; MTWREX, MTWRE2
+214   SP    WF473       0           ; 1V (read op file label)
+215   RJ    WF565       WF555       ; MTRDEX, MTREAD
+216   TP    WF523       BF2         ; T4 -> BF+2 (set revised word count)
+217   SP    WF473       0           ; 1V (write op file label)
+220   RJ    WF543       WF535       ; MTWREX, MTWRE2
+221   RJ    WF115       WF111       ; S5, S4 (read op file)
+222   LQ    WF7         Q25         ; PAR1, Q+21 (generate op file item)
+223   QT    WF453       WF524       ; C30 -> T5
+224   LQ    WF10        Q22         ; PAR2, Q+18
+225   QA    WF464       WF524       ; K7, T5
+226   TP    WF435       Q           ; C14 -> Q
+227   TJ    WF506       WF231       ; 513V, L+2
+230   MJ    0           WF56        ; ALARM1-4
+231   LQ    WF525       17          ; T6, 15
+232   MJ    0           WF233       ; S13+22
+233   LQ    WF527       17          ; T8, 15 (generate new op file)
+234   LQ    WF530       17          ; T9, 15
+235   LQ    WF531       17          ; T10, 15
+236   LQ    WF521       17          ; T2, 15
+237   LQ    WF522       17          ; T3, 15
+240   TP    WF444       WF526       ; S14: C22 -> T7
+241   TP    WF454       WF245       ; C32 -> L+4
+242   TU    WF455       WF244       ; C33 -> L+2
+243   TV    WF452       WF246       ; C28 -> L+3
+244   TP    30000       Q           ; FILL -> Q
+245   TP    30000       30000       ; FILL -> FILL
+246   TP    Q           30000       ; Q -> FILL
+247   RA    WF244       WF475       ; L-3, 2U
+250   RA    WF245       WF472       ; L-3, K13
+251   RA    WF246       WF474       ; L-3, 2V
+252   IJ    WF526       WF244       ; T7, L-6
+253   RJ    WF253       WF254       ; S15
+254   RJ    WF137       WF132       ; S7, S6
+255   TP    WF465       WF526       ; K8 -> T7
+256   TV    WF474       WF526       ; 2V -> T7
+257   TP    WF466       WF514       ; K9 -> ADDCWD
+260   RJ    WF205       WF145       ; S13, S8
+261   RJ    WF253       WF240       ; S15, S14
+262   SP    WF532       0           ; T11 (write new op file)
+263   RJ    WF543       WF535       ; MTWREX, MTWRE2
+264   SP    WF473       0           ; 1V (read subroutine label)
+265   RJ    WF565       WF555       ; MTRDEX, MTREAD
+266   SP    WF473       0           ; 1V (write subroutine label)
+267   RJ    WF543       WF535       ; MTWREX, MTWRE2
+270   TP    WF465       WF507       ; K8 -> ICWDC (preset input/output cwd counters)
+271   TP    WF465       WF510       ; K8 -> OCWDC
+272   TP    WF7         Q           ; PAR1 -> Q (extract info from parameters)
+273   QT    WF457       WF511       ; K2 -> DELCWD
+274   QT    WF460       WF512       ; K3 -> INPUTS
+275   QT    WF462       WF513       ; K5 -> NOWDS
+276   TP    WF10        Q           ; PAR2 -> Q
+277   QT    WF457       WF514       ; K2 -> ADDCWD
+300   QT    WF463       WF515       ; K6 -> QNP
+301   QT    WF464       WF516       ; K7 -> P
+302   LQ    WF511       33          ; DELCWD, 27
+303   LQ    WF514       33          ; ADDCWD, 27
+304   RA    WF511       WF466       ; DELCWD, K9
+305   RA    WF514       WF466       ; ADDCWD, K9
+306   RJ    HS62        HS1         ; HSPEX, HSPE1
+307   SP    WF507       0           ; B1: ICWDC
+310   EJ    WF514       WF312       ; ADDCWD, L+2 (is routine to be added)
+311   MJ    0           WF354       ; B5 (no)
+312   SP    WF513       25          ; NOWDS, 21 (yes - set up prelude)
+313   LT    0           BF1         ; LTL, BF+1
+314   SP    WF512       3           ; INPUTS, 3
+315   SA    WF510       0           ; OCWDC
+316   SA    BF1         0           ; BF+1
+317   AT    WF461       BF          ; K4 -> BF
+320   LQ    WF512       30          ; INPUTS, 24
+321   TP    Q           BF3         ; Q -> BF+3
+322   RS    BF1         WF516       ; BF+1, P
+323   TP    WF515       BF2         ; QNP -> BF+2
+324   TP    WF473       BF4         ; 1V -> BF+4
+325   TP    WF11        BF5         ; PAR3 -> BF+5
+326   TP    WF477       BF6         ; 5V -> BF+6
+327   LQ    BF5         6           ; B2: BF+5, 6
+330   QT    WF420       A           ; C1 -> A
+331   ZJ    WF333       WF332
+332   RA    Q           WF473       ; Q, 1V
+333   IJ    BF6         WF327       ; BF+6, B2
+334   RA    WF510       WF456       ; OCWDC, K1
+335   TP    WF462       Q           ; K5 -> Q
+336   QS    WF513       WF341       ; NOWDS, B3
+337   QS    WF513       WF344       ; NOWDS, B4
+340   RA    WF341       WF505       ; B3, 120U
+341   RP    10000       WF343       ; B3: RPV 0, L+2 (fill buffer with Z codes)
+342   TP    WF421       BF6         ; C2 -> BF+6
+343   RJ    HS62        HS16        ; HSPEX, HSPE2
+344   RP    30000       WF346       ; B4: RPB , L+2
+345   TP    60000       BF6         ; RTN -> BF+6
+346   RA    WF513       WF501       ; NOWDS, 6U
+347   DV    WF505       Q           ; 120U -> Q
+350   ZJ    WF351       WF352
+351   RA    Q           WF473       ; Q, 1V
+352   SP    Q           0
+353   RJ    WF543       WF535       ; MTWREX, MTWRE2 (write routine on output tape)
+354   SP    WF473       0           ; B5: 1V
+355   RJ    WF565       WF555       ; MTRDEX, MTREAD (read 1 block from input tape)
+356   SP    BF          0           ; BF
+357   EJ    WF431       WF407       ; C10, B7 (is this END OF ENTRY block)
+360   TP    WF467       Q           ; K10 -> Q (no)
+361   QT    BF          A           ; BF -> A
+362   DV    WF504       WF517       ; 120V -> TEMP1
+363   ZJ    WF364       WF365
+364   RA    WF517       WF473       ; TEMP1, 1V
+365   SP    WF507       0           ; ICWDC
+366   EJ    WF511       WF401       ; DELCWD, B6 (is routine to be deleted)
+367   RA    WF507       WF456       ; ICWDC, K1 (no)
+370   TP    WF470       Q           ; K11 -> Q
+371   QS    WF510       BF          ; OCWDC, BF
+372   RA    WF510       WF456       ; OCWDC, K1
+373   RJ    HS62        HS16        ; HSPEX, HSPE2
+374   RS    WF517       WF473       ; TEMP1, 1V
+375   RJ    WF565       WF556       ; MTRDEX, MTREAD+1 (read rest of routine)
+376   RA    WF517       WF473       ; TEMP1, 1V
+377   RJ    WF543       WF535       ; MTWREX, MTWRE2 (write routine to output tape)
+400   MJ    0           WF307       ; B1
+401   RS    WF517       WF473       ; B6: TEMP1, 1V
+402   TP    WF471       Q           ; K12 -> Q
+403   QS    WF517       WF672       ; TEMP1, MVFWIN
+404   EF    0           WF672       ; MVFWIN (move past routine to be deleted)
+405   RA    WF507       WF456       ; ICWDC, K1
+406   MJ    0           WF307       ; B1
+407   TP    WF432       BF1         ; B7: C11 -> BF+1 (write END OF ENTRY blocks)
+410   RP    10546       WF412       ; RPV 358, L+2
+411   TP    WF421       BF2         ; C2 -> BF+2
+412   SP    WF476       0           ; 3V
+413   RJ    WF543       WF535       ; MTWREX, MTWRE2
+414   EF    0           WF670       ; MTINRW
+415   RJ    HS62        HS110       ; HSPEX, HSPE3
+416   RJ    WF635       WF622       ; MTCHEX, MTCHEK (check output tape)
+417   MJ    0           WF6         ; EXIT
+
+# Constants (00420-00506)
+420   0     0           77          ; C1
+421   74    74747       47474       ; C2  (Z----Z)
+422   01    01463       42501       ; C3  (  LIB )
+423   01    66245       23001       ; C4  ( TAPE )
+424   46    34250       10101       ; C5  (LIB   )
+425   26    24660       10101       ; C6  (CAT   )
+426   01    01015       15201       ; C7  (   OP )
+427   31    34463       00104       ; C8  (FILE 1)
+430   65    67255       46650       ; C9  (SUBRTN)
+431   30    50270       15131       ; C10 (END OF)
+432   01    30506       65473       ; C11 ( ENTRY)
+433   0     1           70000       ; C12
+434   0     0           40000       ; C13
+435   31    03122       22404       ; C14 (NO. OP)
+436   06    03041       11423       ; C15
+437   31    26343       03762       ; C16
+440   0     0           7770        ; C17
+441   0     0           200         ; C18
+442   0     0           1775        ; C20 (1021 dec)
+443   0     0           50000       ; C21
+444   0     0           776         ; C22 (510 dec)
+445   11    03313       03315       ; C23 (TP BF+1021, BF+1023)
+446   0     1           1           ; C24
+447   0     0           10          ; C25
+450   0     0           50007       ; C26
+451   11    01320       01316       ; C27 (TP BF+2, BF)
+452   0     01321       01317       ; C28 (BF+3, BF+1)
+453   0     0           7777        ; C30
+454   11    01317       01316       ; C32 (TP BF+1, BF)
+455   0     01316       0           ; C33 (BF, 0)
+456   0     10          0           ; K1
+457   77    70000       0           ; K2
+460   0     0           70000       ; K3
+461   0     50000       6           ; K4
+462   0     7777        0           ; K5
+463   0     7777        77777       ; K6
+464   0     0           777         ; K7
+465   0     200         0           ; K8
+466   0     170         0           ; K9
+467   0     0           77777       ; K10
+470   0     7770        0           ; K11
+471   0     0           7777        ; K12
+472   0     2           2           ; K13
+473   0     0           1           ; 1V
+474   0     0           2           ; 2V
+475   0     2           0           ; 2U
+476   0     0           3           ; 3V
+477   0     0           5           ; 5V
+500   0     0           6           ; 6V
+501   0     6           0           ; 6U
+502   0     0           7           ; 7V
+503   0     0           17          ; 15V
+504   0     0           170         ; 120V
+505   0     170         0           ; 120U
+506   0     0           1001        ; 513V
+
+# Temporaries (00507-00532)
+507   0     0           0           ; ICWDC
+510   0     0           0           ; OCWDC
+511   0     0           0           ; DELCWD
+512   0     0           0           ; INPUTS
+513   0     0           0           ; NOWDS
+514   0     0           0           ; ADDCWD
+515   0     0           0           ; QNP
+516   0     0           0           ; P
+517   0     0           0           ; TEMP1
+520   0     0           0           ; T1
+521   0     0           0           ; T2
+522   0     0           0           ; T3
+523   0     0           0           ; T4
+524   0     0           0           ; T5
+525   0     0           0           ; T6
+526   0     0           0           ; T7
+527   0     0           0           ; T8
+530   0     0           0           ; T9
+531   0     0           0           ; T10
+532   0     0           0           ; T11
+
+# Magnetic Tape Write Subroutine (00533-00554)
+533   TP    WF674       WF712       ; MTWRE1: MTZERO -> MTBLKS
+534   TP    WF674       WF713       ; MTZERO -> MTSUM
+535   TV    WF673       WF554       ; MTWRE2: MTSET -> MTEW
+536   TU    WF673       WF551       ; MTSET -> MTWR3
+537   EF    0           WF663       ; MTWRIT
+540   TP    A           WF714       ; MTIND1
+541   IJ    WF714       WF544       ; MTWR1: MTIND1, MTWR2
+542   EF    0           WF657       ; MTSTOP
+543   MJ    0           30000       ; MTWREX: MJ FILL
+544   RA    WF554       WF701       ; MTWR2: MTEW, MT120V
+545   RA    WF551       WF702       ; MTWR3, MT120U
+546   RA    WF712       WF675       ; MTBLKS, MT1V
+547   SP    WF713       0           ; MTSUM
+550   RP    20170       WF552       ; RPU 120, L+2
+551   SA    30000       0           ; MTWR3: SA FILL, 0
+552   TP    A           WF713       ; MTSUM
+553   RP    10170       WF541       ; RPV 120, MTWR1
+554   EW    10000       30000       ; MTEW: EWB FILL
+
+# Magnetic Tape Read Subroutine (00555-00621)
+555   TV    WF673       WF570       ; MTREAD: MTSET -> MTER
+556   TP    A           WF714       ; MTIND1
+557   ZJ    WF560       WF565       ; L+1, MTRDEX
+560   EF    0           WF667       ; MTRDFW
+561   TP    WF677       WF715       ; MTRD1: MT5V -> MTIND2
+562   IJ    WF714       WF566       ; MTIND1, MTRD2
+563   EF    0           WF657       ; MTSTOP
+564   EF    0           WF660       ; MTNOBI
+565   MJ    0           30000       ; MTRDEX: MJ FILL
+566   RA    WF570       WF701       ; MTRD2: MTER, MT120V
+567   RP    10170       WF571       ; RPV 120, L+2
+570   ER    10000       30000       ; MTER: ERB FILL
+571   ER    0           A           ; ERA A
+572   ZJ    WF573       WF561       ; L+1, MTRD1
+573   IJ    WF715       WF605       ; MTIND2, MTRD4
+574   TU    WF710       WF603       ; MTK6 -> MTRD3+3
+575   TP    WF703       Q           ; MTK1 -> Q
+576   SP    WF704       44          ; MTK2, 36
+577   CC    A           WF705       ; MTK3
+600   LA    A           6           ; MTRD3
+601   PR    0           A
+602   QJ    WF603       WF600       ; L+1, MTRD3
+603   SP    30000       44          ; FILL, 36
+604   QJ    WF62        WF600       ; ALARM1, MTRD3
+605   EF    0           WF671       ; MTRD4: MTMVBA
+606   MJ    0           WF607       ; L+1
+607   EF    0           WF661       ; MTHIBI
+610   RA    WF606       WF676       ; MTRD4+1, MT3V
+611   MJ    0           WF617       ; MTRD5
+612   EF    0           WF662       ; MTLOBI
+613   RA    WF606       WF676       ; MTRD4+1, MT3V
+614   MJ    0           WF617       ; MTRD5
+615   EF    0           WF660       ; MTNOBI
+616   RS    WF606       WF700       ; MTRD4+1, MT6V
+617   RJ    WF617       WF620       ; MTRD5
+620   EF    0           WF667       ; MTRDFW
+621   MJ    0           WF567       ; MTRD2+1
+
+# Magnetic Tape Check Subroutine (00622-00656)
+622   RP    10170       WF624       ; MTCHEK: RPV 120, L+2
+623   TP    WF674       BF          ; MTZERO -> BF
+624   EF    0           WF664       ; MTRDBW
+625   TP    WF677       WF715       ; MTCH2: MT5V -> MTIND2
+626   IJ    WF712       WF636       ; MTBLKS, MTCHEX+1
+627   EF    0           WF657       ; MTSTOP
+630   EF    0           WF665       ; MTOURW
+631   RJ    WF643       WF636       ; MTCH3-1, MTCHEX+1
+632   SP    WF713       0           ; MTSUM
+633   ZJ    WF651       WF634       ; MTCH5-2, L+1
+634   EF    0           WF660       ; MTNOBI
+635   MJ    0           30000       ; MTCHEX: MJ FILL
+636   SP    WF457       11          ; K2, 9
+637   SA    WF713       0           ; MTSUM
+640   RP    20170       WF642       ; RPU 120, L+2
+641   SS    BF          0
+642   TP    A           WF713       ; MTSUM
+643   RJ    WF643       WF644
+644   RP    10170       WF646       ; MTCH3: RPV 120, L+2
+645   ER    10000       BF          ; ERB BF
+646   ER    0           A           ; ERA A
+647   ZJ    WF650       WF625       ; L+1, MTCH2
+650   IJ    WF715       WF653       ; MTIND2, MTCH5
+651   TU    WF711       WF603       ; MTK7 -> MTRD3+3
+652   MJ    0           WF575       ; MTRD3-3
+653   EF    0           WF666       ; MTCH5: MTMVFW
+654   RJ    WF617       WF606       ; MTRD5, MTRD4+1
+655   EF    0           WF664       ; MTRDBW
+656   MJ    0           WF644       ; MTCH3
+
+# Mag Tape EF Control Words, Constants & Temporaries (00657-00715)
+657   02    600         0           ; MTSTOP
+660   02    1           50000       ; MTNOBI
+661   02    1           70000       ; MTHIBI
+662   02    1           60000       ; MTLOBI
+663   02    6           0           ; MTWRIT
+664   02    12          0           ; MTRDBW
+665   02    200         0           ; MTOURW
+666   02    4           1           ; MTMVFW
+667   02    2           0           ; MTRDFW
+670   02    200         0           ; MTINRW
+671   02    14          1           ; MTMVBA
+672   02    4           0           ; MVFWIN
+673   0     1126        1126        ; MTSET (BF-120)
+674   0     0           0           ; MTZERO
+675   0     0           1           ; MT1V
+676   0     0           3           ; MT3V
+677   0     0           5           ; MT5V
+700   0     0           6           ; MT6V
+701   0     0           170         ; MT120V
+702   0     170         0           ; MT120U
+703   0     1006        0           ; MTK1
+704   45    47040       70104       ; MTK2
+705   26    30141       12404       ; MTK3
+706   12    20302       20404       ; MTK4
+707   16    5201        63604       ; MTK5
+710   0     706         0           ; MTK6 (MTK4, 0)
+711   0     707         0           ; MTK7 (MTK5, 0)
+712   0     0           0           ; MTBLKS
+713   0     0           0           ; MTSUM
+714   0     0           0           ; MTIND1
+715   0     0           0           ; MTIND2
+CA WF716
+
+# HSP Listing Routine (01140-01315)
+IA HS
+0     0     0           0           ; HSPCTR
+1     RP    10214       HS3         ; HSPE1: RPV 140, L+2 (entry 1 HSP listing)
+2     TP    HS122       HB          ; HSPK1 -> HSPBKT
+3     RP    30005       HS5         ; RPB 5, L+2
+4     TP    HS140       HL          ; HSPHD1 -> HSPBLK
+5     RP    30003       HS7         ; RPB 3, L+2
+6     TP    HS145       HL50        ; HSPHD2 -> HSPBLK+40
+7     TP    HS150       HL54        ; HSPHD2+3 -> HSPBLK+44
+10    TP    HS151       HL56        ; HSPHD2+4 -> HSPBLK+46
+11    TP    HS152       HL60        ; HSPHD2+5 -> HSPBLK+48
+12    TP    HS153       HL62        ; HSPHD2+6 -> HSPBLK+50
+13    TP    HS154       HL64        ; HSPHD2+7 -> HSPBLK+52
+14    TP    HS135       HS          ; HSP4V -> HSPCTR
+15    MJ    0           HS62        ; HSPEX
+16    TP    BF          Q           ; HSPE2: BF -> Q (entry 2 HSP listing)
+17    QT    HS124       HT4         ; HSPK3 -> HSPTS+4
+20    LQ    Q           22          ; 18 dec = 22 oct
+21    QT    HS123       A           ; HSPK2 -> A
+22    ST    WF503       A           ; 15V, A
+23    RJ    HS107       HS71        ; HSP5, HSP3
+24    TP    A           HB          ; HSPBKT
+25    TP    BF5         HB2         ; BF+5 -> HSPBKT+2
+26    RS    HT4         HS136       ; HSPTS+4, HSP6V
+27    RJ    HS107       HS71        ; HSP5, HSP3
+30    TP    A           HB4         ; HSPBKT+4
+31    SP    BF3         0           ; BF+3
+32    RJ    HS107       HS71        ; HSP5, HSP3
+33    TP    A           HB6         ; HSPBKT+6
+34    TP    BF2         Q           ; BF+2 -> Q
+35    QT    HS123       HT4         ; HSPK2 -> HSPTS+4
+36    LQ    Q           22          ; 18 dec = 22 oct
+37    QT    HS123       HT5         ; HSPK2 -> HSPTS+5
+40    LQ    Q           11          ; 9 dec = 11 oct
+41    QT    HS123       A           ; HSPK2 -> A
+42    RJ    HS107       HS71        ; HSP5, HSP3
+43    TP    A           HB12        ; HSPBKT+10
+44    SP    HT4         0           ; HSPTS+4
+45    RJ    HS107       HS71        ; HSP5, HSP3
+46    TP    A           HB14        ; HSPBKT+12
+47    SP    HT5         0           ; HSPTS+5
+50    RJ    HS107       HS71        ; HSP5, HSP3
+51    TP    A           HB10        ; HSPBKT+8
+52    RA    HS          HS133       ; HSP1: HSPCTR, HSP1V
+53    MP    HS          HS137       ; HSPCTR, HSP20V
+54    AT    HS125       HS56        ; HSPK4 -> L+2
+55    RP    30024       HS57        ; RPB 20, L+2
+56    0     0           0
+57    SP    HS          0           ; HSPCTR
+60    EJ    HS136       HS63        ; HSP6V, HSP2A
+61    RJ    HS61        HS62        ; HSP2: RJ L, L+1
+62    MJ    0           30000       ; HSPEX: MJ FILL
+63    EF    0           HS132       ; HSP2A: HSPWR
+64    RS    HS          A           ; HSPCTR, A
+65    RP    10170       HS67        ; RPV 120, L+2
+66    EW    10000       HL          ; EWB HSPBLK
+67    RP    10170       HS61        ; RPV 120, HSP2
+70    TP    HS122       HL          ; HSPK1 -> HSPBLK
+71    RP    30003       HS73        ; HSP3: RPB 3, L+2
+72    DV    HS126       HT          ; HSPK5 -> HSPTS
+73    AT    HS134       HT3         ; HSP2V -> HSPTS+3
+74    RS    Q           A
+75    TJ    HT          HS101       ; HSPTS, HSP4
+76    TJ    HT1         HS102       ; HSPTS+1, HSP4+1
+77    TJ    HT2         HS103       ; HSPTS+2, HSP4+2
+100   MJ    0           HS104       ; HSP4+3
+101   RA    HT          HS134       ; HSP4: HSPTS, HSP2V
+102   RA    HT1         HS134       ; HSPTS+1, HSP2V
+103   RA    HT2         HS134       ; HSPTS+2, HSP2V
+104   SP    HS122       52          ; HSPK1, 42
+105   RP    20004       HS107       ; RPU 4, L+2
+106   SA    HT          6           ; HSPTS, 6
+107   MJ    0           30000       ; HSP5: MJ FILL
+110   RP    10024       HS112       ; HSPE3: RPV 20, L+2 (entry 3 HSP listing)
+111   TP    HS122       HB          ; HSPK1 -> HSPBKT
+112   RJ    HS61        HS52        ; HSP2, HSP1
+113   SP    WF712       0           ; MTBLKS
+114   RJ    HS107       HS71        ; HSP5, HSP3
+115   TP    A           HB          ; HSPBKT
+116   TP    HS155       HB1         ; HSPHD3 -> HSPBKT+1
+117   RJ    HS61        HS52        ; HSP2, HSP1
+120   TP    HS131       HL144       ; HSPK6 -> HSPBLK+100
+121   MJ    0           HS63        ; HSP2A
+122   01    01010       10101       ; HSPK1 (spaces)
+123   0     0           777         ; HSPK2
+124   0     0           77777       ; HSPK3
+125   TP    HB          HB          ; HSPK4 (TP HSPBKT, HSPBLK-20)
+126   0     0           1750        ; HSPK5 (1000 dec)
+127   0     0           144         ;       (100 dec)
+130   0     0           12          ;       (10 dec)
+131   37    60010       10101       ; HSPK6 (fast feed + stop)
+132   02    646         30000       ; HSPWR
+133   0     0           1           ; HSP1V
+134   0     0           2           ; HSP2V
+135   0     0           4           ; HSP4V
+136   0     0           6           ; HSP6V
+137   0     0           24          ; HSP20V (20 dec)
+140   67    50342       65127       ; HSPHD1 (UNICOD)
+141   30    01656       72554       ;        (E CL R)
+142   51    67663       45030       ;        (OUTINE)
+143   01    46342       55424       ;        ( LIBRA)
+144   54    73010       10137       ;        (RY   ?)
+145   52    51653       46634       ; HSPHD2 (POSI-T)
+146   51    50010       10101       ;        (ON    )
+147   01    50244       73001       ;        ( NARY )
+150   01    71515       42765       ;        ( WP.DS)
+151   34    50526       76665       ;        (IN-U=S)
+152   01    01010       15301       ;        (   Q  )
+153   01    01010       15001       ;        (   N  )
+154   01    01010       15201       ;        (   P  )
+155   25    46512       64565       ; HSPHD3 (BLOKS )
+CA HS156
+END.

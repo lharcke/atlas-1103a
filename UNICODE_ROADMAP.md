@@ -112,12 +112,13 @@
    * Added `--cores {1,2,3}` (default `1`) to `tools/build_u1_tap.py`, patching absolute address `02555` (`SO` in `seg2_1103a.use`, Section 13) to `10000` (1 core), `20000` (2 cores), or `30000` (3 cores) per `PX 1790 Vol. I, p. 199`.
    * Updated `run_monolithic_test.py` to build with `--cores 3` and verified all 6 decks allocate variables/constants downward from the top of Bank 2 (`27777`), with live execution verified on `hello.uni` (`27774–27775`), `hello_hsp.uni` (HSP `1.5`/`3.5`), `mathlib.uni` (`27765–27772`), and `fixsub_run.uni` (`27756–27761`).
 
-### Phase F: Optional Post-`v0.7.6` Stretch Goals — **IN PROGRESS**
-1. ~~**End-to-End `Init Sec 2` (`IN..CF52`) Automatic `DATA` Read-In:**~~ **DONE**
+### Phase F: Optional Post-`v0.7.6` Stretch Goals — **DONE**
+1. ~~**End-to-End `Init Sec 2` (`IN..CF52`) Automatic `DATA` Read-In:**~~ **DONE (`1b34376`)**
    * Fixed `RE ID3526` / `IA ID IN` → `RE ID3460` / `IA ID46 IN` in `tools/build_u1_tap.py` (had shifted `IN..CF52` in `Sec 18` forward by `+046` octal words).
-   * Integrated `_verify_matinv_exec()` in `run_monolithic_test.py` (`make test-unicode-monolithic`) with `build_index_tape()` and `build_data_tape()` (authentic `PX 1790` 20-word blockette layout, stock `obj_loader_1103a.use` at `LD01500`, `mj 1 1`, Servo 2 swap from `idx2.tap` to `data2.tap`): verifies `INDEX OK`, `DATA TAPE NOT MOUNTED ON SERVOS  2`, `E = 5.79501736 e -14`, `END OF RUN`, `fshow 03407 03416` (`A = 4,7,2,6`, `C = A⁻¹`), and `./tap2hsp` output on `matinv_hsp.tap` (1,512 B).
-2. ~~**Full 10×10 `matinv.uni` under `--cores 3`:**~~ **DONE**
+   * Integrated `_verify_matinv_exec()` into `run_monolithic_test.py` (`make test-unicode-monolithic`) with `build_index_tape()` and `build_data_tape()` (authentic `PX 1790` 20-word blockette layout, stock `obj_loader_1103a.use` at `LD01500`, `mj 1 1`, Servo 2 swap from `idx2.tap` to `data2.tap`): verifies `INDEX OK`, `DATA TAPE NOT MOUNTED ON SERVOS  2`, `E = 5.79501736 e -14`, `END OF RUN`, `fshow 03407 03416` (`A = 4,7,2,6`, `C = A⁻¹`), and `./tap2hsp` output on `matinv_hsp.tap` (1,512 B).
+2. ~~**Full 10×10 `matinv.uni` under `--cores 3`:**~~ **DONE (`67b54bb`)**
    * Added `examples/unicode/matinv_10x10.uni` (leaving verbatim `examples/unicode/matinv.uni` untouched, since the original PX 1790 Vol. I sample has `G` for `>`, `23 I = I+1` inside `VARY I`, and `6.5`/`13`/`15`/`20` typos already corrected in `matinv_2x2.uni`).
    * Integrated `_verify_matinv10_exec()` into `run_monolithic_test.py` (`make test-unicode-monolithic`): compiles via `--cores 3` (`obj=32,670 B`, `list=96,768 B`), reads a 100-element multi-block `PX 1790` `DATA` tape via `Init Sec 1` → `LD01500` → `Init Sec 2`, prints `E = 5.79501736 e -14` and `END OF RUN`, and verifies all 100/100 `C(I,K)` entries on the 25,704-byte Servo 4 HSP output tape (`max err 3.67e-09`).
-3. **Unicode Librarian (`WFUA05`, `PX 1790 Vol. I`, PDF pp. 58–73):**
-   * Optional separate utility for managing `50200+` user subroutines on Uniservo 2 (`u2.tap`).
+3. ~~**Unicode Librarian (`WFUA05`, `PX 1790 Vol. I`, PDF pp. 58–73):**~~ **DONE**
+   * Transcribed `examples/use/unicode_librarian_1103a.use` as native RECO-II source for `stpaulasm` (568 words: `WF` `00004–00715` = 458 words, `HS` `01140–01315` = 110 words; exact octal match to `PX 1790 Vol. I pp. 49–64`).
+   * Added `run_librarian_test.py` and Makefile target `test-unicode-librarian` (wired into `make test`), verifying clean `stpaulasm` assembly, updating `u2_lib.tap` → `u4_lib.tap` (5,082 B) with a `CUBE` (`50200`) user subroutine header, HSP summary on `u3_hsp.tap` (1,512 B) via `./tap2hsp`, clean `MTCHEK` backward read-back, and halt at `EXIT` (`00006: PS--`).
