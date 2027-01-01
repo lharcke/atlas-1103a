@@ -1,5 +1,27 @@
 2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/unicode/fixsub_run.uni, run_fixsub_test.py, Makefile
+	  (test-unicode-fixsub): Add runnable driver deck wrapping the PX 1790
+	  Vol. I p. 155 FIX floating-to-fixed sub-program (fixsub.uni) and
+	  end-to-end 4-pass compile + execute regression test. Verifies
+	  typewriter 'IA = 4' / 'END OF RUN', IA=4 (3.7), IB=-4
+	  (777777777773, -4.2), and IC=0 (0.0) with Permanent Library 50002
+	  and 50112 linked.
+	* examples/use/trans_subs_1103a.use (TS5): Fix TP TS4 0 -> TP TS4 Q
+	  (verified against PX 1790 Vol. I p. 374 / PDF p. 383) so DP
+	  pseudo-op dummy lookups test the sign bit of TS4 rather than Q.
+	* examples/use/seg2_1103a.use (HH26): Fix LA TE26 17 -> SP TE26 17 so
+	  TE26 retains the Op File I drum address in v across pseudo-op body
+	  segmentation iterations instead of being shifted in place.
+	* run_pass5_test.py: Also verify Pass V HSP listing on
+	  examples/unicode/fixsub_run.uni (42,336 bytes, 352 HSP lines, 7 pages,
+	  END OF LISTING + printer stop).
+	* examples/use/if_str_1103a.use (IH32): Fix LQ VN105 17 -> SP VN105 17
+	  so AT VN73 A adds the shifted subscript count into A to form the
+	  63001 dummy modulus call word while preserving VN105_v.
+
+2026-12-31  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* run_pass5_test.py, Makefile (test-unicode-pass5): Add end-to-end
 	  5-pass UNICODE compilation + Pass V HSP listing regression test
 	  (u1_pass5.tap -> u4_list.tap -> ./tap2hsp). Verified on both

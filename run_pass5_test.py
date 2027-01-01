@@ -393,6 +393,24 @@ try:
             "END OF LISTING",
         ],
     )
+    compile_and_list(
+        "examples/unicode/fixsub_run.uni",
+        [
+            "PROGRAM LISTING",
+            "FIXSUB TEST",
+            "SUBSCRIPTED VARIABLES (DRUM)",
+            "Z    40001-40003",
+            "NON-SUBSCRIPTED VARIABLES",
+            "CONSTANT POOL",
+            "SEGMENT 1",
+            "PREFACE",
+            "SENTENCE NUMBER    2.",
+            "SUBSCRIPTED VARIABLES (CORE)",
+            "Z    01412-01414",
+            "TERMINATION (SECTION  1)",
+            "END OF LISTING",
+        ],
+    )
     print("1961 UNICODE Pass V Program Listing (u1_pass5.tap -> tap2hsp) test passed!")
 finally:
     for fn in TMP_FILES:

@@ -807,7 +807,7 @@ IA TS
 2     0     0           0           ; XS3
 3     0     0           (0)         ; CW
 4     0     0           0           ; Indicates within P.O.
-5     TP    TS4         0           ; Not in P.O. -> exit
+5     TP    TS4         Q           ; Not in P.O. -> exit
 6     QJ    TS7         TS          ; in
 7     TP    SY2         A           ; Sym -> A
 10    RP    20132       TS          ; Not in list -> exit

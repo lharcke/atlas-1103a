@@ -69,6 +69,7 @@ Remington Rand / ERA 1103A system software listings:
   examples/unicode/mathlib.uni   1961 UNICODE Permanent Library math test (SQRT, LN, EXP, POW)
   examples/unicode/matinv.uni    1961 UNICODE Matrix Inversion sample deck (PX 1790 Vol. I, pp. 153-154)
   examples/unicode/fixsub.uni    1961 UNICODE Floating-to-Fixed Sub-Program deck (PX 1790 Vol. I, p. 155)
+  examples/unicode/fixsub_run.uni Runnable driver wrapping fixsub.uni (Z=3.7, -4.2, 0.0 -> IA=4, IB=-4, IC=0)
   examples/unicode/simplex.uni   1961 UNICODE Dantzig Simplex Linear Programming deck (PX 1790 Vol. I, pp. 156-158)
   examples/sys/md               Drum 4 multi-unit Uniservo bootstrap image
   examples/sys/lib.aws          Pre-built system library tape (BOSS / SLAP)
@@ -277,8 +278,9 @@ Library routine 50077, e.g., hello_hsp.uni and matinv_2x2.uni) can be decoded
 to plain ASCII with LF line endings using ./tap2hsp (see tap2hsp(1)).
 
 End-to-end Pass V verification (make test-unicode-pass5 / run_pass5_test.py)
-compiles hello.uni (7,560 bytes, 61 HSP lines) and matinv_2x2.uni (96,012
-bytes, 803 HSP lines, 14 pages) through Passes I-V using u1_pass5.tap,
+compiles hello.uni (7,560 bytes, 61 HSP lines), matinv_2x2.uni (96,012
+bytes, 803 HSP lines, 14 pages), and fixsub_run.uni (42,336 bytes, 352 HSP
+lines, 7 pages) through Passes I-V using u1_pass5.tap,
 decodes u4_list.tap via ./tap2hsp, and verifies variable/array maps,
 sentence/preface/termination sections, END OF LISTING, and printer stop.
 Because the per-pass harness writes Pass II output to a separate u5_work.tap
@@ -304,5 +306,7 @@ Documented deviation from the PX 1790 Vol. II listing:
 - Transcription fixes verified against PX 1790 scans: trans_setup_1103a.use
   (ZZ41: EJ CE7 ZZ35 -> ZZ43 for the +6 1103A shift, Vol. I p. 351),
   gen_subs_1103a.use (RG30: LQ OP1 25 -> LQ OP1 Q25, Vol. II p. 984; CH10-CH15
-  swapped u/v halves), and stop_gen_1103a.use (IA SG227/267/351/411 ->
-  IA PG40/PG100/CN40/CN100).
+  swapped u/v halves), stop_gen_1103a.use (IA SG227/267/351/411 ->
+  IA PG40/PG100/CN40/CN100), trans_subs_1103a.use (TS5: TP TS4 0 -> TP TS4 Q,
+  Vol. I p. 374), seg2_1103a.use (HH26: LA TE26 17 -> SP TE26 17), and
+  if_str_1103a.use (IH32: LQ VN105 17 -> SP VN105 17).

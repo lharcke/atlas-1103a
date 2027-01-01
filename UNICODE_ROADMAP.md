@@ -93,7 +93,7 @@
 * Pass V source (`list_setup_1103a.use`, `list_phase_1103a.use`) and `tap2hsp` (`tap2hsp.c`, `tap2hsp.1`) are complete.
 * Added `examples/unicode/hello_hsp.uni` (two separate `LIST` statements to `TAPE 4`) and fixed `tape.c` so `tape_ef()` saves `prev_unit` before switching `tape_unit_idx` and flushes pending blockette writes to the correct unit (`obj.tap` no longer corrupted; both `hello_hsp.uni` and `matinv_2x2.uni` now write 1,512 bytes / 2 complete blocks to `data4.tap`).
 1. Compile and execute `examples/unicode/simplex.uni` (Dantzig Simplex solver).
-2. Compile and execute `examples/unicode/fixsub.uni` (user-defined sub-program).
+2. ~~Compile and execute `examples/unicode/fixsub.uni` (user-defined sub-program).~~ **DONE (`run_fixsub_test.py` / `make test-unicode-fixsub`, wrapping `FIX` in `examples/unicode/fixsub_run.uni`)**
 3. ~~Package Pass V onto `u1_pass5.tap` and verify end-to-end Pass I–V → `tap2hsp` listing output using the per-pass harness.~~ **DONE (`run_pass5_test.py` / `make test-unicode-pass5`)**
 
 ### Phase E: Monolithic UNICODE System Tape (`u1.tap`) — **PLANNED**

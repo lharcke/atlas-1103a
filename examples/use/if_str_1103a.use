@@ -246,7 +246,7 @@ IA IH
 27  QT    VN110       A
 30  SA    UF41        17
 31  TP    A           VN73
-32  LQ    VN105       17          ; 630 (RR + no. subscripts), call word of modulus, to (vn105)u
+32  SP    VN105       17          ; 630 (RR + no. subscripts), call word of modulus, to (vn105)u
 33  AT    VN73        A
 34  TU    A           VN105
 35  TP    VN115       A           ; Is subscript index zero?

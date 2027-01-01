@@ -768,7 +768,7 @@ IA HH
 23  RJ    CE1         CE          ; Adv. by 2 in v and check exceeded region
 24  RA    TE2         FC13        ; Adv. by 2 in u
 25  TP    FC12        Q           ; v mask -> Q
-26  LA    TE26        17          ; Adv. to next wanted Op File I address
+26  SP    TE26        17          ; Adv. to next wanted Op File I address
 27  TU    A           HH30
 30  QT    30000       A
 31  AT    TE26        TE26

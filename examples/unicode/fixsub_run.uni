@@ -1,0 +1,25 @@
+      UNICODE PROGRAM .
+      FIXSUB TEST
+1     DIMENSION Z(3) .
+2     START .
+10    Z(0) = 3.7 .
+11    Z(1) = -4.2 .
+12    Z(2) = 0.0 .
+20    J = 0 .
+21    COMPUTE FIX (Z(J)) .
+22    IA = KK .
+23    J = 1 .
+24    COMPUTE FIX (Z(J)) .
+25    IB = KK .
+26    J = 2 .
+27    COMPUTE FIX (Z(J)) .
+28    IC = KK .
+30    TYPE IA .
+31    STOP .
+100   FIX (Q(KA)) .
+101   ZZ = !Q(KA)! .
+102   VARY KK 0(1) 999999 WITH ZZ ZZ(-1) -2 SENTENCE 103 .
+103   IF ZZ < 0.5 JUMP TO 104 .
+104   IF Q(KA) > = 0 JUMP TO 106 .
+105   KK = -KK .
+106   EXIT .
