@@ -25,3 +25,13 @@ Unlike mid-1970s microcomputer systems (`BASIC`, `C`, `CP/M`) that assume 8-bit 
 * **36-Bit Word Addressing vs. Byte Pointers:** 1970s languages (`C`, `Pascal`, `8080 BASIC`) assume flat byte-addressed memory (`char *`). On the 1103A, stepping through characters packed six-per-word requires shift-and-mask sequences (`LA`/`LQ`/`QT`), whereas 1956–1963 languages pack 6-character identifiers and `CAR`/`CDR` pointers directly into 36-bit words.
 * **Static Cells & Explicit Lists vs. Hardware Stack Pointers:** Because the 1103A's `RJuv` writes a fixed `MJ` return jump directly into memory cell `u` (and `RPjnw` uses self-modifying `u`/`v` fields), languages with static activation records (`MAD`, `IT`, static `ALGOL`) or explicit software pushdown lists (`IPL-V`, software-stack `LISP`) avoid fighting the ISA.
 * **Shared Back-End Leverage:** Any algebraic language in this set (`MAD`, `ALGOL 58/60`, `IT`, numeric `JOVIAL`) can emit **UNICODE String-Out IR** on Uniservo 3—reusing Passes II–V (`eq_gen1/2/3`, `seg1/2`, `alloc_1103a`, `proc_1103a`, `list_phase`, and Permanent Library routines `50002`–`50112`) without writing a new code generator or linker.
+
+---
+
+## Character Encoding Note (6-Bit Excess-3 / BCD vs. Post-1963 ASCII)
+
+* **No ASCII Requirement:** None of these 1956–1963 languages required ASCII (ASA X3.4 was not published until **1963**). All seven were designed around **6-bit character sets** packed six characters per 36-bit word (or 5-/7-track paper tape codes) on 48- to 64-character uppercase alphabets.
+* **Native 1103A Compatibility:**
+  * **LISP, IPL-V, FLOW-MATIC / COBOL-60:** Operate directly in **6-bit UNIVAC Excess-3 (`XS3`)** or **6-bit Flexowriter** character codes without syntax changes.
+  * **MAD, IT, JOVIAL:** Use period-delimited operators (`.AND.`, `.G.`, `.E.`) or card-punch symbol substitutions (similar to `uni2tap.c`'s `&`, `#`, `$`, `%`, `:` mappings for UNICODE) so every operator fits inside standard 48-character punch-card / Excess-3 sets.
+  * **ALGOL 58 / 60:** Separates its abstract *Reference Language* (`←`, `×`, `≤`, `≠`) from machine-specific *Hardware Representations*, allowing standard 6-bit Excess-3 keyword stropping (`'BEGIN'` or `.BEGIN.`) on the 1103A.
