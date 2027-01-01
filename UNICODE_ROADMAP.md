@@ -1,6 +1,6 @@
 # 1961 UNICODE Compiler (`PX 1790`) — Remaining Modules & Roadmap
 
-**Current Baseline (`add0e26` / `main`):**
+**Current Baseline (`e8d423a` / `main`, post-`v0.7.6`):**
 * **Pass I (`run_pass1_test.py` / `make test-unicode-pass1`):** Complete (29 modules: `trans_setup`, `trans_subs`, `trans_conv`, `pass1_ln`, `dim1_trans`, `dim2_trans`, `trans_errors`, and all 15 statement translators). Verified on `hello.uni`, `matinv.uni` (46 sentences), and `simplex.uni` (79 sentences) with zero diagnostics.
 * **Pass II–IV + Execution (`run_pass34_test.py` / `make test-unicode-pass34`):** End-to-end compilation and execution working for `examples/unicode/hello.uni` (`START .`, `X = 1.5 .`, `Y = X + 2.0 .`, `END .` → `X = 1.5` at `07774`, exact `Y = 3.5` `20 27000 00000` at `07775`).
 * **Permanent Library Math Suite (`run_mathlib_test.py` / `make test-unicode-mathlib`):** End-to-end 4-pass compilation, automatic Pass IV linking/relocation of all 6 math/print library routines (`50002`–`50051`, `01000–01565` = `0566` octal words), and execution via relocated `obj_loader_1103a.use` (`LD02000`/`LE02064`/`LT02124`) passing for `examples/unicode/mathlib.uni`:
@@ -122,3 +122,11 @@
 3. ~~**Unicode Librarian (`WFUA05`, `PX 1790 Vol. I`, PDF pp. 58–73):**~~ **DONE**
    * Transcribed `examples/use/unicode_librarian_1103a.use` as native RECO-II source for `stpaulasm` (568 words: `WF` `00004–00715` = 458 words, `HS` `01140–01315` = 110 words; exact octal match to `PX 1790 Vol. I pp. 49–64`).
    * Added `run_librarian_test.py` and Makefile target `test-unicode-librarian` (wired into `make test`), verifying clean `stpaulasm` assembly, updating `u2_lib.tap` → `u4_lib.tap` (5,082 B) with a `CUBE` (`50200`) user subroutine header, HSP summary on `u3_hsp.tap` (1,512 B) via `./tap2hsp`, clean `MTCHEK` backward read-back, and halt at `EXIT` (`00006: PS--`).
+
+### Phase G: Optional Completeness & Integration Goals — **PLANNED**
+1. **End-to-End `WFUA05` User Subroutine Compile & Call (`50200` `CUBE`):**
+   * Feed the `u4_lib.tap` produced by `WFUA05` (with a real `CUBE` body at `50200`) into a monolithic `u1.tap` compile as `u2.tap`, call `CUBE(3.0)` from a `.uni` deck, and verify `27.0` at runtime.
+2. **Monolithic `simplex_run.uni` Live Execution via `Init Sec 1` → `Init Sec 2`:**
+   * Add the `DATA` tape execution path for `simplex_run.uni` in `run_monolithic_test.py` so all 7/7 decks execute live under `--cores 3`.
+3. **Remaining `PX 1790 Vol. I` Input Utilities:**
+   * Transcribe Flex-to-Excess-Three (`BS`, PDF pp. 16–26) and Card-to-UNICODE (`DH`, PDF pp. 170–191) as native RECO-II source for `stpaulasm`.
