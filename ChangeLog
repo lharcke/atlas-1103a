@@ -1,5 +1,20 @@
 2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* uni2tap.c, uni2tap.1: Add --index and --data modes (auto-detected
+	  from .idx and .dat extensions) to build runtime Data Index and
+	  DATA tapes directly from ASCII decks without touching .uni source.
+	* examples/unicode/matinv_2x2.{idx,dat},
+	  examples/unicode/matinv_10x10.{idx,dat},
+	  examples/unicode/simplex_run.{idx,dat}: Add checked-in runtime
+	  Data Index and DATA decks matching the monolithic test cases.
+	* run_monolithic_test.py: Replace inline Python Excess-3/data-tape
+	  builders with ./uni2tap on the checked-in .idx/.dat files (~140
+	  lines removed). Verified all 7/7 decks pass
+	  make test-unicode-monolithic.
+	* examples/README: List the new .idx and .dat companion decks.
+
+2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* run_monolithic_test.py: Add _encode_simplex_data_blocks(),
 	  _simplex_sentinel(), and _verify_simplex_exec() so simplex_run.uni
 	  executes live through stock LD01500 -> Init Sec 1 (INDEX OK) ->

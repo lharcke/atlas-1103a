@@ -1,0 +1,8 @@
+# 2x2 invertible matrix A = [[4, 7], [2, 6]] for matinv_2x2.uni
+DATA
+A START
+4.0,
+7.0,
+2.0,
+6.0;
+END 0

@@ -56,24 +56,193 @@ static void pack_slot(uint64_t blk[120], int slot, const char lno[7], const char
         blk[base + 1 + w] = pack6(stmt + w * 6);
 }
 
+#define XS3_SPACE_WORD 0010101010101ULL
+#define Z_SENTINEL_WORD 0747474747474ULL
+
+static void fill_block(uint64_t blk[120], uint64_t val) {
+    for (int i = 0; i < 120; i++) blk[i] = val;
+}
+
+static void pack_text_slot(uint64_t blk[120], int slot, const char *text) {
+    char buf[120];
+    memset(buf, ' ', sizeof(buf));
+    for (int i = 0; text[i] && i < 120; i++) buf[i] = text[i];
+    int base = slot * 20;
+    for (int w = 0; w < 20; w++)
+        blk[base + w] = pack6(buf + w * 6);
+}
+
+static int has_ext(const char *path, const char *ext) {
+    size_t pl = strlen(path), el = strlen(ext);
+    if (pl < el) return 0;
+    const char *s = path + pl - el;
+    for (size_t i = 0; i < el; i++)
+        if (tolower((unsigned char)s[i]) != tolower((unsigned char)ext[i]))
+            return 0;
+    return 1;
+}
+
+static uint64_t pack_right6(const char *name) {
+    char buf[6];
+    memset(buf, ' ', 6);
+    size_t len = strlen(name);
+    if (len > 6) len = 6;
+    memcpy(buf + (6 - len), name, len);
+    return pack6(buf);
+}
+
+static int convert_index(FILE *in, FILE *out) {
+    uint64_t zblk[120], blk[120];
+    fill_block(zblk, Z_SENTINEL_WORD);
+    fill_block(blk, XS3_SPACE_WORD);
+    write_block(out, zblk);
+
+    char line[256];
+    int slot = 0;
+    while (fgets(line, sizeof(line), in)) {
+        size_t len = strlen(line);
+        while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) line[--len] = '\0';
+        char *p = line;
+        while (*p == ' ' || *p == '\t') p++;
+        if (!*p || *p == '#') continue;
+
+        char text[121];
+        if (p == line)
+            snprintf(text, sizeof(text), " %s", p);
+        else
+            snprintf(text, sizeof(text), "%s", line);
+        pack_text_slot(blk, slot++, text);
+        if (slot == 6) {
+            write_block(out, blk);
+            fill_block(blk, XS3_SPACE_WORD);
+            slot = 0;
+        }
+    }
+    if (slot > 0) write_block(out, blk);
+    write_block(out, zblk);
+    return 0;
+}
+
+static int convert_data(FILE *in, FILE *out) {
+    uint64_t blk[120];
+    fill_block(blk, XS3_SPACE_WORD);
+    blk[0] = Z_SENTINEL_WORD;
+    blk[1] = Z_SENTINEL_WORD;
+    blk[2] = 0012724662401ULL; /* " DATA " */
+    write_block(out, blk);
+
+    char seen_names[64][8];
+    int n_seen = 0;
+    int in_dataset = 0;
+    int slot = 0;
+    char line[256];
+
+    while (fgets(line, sizeof(line), in)) {
+        size_t len = strlen(line);
+        while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) line[--len] = '\0';
+        char *p = line;
+        while (*p == ' ' || *p == '\t') p++;
+        if (!*p || *p == '#') continue;
+
+        /* Skip optional explicit DATA / END 0 lines */
+        if (strcasecmp(p, "DATA") == 0) continue;
+        if (strncasecmp(p, "END", 3) == 0 && (!p[3] || p[3] == ' ' || p[3] == '\t')) continue;
+
+        /* Dataset header: "<VAR> START" or "@<VAR>" */
+        char var[32], kw[32];
+        int is_hdr = 0;
+        if (p[0] == '@' && sscanf(p + 1, "%31s", var) == 1) {
+            is_hdr = 1;
+        } else if (sscanf(p, "%31s %31s", var, kw) == 2 && strcasecmp(kw, "START") == 0) {
+            is_hdr = 1;
+        }
+
+        if (is_hdr) {
+            if (in_dataset && slot > 0) {
+                write_block(out, blk);
+                slot = 0;
+            }
+            for (size_t i = 0; var[i]; i++) var[i] = (char)toupper((unsigned char)var[i]);
+            int first = 1;
+            for (int i = 0; i < n_seen; i++) {
+                if (strcmp(seen_names[i], var) == 0) { first = 0; break; }
+            }
+            if (first && n_seen < 64) {
+                snprintf(seen_names[n_seen++], sizeof(seen_names[0]), "%s", var);
+            }
+            fill_block(blk, XS3_SPACE_WORD);
+            blk[0] = Z_SENTINEL_WORD;
+            blk[1] = Z_SENTINEL_WORD;
+            blk[2] = pack_right6(var);
+            blk[3] = first ? 0016566245466ULL : 0ULL; /* " START" on 1st occurrence */
+            in_dataset = 1;
+            slot = 1; /* data starts at slot 1 (BF24, word 20 dec) */
+            continue;
+        }
+
+        if (!in_dataset) {
+            fprintf(stderr, "uni2tap: data line before dataset header: %s\n", p);
+            return 1;
+        }
+        pack_text_slot(blk, slot++, line);
+        if (slot == 6) {
+            write_block(out, blk);
+            fill_block(blk, XS3_SPACE_WORD);
+            slot = 0;
+        }
+    }
+    if (in_dataset && slot > 0) write_block(out, blk);
+
+    fill_block(blk, XS3_SPACE_WORD);
+    blk[0] = Z_SENTINEL_WORD;
+    blk[1] = Z_SENTINEL_WORD;
+    blk[2] = 0013050270151ULL; /* " END 0" */
+    write_block(out, blk);
+    return 0;
+}
+
 int main(int argc, char **argv) {
-    if (argc < 2 || argc > 3) {
-        fprintf(stderr, "Usage: uni2tap <input.uni> [output.tap]\n");
+    int mode = 0; /* 0 = auto/.uni, 1 = index, 2 = data */
+    int argi = 1;
+    if (argi < argc && strcmp(argv[argi], "--index") == 0) {
+        mode = 1; argi++;
+    } else if (argi < argc && strcmp(argv[argi], "--data") == 0) {
+        mode = 2; argi++;
+    }
+    if (argc - argi < 1 || argc - argi > 2) {
+        fprintf(stderr, "Usage: uni2tap [--index|--data] <input.{uni,idx,dat}> [output.tap]\n");
         return 1;
     }
+    const char *in_path = argv[argi];
+    if (mode == 0) {
+        if (has_ext(in_path, ".idx")) mode = 1;
+        else if (has_ext(in_path, ".dat")) mode = 2;
+    }
+
     char out_path[512];
-    if (argc == 3) {
-        snprintf(out_path, sizeof(out_path), "%s", argv[2]);
+    if (argc - argi == 2) {
+        snprintf(out_path, sizeof(out_path), "%s", argv[argi + 1]);
     } else {
-        snprintf(out_path, sizeof(out_path), "%s", argv[1]);
+        snprintf(out_path, sizeof(out_path), "%s", in_path);
         char *dot = strrchr(out_path, '.');
         if (dot) *dot = '\0';
         strncat(out_path, ".tap", sizeof(out_path) - strlen(out_path) - 1);
     }
-    FILE *in = fopen(argv[1], "r");
-    if (!in) { perror(argv[1]); return 1; }
+    FILE *in = fopen(in_path, "r");
+    if (!in) { perror(in_path); return 1; }
     FILE *out = fopen(out_path, "wb");
     if (!out) { perror(out_path); fclose(in); return 1; }
+
+    if (mode == 1) {
+        int rc = convert_index(in, out);
+        fclose(in); fclose(out);
+        return rc;
+    }
+    if (mode == 2) {
+        int rc = convert_data(in, out);
+        fclose(in); fclose(out);
+        return rc;
+    }
 
     uint64_t title_blk[120], blk[120];
     for (int i = 0; i < 120; i++) {

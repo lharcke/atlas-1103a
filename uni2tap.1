@@ -1,29 +1,45 @@
 .TH UNI2TAP 1 "January 2027" "Atlas 0.7.6" "User Commands"
 .SH NAME
-uni2tap \- convert ASCII UNICODE (.uni) source decks to UNIVAC 1103A .tap Problem Tapes
+uni2tap \- convert ASCII UNICODE (.uni, .idx, .dat) decks to UNIVAC 1103A .tap tapes
 .SH SYNOPSIS
 .B uni2tap
-.I input.uni
+.RB [ \-\-index | \-\-data ]
+.I input.{uni,idx,dat}
 .RI [ output.tap ]
 .SH DESCRIPTION
 .B uni2tap
-converts newline-delimited ASCII 1961 Remington Rand Univac UNICODE source
-files (\fB.uni\fR) into 120-word block-framed Uniservo II \fB.tap\fR Problem
-Tapes ready for mounting on Uniservo 5 in \fBatlas\fR(1).
+converts newline-delimited ASCII 1961 Remington Rand Univac UNICODE files
+into 120-word block-framed Uniservo II \fB.tap\fR files for \fBatlas\fR(1).
+By default it converts program source files (\fB.uni\fR); \fB\-\-index\fR
+(auto-detected for \fB.idx\fR) produces a runtime Data Index tape for
+Initialization Section 1, and \fB\-\-data\fR (auto-detected for \fB.dat\fR)
+produces a runtime \fBDATA\fR tape for Initialization Section 2 and
+\fBREAD\fR statements.
 .PP
-Each non-blank source line is packed into a 20-word (120-character) Excess-Three
-blockette (six sentences per 120-word tape block), preceded by a 120-word
-Block 0 label block and terminated by a 120-word end-of-tape sentinel block filled
-with \fBZ\fR characters (\fB747474747474\fR octal). Leading unnumbered title
-lines are written starting at word 0 of each 20-word Block 0 slot (without a
-blank line-number word) so Tape Merge's \fBUNICODE PROGRAM .\fR check matches
-directly; if the source file has no leading title lines, words 0\-2 of Block 0
-default to \fBUNICODE PROGRAM .\fR (PX 1790 Vol. I, \fBCX15\fR\-\fBCX17\fR).
-Both standard ASCII
-operators (\fB+\fR, \fB=\fR, \fB(\fR, \fB)\fR, \fB|x|\fR) and 1961 Remington
-Rand card-punch equivalents (\fB&\fR, \fB#\fR, \fB$\fR, \fB%\fR, \fB:\fR;
-PX 1790 Vol. I, pp. 166\-167) are translated to canonical UNICODE Excess-Three
-codes.
+In \fB.uni\fR mode, each non-blank source line is packed into a 20-word
+(120-character) Excess-Three blockette (six sentences per 120-word tape block),
+preceded by a 120-word Block 0 label block and terminated by a 120-word
+end-of-tape sentinel block filled with \fBZ\fR characters (\fB747474747474\fR
+octal). Leading unnumbered title lines are written starting at word 0 of each
+20-word Block 0 slot (without a blank line-number word) so Tape Merge's
+\fBUNICODE PROGRAM .\fR check matches directly; if the source file has no
+leading title lines, words 0\-2 of Block 0 default to \fBUNICODE PROGRAM .\fR
+(PX 1790 Vol. I, \fBCX15\fR\-\fBCX17\fR).
+.PP
+In \fB.idx\fR mode, the file is framed by leading and trailing \fBZ\fR sentinel
+blocks (for example, \fBINPUT, TAPE 2, A, END.\fR).
+.PP
+In \fB.dat\fR mode, \fBuni2tap\fR emits a \fB DATA \fR header block, then for
+each \fI<VAR>\fR \fBSTART\fR (or \fB@\fI<VAR>\fR) section emits a
+\fB[Z, Z, \fI<VAR>\fB, START]\fR slot followed by one 20-word blockette per
+input line (setting the \fB START\fR marker only on the first occurrence of
+each variable name), and closes with an \fB END 0\fR sentinel block. Explicit
+\fBDATA\fR / \fBEND\fR lines and \fB#\fR comments are ignored.
+.PP
+Both standard ASCII operators (\fB+\fR, \fB=\fR, \fB(\fR, \fB)\fR, \fB|x|\fR)
+and 1961 Remington Rand card-punch equivalents (\fB&\fR, \fB#\fR, \fB$\fR,
+\fB%\fR, \fB:\fR; PX 1790 Vol. I, pp. 166\-167) are translated to canonical
+UNICODE Excess-Three codes.
 .SH SEE ALSO
 .BR atlas (1),
 .BR stpaulasm (1),

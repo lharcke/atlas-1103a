@@ -131,73 +131,13 @@ def write_tap(path, blocks):
             f.write(bytes((x >> s) & 0o77 for x in w for s in (30, 24, 18, 12, 6, 0)))
 
 
-Z_WORD = 0o747474747474
-XS3_SPACE = 0o010101010101
-XS3 = {
-    " ": 0o01, "0": 0o03, "1": 0o04, "2": 0o05, "3": 0o06, "4": 0o07,
-    "5": 0o10, "6": 0o11, "7": 0o12, "8": 0o13, "9": 0o14,
-    ",": 0o21, ".": 0o22, ";": 0o23,
-    "A": 0o24, "B": 0o25, "C": 0o26, "D": 0o27, "E": 0o30, "F": 0o31,
-    "G": 0o32, "H": 0o33, "I": 0o34, "J": 0o44, "K": 0o45, "L": 0o46,
-    "M": 0o47, "N": 0o50, "O": 0o51, "P": 0o52, "Q": 0o53, "R": 0o54,
-    "S": 0o65, "T": 0o66, "U": 0o67, "V": 0o70, "W": 0o71, "X": 0o72,
-    "Y": 0o73, "Z": 0o74, "=": 0o76,
-}
-
-
-def pack_xs3_words(text):
-    pad = (-len(text)) % 6
-    text = text + (" " * pad)
-    words = []
-    for i in range(0, len(text), 6):
-        w = 0
-        for ch in text[i : i + 6]:
-            w = (w << 6) | XS3[ch]
-        words.append(w)
-    return words
-
-
-def build_index_tape(path, text):
-    """Build a PX 1790 Vol. III Init Sec 1 data-index tape (XS3)."""
-    z_blk = [Z_WORD] * BLOCK_WORDS
-    body = pack_xs3_words(text)
-    body_blk = body + [XS3_SPACE] * (BLOCK_WORDS - len(body))
-    write_tap(path, [z_blk, body_blk, z_blk])
-
-
-def build_data_tape(path, var_name, values):
-    """Build a PX 1790 Vol. I pp. 102-117 DATA tape for automatic read-in.
-
-    Layout:
-      blk 0: [Z, Z, " DATA "]
-      blk 1: slot 0 (words 0..19) = [Z, Z, <var_name>, " START"]
-             slots 1..5 (words 20,40,60,80,100) = one comma/semicolon-terminated item per 20-word blockette
-      blk 2+: continuation blocks (slots 0..5 = up to 6 items per block)
-      last:  [Z, Z, " END 0"]
-    """
-    hdr_blk = [Z_WORD, Z_WORD, 0o012724662401] + [XS3_SPACE] * (BLOCK_WORDS - 3)
-    name_word = pack_xs3_words(var_name.rjust(6))[0]
-    blocks = [hdr_blk]
-    # First data block: slot 0 is header, slots 1..5 carry items 0..4
-    first_blk = [XS3_SPACE] * BLOCK_WORDS
-    first_blk[0:4] = [Z_WORD, Z_WORD, name_word, 0o016566245466]
-    for slot_i, val in enumerate(values[:5]):
-        off = 20 * (slot_i + 1)
-        ws = pack_xs3_words(val)
-        first_blk[off : off + len(ws)] = ws
-    blocks.append(first_blk)
-    # Continuation blocks: slots 0..5 carry up to 6 items each
-    rest = values[5:]
-    for base in range(0, len(rest), 6):
-        cblk = [XS3_SPACE] * BLOCK_WORDS
-        for slot_i, val in enumerate(rest[base : base + 6]):
-            off = 20 * slot_i
-            ws = pack_xs3_words(val)
-            cblk[off : off + len(ws)] = ws
-        blocks.append(cblk)
-    end_blk = [Z_WORD, Z_WORD, 0o013050270151] + [XS3_SPACE] * (BLOCK_WORDS - 3)
-    blocks.append(end_blk)
-    write_tap(path, blocks)
+def build_tape_from_file(src_path, out_path):
+    """Build a .tap file from a .uni, .idx, or .dat file via ./uni2tap."""
+    subprocess.run(
+        [os.path.join(REPO, "uni2tap"), src_path, out_path],
+        check=True,
+        cwd=REPO,
+    )
 
 
 def build_library_tape(path):
@@ -418,10 +358,6 @@ def _verify_matinv10_exec(td, obj_path):
     N = 10
     A = [[4.0 if i == j else (1.0 if abs(i - j) == 1 else 0.0) for j in range(N)] for i in range(N)]
     C_exp = _invert_matrix(A)
-    flat_vals = [
-        f"{A[i][j]:.1f}{';' if (i == N - 1 and j == N - 1) else ','}"
-        for i in range(N) for j in range(N)
-    ]
     ldr_lst = os.path.join(td, "mi10_ldr.lst")
     th_lst = os.path.join(td, "mi10_th.lst")
     subprocess.run(
@@ -433,8 +369,8 @@ def _verify_matinv10_exec(td, obj_path):
          "-b", "210", "-D", "IA=00000", "-o", th_lst],
         check=True, cwd=REPO, capture_output=True,
     )
-    build_index_tape(os.path.join(td, "idx2_10.tap"), " INPUT, TAPE 2, A, END. ")
-    build_data_tape(os.path.join(td, "data2_10.tap"), "A", flat_vals)
+    build_tape_from_file(os.path.join(REPO, "examples", "unicode", "matinv_10x10.idx"), os.path.join(td, "idx2_10.tap"))
+    build_tape_from_file(os.path.join(REPO, "examples", "unicode", "matinv_10x10.dat"), os.path.join(td, "data2_10.tap"))
     hsp_path = os.path.join(td, "matinv10_hsp.tap")
     open(hsp_path, "wb").close()
     tw_path = os.path.join(td, "tw")
@@ -484,86 +420,10 @@ def _verify_matinv10_exec(td, obj_path):
     return f"exec: 100/100 C=A^-1 (max err {max_err:.2e}), HSP ({os.path.getsize(hsp_path)} B)"
 
 
-def _encode_simplex_data_blocks(vals):
-    """Encode floats into 120-word Excess-3 blocks (space-separated, ',' at end)."""
-    blockettes = []
-    cur = []
-    for idx, v in enumerate(vals):
-        s = f"{int(round(v))}" if abs(v - round(v)) < 1e-9 else f"{v:.6g}"
-        tok = [XS3[c] for c in s]
-        sep = 0o21 if (idx == len(vals) - 1) else 0o01
-        if len(cur) + len(tok) + 1 > 120:
-            cur.extend([0o01] * (120 - len(cur)))
-            blockettes.append(cur)
-            cur = []
-        cur.extend(tok)
-        cur.append(sep)
-    if cur:
-        cur.extend([0o01] * (120 - len(cur)))
-        blockettes.append(cur)
-    while len(blockettes) % 6 != 0:
-        blockettes.append([0o01] * 120)
-    blocks = []
-    for b in range(0, len(blockettes), 6):
-        chars = [c for blkt in blockettes[b : b + 6] for c in blkt]
-        blocks.append([sum((chars[i + k] << (30 - 6 * k)) for k in range(6)) for i in range(0, 720, 6)])
-    return blocks
-
-
-def _simplex_sentinel(syn_str, first=True):
-    blk = [XS3_SPACE] * BLOCK_WORDS
-    blk[0] = Z_WORD
-    blk[1] = Z_WORD
-    blk[2] = pack_xs3_words(syn_str.rjust(6))[0]
-    blk[3] = 0o016566245466 if first else 0
-    return blk
-
-
 def _verify_simplex_exec(td, obj_path):
     """Execute simplex_run.uni through Init Sec 1 -> LD01500 -> Init Sec 2 -> full LP."""
-    LF, LG = 7, 16
-    X = [[0.0] * (LG + 1) for _ in range(LF + 1)]
-    for i in range(1, LG + 1):
-        X[0][i] = float(i)
-    rows = [
-        (4.0,  {1: 1.0, 3: 1.0}),
-        (12.0, {2: 2.0, 4: 1.0}),
-        (18.0, {1: 3.0, 2: 2.0, 5: 1.0}),
-        (10.0, {6: 1.0}),
-        (10.0, {7: 1.0}),
-        (10.0, {8: 1.0}),
-        (10.0, {9: 1.0}),
-    ]
-    for j, (rhs, coeffs) in enumerate(rows, start=1):
-        X[j][0] = rhs
-        for col, val in coeffs.items():
-            X[j][col] = val
-
-    X_flat = [X[j][i] for j in range(LF + 1) for i in range(LG + 1)]
-    C = [0.0] * (LG + 1)
-    C[1], C[2] = 3.0, 5.0
-    PSI = [0.0] * (LF + 1)
-    P = [0.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]
-
-    data_blks = [[Z_WORD, Z_WORD, 0o012724662401] + [XS3_SPACE] * (BLOCK_WORDS - 3)]
-    data_blks.append(_simplex_sentinel("X"))
-    data_blks.extend(_encode_simplex_data_blocks(X_flat))
-    data_blks.append(_simplex_sentinel("C"))
-    data_blks.extend(_encode_simplex_data_blocks(C))
-    data_blks.append(_simplex_sentinel("PSI"))
-    data_blks.extend(_encode_simplex_data_blocks(PSI))
-    data_blks.append(_simplex_sentinel("P"))
-    data_blks.extend(_encode_simplex_data_blocks(P))
-    for idx, (rhs, coeffs) in enumerate(rows):
-        A = [0.0] * (LG + 1)
-        A[0] = rhs
-        for col, val in coeffs.items():
-            A[col] = val
-        data_blks.append(_simplex_sentinel("A", first=(idx == 0)))
-        data_blks.extend(_encode_simplex_data_blocks(A))
-    data_blks.append([Z_WORD, Z_WORD, 0o013050270151] + [XS3_SPACE] * (BLOCK_WORDS - 3))
-    write_tap(os.path.join(td, "spx_data4.tap"), data_blks)
-    build_index_tape(os.path.join(td, "spx_idx2.tap"), " INPUT, TAPE 4, X, C, PSI, P, A, END. ")
+    build_tape_from_file(os.path.join(REPO, "examples", "unicode", "simplex_run.idx"), os.path.join(td, "spx_idx2.tap"))
+    build_tape_from_file(os.path.join(REPO, "examples", "unicode", "simplex_run.dat"), os.path.join(td, "spx_data4.tap"))
     hsp_path = os.path.join(td, "spx_data3.tap")
     open(hsp_path, "wb").close()
 
@@ -633,8 +493,8 @@ def _verify_matinv_exec(td, obj_path):
          "-b", "210", "-D", "IA=00000", "-o", th_lst],
         check=True, cwd=REPO, capture_output=True,
     )
-    build_index_tape(os.path.join(td, "idx2.tap"), " INPUT, TAPE 2, A, END. ")
-    build_data_tape(os.path.join(td, "data2.tap"), "A", ["4.0,", "7.0,", "2.0,", "6.0;"])
+    build_tape_from_file(os.path.join(REPO, "examples", "unicode", "matinv_2x2.idx"), os.path.join(td, "idx2.tap"))
+    build_tape_from_file(os.path.join(REPO, "examples", "unicode", "matinv_2x2.dat"), os.path.join(td, "data2.tap"))
     hsp_path = os.path.join(td, "matinv_hsp.tap")
     open(hsp_path, "wb").close()
     tw_path = os.path.join(td, "tw")
