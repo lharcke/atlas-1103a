@@ -256,7 +256,7 @@ IA EC
 CA EC4
 
 IA ED
-0   TP    CC15        A           ; Fill u of RP
+0   TP    CC15        Q           ; Fill u of RP
 1   QS    5           ED4
 2   TU    VV6         VV7         ; CW -> A
 3   TP    VV7         A

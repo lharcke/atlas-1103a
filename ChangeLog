@@ -1,5 +1,21 @@
 2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/seg1_1103a.use (ED0): Fix TP CC15 A -> TP CC15 Q so
+	  ED1 (QS 5 ED4) masks with CC15 instead of stale Q when linking
+	  50200+ user/variable library routines (prevented MCT-Fault 25).
+	* run_librarian_test.py: Upgrade test-unicode-librarian to full
+	  end-to-end WFUA05 compile/link/execute test: stages real 10-word
+	  CUBE body at drum 60000 (RTN), installs CUBE (50201, 77-padded
+	  PAR3) onto u4_lib.tap (7,260 B), compiles "X = 3.0 . Y = CUBE X ."
+	  with monolithic u1.tap (--cores 3), verifies Pass V lists
+	  "LIBRARY ROUTINE  CUBE", and asserts CUBE(3.0) = 27.0 exact.
+	* docs/UNICODE_USER_SUBROUTINES.md: Add guide for writing RECO-II
+	  user subroutines for stpaulasm, WFUA05 installation, u2.tap
+	  linking, and 1957 U-1451 vs 1961 PX 1790 format differences.
+	* UNICODE_ROADMAP.md, examples/README: Mark Phase G Task 1 complete.
+
+2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/unicode_librarian_1103a.use: Transcribe the 1961
 	  UNICODE Librarian (WFUA05, PX 1790 Vol. I pp. 49-64 / PDF pp. 58-73)
 	  as native RECO-II source for stpaulasm (568 words: WF 00004-00715,

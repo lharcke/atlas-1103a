@@ -123,9 +123,11 @@
    * Transcribed `examples/use/unicode_librarian_1103a.use` as native RECO-II source for `stpaulasm` (568 words: `WF` `00004–00715` = 458 words, `HS` `01140–01315` = 110 words; exact octal match to `PX 1790 Vol. I pp. 49–64`).
    * Added `run_librarian_test.py` and Makefile target `test-unicode-librarian` (wired into `make test`), verifying clean `stpaulasm` assembly, updating `u2_lib.tap` → `u4_lib.tap` (5,082 B) with a `CUBE` (`50200`) user subroutine header, HSP summary on `u3_hsp.tap` (1,512 B) via `./tap2hsp`, clean `MTCHEK` backward read-back, and halt at `EXIT` (`00006: PS--`).
 
-### Phase G: Optional Completeness & Integration Goals — **PLANNED**
-1. **End-to-End `WFUA05` User Subroutine Compile & Call (`50200` `CUBE`):**
-   * Feed the `u4_lib.tap` produced by `WFUA05` (with a real `CUBE` body at `50200`) into a monolithic `u1.tap` compile as `u2.tap`, call `CUBE(3.0)` from a `.uni` deck, and verify `27.0` at runtime.
+### Phase G: Optional Completeness & Integration Goals — **IN PROGRESS**
+1. ~~**End-to-End `WFUA05` User Subroutine Compile & Call (`50200` `CUBE`):**~~ **DONE**
+   * Fixed `examples/use/seg1_1103a.use` (`ED0: TP CC15 A` → `TP CC15 Q`, preventing `ED1: QS 5 ED4` from corrupting `ED4` into opcode `25` when linking `50200+` user library routines).
+   * Upgraded `run_librarian_test.py` (`make test-unicode-librarian`): stages a real 10-word `CUBE` body at drum `60000` (`RTN`), installs `CUBE` (`50201`, `77`-padded `PAR3`) via `WFUA05`, mounts `u4_lib.tap` as `u2.tap` for a monolithic `u1.tap` (`--cores 3`) 5-pass compile of `X = 3.0 . Y = CUBE X .`, checks Pass V prints `LIBRARY ROUTINE  CUBE`, and verifies `X = 3.0` (`27775`) and `Y = 27.0` (`27776`) exact at runtime.
+   * Documented the workflow (plus 1957 `U-1451` vs 1961 `PX 1790` comparison) in `docs/UNICODE_USER_SUBROUTINES.md`.
 2. **Monolithic `simplex_run.uni` Live Execution via `Init Sec 1` → `Init Sec 2`:**
    * Add the `DATA` tape execution path for `simplex_run.uni` in `run_monolithic_test.py` so all 7/7 decks execute live under `--cores 3`.
 3. **Remaining `PX 1790 Vol. I` Input Utilities:**
