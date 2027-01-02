@@ -392,8 +392,9 @@ def verify_execution(td, deck_name, obj_path):
     if deck_name == "matinv_10x10.uni":
         return _verify_matinv10_exec(td, obj_path)
 
-    # simplex_run.uni compiles with the Sec 18 automatic DATA read-in transfer vector;
-    # its standalone numeric execution is verified by run_simplex_test.py.
+    if deck_name == "simplex_run.uni":
+        return _verify_simplex_exec(td, obj_path)
+
     return "compile + Pass V verified"
 
 
@@ -481,6 +482,142 @@ def _verify_matinv10_exec(td, obj_path):
     max_err = max(abs(parsed_c[(i, j)] - C_exp[i][j]) for i in range(N) for j in range(N))
     assert max_err < 1e-6, f"matinv_10x10.uni max error {max_err:.3e}"
     return f"exec: 100/100 C=A^-1 (max err {max_err:.2e}), HSP ({os.path.getsize(hsp_path)} B)"
+
+
+def _encode_simplex_data_blocks(vals):
+    """Encode floats into 120-word Excess-3 blocks (space-separated, ',' at end)."""
+    blockettes = []
+    cur = []
+    for idx, v in enumerate(vals):
+        s = f"{int(round(v))}" if abs(v - round(v)) < 1e-9 else f"{v:.6g}"
+        tok = [XS3[c] for c in s]
+        sep = 0o21 if (idx == len(vals) - 1) else 0o01
+        if len(cur) + len(tok) + 1 > 120:
+            cur.extend([0o01] * (120 - len(cur)))
+            blockettes.append(cur)
+            cur = []
+        cur.extend(tok)
+        cur.append(sep)
+    if cur:
+        cur.extend([0o01] * (120 - len(cur)))
+        blockettes.append(cur)
+    while len(blockettes) % 6 != 0:
+        blockettes.append([0o01] * 120)
+    blocks = []
+    for b in range(0, len(blockettes), 6):
+        chars = [c for blkt in blockettes[b : b + 6] for c in blkt]
+        blocks.append([sum((chars[i + k] << (30 - 6 * k)) for k in range(6)) for i in range(0, 720, 6)])
+    return blocks
+
+
+def _simplex_sentinel(syn_str, first=True):
+    blk = [XS3_SPACE] * BLOCK_WORDS
+    blk[0] = Z_WORD
+    blk[1] = Z_WORD
+    blk[2] = pack_xs3_words(syn_str.rjust(6))[0]
+    blk[3] = 0o016566245466 if first else 0
+    return blk
+
+
+def _verify_simplex_exec(td, obj_path):
+    """Execute simplex_run.uni through Init Sec 1 -> LD01500 -> Init Sec 2 -> full LP."""
+    LF, LG = 7, 16
+    X = [[0.0] * (LG + 1) for _ in range(LF + 1)]
+    for i in range(1, LG + 1):
+        X[0][i] = float(i)
+    rows = [
+        (4.0,  {1: 1.0, 3: 1.0}),
+        (12.0, {2: 2.0, 4: 1.0}),
+        (18.0, {1: 3.0, 2: 2.0, 5: 1.0}),
+        (10.0, {6: 1.0}),
+        (10.0, {7: 1.0}),
+        (10.0, {8: 1.0}),
+        (10.0, {9: 1.0}),
+    ]
+    for j, (rhs, coeffs) in enumerate(rows, start=1):
+        X[j][0] = rhs
+        for col, val in coeffs.items():
+            X[j][col] = val
+
+    X_flat = [X[j][i] for j in range(LF + 1) for i in range(LG + 1)]
+    C = [0.0] * (LG + 1)
+    C[1], C[2] = 3.0, 5.0
+    PSI = [0.0] * (LF + 1)
+    P = [0.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]
+
+    data_blks = [[Z_WORD, Z_WORD, 0o012724662401] + [XS3_SPACE] * (BLOCK_WORDS - 3)]
+    data_blks.append(_simplex_sentinel("X"))
+    data_blks.extend(_encode_simplex_data_blocks(X_flat))
+    data_blks.append(_simplex_sentinel("C"))
+    data_blks.extend(_encode_simplex_data_blocks(C))
+    data_blks.append(_simplex_sentinel("PSI"))
+    data_blks.extend(_encode_simplex_data_blocks(PSI))
+    data_blks.append(_simplex_sentinel("P"))
+    data_blks.extend(_encode_simplex_data_blocks(P))
+    for idx, (rhs, coeffs) in enumerate(rows):
+        A = [0.0] * (LG + 1)
+        A[0] = rhs
+        for col, val in coeffs.items():
+            A[col] = val
+        data_blks.append(_simplex_sentinel("A", first=(idx == 0)))
+        data_blks.extend(_encode_simplex_data_blocks(A))
+    data_blks.append([Z_WORD, Z_WORD, 0o013050270151] + [XS3_SPACE] * (BLOCK_WORDS - 3))
+    write_tap(os.path.join(td, "spx_data4.tap"), data_blks)
+    build_index_tape(os.path.join(td, "spx_idx2.tap"), " INPUT, TAPE 4, X, C, PSI, P, A, END. ")
+    hsp_path = os.path.join(td, "spx_data3.tap")
+    open(hsp_path, "wb").close()
+
+    ldr_lst = os.path.join(td, "spx_ldr.lst")
+    th_lst = os.path.join(td, "spx_th.lst")
+    subprocess.run(
+        [os.path.join(REPO, "stpaulasm"), os.path.join(REPO, "examples", "use", "obj_loader_1103a.use"), "-o", ldr_lst],
+        check=True, cwd=REPO, capture_output=True,
+    )
+    subprocess.run(
+        [os.path.join(REPO, "stpaulasm"), os.path.join(REPO, "examples", "use", "tape_handler_1103a.use"),
+         "-b", "210", "-D", "IA=00000", "-o", th_lst],
+        check=True, cwd=REPO, capture_output=True,
+    )
+    tw_path = os.path.join(td, "tw")
+    if os.path.exists(tw_path):
+        os.remove(tw_path)
+
+    exec_cmds = load_lst_cmds(th_lst) + load_lst_cmds(ldr_lst) + [
+        "mj 1 1",
+        f"mt 1 {os.path.basename(obj_path)}",
+        "mt 2 spx_idx2",
+        "mt 3 spx_data3",
+        "mt 4 spx_data4",
+        "pak 77300",
+        "run 5000000",
+        "quit",
+    ]
+    res = subprocess.run(
+        [os.path.join(REPO, "atlas"), "-n"],
+        input="\n".join(exec_cmds) + "\n",
+        text=True, capture_output=True, timeout=20, cwd=td,
+    )
+    assert "Fault" not in res.stdout, f"simplex_run.uni fault:\n{res.stdout[-1200:]}"
+    tw = open(tw_path).read() if os.path.exists(tw_path) else ""
+    for expected in ["INDEX OK", "K = 2", "MR = 2", "K = 1", "MR = 3", "C(0) = 36.", "X(0,0) = 3.", "END OF RUN"]:
+        assert expected in tw, f"simplex_run.uni missing {expected!r}:\n{tw}"
+
+    hsp = subprocess.run(
+        [os.path.join(REPO, "tap2hsp"), "-o", "-", "-t", "-p", hsp_path],
+        text=True, capture_output=True, timeout=5, cwd=REPO,
+    )
+    out = hsp.stdout
+    for sec in ["VARIABLES IN BASIS", "DELTA", "FINAL TABLEAU", "VALUES OF VARIABLES", "BACK SOLUTION", "PROFIT FUNCTION", "CYCLE COUNT"]:
+        assert sec in out, f"simplex_run.uni missing HSP section {sec!r}"
+    back_sol = out.split("BACK SOLUTION")[1].split("PROFIT FUNCTION")[0]
+    assert back_sol.count(" 0. ") == 7, f"Expected 7 zero deviations:\n{back_sol}"
+    vals_sec = out.split("VALUES OF VARIABLES")[1].split("BACK SOLUTION")[0]
+    assert "2.                             1" in vals_sec and "6.                             2" in vals_sec
+    profit_sec = out.split("PROFIT FUNCTION")[1].split("CYCLE COUNT")[0]
+    assert "36." in profit_sec
+    cycle_sec = out.split("CYCLE COUNT")[1]
+    assert "3." in cycle_sec
+    return f"exec: Z=36, x1=2, x2=6, 7x0 back-sol, HSP ({os.path.getsize(hsp_path)} B)"
 
 
 def _verify_matinv_exec(td, obj_path):

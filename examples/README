@@ -359,10 +359,13 @@ Documented deviation from the PX 1790 Vol. II listing:
   matinv_2x2.uni (via stock LD01500, mj 1 1, and authentic PX 1790
   Servo 2 index/DATA tape swap through Init Sec 1 -> Init Sec 2 IN..CF52:
   INDEX OK, E = 5.79501736 e -14, END OF RUN, C = A^-1 at 03413-03416,
-  and 1,512-byte HSP output decoded via ./tap2hsp), and matinv_10x10.uni
+  and 1,512-byte HSP output decoded via ./tap2hsp), matinv_10x10.uni
   (100-element multi-block DATA tape under --cores 3: 100/100 C = A^-1
-  verified on 25,704-byte HSP output, max error 3.67e-09). (simplex_run.uni's
-  standalone numeric run is verified by run_simplex_test.py.)
+  verified on 25,704-byte HSP output, max error 3.67e-09), and
+  simplex_run.uni (via stock LD01500, Init Sec 1 INDEX OK -> Init Sec 2
+  -> runtime READ/LIST: Z=36, x1=2, x2=6, 7/7 zero back-solution
+  deviations, 28,728-byte Servo 3 HSP output). All 7/7 monolithic decks
+  now compile and execute live.
   build_u1_tap.py accepts --cores {1,2,3} (default 1) to patch addr 02555
   (SO in seg2_1103a.use, Sec 13) to 10000/20000/30000 per PX 1790 Vol. I
   p. 199 (PDF p. 208); run_monolithic_test.py builds with --cores 3 so

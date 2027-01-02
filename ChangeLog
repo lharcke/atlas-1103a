@@ -1,5 +1,15 @@
 2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* run_monolithic_test.py: Add _encode_simplex_data_blocks(),
+	  _simplex_sentinel(), and _verify_simplex_exec() so simplex_run.uni
+	  executes live through stock LD01500 -> Init Sec 1 (INDEX OK) ->
+	  Init Sec 2 (IN..CF52) -> runtime READ/LIST under --cores 3
+	  (Z=36, x1=2, x2=6, 7/7 zero back-solution deviations, 28,728 B
+	  Servo 3 HSP output). All 7/7 monolithic decks now execute live.
+	* UNICODE_ROADMAP.md, examples/README: Mark Phase G Task 2 complete.
+
+2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/seg1_1103a.use (ED0): Fix TP CC15 A -> TP CC15 Q so
 	  ED1 (QS 5 ED4) masks with CC15 instead of stale Q when linking
 	  50200+ user/variable library routines (prevented MCT-Fault 25).
