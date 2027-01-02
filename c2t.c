@@ -2,7 +2,7 @@
  * c2t - Convert ASCII card text file to Excess-3 AWS virtual tape
  * Part of Atlas - UNIVAC Scientific 1103A Emulator
  * Copyright (C) 2004-2026 Leif Harcke
- * Native POSIX port of the 2023 Windows utility by Stephen W. Boyd.
+ * Native POSIX port of the 2023 Windows utility by Stephen Boyd.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

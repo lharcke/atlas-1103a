@@ -2,7 +2,7 @@
  * Atlas - UNIVAC Scientific 1103A Emulator
  * Copyright (C) 2004-2026 Leif Harcke
  * Uniservo magnetic tape and CLI extensions backported from the 2023 Windows
- * v0.5 release by Stephen W. Boyd.
+ * v0.5 release by Stephen Boyd.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

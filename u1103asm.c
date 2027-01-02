@@ -2,7 +2,7 @@
  * u1103asm - Two-pass SLAP/USE symbolic assembler for UNIVAC Scientific 1103A
  * Part of Atlas - UNIVAC Scientific 1103A Emulator
  * Copyright (C) 2004-2026 Leif Harcke
- * Native POSIX port of the 2023 Windows assembler by Stephen W. Boyd.
+ * Native POSIX port of the 2023 Windows assembler by Stephen Boyd.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

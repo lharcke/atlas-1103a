@@ -1083,6 +1083,12 @@
 	  man pages and extended "make test" to verify c2t, t2p, u1103asm,
 	  and live execution across examples/uasm/*.uasm.
 
+2023-04-07  Stephen Boyd
+
+	* Version 0.5 released for MS-Windows (pe3.exe, U1103asm.exe, c2t.exe,
+	  t2p.exe; utility timestamps 2023-03-31, emulator/assembler
+	  timestamps 2023-04-07 UTC).
+
 2004-08-11  Leif Harcke  <lharcke@stanford.edu>
 
 	* atlas.h: Version 0.3 released
