@@ -1,5 +1,23 @@
 2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* Version 0.7.7 released ("UNICODE complete: Phases A-G & standalone
+	  boot kit").
+	* atlas.h, README.md, atlas.1, uni2tap.1, use2uasm.1, docs/*.pdf:
+	  Bump version string from 0.7.6 to 0.7.7 and rebuild PDF manuals.
+	* Makefile, tools/build_u1_tap.py, examples/sys/unicode/: Add
+	  unicode-sys target, --lib-output flag, and pre-built 3-core UNICODE
+	  boot images (md, unicode_sys.tap, unicode_lib.tap).
+	* examples/README.md: Add sections 1.6-1.7 documenting the pre-built
+	  boot kit and a console-only hello_hsp.uni compile/run/tap2hsp
+	  tutorial.
+	* README.md: Document uni2tap .idx/.dat support, tools/build_u1_tap.py,
+	  make unicode-sys, and examples/sys/unicode/ Quick Start.
+	* atlas.c, tape.c, tape.h, c2t.c, t2p.c, u1103asm.c, atlas.1, c2t.1,
+	  t2p.1, u1103asm.1, README.md, ChangeLog: Remove unverified middle
+	  initial from Stephen Boyd's attribution.
+
+2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* examples/use/flex_to_xs3_1103a.use: Transcribe Flex-to-Excess-Three
 	  (BS, PX 1790 Vol. I pp. 10-17 / PDF pp. 19-26) with the 1103A patch
 	  (IN33 bypass, direct WB0-WB6) applied. Verified clean stpaulasm
