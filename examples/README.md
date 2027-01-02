@@ -209,6 +209,8 @@ To inspect the Pass V compiler listing tape as well:
 
 Between Pass I and Pass II (in the per-pass harnesses), swap Servo 5 from the Problem Tape to a blank scratch tape (`u5_work`) and mount a blank tape on Servo 4 (`u4`). Passes II–IV chain automatically via `ZA10` (`77010`).
 
+**7-Servo Mode (`MJ1 = 1`):** Setting Selective Jump switch 1 (`mj 1 1`) before `pak 77000` is also supported and verified end-to-end with the monolithic system tape. Tape Merge copies the Problem Tape from Servo 3 to Servo 5, skips the `PUT 1500 FT. TAPES ON S. 3 AND 4.` halt, leaves Servo 3 untouched (Servo 4 unused), writes the compiled Object Program to **Servo 6**, and writes the Pass V listing to **Servo 7**. Verified on `hello_hsp.uni` (compile → boot `u6.tap` via `pak 77300` → `END OF RUN` → `tap2hsp -o -` on both runtime `hsp_out.tap` and `u7.tap`).
+
 ### 1.9 Pass V, Off-Line HSP Output (`tap2hsp`) & `U-1451` vs `PX 1790`
 
 On the 1103A, bulk output was written to magnetic tape as 120-word Excess-3 blocks (6 × 120-char blockettes, `37` fast-feed, `37 60` printer stop) for off-line printing. Decode both Pass V listing tapes and runtime `LIST` tapes (`50077`) with `./tap2hsp` (see `tap2hsp(1)`).
