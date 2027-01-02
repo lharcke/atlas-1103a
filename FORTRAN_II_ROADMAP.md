@@ -85,7 +85,7 @@ ightarrow$ `PSEUDO-OP` / `COMPUTE` / `EXIT` records.
   * `SUBROUTINE`, `FUNCTION`, `CALL` (reusing the `SCRIPL` argument pipeline as in `C3300`), and `RETURN` lowered to UNICODE `PSEUDO-OP` / `COMPUTE` / `EXIT`.
   * Document the `RJ`-based calling convention so FORTRAN II `CALL` can invoke custom `50200+` RECO-II routines (with `01000`-relative bodies and `10 u v` relocation flag words).
 * **3.4 IBM 704 console hooks (`C0400`, `C0500`, `C1100`):**
-  * `IF (SENSE SWITCH i) n1, n2`: map to 1103A `MJ1` and `MJ3` (compiler-only `MJ1` is free at Object Program runtime; `MJ2` is tested once by `50100` `INNER_READ`, so available only if `READ` is unused).
+  * `IF (SENSE SWITCH i) n1, n2`: map to 1103A `MJ1`, `MJ2`, and `MJ3` — all three are free at Object Program runtime (`MJ1`–`MJ3` are only used at compile/utility time; `PS35: MJ 2 PS33` in `50100` `INNER_READ` has `j = 0`, `u = 2`, an unconditional jump whose `u` field is incremented by `PS21: RA CC1 PS35`, not a switch test).
   * `SENSE LIGHT i` / `IF (SENSE LIGHT i) n1, n2`: simulate with a 4-bit software flag word in memory (no dedicated console Sense Lights on the 1103A).
   * **Documented exclusions (`C0600`–`C0800`):** `IF ACCUMULATOR OVERFLOW`, `IF QUOTIENT OVERFLOW`, and `IF DIVIDE CHECK` — overflow/divide errors are hard `A`-fault stops on the 1103A rather than testable hardware latches.
 
