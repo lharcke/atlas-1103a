@@ -1,0 +1,391 @@
+# 1961 UNICODE Flex-to-Excess-Three Routine (BS, 1103A Version)
+# Remington Rand Univac PX 1790 Vol. I, Sec. II.A, pp. 10-17 (PDF pp. 19-26)
+# Includes the 1103A patch from printed p. 17 (PDF p. 26):
+#   - IN33: MJ 0 IN35 (bypasses setting of MJ4)
+#   - WB0-WB6: direct EF MS3 + RP 10170 WB5 + EW 10000 BI (no MJ 40000 WB)
+
+RE BS76300
+RE FC76303
+RE IN1
+RE RD42
+RE CD56
+RE ER102
+RE CS132
+RE WD141
+RE WB156
+RE LC165
+RE UC172
+RE CR177
+RE EX206
+RE MS223
+RE FA255
+RE EA301
+RE FB325
+RE EB400
+RE WS453
+RE SD464
+RE BI472
+RE SF662
+
+# Bootstrap routine to core (76300-76302)
+IA BS
+0     TP    FC14        0           ; Bootstrap routine to core
+1     RP    30454       IN
+2     TP    FC          IN
+CA BS3
+
+# Main Routine (FC0-FC453 -> core 00001-00454)
+IA FC IN
+0     LT    0           WS2         ; Store A
+1     TP    A           WS3
+2     TP    Q           WS4         ; Store Q
+3     SP    WS3         0           ; (AR) -> A
+4     ZJ    IN5         IN6         ; If = 0 -> alarm
+5     TJ    EA6         IN15        ; If not too large -> IN15
+6     PR    0           FB32        ; "P"
+7     SP    WS2         44          ; Restore A & Q
+10    SA    WS3         0
+11    TP    WS4         Q
+12    MS    0           IN13        ; Stop
+13    MJ    0           IN          ; Recycle
+14    MJ    0           IN          ; Not used
+15    SP    A           14          ; Position Uniservo No. in A
+16    TP    MS5         Q           ; Mask -> Q
+17    QS    A           MS3         ; Uniservo No. -> ef words for writing
+20    QS    A           MS4         ;   and rewinding
+21    LQ    MS6         Q3          ; TCU mask -> Q
+22    SP    WS4         36          ; TCU No. -> A
+23    TJ    MS7         IN6         ; If illegal -> IN6
+24    TJ    Q           IN26        ; If OK -> IN26
+25    MJ    0           IN6
+26    QS    A           MS3         ; TCU No. -> ef words for writing and
+27    QS    A           MS4         ;   rewinding
+30    TP    MS6         Q           ; Buffer No. mask -> Q
+31    SP    WS4         33          ; Buffer No. -> A
+32    QS    A           MS2         ; Buffer No. ef word to "write buffer"
+33    MJ    0           IN35        ; 1103A patch (p. 17): bypass setting of MJ4
+34    QS    A           WB          ; (Original 1105: modify MJ4 command)
+35    RP    10006       IN37        ; Load digit hopper with all (0 0 1)'s
+36    TP    EA23        SD
+37    RP    10170       RD          ; Load block image with all deltas
+40    TP    MS10        BI
+CA FC41
+
+IA FC41 RD
+0     EF    0           MS          ; Start reader
+1     ER    0           A           ; Frame -> A
+2     RJ    RD2         RD1         ; Discard 1st frame
+3     EJ    EA10        RD1         ; Ignores (00 & 77)
+4     EJ    MS13        RD1
+5     TP    A           SF          ; Store frame in image
+6     EJ    EA          RD11        ; If stop, -> RD11
+7     RA    RD5         EA23        ; Advance storage address of frame
+10    TJ    MS14        RD1         ; If not next to last, recycle
+11    EF    0           MS1         ; Stop reader
+12    ER    0           7777        ; Last frame -> 7777
+13    TV    CD7         RD5         ; Start of image -> RD5
+CA FC55
+
+IA FC55 CD
+0     TU    MS20        CD12        ; Starting address -> CD12
+1     RA    CD12        MS11        ; Advance by one
+2     TJ    CD3         CD12        ; Test & -> CD12
+3     SP    7777        0           ; Last frame -> A
+4     EJ    EA10        RD          ; Ignores
+5     EJ    MS13        RD
+6     EJ    EA          EX          ; Stop
+7     TP    A           SF          ; Store in 1st location
+10    RA    RD5         EA23        ; Advance address
+11    MJ    0           RD          ; Return for another block
+12    SP    30000       0           ; Frame -> A
+13    EJ    EA11        LC          ; If shift down -> LC
+14    EJ    EB23        UC          ; If shift up -> UC
+15    MJ    0           ER          ; To ER if not a shift on 1st frame
+16    RJ    CD15        CD1         ; Clear v address of CD14
+17    EJ    EB25        CR          ; If carriage return -> CR
+20    EJ    EB21        WD          ; If tab -> WD
+21    RP    40000       CD23        ; If digit, character, or symbol,
+22    EJ    30000       CS1         ;   -> CS1
+23    EJ    EA          EX          ; If stop -> EX; if illegal -> ER
+CA FC101
+
+IA FC101 ER
+0     PR    0           EA11        ; "lc"
+1     PR    0           EB25        ; "cr"
+2     SP    MS17        52          ; "Error sp"
+3     PR    0           A
+4     SS    A           6
+5     ZJ    ER3         ER6
+6     TP    WS          Q           ; Last 3 decimal digits of line No.
+7     TP    EB5         WS5         ;   (line No. = 1 + No. of cr so far)
+10    TV    MS31        ER13
+11    TP    Q           A
+12    DV    EB42        Q
+13    TP    A           30000
+14    RS    ER13        EA23
+15    IJ    WS5         ER11
+16    TP    EB5         WS5
+17    TU    MS31        ER20
+20    SP    30000       0           ; Print last three decimal digits
+21    AT    MS12        ER22        ;   of line No.
+22    0     0           0
+23    RA    ER20        MS11
+24    IJ    WS5         ER20
+25    MS    0           ER26        ; Stop
+26    MJ    30000       EX6         ; If MJ3 is on -> exit
+27    MJ    0           CD1         ; If not, ignore the error
+CA FC131
+
+IA FC131 CS
+0     TP    30000       SD          ; Dummy
+1     SP    Q           17          ; j, n-r -> (AR)u
+2     ST    30000       A           ; Subtract j, n, leaving -r
+3     AT    CS          CS4         ; Add to dummy instr. & store
+4     0     0           0           ; Execute storage of excess-three symbol
+5     RA    CS          EA23        ; Advance storage address
+6     IJ    WS1         CD1         ; Recycle until digit hopper is full
+CA FC140
+
+IA FC140 WD
+0     SP    SD          6           ; Form word in AR
+1     RP    20004       WD3
+2     SA    SD1         6
+3     SA    SD5         0
+4     TP    A           BI          ; Store in block image
+5     RP    10006       WD7         ; Delta -> digit hopper
+6     TP    EA23        SD
+7     TV    WD6         CS          ; Start at top of digit hopper (in CS)
+10    TP    FB22        WS1         ; Reset index counter
+11    RA    WD4         EA23        ; Advance block image add
+12    RJ    WD12        WD13        ; On shut
+13    TJ    MS15        CD1         ; If not at end of block, recycle
+14    TV    WB6         WD4         ; Restore v of WD4 to start a new block
+CA FC155
+
+# 1103A patch (p. 17 / PDF p. 26): direct EF MS3 + EW 10000 BI
+IA FC155 WB
+0     EF    0           MS3         ; Write one block
+1     RP    10170       WB5         ; 170_8 external writes
+2     EW    10000       BI
+3     0     0           0           ; Unused area
+4     0     0           0
+5     RP    10170       CD1         ; Load image with all deltas
+6     TP    MS10        BI
+CA FC164
+
+IA FC164 LC
+0     TU    MS21        CD21        ; Arrange to take lower case lists
+1     TU    MS22        CD22        ;   (FB and EB)
+2     TU    MS23        CS
+3     TU    MS24        CS2
+4     MJ    0           CD16
+CA FC171
+
+IA FC171 UC
+0     TU    MS25        CD21        ; Arrange to select upper case lists
+1     TU    MS26        CD22        ;   (FA and EA)
+2     TU    MS27        CS
+3     TU    MS30        CS2
+4     MJ    0           CD16
+CA FC176
+
+IA FC176 CR
+0     RA    WS          EA23        ; Advance counter
+1     RJ    WD12        WD          ; Store one word and advance storage
+2     TP    MS16        A           ; Initial word -> A  TP A BI
+3     AT    FB35        A           ; Add No. of words in a line until
+4     TJ    WD4         CR3         ;   word 4 is no longer >
+5     TP    A           WD4         ; Store in WD4
+6     MJ    0           WD13        ; Check for end of block
+CA FC205
+
+IA FC205 EX
+0     SP    WS1         0           ; Index for hopper
+1     EJ    FB22        EX3         ; If empty -> EX3
+2     RJ    WD12        WD          ; If not, dump into block image
+3     SP    WD4         0           ; Command to store next word into BI
+4     EJ    MS16        EX6         ; If block image is empty -> EX6
+5     RJ    WB5         WB          ; If not, dump the block
+6     MJ    10000       EX10        ; If MJ1 is on, rewind without interlock
+7     MJ    0           EX11
+10    EF    0           MS4
+11    TP    WS4         Q           ; Restore Q and A
+12    SP    WS2         44
+13    SA    WS3         0
+14    MS    0           BS          ; Stop on entry
+CA FC222
+
+IA FC222 MS
+0     10    2           0           ; (EF) Start reader
+1     10    1           0           ; (EF) Stop reader
+2     0     0           400         ; (EF) Write buffer
+3     0     646         0           ; (EF) Write one block
+4     0     200         0           ; (EF) Rewind w/o interlock
+5     0     1           70000       ; Uniservo No. mask
+6     0     30000       0           ; TCU and Buffer mask
+7     1     0           0           ; Min TCU No. (for tj)
+10    1     1010        10101       ; All delta
+11    0     1           0           ; u advance
+12    PR    0           FA1         ; Print 0 (start of 10 dec. digits)
+13    0     0           77          ; Ignore
+14    TP    A           7777        ; For tj
+15    TP    A           BI170       ; For tj
+16    TP    A           BI          ; For CR routine & EX routine
+17    20    12120       31204       ; "error delta "
+20    0     BI167       0           ; sf (-1) = BI167
+21    0     20053       0           ; For LC routine
+22    0     FB          0
+23    0     EB53        0
+24    0     MS21        0
+25    0     20024       0           ; For UC routine
+26    0     FA          0
+27    0     EA24        0
+30    0     MS25        0
+31    0     WS6         WS10        ; For ER routine
+CA FC254
+
+# Upper Case List (FA: Flex codes, EA: Excess-Three codes)
+IA FC254 FA
+0     0     0           4           ; space
+1     0     0           37          ; 0
+2     0     0           52          ; 1
+3     0     0           74          ; 2
+4     0     0           70          ; 3
+5     0     0           64          ; 4
+6     0     0           62          ; 5
+7     0     0           66          ; 6
+10    0     0           72          ; 7
+11    0     0           60          ; 8
+12    0     0           33          ; 9
+13    0     0           56          ; -
+14    0     0           44          ; .
+15    0     0           22          ; D (')
+16    0     0           54          ; /
+17    0     0           27          ; X (*)
+20    0     0           13          ; G (>)
+21    0     0           11          ; L (<)
+22    0     0           46          ; (
+23    0     0           42          ; )
+CA FC300
+
+IA FC300 EA
+0     0     0           43          ; )
+1     0     0           17          ; (
+2     0     0           37          ; <
+3     0     0           16          ; >
+4     0     0           56          ; *
+5     0     0           64          ; /
+6     0     0           15          ; ' (superscript)
+7     0     0           62          ; . (superscript)
+10    0     0           0           ; - (superscript)
+11    0     0           57          ; 9 (superscript)
+12    0     0           36          ; 8 (superscript)
+13    0     0           75          ; 7 (superscript)
+14    0     0           55          ; 6 (superscript)
+15    0     0           35          ; 5 (superscript)
+16    0     0           41          ; 4 (superscript)
+17    0     0           20          ; 3 (superscript)
+20    0     0           40          ; 2 (superscript)
+21    0     0           61          ; 1 (superscript)
+22    0     0           60          ; 0 (superscript)
+23    0     0           01          ; delta
+CA FC324
+
+# Lower Case List (FB: Flex codes, EB: Excess-Three codes)
+IA FC324 FB
+0     0     0           04          ; delta
+1     0     0           37          ; 0
+2     0     0           52          ; 1
+3     0     0           74          ; 2
+4     0     0           70          ; 3
+5     0     0           64          ; 4
+6     0     0           62          ; 5
+7     0     0           66          ; 6
+10    0     0           72          ; 7
+11    0     0           60          ; 8
+12    0     0           33          ; 9
+13    0     0           30          ; a
+14    0     0           23          ; b
+15    0     0           16          ; c
+16    0     0           22          ; d
+17    0     0           20          ; e
+20    0     0           26          ; f
+21    0     0           13          ; g
+22    0     0           05          ; h
+23    0     0           14          ; i
+24    0     0           32          ; j
+25    0     0           36          ; k
+26    0     0           11          ; l
+27    0     0           07          ; m
+30    0     0           06          ; n
+31    0     0           03          ; o
+32    0     0           15          ; p
+33    0     0           35          ; q
+34    0     0           12          ; r
+35    0     0           24          ; s
+36    0     0           01          ; t
+37    0     0           34          ; u
+40    0     0           17          ; v
+41    0     0           31          ; w
+42    0     0           27          ; x
+43    0     0           25          ; y
+44    0     0           21          ; z
+45    0     0           56          ; - (lc)
+46    0     0           44          ; =
+47    0     0           54          ; +
+50    0     0           46          ; ,
+51    0     0           42          ; . (lc)
+52    0     0           50          ; | (abs mag)
+CA FC377
+
+IA FC377 EB
+0     0     0           42          ; |
+1     0     0           22          ; .
+2     0     0           21          ; ,
+3     0     0           63          ; +
+4     0     0           76          ; =
+5     0     0           02          ; -
+6     0     0           74          ; z
+7     0     0           73          ; y
+10    0     0           72          ; x
+11    0     0           71          ; w
+12    0     0           70          ; v
+13    0     0           67          ; u
+14    0     0           66          ; t
+15    0     0           65          ; s
+16    0     0           54          ; r
+17    0     0           53          ; q
+20    0     0           52          ; p
+21    0     0           51          ; o
+22    0     0           50          ; n
+23    0     0           47          ; m
+24    0     0           46          ; l
+25    0     0           45          ; k
+26    0     0           44          ; j
+27    0     0           34          ; i
+30    0     0           33          ; h
+31    0     0           32          ; g
+32    0     0           31          ; f
+33    0     0           30          ; e
+34    0     0           27          ; d
+35    0     0           26          ; c
+36    0     0           25          ; b
+37    0     0           24          ; a
+40    0     0           14          ; 9
+41    0     0           13          ; 8
+42    0     0           12          ; 7
+43    0     0           11          ; 6
+44    0     0           10          ; 5
+45    0     0           07          ; 4
+46    0     0           06          ; 3
+47    0     0           05          ; 2
+50    0     0           04          ; 1
+51    0     0           03          ; 0
+52    0     0           01          ; delta
+CA FC452
+
+IA FC452 WS
+0     0     0           1           ; Line counter
+1     0     0           5           ; IJ counter for symbols/wd
+CA FC454
+END.

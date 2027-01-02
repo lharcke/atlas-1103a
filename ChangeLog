@@ -1,5 +1,21 @@
 2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
 
+	* examples/use/flex_to_xs3_1103a.use: Transcribe Flex-to-Excess-Three
+	  (BS, PX 1790 Vol. I pp. 10-17 / PDF pp. 19-26) with the 1103A patch
+	  (IN33 bypass, direct WB0-WB6) applied. Verified clean stpaulasm
+	  assembly and live ptr->u4.tap translation on ./atlas ("1 start .").
+	* examples/use/card_to_unicode_1103a.use: Transcribe Card-to-UNICODE
+	  (DH, PX 1790 Vol. I pp. 166-168, 178-182 / PDF pp. 175-177, 181,
+	  187-191; 157/157 words matching p. 168 exact). Live-verified on
+	  ./atlas (&#:$% -> +=|()).
+	* examples/README.md: Convert examples/README to structured Markdown
+	  with Part 1 (1961 UNICODE) and Part 2 (1957-1958 Lockheed
+	  Operational System); update references in README.md and GEMINI.md.
+	* UNICODE_ROADMAP.md: Mark Phase G Task 3 (and all of Phases A-G)
+	  complete — 100% of 1103A PX 1790 Vols. I-III transcribed.
+
+2027-01-01  Leif Harcke  <lharcke@stanfordalumni.org>
+
 	* uni2tap.c, uni2tap.1: Add --index and --data modes (auto-detected
 	  from .idx and .dat extensions) to build runtime Data Index and
 	  DATA tapes directly from ASCII decks without touching .uni source.

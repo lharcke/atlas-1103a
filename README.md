@@ -24,7 +24,7 @@ make docs     # render PDF manuals into docs/ (requires mandoc or groff)
 cp examples/sys/md .
 ./atlas
 ```
-See the man pages (`atlas.1`, `c2t.1`, `t2p.1`, `tap2hsp.1`, `u1103asm.1`, `stpaulasm.1`, `uni2tap.1`, `use2uasm.1`, or rendered PDFs in `docs/`), `examples/README`, and `UNICODE_ROADMAP.md` for full documentation.
+See the man pages (`atlas.1`, `c2t.1`, `t2p.1`, `tap2hsp.1`, `u1103asm.1`, `stpaulasm.1`, `uni2tap.1`, `use2uasm.1`, or rendered PDFs in `docs/`), `examples/README.md`, and `UNICODE_ROADMAP.md` for full documentation.
 
 ## License & Provenance
 The **GNU General Public License v3 or later (GPLv3+)** (see `COPYING`) applies to the Atlas 0.7.6 C source code, native POSIX implementations of `c2t`, `t2p`, `tap2hsp`, `u1103asm`, `stpaulasm`, `uni2tap`, and `tools/use2uasm.py`, test suite, documentation, and build scripts, copyright (C) 2004–2026 Leif Harcke.

@@ -1,0 +1,202 @@
+# 1961 UNICODE Card-to-Tape to UNICODE Tape Routine (DH, 1103A Version)
+# Remington Rand Univac PX 1790 Vol. I, Sec. II.E, pp. 166-168, 172, 178-182
+# (PDF pp. 175-177, 181, 187-191)
+#
+# Parameters on entry at 77460 (transfers itself to core 6300-6532):
+#   A_v = input Uniservo number (from Card-to-Magnetic Tape Converter)
+#   Q_v = output Uniservo number (UNICODE Excess-3 tape)
+#   Q_u = octal number of input blocks
+# Key addresses (p. 168 / PDF p. 177):
+#   77515 (DH35):  RP 20005 HL45 (table length)
+#   77675 (DH215): NU0..NU7 (Card-to-Tape Excess-3 lookup table)
+#   77705 (DH225): NE0..NE7 (UNICODE Excess-3 replacement table)
+
+RE DH77460
+RE HL6300
+RE BL6377
+RE TC6460
+RE NU6513
+RE BE6522
+RE NE6523
+RE UC6533
+RE TS6547
+
+IA DH HL
+0     RP    30233       HL          ; Transfer routine to core from drum
+1     TP    DH2         HL          ;   and jump to start in core
+CA DH2
+
+IA DH2 HL
+0     LA    A           14          ; Input Uniservo # -> temp in 5th digit
+1     TP    A           UC6
+2     AT    TC          UC          ; Read parameter -> UC
+3     TP    Q           UC4         ; Store Q in temporary
+4     TP    TC25        Q           ; Form index for number of blocks in temp
+5     QT    UC4         UC12
+6     LQ    A           25
+7     ST    TC11        UC5
+10    TP    TC10        UC12        ; Output tape # in 5th position -> temp
+11    TV    UC4         UC12
+12    LA    UC12        14
+13    TP    A           UC4
+14    AT    TC1         UC1         ; Write parameter -> UC1
+15    EF    0           TC13        ; Set normal bias
+16    EF    0           UC          ; Read 1 block of tape
+17    RP    10170       HL21        ; 170_8 external reads
+20    ER    10000       TS
+21    ER    0           A           ; Parity error?
+22    ZJ    HL23        HL24
+23    RJ    BL          BL1         ; Jump to parity reread routine
+24    TU    TC7         HL30        ; Set up examining loops to start of block
+25    TU    TC7         HL32
+26    TP    TC6         UC3         ; Index for 162_8 max non-space words
+27    TP    TC4         UC2         ; Index for 6 characters per word
+30    LQ    TS          6           ; Is character in first table (NU)?
+31    TP    TC2         Q
+32    QT    TS          A
+33    RP    20005       HL45        ; (77515: table count = 5)
+34    EJ    NU          HL35
+35    SN    Q           17          ; Replace with corresponding entry in NE
+36    SA    HL33        0
+37    TU    A           HL44
+40    LQ    HL30        Q25
+41    TV    Q           HL44
+42    RA    HL44        TC3
+43    TP    TC2         Q
+44    QS    30000       30000
+45    IJ    UC2         HL30        ; Next character in word
+46    RA    HL30        TC5         ; Next word in block
+47    RA    HL32        TC5
+50    IJ    UC3         HL27        ; Block finished?
+51    EF    0           UC1         ; Write translated block to output tape
+52    RP    10170       HL54        ; 170_8 external writes
+53    EW    10000       TS
+54    IJ    UC5         HL16        ; More blocks?
+55    RA    UC6         TC12        ; Rewind input Uniservo
+56    EF    0           UC6
+57    RA    UC4         TC12        ; Rewind output Uniservo
+60    EF    0           UC4
+61    MS    0           HL          ; Stop with core start address in PAK
+62    0     0           0           ; Fill lines matching 1105 layout (13 words)
+63    0     0           0
+64    0     0           0
+65    0     0           0
+66    0     0           0
+67    0     0           0
+70    0     0           0
+71    0     0           0
+72    0     0           0
+73    0     0           0
+74    0     0           0
+75    0     0           0
+76    0     0           0
+CA DH101
+
+# Parity Reread Routine (BL0-BL60 -> core 6377-6457)
+IA DH101 BL
+0     MJ    0           30000       ; Exit
+1     TV    TC20        BL6         ; Read backward from last word of buffer
+2     TP    TC17        UC10        ; Word count index
+3     TP    TC16        A
+4     AT    UC6         UC7
+5     EF    0           UC7         ; Read backward 1 block (input)
+6     ER    10000       TS167
+7     RS    BL6         TC11
+10    IJ    UC10        BL6
+11    ER    0           A           ; Parity error?
+12    ZJ    BL13        BL52
+13    EF    0           TC14        ; Set low bias
+14    EF    0           UC          ; Read forward 1 block
+15    RP    10170       BL17
+16    ER    10000       TS
+17    ER    0           A
+20    ZJ    BL21        BL57
+21    TV    TC20        BL24        ; Read backward 1 block (low bias)
+22    TP    TC17        UC10
+23    EF    0           UC7
+24    ER    10000       TS167
+25    RS    BL24        TC11
+26    IJ    UC10        BL24
+27    ER    0           A
+30    ZJ    BL31        BL52
+31    EF    0           TC15        ; Set high bias
+32    EF    0           UC          ; Read forward 1 block
+33    RP    10170       BL35
+34    ER    10000       TS
+35    ER    0           A
+36    ZJ    BL37        BL57
+37    TV    TC20        BL42        ; Read backward 1 block (high bias)
+40    TP    TC17        UC10
+41    EF    0           UC7
+42    ER    10000       TS167
+43    RS    BL42        TC11
+44    IJ    UC10        BL42
+45    ER    0           A
+46    ZJ    BL47        BL52
+47    RP    10003       BL51        ; Print: PY
+50    PR    0           TC22
+51    MS    0           HL15        ; Stop to retry read
+52    EF    0           TC13        ; Set normal bias
+53    TP    TC21        A           ; Move forward 1 block
+54    AT    UC6         UC11
+55    EF    0           UC11
+56    MJ    0           BL          ; Exit
+57    EF    0           TC13        ; Set normal bias
+60    MJ    0           BL          ; Exit
+CA DH162
+
+# Constants (TC0-TC25 -> core 6460-6505, plus 5 fill words -> 6512)
+IA DH162 TC
+0     02    602         0           ; Read 1 block forward
+1     02    656         0           ; Write 1 block
+2     0     0           77          ; Mask
+3     0     BE          0           ; Word before second table (NE-1)
+4     0     0           5           ; Index: 6 chars/word
+5     0     1           0           ; u advance
+6     0     0           161         ; Index: max 162_8 words/block
+7     0     TS          0           ; Buffer start address
+10    0     0           0
+11    0     0           1
+12    02    200         0           ; Rewind
+13    02    1           50000       ; Normal bias
+14    02    1           60000       ; Low bias
+15    02    1           70000       ; High bias
+16    02    612         0           ; Read backward 1 block
+17    0     0           167         ; Last word offset in block
+20    0     0           TS167       ; Last word address in buffer
+21    02    4           1           ; Move forward 1 block
+22    0     0           45          ; CR
+23    0     0           15          ; P
+24    0     0           25          ; Y
+25    0     77777       0           ; Mask
+26    0     0           0           ; Dummy fill (5 words matching 1105 layout)
+27    0     0           0
+30    0     0           0
+31    0     0           0
+32    0     0           0
+CA DH215
+
+# First table (NU0-NU7 at 77675 -> core 6513): Card-to-Tape Excess-Three
+IA DH215 NU
+0     0     0           16          ; &
+1     0     0           35          ; #
+2     0     0           62          ; :
+3     0     0           55          ; $
+4     0     0           75          ; %
+5     0     0           0
+6     0     0           0
+7     0     0           0
+CA DH225
+
+# Second table (NE0-NE7 at 77705 -> core 6523): UNICODE Excess-Three
+IA DH225 NE
+0     0     0           63          ; +
+1     0     0           76          ; =
+2     0     0           42          ; |
+3     0     0           17          ; (
+4     0     0           43          ; )
+5     0     0           0
+6     0     0           0
+7     0     0           0
+CA DH235
+END.

@@ -123,12 +123,13 @@
    * Transcribed `examples/use/unicode_librarian_1103a.use` as native RECO-II source for `stpaulasm` (568 words: `WF` `00004–00715` = 458 words, `HS` `01140–01315` = 110 words; exact octal match to `PX 1790 Vol. I pp. 49–64`).
    * Added `run_librarian_test.py` and Makefile target `test-unicode-librarian` (wired into `make test`), verifying clean `stpaulasm` assembly, updating `u2_lib.tap` → `u4_lib.tap` (5,082 B) with a `CUBE` (`50200`) user subroutine header, HSP summary on `u3_hsp.tap` (1,512 B) via `./tap2hsp`, clean `MTCHEK` backward read-back, and halt at `EXIT` (`00006: PS--`).
 
-### Phase G: Optional Completeness & Integration Goals — **IN PROGRESS**
-1. ~~**End-to-End `WFUA05` User Subroutine Compile & Call (`50200` `CUBE`):**~~ **DONE**
+### Phase G: Optional Completeness & Integration Goals — **DONE**
+1. ~~**End-to-End `WFUA05` User Subroutine Compile & Call (`50200` `CUBE`):**~~ **DONE (`e0bc484`)**
    * Fixed `examples/use/seg1_1103a.use` (`ED0: TP CC15 A` → `TP CC15 Q`, preventing `ED1: QS 5 ED4` from corrupting `ED4` into opcode `25` when linking `50200+` user library routines).
    * Upgraded `run_librarian_test.py` (`make test-unicode-librarian`): stages a real 10-word `CUBE` body at drum `60000` (`RTN`), installs `CUBE` (`50201`, `77`-padded `PAR3`) via `WFUA05`, mounts `u4_lib.tap` as `u2.tap` for a monolithic `u1.tap` (`--cores 3`) 5-pass compile of `X = 3.0 . Y = CUBE X .`, checks Pass V prints `LIBRARY ROUTINE  CUBE`, and verifies `X = 3.0` (`27775`) and `Y = 27.0` (`27776`) exact at runtime.
    * Documented the workflow (plus 1957 `U-1451` vs 1961 `PX 1790` comparison) in `docs/UNICODE_USER_SUBROUTINES.md`.
 2. ~~**Monolithic `simplex_run.uni` Live Execution via `Init Sec 1` → `Init Sec 2`:**~~ **DONE**
    * Added `_encode_simplex_data_blocks()`, `_simplex_sentinel()`, and `_verify_simplex_exec()` in `run_monolithic_test.py` (`make test-unicode-monolithic`): boots unmodified monolithic `obj_out.tap` (`60,984 B`) through stock `LD01500` → `Init Sec 1` (`INDEX OK`) → `Init Sec 2` (`IN..CF52`) → runtime `READ`/`LIST` under `--cores 3`, verifying `K = 2`, `MR = 2`, `K = 1`, `MR = 3`, `C(0) = 36.`, `X(0,0) = 3.`, `END OF RUN`, `x1=2`, `x2=6`, `Z=36`, `7/7` zero back-solution deviations, and `28,728 B` Servo 3 HSP output. All **7/7** monolithic decks now execute live.
-3. **Remaining `PX 1790 Vol. I` Input Utilities:**
-   * Transcribe Flex-to-Excess-Three (`BS`, PDF pp. 16–26) and Card-to-UNICODE (`DH`, PDF pp. 170–191) as native RECO-II source for `stpaulasm`.
+3. ~~**Remaining `PX 1790 Vol. I` Input Utilities:**~~ **DONE**
+   * Transcribed Flex-to-Excess-Three (`examples/use/flex_to_xs3_1103a.use`, `BS`, PDF pp. 19–26 with p. 17/26 1103A patch applied) and Card-to-UNICODE (`examples/use/card_to_unicode_1103a.use`, `DH`, PDF pp. 175–177, 181, 187–191, 157/157 words matching p. 168 exact). Both assemble cleanly with `stpaulasm` and are live-verified on `./atlas` (`BS`: `1 start .` → `040165662454 660122010101`; `DH`: `&#:$% ` → `+=|() `).
+   * **All 1103A source modules across `PX 1790` Volumes I, II, and III are now transcribed.**
