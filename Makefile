@@ -7,7 +7,7 @@ TOOLS = as2md c2t t2p tap2hsp u1103asm stpaulasm uni2tap
 MANPAGES = atlas.1 c2t.1 t2p.1 tap2hsp.1 u1103asm.1 use2uasm.1 stpaulasm.1 uni2tap.1
 DOCS = $(patsubst %.1,docs/%.pdf,$(MANPAGES))
 
-.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-unicode-pass1 test-unicode-pass2 test-unicode-pass34 test-unicode-mathlib test-unicode-matinv test-unicode-fixsub test-unicode-simplex test-unicode-pass5 test-unicode-monolithic test-unicode-librarian test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 test-atlas-cli docs
+.PHONY: all clean test test-stpaulasm test-slap test-odump test-psl test-dupe test-sl test-readback test-cpu-section4 test-use2uasm test-unicode-th test-unicode-monitor test-unicode-loader test-unicode-systape test-unicode-sentinels test-unicode-merge test-unicode-printtext test-unicode-conv test-unicode-linenum test-unicode-transsubs test-unicode-transsetup test-unicode-transerrors test-unicode-service44600 test-unicode-dim1 test-unicode-dim2 test-unicode-compute test-unicode-read test-unicode-type test-unicode-list test-unicode-printstr test-unicode-if test-unicode-vary test-unicode-ctrl test-unicode-eq test-unicode-pseudoop test-unicode-pass1 test-unicode-pass2 test-unicode-pass34 test-unicode-mathlib test-unicode-matinv test-unicode-fixsub test-unicode-simplex test-unicode-pass5 test-unicode-monolithic test-unicode-librarian test-u1519-ch1 test-u1519-ch2 test-u1519-ch3 test-atlas-cli unicode-sys docs
 
 all: atlas $(TOOLS)
 
@@ -674,3 +674,11 @@ test-unicode-monolithic: atlas stpaulasm uni2tap tap2hsp
 
 test-unicode-librarian: atlas stpaulasm tap2hsp
 	python3 run_librarian_test.py
+
+unicode-sys: stpaulasm
+	mkdir -p examples/sys/unicode
+	rm -f examples/sys/unicode/md
+	./stpaulasm examples/use/comp_service_1103a.use -b 77000 -D IA=77000 -d examples/sys/unicode/md -o comp_service.lst
+	./stpaulasm examples/use/obj_loader_1103a.use -d examples/sys/unicode/md -o obj_loader.lst
+	rm -f comp_service.lst obj_loader.lst
+	python3 tools/build_u1_tap.py --cores 3 -o examples/sys/unicode/unicode_sys.tap --lib-output examples/sys/unicode/unicode_lib.tap

@@ -82,7 +82,122 @@ See also [`docs/UNICODE_USER_SUBROUTINES.md`](../docs/UNICODE_USER_SUBROUTINES.m
   - `matinv_10x10.uni` (10×10 row-packed `.dat` under `--cores 3`, 100/100 `C = A⁻¹`, max error `3.67e-09`, 25,704 B HSP)
   - `simplex_run.uni` (stock `LD01500`, `Init Sec 1 → 2` → runtime `READ`/`LIST`, `Z=36`, `x1=2`, `x2=6`, 7/7 zero back-solution deviations, 28,728 B Servo 3 HSP)
 
-### 1.6 5-Servo Compiler Tape Assignments (`MJ1 = 0`)
+### 1.6 Pre-Built Bootable System Images (`examples/sys/unicode/`)
+
+To run the 1961 UNICODE compiler directly from the `./atlas` console without invoking Python harnesses, build the three pre-packaged images with:
+
+```sh
+make unicode-sys
+```
+
+This writes three files under `examples/sys/unicode/` (leaving the 1957–1958 Lockheed images in `examples/sys/` untouched):
+
+| File | Size | Description |
+| :--- | ---: | :--- |
+| `examples/sys/unicode/md` | 131,072 B | Drum image with `comp_service_1103a.use` (`77000–77213`) **and** `obj_loader_1103a.use` (`PR` `77250`, `DA` `77300–77433`) pre-loaded side by side |
+| `examples/sys/unicode/unicode_sys.tap` | 188,034 B | Monolithic 23-section 3-core Master System Tape (`--cores 3`), including the Permanent Library (`50002`–`50112`) |
+| `examples/sys/unicode/unicode_lib.tap` | 5,082 B | Minimal empty `WFUA05` user library tape for Uniservo 2 (prevents Pass I startup faults; extend later with `WFUA05` for `50200+` user routines) |
+
+### 1.7 Tutorial: Compile & Run `hello_hsp.uni` from the Atlas Console
+
+Working from a clean scratch directory (assuming `atlas-1103a` is at `$REPO`):
+
+**1. Copy the drum image and create blank scratch/output tapes:**
+
+```sh
+mkdir /tmp/uni-demo && cd /tmp/uni-demo
+cp "$REPO/examples/sys/unicode/md" .
+touch u4.tap u5.tap obj_out.tap list_out.tap hsp_out.tap
+```
+
+**2. Convert the UNICODE source deck to a labeled problem tape with `uni2tap`:**
+
+```sh
+"$REPO/uni2tap" "$REPO/examples/unicode/hello_hsp.uni" u3.tap
+```
+
+**3. Boot the UNICODE system tape on `./atlas` and compile:**
+
+```text
+$ "$REPO/atlas" -n
+1103A> mt 1 /path/to/atlas-1103a/examples/sys/unicode/unicode_sys.tap
+1103A> mt 2 /path/to/atlas-1103a/examples/sys/unicode/unicode_lib.tap
+1103A> mt 3 u3
+1103A> mt 4 u4
+1103A> mt 5 u5
+1103A> pak 77000
+1103A> start
+```
+
+Tape Merge copies your program from Servo 3 to Servo 5 and halts with:
+
+```text
+      PROGRAM NOW ON TAPE 5.
+      PUT 1500 FT. TAPES ON S. 3 AND 4.
+```
+
+Swap Servo 3 and Servo 4 to blank output tapes, then issue `start` at each `MSjv` console stop (Passes I → V, including the optional pauses after Pass II and Pass IV) until `COMPILATION COMPLETED.` prints on the typewriter (`tw`):
+
+```text
+1103A> ut 3
+1103A> mt 3 obj_out
+1103A> ut 4
+1103A> mt 4 list_out
+1103A> start
+... # repeat `start` at each stop until "COMPILATION COMPLETED."
+```
+
+**4. Boot and execute the compiled object tape (`obj_out.tap`):**
+
+Still at the `./atlas` prompt (or in a fresh `./atlas -n` session with the same `md`), mount `obj_out.tap` on Servo 1 and a blank HSP output tape on Servo 4, then jump to the resident Object Program Loader at `77300`:
+
+```text
+1103A> ut 1
+1103A> ut 3
+1103A> ut 4
+1103A> mt 1 obj_out
+1103A> mt 4 hsp_out
+1103A> pak 77300
+1103A> start
+```
+
+`obj_loader_1103a.use` loads the Tape Handler and compiled program directly from `obj_out.tap` and runs to:
+
+```text
+END OF RUN
+TO REWIND I/O TAPES SET SERVO NO IN A HIT START
+```
+
+Exit the emulator with `quit`.
+
+**5. Dump the High-Speed Printer output tapes to the terminal with `tap2hsp`:**
+
+```sh
+"$REPO/tap2hsp" -o - hsp_out.tap
+```
+
+```text
+                                                  THE VALUE OF X IS
+                                                           X
+
+          1.5
+
+<FF>
+                                                  THE VALUE OF Y IS
+                                                           Y
+
+          3.5
+```
+
+To inspect the Pass V compiler listing tape as well:
+
+```sh
+"$REPO/tap2hsp" -o - list_out.tap | head -n 25
+```
+
+*(Note: use `-n` on `./atlas` if you want to keep the clean `md` image unmodified on exit. For decks that use `DATA` / index cards such as `matinv_2x2.uni`, convert `.idx` and `.dat` with `uni2tap` and mount them on Servo 2 when prompted.)*
+
+### 1.8 5-Servo Compiler Tape Assignments (`MJ1 = 0`)
 
 | Pass | Servo 1 | Servo 2 | Servo 3 | Servo 4 | Servo 5 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -94,13 +209,13 @@ See also [`docs/UNICODE_USER_SUBROUTINES.md`](../docs/UNICODE_USER_SUBROUTINES.m
 
 Between Pass I and Pass II (in the per-pass harnesses), swap Servo 5 from the Problem Tape to a blank scratch tape (`u5_work`) and mount a blank tape on Servo 4 (`u4`). Passes II–IV chain automatically via `ZA10` (`77010`).
 
-### 1.7 Pass V, Off-Line HSP Output (`tap2hsp`) & `U-1451` vs `PX 1790`
+### 1.9 Pass V, Off-Line HSP Output (`tap2hsp`) & `U-1451` vs `PX 1790`
 
 On the 1103A, bulk output was written to magnetic tape as 120-word Excess-3 blocks (6 × 120-char blockettes, `37` fast-feed, `37 60` printer stop) for off-line printing. Decode both Pass V listing tapes and runtime `LIST` tapes (`50077`) with `./tap2hsp` (see `tap2hsp(1)`).
 
 In the 1957 preliminary manual (`U-1451`, pp. iii, 15–17), off-line HSP output used `WRITE` before `TAPE n`. By the 1961 `PX 1790` production compiler, this became `LIST` with titles/headings following `TAPE n`.
 
-### 1.8 Key Memory Map Notes, Errata & Documented Deviations
+### 1.10 Key Memory Map Notes, Errata & Documented Deviations
 
 - **Two `LN` listings:** Tape Merge `LN` (`line_num_1103a.use`, `LN2340..CD2575`) routes alarms to `SV`, whereas Pass I `LN` (`pass1_ln_1103a.use`, core `DR757–01000`, `LN2037–02051`, `MR2052–02145`, `RC2221–02236`, `UC3033–03057`, `WS3203–03206`; drum `PA50752–51006`, `CD51007–51064`) avoids `OT`/`RA` at `02146–02171` and routes alarms to `PA`/`WA`.
 - **Pass I `trans_setup_1103a.use` `+6` shift:** On the 1103A, `ZZ` is `46₈` words (`07230–07275`, 6 longer than 1105), so `CE7276`, `ZY7337`, `ZC7403`, and `ZZ41` (`EJ CE7 ZZ43`, Vol. I p. 351) are shifted by `+6`.

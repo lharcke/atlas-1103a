@@ -395,10 +395,34 @@ def build_monolithic_u1(out_path, cores=1):
     print(f"Wrote {out_path}")
 
 
+def write_empty_library_tape(out_path):
+    """Write a minimal WFUA05-formatted empty user Library Tape for Uniservo 2."""
+    lib_blk0 = [0] * BLOCK_WORDS
+    lib_blk0[20:24] = [0o010146342501, 0o016624523001, 0o463425010101, 0o262466010101]
+    lib_blk1 = [0o463425010101, 0o262466010101] + [0] * (BLOCK_WORDS - 2)
+    lib_blk2 = [0, 0o313446300104] + [0] * (BLOCK_WORDS - 2)
+    lib_blk3 = [0, 0o656725546650] + [0] * (BLOCK_WORDS - 2)
+    lib_blk4 = [0o010146342501] + [0] * (BLOCK_WORDS - 1)
+    blocks = [
+        lib_blk0,
+        lib_blk1,
+        [0] * BLOCK_WORDS,
+        lib_blk2,
+        lib_blk3,
+        lib_blk4,
+        [Z] * BLOCK_WORDS,
+    ]
+    write_tap(out_path, blocks)
+    print(f"Wrote {out_path} ({len(blocks)} blocks, {len(blocks)*726} bytes)")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("-o", "--output", default="u1.tap", help="Output AWS tape path")
+    ap.add_argument("--lib-output", default=None, help="Also write an empty WFUA05 user Library Tape (u2.tap)")
     ap.add_argument("--cores", type=int, choices=[1, 2, 3], default=1,
                     help="Object program core banks (PX 1790 Vol. I p. 199, addr 02555)")
     args = ap.parse_args()
     build_monolithic_u1(args.output, cores=args.cores)
+    if args.lib_output:
+        write_empty_library_tape(args.lib_output)
